@@ -1,8 +1,8 @@
 # ADR-0019 — Render de HTML escrito a mano sobre la lista cerrada
 
-- Estado: supuesto
+- Estado: aceptada
 - Fecha: 2026-11-26
-- Decidida por: coordinador (P-6, feature 001)
+- Decidida por: usuario (confirmado el 2026-11-26 23:45 CST (America/Mexico_City)); propuesta del coordinador (P-6, feature 001)
 - Fuentes: `PROYECTO.md` §5.3, §14 · ADR-0018 · plan 001 P-6
 
 ## Contexto

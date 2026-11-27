@@ -1,8 +1,8 @@
 # ADR-0017 — `/api/auth/*` conserva el formato de error de Better Auth
 
-- Estado: supuesto
+- Estado: aceptada
 - Fecha: 2026-11-26
-- Decidida por: coordinador (P-7, feature 001)
+- Decidida por: usuario (confirmado el 2026-11-26 23:45 CST (America/Mexico_City)); propuesta del coordinador (P-7, feature 001)
 - Fuentes: `PROYECTO.md` §10.2, §11.1 · plan 001 P-7
 
 ## Contexto

@@ -409,7 +409,9 @@ Base: `/api`. Todo es JSON, salvo la subida de imágenes, que usa `multipart/for
 
 | Método y ruta | Rol | Descripción |
 |---------------|-----|-------------|
-| `* /api/auth/*` | — | Better Auth: login, logout, sesión, 2FA y endpoints del plugin admin (usuarios, roles, bloqueo). |
+| `* /api/auth/*` | — | Better Auth: login, logout, sesión, 2FA y cuenta propia. Los endpoints del plugin admin (`/api/auth/admin/*`) y el registro están bloqueados por HTTP ([ADR-0015](./docs/adr/0015-usuarios-por-api-propia-sobre-better-auth.md)). |
+| `GET · POST /api/admin/users` | admin | Listar / crear usuario con contraseña temporal. |
+| `PUT /api/admin/users/:id/role` · `POST /api/admin/users/:id/{ban,unban,password}` | admin | Cambiar rol, bloquear, desbloquear y restablecer contraseña, con las reglas de §3 y auditoría. |
 | `GET /api/admin/posts` | editor+ | Listado con `q`, `status`, `category`, `page`, `pageSize`. |
 | `POST /api/admin/posts` | editor+ | Crear borrador. |
 | `GET · PATCH /api/admin/posts/:id` | editor+ | Leer / actualizar. |
@@ -433,7 +435,7 @@ Base: `/api`. Todo es JSON, salvo la subida de imágenes, que usa `multipart/for
 ### 10.2 Convenciones
 
 - **Validación:** toda entrada (params, query, body) pasa por un esquema Zod con `@hono/zod-validator`. No hay excepciones.
-- **Errores:** forma única `{ error: { code, message, details? } }`. El `code` es estable y legible por máquina (`VALIDATION_ERROR`, `NOT_FOUND`, `FORBIDDEN`, `CONFLICT`, `MEDIA_IN_USE`, `LAST_ADMIN`…). El `message` está en español y se puede mostrar al usuario. En producción nunca se exponen trazas.
+- **Errores:** forma única `{ error: { code, message, details? } }`. El `code` es estable y legible por máquina (`VALIDATION_ERROR`, `NOT_FOUND`, `FORBIDDEN`, `CONFLICT`, `MEDIA_IN_USE`, `LAST_ADMIN`…). El `message` está en español y se puede mostrar al usuario. En producción nunca se exponen trazas. Excepción: `/api/auth/*` responde con el formato de Better Auth y el panel traduce sus códigos al español ([ADR-0017](./docs/adr/0017-formato-de-error-de-auth.md)).
 - **Códigos HTTP:** 200/201/204 · 400 (validación) · 401 (sin sesión) · 403 (sin permiso) · 404 · 409 (conflicto: slug duplicado, imagen en uso, último admin) · 413 (archivo muy grande) · 415 (tipo no permitido) · 429 (límite de intentos).
 - **Paginación:** `page` y `pageSize` (máximo 50). La respuesta trae `{ items, page, pageSize, total }`.
 - **Concurrencia:** `PATCH` acepta `updatedAt` del cliente. Si no coincide con la BD, responde 409 ("Otra persona modificó esta nota") para que dos editores no se pisen.

@@ -1,8 +1,8 @@
 # ADR-0015 — Gestión de usuarios por `/api/admin/users` sobre Better Auth
 
-- Estado: supuesto
+- Estado: aceptada
 - Fecha: 2026-11-26
-- Decidida por: coordinador (supuesto S-2 / P-4, feature 001)
+- Decidida por: usuario (confirmado el 2026-11-26 23:45 CST (America/Mexico_City)); propuesta del coordinador (supuesto S-2 / P-4, feature 001)
 - Fuentes: `PROYECTO.md` §3, §7.3, §10.1, §11.2 · spec y plan de la feature 001
 
 ## Contexto

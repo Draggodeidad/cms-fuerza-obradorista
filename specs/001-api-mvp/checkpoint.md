@@ -1,7 +1,7 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-26 23:31 CST (America/Mexico_City)
+- Actualizado: 2026-11-26 23:45 CST (America/Mexico_City)
 - Fase: tasks (comprometido) → siguiente: implementación de T00
 - Rama de integración: `feat/001-api-mvp` (desde `chore/sdd-bootstrap` @ `83c789e`, S-1) · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida
@@ -11,6 +11,11 @@
 - **Siguiente acción:** `scripts/sdd/new-worktree.sh 001-api-mvp T00 foundation`, verificar rama/base/status, escribir `specs/001-api-mvp/dispatch/T00-implementer.md` desde la tarjeta T00 de `tasks.md`, registrar el despacho aquí y lanzar `scripts/sdd/dispatch.sh f001-t00-impl <wt> <encargo>`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-26 23:45 CST (America/Mexico_City) — supuestos confirmados
+- Tarea/rol: coordinador. El usuario confirmó ADR-0015, 0017, 0019, 0022 y 0025 → `aceptada` (solo cambian Estado y Decidida por, ADR-0001).
+- Evidencia: índice `docs/adr/README.md` actualizado; `PROYECTO.md` §10.1 (endpoints de usuarios, bloqueo de `/api/auth/admin/*`) y §10.2 (excepción de errores de `/api/auth/*`) alineados con ADR-0015 y ADR-0017; spec S-2 y S-9 y plan marcados como confirmados.
+- Decisión: siguen como supuesto los detalles S-5, S-6, S-7, S-8, S-10 y S-11 dentro de ADR aceptados (no se confirmaron en este paso). Sin impacto en tareas: ninguna despachada.
 
 ### 2026-11-26 23:31 CST (America/Mexico_City) — ADR del proyecto
 - Tarea/rol: coordinador, a petición del usuario ("genera todos los ADR para este proyecto").

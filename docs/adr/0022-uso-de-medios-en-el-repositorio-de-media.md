@@ -1,8 +1,8 @@
 # ADR-0022 — El uso de medios se resuelve en el repositorio de `media`
 
-- Estado: supuesto
+- Estado: aceptada
 - Fecha: 2026-11-26
-- Decidida por: coordinador (supuesto S-9 / P-5, feature 001)
+- Decidida por: usuario (confirmado el 2026-11-26 23:45 CST (America/Mexico_City)); propuesta del coordinador (supuesto S-9 / P-5, feature 001)
 - Fuentes: `PROYECTO.md` §7.3, §9.3 · ADR-0003, ADR-0018 · plan 001 P-5
 
 ## Contexto

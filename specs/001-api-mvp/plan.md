@@ -106,7 +106,7 @@ activa.
 | P-9 | SvelteKit mínimo en T00 (sin Tailwind ni shadcn) para montar Hono | Worker solo de API | Respeta D-1 (un Worker) y prueba la delegación real desde `hooks.server.ts`. |
 | P-10 | Sin despliegue en esta feature | Deploy a staging en T16 | No hay cuenta de Cloudflare ni IDs de staging; no es una decisión técnica abierta, sino un prerrequisito del usuario. |
 
-Registradas como ADR con estado `supuesto` (índice en `docs/adr/README.md`): P-4 → ADR-0015,
+Registradas como ADR, **aceptadas por el usuario** el 2026-11-26 23:45 CST (America/Mexico_City) (índice en `docs/adr/README.md`): P-4 → ADR-0015,
 P-5 → ADR-0022, P-6 → ADR-0019, P-7 → ADR-0017 y P-8 → ADR-0025. Las decisiones confirmadas
 de `PROYECTO.md` que este plan aplica están en ADR-0002…0031.
 

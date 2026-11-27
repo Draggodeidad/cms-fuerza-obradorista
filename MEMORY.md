@@ -25,3 +25,4 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - **2026-11-26** — Tope de 3 implementers Codex simultáneos más sus reviewers; con menos de ~15 % de cuota de 5 h no se abren implementers nuevos.
 - **2026-11-26** — Cada worker corre `pnpm install --frozen-lockfile` en su worktree (store de pnpm compartido). Sin servidores `dev` en paralelo salvo T00/T05/T16, cada uno con puerto propio anotado en su checkpoint.
 - **2026-11-26** — ADR iniciales ADR-0001…0031 en `docs/adr/` (índice `docs/adr/README.md`). Solo el coordinador escribe ADR; los de estado `supuesto` se aplican hasta que el usuario los confirme o reemplace (ADR-0001).
+- **2026-11-26** — El usuario confirmó ADR-0015, 0017, 0019, 0022 y 0025 (ahora `aceptada`); `PROYECTO.md` §10.1 y §10.2 actualizados para coincidir.

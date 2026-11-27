@@ -25,17 +25,17 @@ plantilla: [`_plantilla.md`](./_plantilla.md).
 | [0012](./0012-2fa-obligatorio-para-admin.md) | 2FA obligatorio para admin, opcional para editores | aceptada | D-A3 |
 | [0013](./0013-turnstile-en-login-y-auth.md) | Turnstile en el login y endpoints sensibles | aceptada · detalle S-6 | D-A5 |
 | [0014](./0014-autorizacion-en-tres-capas.md) | Autorización en tres capas; `requireRole` es la barrera | aceptada | §3, §11.2 |
-| [0015](./0015-usuarios-por-api-propia-sobre-better-auth.md) | Usuarios por `/api/admin/users` sobre Better Auth | **supuesto** | S-2 / P-4 |
+| [0015](./0015-usuarios-por-api-propia-sobre-better-auth.md) | Usuarios por `/api/admin/users` sobre Better Auth | aceptada | S-2 / P-4 |
 | [0016](./0016-convenciones-de-la-api-http.md) | Convenciones de la API HTTP | aceptada · detalle S-5 | §10.2 |
-| [0017](./0017-formato-de-error-de-auth.md) | `/api/auth/*` conserva el formato de Better Auth | **supuesto** | P-7 |
+| [0017](./0017-formato-de-error-de-auth.md) | `/api/auth/*` conserva el formato de Better Auth | aceptada | P-7 |
 | [0018](./0018-contenido-tiptap-json-y-html-en-servidor.md) | Tiptap: JSON + HTML generado en el servidor | aceptada | D-4 |
-| [0019](./0019-render-html-a-mano-sobre-lista-cerrada.md) | Render de HTML escrito a mano sobre la lista cerrada | **supuesto** | P-6 |
+| [0019](./0019-render-html-a-mano-sobre-lista-cerrada.md) | Render de HTML escrito a mano sobre la lista cerrada | aceptada | P-6 |
 | [0020](./0020-embeds-lista-cerrada-con-fachada.md) | Embeds de lista cerrada con fachada | aceptada · detalle S-10 | D-A6 |
 | [0021](./0021-imagenes-compresion-en-navegador-y-r2.md) | Imágenes: compresión en el navegador, R2 y `/media/*` | aceptada · detalle S-11 | D-6, §12 |
-| [0022](./0022-uso-de-medios-en-el-repositorio-de-media.md) | Uso de medios resuelto en el repositorio de `media` | **supuesto** | S-9 / P-5 |
+| [0022](./0022-uso-de-medios-en-el-repositorio-de-media.md) | Uso de medios resuelto en el repositorio de `media` | aceptada | S-9 / P-5 |
 | [0023](./0023-borrado-logico-y-borrado-definitivo-solo-admin.md) | Borrado lógico; definitivo solo admin | aceptada | §3, §9.3 |
 | [0024](./0024-bitacora-append-only-escrita-por-servicios.md) | Bitácora *append-only* escrita por los servicios | aceptada · detalle S-8 | §7.3, §14 |
-| [0025](./0025-lectura-publica-en-servicios-separados.md) | Lectura pública en servicios `public-*` | **supuesto** | P-8 |
+| [0025](./0025-lectura-publica-en-servicios-separados.md) | Lectura pública en servicios `public-*` | aceptada | P-8 |
 | [0026](./0026-csp-y-cabeceras-de-seguridad.md) | CSP estricta y cabeceras de seguridad | aceptada | §14 |
 | [0027](./0027-observabilidad-con-logs-json.md) | Observabilidad con logs JSON estructurados | aceptada | §16.5 |
 | [0028](./0028-estrategia-de-pruebas.md) | Estrategia de pruebas | aceptada | §16.2 |

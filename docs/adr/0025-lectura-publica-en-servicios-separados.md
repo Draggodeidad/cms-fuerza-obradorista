@@ -1,8 +1,8 @@
 # ADR-0025 — Lectura pública en servicios separados (`public-*`)
 
-- Estado: supuesto
+- Estado: aceptada
 - Fecha: 2026-11-26
-- Decidida por: coordinador (P-8, feature 001)
+- Decidida por: usuario (confirmado el 2026-11-26 23:45 CST (America/Mexico_City)); propuesta del coordinador (P-8, feature 001)
 - Fuentes: `PROYECTO.md` §4, §7.2, §15.1 · ADR-0002, ADR-0009, ADR-0023 · plan 001 P-8
 
 ## Contexto
