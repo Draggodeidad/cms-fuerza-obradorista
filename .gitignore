@@ -1,0 +1,15 @@
+# Secretos locales
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+node_modules/
+.svelte-kit/
+dist/
+build/
+.wrangler/
+
+# Claude Code: ajustes personales
+.claude/settings.local.json
