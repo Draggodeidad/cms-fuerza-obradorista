@@ -17,3 +17,10 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - **2026-11-26** — No había OpenCode en el repo al arrancar (`.opencode/`, `opencode.json[c]` ausentes); la integración global de OpenCode del usuario no se tocó.
 - **2026-11-26** — Prueba de humo verificada con Codex real (`codex-cli 0.169.0`) en Herdr: checkpoint, pérdida simulada (`hc kill`) y recuperación desde sesión nueva sin discrepancias (`specs/000-sdd-smoke/`).
 - **2026-11-26** — Los workers Codex usan también Concord por su configuración global (registran `start_work`/`finish_work`); no sustituye al checkpoint ni al tablero.
+
+## Feature 001 — API del MVP
+
+- **2026-11-26** — `feat/001-api-mvp` sale de `chore/sdd-bootstrap` (`83c789e`), no de `main`: al llevar a `main`, primero el PR de `chore/sdd-bootstrap` (spec 001, S-1).
+- **2026-11-26** — Dependencias y scripts del monorepo solo los instala/define T00 (un único `pnpm-lock.yaml`). Una tarea posterior que necesite otra dependencia lo reporta como bloqueo; el coordinador decide (plan 001 §Propiedad de archivos).
+- **2026-11-26** — Tope de 3 implementers Codex simultáneos más sus reviewers; con menos de ~15 % de cuota de 5 h no se abren implementers nuevos.
+- **2026-11-26** — Cada worker corre `pnpm install --frozen-lockfile` en su worktree (store de pnpm compartido). Sin servidores `dev` en paralelo salvo T00/T05/T16, cada uno con puerto propio anotado en su checkpoint.

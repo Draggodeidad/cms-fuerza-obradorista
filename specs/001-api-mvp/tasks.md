@@ -1,0 +1,275 @@
+# 001 — API del MVP · Tareas
+
+> Tablero del coordinador. **Solo Claude edita este archivo.**
+> Commit base de la feature: ver `checkpoint.md` · Rama de integración: `feat/001-api-mvp`
+> Cada tarea: rama `feat/001-tNN-<slug>`, worktree `../fuerza-obradorista.worktrees/001-TNN`
+> (`scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug>`), creado **después** de integrar sus dependencias.
+
+Estados: pendiente · lista · en-curso · en-revision · cambios · integrando · hecha · bloqueada
+
+| ID | Tarea | Depende de | Archivos previstos | Criterios | Estado | Rama | Worker |
+|----|-------|-----------|--------------------|-----------|--------|------|--------|
+| T00 | Foundation: monorepo, configs, dependencias, SvelteKit + Hono, health | — | raíz (`package.json`, lock, configs), `packages/config/**`, esqueletos de paquetes, `apps/web/**`, `scripts/check-architecture.mjs`, `README.md` | CA-1 | lista | `feat/001-t00-foundation` | |
+| T01 | Esquema Drizzle, migraciones y datos base | T00 | `packages/db/**`, `database.sql` | CA-2 | pendiente | `feat/001-t01-db-schema` | |
+| T02 | Contratos base de la API (shared) + ADRs | T00 | `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth}.ts`, `packages/shared/test/**`, `docs/api/README.md`, `docs/adr/**` | CA-3 | pendiente | `feat/001-t02-contracts` | |
+| T03 | Contenido enriquecido: esquema Tiptap, embeds y render HTML | T02 | `packages/shared/src/content/**`, `packages/shared/test/content*`, `packages/server/src/content/**`, `packages/server/test/content/**`, `docs/api/content.md` | CA-4 | pendiente | `feat/001-t03-content` | |
+| T04 | Núcleo del servidor: app, errores, validación, logs, cabeceras, auditoría, lectura de medios, routers | T01, T02 | `packages/server/src/{app,env}.ts`, `src/http/**`, `src/modules/*/routes.ts`, `modules/audit/*`, `modules/media/{service,repository}.ts`, `test/{setup*,helpers/db.ts,helpers/request.ts,core/**}` | CA-5 | pendiente | `feat/001-t04-core` | |
+| T05 | Autenticación y autorización (Better Auth, Turnstile, 2FA, gates, seed-admin) | T04 | `packages/server/src/auth/**`, `src/app.ts`, `scripts/seed-admin.ts`, `test/helpers/auth.ts`, `test/auth/**`, `docs/api/auth.md` (+ `packages/db` y `database.sql` solo si Better Auth exige columnas) | CA-6, CA-7 | pendiente | `feat/001-t05-auth` | |
+| T06 | Servicios de lectura pública | T04 | `src/modules/{posts,albums,settings,social}/public-*.ts`, `src/public/**`, `packages/shared/src/schemas/public.ts`, `test/public/**`, `docs/api/public.md` | CA-8 | pendiente | `feat/001-t06-public-read` | |
+| T07 | CI básica (sin despliegue) | T00 | `.github/workflows/ci.yml` | CA-9 | pendiente | `feat/001-t07-ci` | |
+| T08 | Usuarios (admin) | T05 | `src/modules/users/**`, `schemas/users.ts`, `test/users/**`, `docs/api/users.md` | CA-10 | pendiente | `feat/001-t08-users` | |
+| T09 | Medios: subida, biblioteca, uso, borrado y `/media/*` | T05 | `src/modules/media/**` (excepto firma de lectura), `schemas/media.ts`, `test/media/**`, `docs/api/media.md` | CA-11 | pendiente | `feat/001-t09-media` | |
+| T10 | Notas: CRUD, slugs, redirecciones, concurrencia y categorías | T03, T05 | `src/modules/posts/{routes,service,repository}.ts` (+ `categories.*`), `schemas/posts.ts`, `test/posts/**`, `docs/api/posts.md` | CA-12 | pendiente | `feat/001-t10-posts` | |
+| T11 | Notas: estados, validación para publicar y borrado | T10 | `src/modules/posts/{routes,service,repository}.ts`, `schemas/posts.ts`, `test/posts-state/**`, `docs/api/posts.md` | CA-13 | pendiente | `feat/001-t11-posts-state` | |
+| T12 | Galería: álbumes, fotos, orden, portada y estados | T05 | `src/modules/albums/**` (excepto `public-*`), `schemas/albums.ts`, `test/albums/**`, `docs/api/albums.md` | CA-14 | pendiente | `feat/001-t12-albums` | |
+| T13 | Redes sociales | T05 | `src/modules/social/**` (excepto `public-*`), `schemas/social.ts`, `test/social/**`, `docs/api/social.md` | CA-15 | pendiente | `feat/001-t13-social` | |
+| T14 | Datos del sitio | T03, T05 | `src/modules/settings/**` (excepto `public-*`), `schemas/settings.ts`, `test/settings/**`, `docs/api/settings.md` | CA-16 | pendiente | `feat/001-t14-settings` | |
+| T15 | Bitácora: lectura para admin | T05 | `src/modules/audit/routes.ts`, consultas de lectura en `modules/audit/*`, `schemas/audit.ts`, `test/audit/**`, `docs/api/audit.md` | CA-17 | pendiente | `feat/001-t15-audit-read` | |
+| T16 | Endurecimiento del MVP | T06–T15 | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | pendiente | `feat/001-t16-hardening` | |
+
+Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packages/server/test/…`;
+`schemas/…` es `packages/shared/src/schemas/…`.
+
+---
+
+## Tandas de ejecución
+
+| Tanda | Tareas (en orden de prioridad) | Empieza cuando | Notas |
+|-------|-------------------------------|----------------|-------|
+| 0 | **T00** | ya | Un solo implementer. Todo lo demás depende de T00. |
+| 1 | **T01**, **T02**, T07 | T00 `hecha` | Archivos disjuntos: `packages/db` / `packages/shared` / `.github`. |
+| 2 | **T04**, T03 | T04: T01 y T02 `hecha` · T03: T02 `hecha` | T03 puede arrancar antes que T04 si T02 se integra primero. |
+| 3 | **T05**, T06 | T04 `hecha` | T06 no necesita auth: corre en paralelo con T05. |
+| 4 | **T10**, T09, T12, T14, T08, T13, T15 | T05 `hecha` (T10 y T14 también T03) | Cada uno en su módulo. Prioridad por camino crítico: T10 primero. |
+| 5 | **T11** | T10 `hecha` | Mismo módulo que T10: en serie. |
+| 6 | **T16** | T06–T15 `hecha` | Si encuentra defectos, el coordinador crea tareas `fix` (T17+) para el módulo dueño. |
+
+**Capacidad:** como máximo **3 implementers activos** a la vez, más un reviewer por tarea
+en revisión (proceso Codex distinto). Mientras una tarea está `en-revision`, despacha la
+siguiente `lista` de mayor prioridad si hay un hueco. Si la barra de Codex baja de ~15 %
+de cuota de 5 h, no abras implementers nuevos; termina las revisiones en curso.
+
+**Integración en serie:** una tarea a la vez sobre `feat/001-api-mvp` (`git cherry-pick <base>..<rama>`),
+en el orden en que terminan su revisión, con la suite completa después de cada una.
+Integra pronto las tareas del camino crítico (T01, T02, T04, T05, T10), porque los worktrees de las tandas
+siguientes se crean desde la punta integrada.
+
+**Camino crítico:** `T00 (L) → T01 (M) ∥ T02 (M) → T04 (L) → T05 (L) → T10 (L) → T11 (M) → T16 (L)`.
+Siete pasos en serie; el resto va en paralelo con alguno de ellos.
+
+---
+
+## Tarjetas
+
+Formato: objetivo · requisito · dependencias y condición para empezar · alcance de edición ·
+entregable · criterios observables · verificación · tamaño · paralelo.
+Cada encargo (`dispatch/TNN-implementer.md`) copia el alcance y los criterios de su tarjeta.
+Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
+
+### T00 — Foundation
+- **Objetivo:** que cualquier worker pueda instalar, verificar, levantar y probar la API de forma reproducible.
+- **Requisito:** R-00 · CA-1.
+- **Depende de:** — · **Empieza:** ya (commit base de la feature comprometido).
+- **Alcance:** `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.npmrc`, `.nvmrc`, `.dev.vars.example`, `.prettierrc*`, `.prettierignore`, `eslint.config.js`, `tsconfig.json`, `.gitignore` (solo agregar), `scripts/check-architecture.mjs`, `README.md` (sección *Desarrollo*), `packages/config/**`, `packages/{shared,db,server}/{package.json,tsconfig.json,vitest.config.ts,src/index.ts}`, `packages/server/{wrangler.test.jsonc,src/app.ts,test/health.test.ts}`, `apps/web/**`.
+- **Entregable:**
+  - Monorepo pnpm (`engines` y `packageManager` fijados) con **todas** las dependencias de plan P-1 instaladas.
+  - TS estricto (plan §Paquetes), ESLint flat con `no-explicit-any: error` y Prettier.
+  - `check-architecture.mjs` con las reglas de capas del plan.
+  - `@fo/shared` con `exports` por subrutas.
+  - `apps/web` SvelteKit (Svelte 5) con `adapter-cloudflare` y `hooks.server.ts`, que delega `/api/*` y `/media/*` a `createApp()` con `platform.env` y `platform.ctx`.
+  - `wrangler.jsonc`: `DB` (D1, `migrations_dir` → `../../packages/db/migrations`), `MEDIA` (R2), vars de §18.1, `compatibility_date` fijo, `nodejs_compat` y `observability.enabled`.
+  - `vitest-pool-workers` configurado en `packages/server` con D1 y R2.
+  - `GET /api/health`.
+  - Scripts raíz: `dev`, `build`, `lint`, `format`, `typecheck`, `test`, `db:generate`, `db:migrate:local`, `db:seed`, `db:seed-admin`, `api:smoke`. Los que apuntan a archivos de tareas futuras quedan declarados.
+- **Criterios:** CA-1. `pnpm lint` falla si se agrega a propósito un import `routes → repository` (probar y revertir). `.dev.vars` sigue ignorado y `.dev.vars.example` no contiene secretos reales (solo las claves de prueba públicas de Turnstile y un marcador para `BETTER_AUTH_SECRET`).
+- **Verificación:** `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → verde; `pnpm dev` + `curl -s localhost:<p>/api/health` → `{"status":"ok"}`; `scripts/sdd/check.sh` → OK.
+- **Tamaño:** L · **Paralelo:** no (es la base).
+
+### T01 — Esquema Drizzle, migraciones y datos base
+- **Objetivo:** fuente de verdad de datos, equivalente a `database.sql`.
+- **Requisito:** R-01 · CA-2 · S-7.
+- **Depende de:** T00 · **Empieza:** T00 `hecha`.
+- **Alcance:** `packages/db/**` (excepto `package.json`), `database.sql`.
+- **Entregable:** `src/schema/{auth,media,posts,albums,social,settings,audit}.ts` (`timestamp_ms`, `CHECK`, índices, FKs como en `database.sql`); `createDb(d1)`; `drizzle.config.ts`; `migrations/0000_*.sql` (esquema) y `0001_*.sql` (datos fijos: 3 categorías y `site_settings` id 1); `src/seed.sql` de demostración (opcional, sin usuarios); `database.sql` con la columna de S-7; prueba de integración del esquema.
+- **Criterios:** CA-2. Cada tabla, índice y `CHECK` de `database.sql` tiene equivalente (lista de comprobación en el checkpoint).
+- **Verificación:** `pnpm --filter @fo/db test`; `pnpm db:generate && git status --short packages/db` vacío; `pnpm db:migrate:local` en un estado local limpio (`.wrangler/` borrado).
+- **Tamaño:** M · **Paralelo:** sí, con T02 y T07.
+
+### T02 — Contratos base de la API
+- **Objetivo:** fijar lo que comparten todos los workers y el frontend.
+- **Requisito:** R-02 · CA-3 · S-5, S-8, S-11.
+- **Depende de:** T00 · **Empieza:** T00 `hecha`.
+- **Alcance:** `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth,limits}.ts`, `packages/shared/test/**` (excepto `content*`), `docs/api/README.md`, `docs/adr/0001-*.md` … `0004-*.md`.
+- **Entregable:**
+  - `errors.ts`: envelope, `ErrorCode` y mapa a HTTP, con los códigos de la spec y mensajes por defecto en español.
+  - `pagination.ts`: query (`page`, `pageSize` ≤ 50) y respuesta genérica.
+  - `enums.ts`: roles, estados, plataformas, acciones y entidades de bitácora, proveedores de embed.
+  - `ids.ts` (UUID v7), `slug.ts`, `media.ts` (`mediaUrl(key, baseUrl)`, MIME permitidos).
+  - `dto.ts`: `MediaItem`, `UserSummary` y `isoDate`.
+  - `auth.ts`: `AuthUser` (`id`, `email`, `name`, `role`, `twoFactorEnabled`, `mustChangePassword`).
+  - `limits.ts`: tamaños y ventanas.
+  - `docs/api/README.md`: convenciones con ejemplos de error, paginación, concurrencia y uso de `hc`.
+  - ADR de P-4, P-5, P-6 y P-7.
+- **Criterios:** CA-3. Los enums coinciden con los `CHECK` de `database.sql` (prueba que lee una copia literal de las listas). `slugify` cubre acentos, ñ, signos, espacios dobles y cadena vacía.
+- **Verificación:** `pnpm --filter @fo/shared test && pnpm typecheck && pnpm lint`.
+- **Tamaño:** M · **Paralelo:** sí, con T01 y T07.
+
+### T03 — Contenido enriquecido y embeds
+- **Objetivo:** documento Tiptap seguro por construcción y su HTML.
+- **Requisito:** R-06 · CA-4 · S-10.
+- **Depende de:** T02 · **Empieza:** T02 `hecha`.
+- **Alcance:** `packages/shared/src/content/**`, `packages/shared/test/content*.test.ts`, `packages/server/src/content/**`, `packages/server/test/content/**`, `docs/api/content.md`.
+- **Entregable:**
+  - Esquema Zod del documento: `paragraph`, `heading` (2|3), `bold`, `italic`, `underline`, `link` (`href` con protocolo permitido), `bulletList`, `orderedList`, `listItem`, `blockquote`, `horizontalRule`, `image` `{mediaId, caption?}`, `embed` `{provider,id,url}`, `text` y `hardBreak`.
+  - Límites de profundidad y tamaño, y `collectMediaIds(doc)`.
+  - `parseEmbedUrl(url)` para YouTube, X, Facebook, Instagram y TikTok.
+  - `renderContent(doc, { resolveMedia })` → HTML escapado; imágenes con `width`/`height`/`alt`/`srcset` (400w y 1920w) desde el resolver; embeds como fachada (enlace a la publicación original + botón con `data-provider`/`data-id`; miniatura `i.ytimg.com` para YouTube).
+  - `docs/api/content.md` con ejemplos JSON → HTML.
+- **Criterios:** CA-4. Probar el texto `<script>`, `javascript:` en enlaces, atributos extra, nodos desconocidos y una URL válida e inválida por plataforma.
+- **Verificación:** `pnpm --filter @fo/shared test && pnpm --filter @fo/server test -- content`.
+- **Tamaño:** M · **Paralelo:** sí, con T04 (no toca `app.ts` ni `http/`).
+
+### T04 — Núcleo del servidor
+- **Objetivo:** piezas transversales que usan todos los módulos.
+- **Requisito:** R-02, R-11 (escritura) · CA-5.
+- **Depende de:** T01, T02 · **Empieza:** ambas `hecha`.
+- **Alcance:** `packages/server/src/{app,env}.ts`, `src/http/**`, `src/modules/{users,media,posts,albums,social,settings,audit}/routes.ts` (routers vacíos), `src/modules/audit/{service,repository}.ts`, `src/modules/media/{service,repository}.ts` (solo `getMediaByIds`), `packages/server/test/{setup.ts,helpers/db.ts,helpers/request.ts,core/**}`, `packages/server/test/health.test.ts`.
+- **Entregable:**
+  - `createApp()` con request-id, logger JSON, `secureHeaders`, `no-store` en `/api/*`, deps por petición, `onError` y `notFound` con envelope.
+  - `validator()` y `AppError`.
+  - Routers montados en `/api/admin/<m>` (y `/media` para `media`).
+  - `audit.record()` y `getMediaByIds()`.
+  - Setup de pruebas que aplica migraciones; helpers de fixtures y peticiones.
+  - Exporta `AppType`.
+- **Criterios:** CA-5. Una prueba fuerza una excepción y verifica que el cuerpo no contiene la traza. Otra captura el log y verifica que no aparece una cookie enviada.
+- **Verificación:** `pnpm --filter @fo/server test -- core && pnpm lint && pnpm typecheck`.
+- **Tamaño:** L · **Paralelo:** sí, con T03.
+
+### T05 — Autenticación y autorización
+- **Objetivo:** login seguro y la barrera real de permisos.
+- **Requisito:** R-03 · CA-6, CA-7 · S-2, S-6, S-7, S-8, S-11.
+- **Depende de:** T04 · **Empieza:** T04 `hecha`.
+- **Alcance:** `packages/server/src/auth/**`, `packages/server/src/app.ts` (montar `/api/auth/*`, sesión y gates), `packages/server/scripts/seed-admin.ts`, `packages/server/test/helpers/auth.ts`, `packages/server/test/auth/**`, `docs/api/auth.md`. Solo si `@better-auth/cli generate` difiere: `packages/db/src/schema/auth.ts`, `packages/db/migrations/0002_*.sql` (nueva) y `database.sql`.
+- **Entregable:**
+  - Factory de Better Auth por petición (plan §Better Auth).
+  - Middleware de sesión → `c.var.user: AuthUser | null`; `requireRole('editor'|'admin')`; gates de 2FA y de contraseña.
+  - Bloqueo de `sign-up` y `admin/*`; auditoría de `login`, `login_failed` y `logout`; limpieza de `mustChangePassword` al cambiar la contraseña; rechazo de que un admin desactive su 2FA.
+  - `seed-admin` (lee `ADMIN_EMAIL`/`ADMIN_PASSWORD` del entorno o de un prompt, nunca de argumentos que queden en el historial; escribe en D1 local).
+  - Helpers `asAnon`, `asEditor`, `asAdmin` y `asAdminWithout2FA`.
+  - `docs/api/auth.md`: secuencia de login con 2FA, primer ingreso y ejemplos con el cliente de Better Auth.
+- **Criterios:** CA-6, CA-7. Salida de `@better-auth/cli generate` comparada con `packages/db` y anotada en el checkpoint.
+- **Verificación:** `pnpm --filter @fo/server test -- auth`; con `pnpm db:migrate:local && pnpm db:seed-admin` + `pnpm dev`, login real con la clave de prueba de Turnstile (anotar el resultado).
+- **Tamaño:** L · **Paralelo:** sí, con T06 (y T03 si sigue abierta).
+
+### T06 — Servicios de lectura pública
+- **Objetivo:** lo que necesitan las páginas públicas, sin HTTP.
+- **Requisito:** R-12 · CA-8.
+- **Depende de:** T04 · **Empieza:** T04 `hecha`.
+- **Alcance:** `packages/server/src/modules/{posts,albums,settings,social}/public-{service,repository}.ts`, `packages/server/src/public/**`, `packages/shared/src/schemas/public.ts`, `packages/server/test/public/**`, `docs/api/public.md`.
+- **Entregable:** funciones de la spec §Contrato de lectura pública, con DTOs públicos (sin `content_json`, sin IDs de autor, con URLs de medios vía `mediaUrl`); relacionadas = misma categoría, publicadas y excluyendo la actual (máx. 3); orden por `published_at DESC`.
+- **Criterios:** CA-8. Las fixtures incluyen borradores y archivados, que nunca aparecen.
+- **Verificación:** `pnpm --filter @fo/server test -- public`.
+- **Tamaño:** M · **Paralelo:** sí, con T05.
+
+### T07 — CI básica
+- **Objetivo:** las mismas verificaciones en cada PR.
+- **Requisito:** R-13 · CA-9.
+- **Depende de:** T00 · **Empieza:** T00 `hecha`.
+- **Alcance:** `.github/workflows/ci.yml`.
+- **Entregable:** workflow en `pull_request` y `push` a `main`: checkout, pnpm y Node de `.nvmrc`, `pnpm install --frozen-lockfile`, lint, typecheck, test, build y `pnpm audit --prod --audit-level high`. Permisos `contents: read` y sin secretos.
+- **Criterios:** CA-9.
+- **Verificación:** los mismos comandos en local en verde; YAML válido (`python3 -c 'import yaml…'` o `pnpm dlx` si no hay PyYAML; anotar cuál).
+- **Tamaño:** S · **Paralelo:** sí, con T01 y T02.
+
+### T08 — Usuarios
+- **Objetivo:** gestión de cuentas con las reglas de §3.
+- **Requisito:** R-04 · CA-10 · S-2, S-8.
+- **Depende de:** T05 · **Empieza:** T05 `hecha`.
+- **Alcance:** `packages/server/src/modules/users/**`, `packages/shared/src/schemas/users.ts`, `packages/server/test/users/**`, `docs/api/users.md`.
+- **Entregable:** endpoints de usuarios de la spec. El servicio llama a la API interna de Better Auth (`auth.api.*`) con las reglas de último admin y cuenta propia; bloquear revoca sesiones. Todo auditado. Docs con ejemplos y errores.
+- **Criterios:** CA-10 + matriz de permisos del módulo.
+- **Verificación:** `pnpm --filter @fo/server test -- users`.
+- **Tamaño:** M · **Paralelo:** sí (tanda 4).
+
+### T09 — Medios
+- **Objetivo:** subida segura a R2 y biblioteca.
+- **Requisito:** R-05 · CA-11 · S-9, S-11.
+- **Depende de:** T05 · **Empieza:** T05 `hecha`.
+- **Alcance:** `packages/server/src/modules/media/**` (sin cambiar la firma de `getMediaByIds`), `packages/shared/src/schemas/media.ts`, `packages/server/test/media/**`, `docs/api/media.md`.
+- **Entregable:** endpoints de medios y `GET /media/*` de la spec; detección de magic bytes (WebP, JPEG, PNG, AVIF); claves del servidor; limpieza de R2 si falla la BD; consulta de usos (S-9) y 409 con usos.
+- **Criterios:** CA-11 + matriz de permisos. Los bytes de prueba se generan en el test (cabeceras mínimas), sin binarios en el repo.
+- **Verificación:** `pnpm --filter @fo/server test -- media`.
+- **Tamaño:** L · **Paralelo:** sí (tanda 4).
+
+### T10 — Notas: CRUD
+- **Objetivo:** crear y editar notas sin pisarse.
+- **Requisito:** R-07 · CA-12 · S-3.
+- **Depende de:** T03, T05 · **Empieza:** ambas `hecha`.
+- **Alcance:** `packages/server/src/modules/posts/{routes,service,repository}.ts`, `packages/server/src/modules/posts/categories.{service,repository}.ts`, `packages/shared/src/schemas/posts.ts`, `packages/server/test/posts/**`, `docs/api/posts.md`.
+- **Entregable:** endpoints de notas (CRUD) y categorías de la spec. Slug con sufijo, redirección al cambiar el slug de una publicada, `updatedAt` → 409, `content_json` validado y `content_html` generado con `renderContent` + `getMediaByIds`. DTO de detalle con `cover: MediaItem | null`, `author: UserSummary | null`, `category`. Docs.
+- **Criterios:** CA-12 + matriz de permisos.
+- **Verificación:** `pnpm --filter @fo/server test -- posts`.
+- **Tamaño:** L · **Paralelo:** sí (tanda 4; máxima prioridad).
+
+### T11 — Notas: estados y borrado
+- **Objetivo:** flujo editorial de §5.2.
+- **Requisito:** R-07 · CA-13 · S-8.
+- **Depende de:** T10 · **Empieza:** T10 `hecha`.
+- **Alcance:** `packages/server/src/modules/posts/{routes,service,repository}.ts`, `packages/shared/src/schemas/posts.ts`, `packages/server/test/posts-state/**`, `docs/api/posts.md`.
+- **Entregable:** `publish`, `unpublish`, `archive`, `restore` y `DELETE` (admin). Los requisitos para publicar se devuelven como lista. Corrección de `publishedAt` por `PATCH`. Docs del diagrama de estados.
+- **Criterios:** CA-13 + matriz de permisos.
+- **Verificación:** `pnpm --filter @fo/server test -- posts-state && pnpm --filter @fo/server test -- posts`.
+- **Tamaño:** M · **Paralelo:** no con T10 (mismo módulo); sí con el resto de la tanda 4.
+
+### T12 — Galería
+- **Objetivo:** álbumes completos del panel.
+- **Requisito:** R-08 · CA-14 · S-4.
+- **Depende de:** T05 · **Empieza:** T05 `hecha`.
+- **Alcance:** `packages/server/src/modules/albums/{routes,service,repository}.ts`, `packages/shared/src/schemas/albums.ts`, `packages/server/test/albums/**`, `docs/api/albums.md`.
+- **Entregable:** endpoints de álbumes de la spec. Registrar `photos/order` antes de `photos/:mediaId`. Al quitar la foto que es portada, la portada pasa a `null`. Docs.
+- **Criterios:** CA-14 + matriz de permisos.
+- **Verificación:** `pnpm --filter @fo/server test -- albums`.
+- **Tamaño:** L · **Paralelo:** sí (tanda 4).
+
+### T13 — Redes sociales
+- **Requisito:** R-09 · CA-15. **Objetivo:** lista editable de redes.
+- **Depende de:** T05 · **Empieza:** T05 `hecha`.
+- **Alcance:** `packages/server/src/modules/social/{routes,service,repository}.ts`, `packages/shared/src/schemas/social.ts`, `packages/server/test/social/**`, `docs/api/social.md`.
+- **Entregable:** CRUD + `order` (la lista debe ser exactamente la existente → 400 si no). Todo auditado. Docs.
+- **Criterios:** CA-15 + matriz de permisos.
+- **Verificación:** `pnpm --filter @fo/server test -- social`.
+- **Tamaño:** S · **Paralelo:** sí (tanda 4).
+
+### T14 — Datos del sitio
+- **Requisito:** R-10 · CA-16. **Objetivo:** hero, quiénes somos, contacto, privacidad y SEO.
+- **Depende de:** T03, T05 · **Empieza:** ambas `hecha`.
+- **Alcance:** `packages/server/src/modules/settings/{routes,service,repository}.ts`, `packages/shared/src/schemas/settings.ts`, `packages/server/test/settings/**`, `docs/api/settings.md`.
+- **Entregable:** `GET`/`PUT` con validación completa; HTML de quiénes somos y privacidad con `renderContent`; medios con `getMediaByIds`; DTO con `hero`, `about`, `contact`, `privacy` y `seo` agrupados. Docs.
+- **Criterios:** CA-16 + matriz de permisos.
+- **Verificación:** `pnpm --filter @fo/server test -- settings`.
+- **Tamaño:** M · **Paralelo:** sí (tanda 4).
+
+### T15 — Bitácora (lectura)
+- **Requisito:** R-11 · CA-17. **Objetivo:** que el admin responda "¿quién hizo esto?".
+- **Depende de:** T05 · **Empieza:** T05 `hecha`.
+- **Alcance:** `packages/server/src/modules/audit/routes.ts`, funciones de lectura nuevas en `modules/audit/{service,repository}.ts` (sin cambiar `record`), `packages/shared/src/schemas/audit.ts`, `packages/server/test/audit/**`, `docs/api/audit.md`.
+- **Entregable:** `GET /api/admin/audit-log` con filtros y paginación; `metadata` devuelta como objeto JSON. Docs.
+- **Criterios:** CA-17 + matriz de permisos.
+- **Verificación:** `pnpm --filter @fo/server test -- audit`.
+- **Tamaño:** S · **Paralelo:** sí (tanda 4).
+
+### T16 — Endurecimiento del MVP
+- **Objetivo:** probar que la API integrada funciona en conjunto, desde cero.
+- **Requisito:** R-13 · CA-18.
+- **Depende de:** T06–T15 · **Empieza:** todas `hecha` y la suite integrada en verde.
+- **Alcance:** `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección *API: levantar y verificar*). **No** corrige código de módulos: los defectos se reportan.
+- **Entregable:**
+  - `permissions-matrix.test.ts`: tabla de todas las rutas de `AppType` × {anon, editor, admin} con el estado esperado según la spec.
+  - `logs.test.ts`: recorre flujos con contraseña, cookie y token conocidos y verifica que no aparecen en ninguna línea de log.
+  - `audit-coverage.test.ts`: cada ruta que modifica algo deja su fila.
+  - `contracts.test.ts`: todas las rutas aparecen en `docs/api/*.md`, y cada código de error usado está en el catálogo.
+  - `api-smoke.mjs`: flujo por HTTP real, incluido el 2FA con TOTP calculado en el script (`node:crypto`, sin dependencias nuevas).
+  - README con el procedimiento desde un clon limpio.
+- **Criterios:** CA-18. Reporte en `checkpoints/T16.md` con: comandos y resultados, migración desde cero dos veces, `pnpm audit --prod` y lista de defectos (o "ninguno").
+- **Verificación:** `git clone <repo> -b feat/001-api-mvp /tmp/...` (o el scratchpad), luego `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm db:migrate:local && pnpm db:migrate:local && pnpm db:seed-admin`, `pnpm dev &` y `pnpm api:smoke`.
+- **Tamaño:** L · **Paralelo:** no (cierra la feature).
