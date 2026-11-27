@@ -7,4 +7,4 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 
 | ID | Tarea | Depende de | Archivos previstos | Criterios | Estado | Rama | Worker |
 |----|-------|-----------|--------------------|-----------|--------|------|--------|
-| T00 | Checkpoint de prueba y recuperación | — | `specs/000-sdd-smoke/checkpoints/T00*.md` | CA-1..CA-4 | lista | | |
+| T00 | Checkpoint de prueba y recuperación | — | `specs/000-sdd-smoke/checkpoints/T00*.md` | CA-1..CA-4 | hecha | `feat/000-t00-checkpoint` | `f000-t00-impl` → `f000-t00-rec` |
