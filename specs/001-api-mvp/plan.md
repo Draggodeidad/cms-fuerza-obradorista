@@ -75,13 +75,14 @@ scripts/               (T05) seed-admin.ts
 | `package.json` (raíz y paquetes), `pnpm-lock.yaml`, `pnpm-workspace.yaml` | **T00** instala todas las dependencias de la API y define todos los scripts | Nadie los edita. ¿Falta algo? → bloqueo; el coordinador decide (ver abajo). |
 | `tsconfig*`, `eslint.config.*`, `vitest.config.*`, `wrangler*.jsonc`, `apps/web/**`, `scripts/check-architecture.mjs` | T00 | Solo lectura. |
 | `packages/db/**`, `database.sql` | T01 (después, solo T05 si Better Auth exige columnas: migración `0002_*` nueva) | Solo lectura. Nunca se edita una migración comprometida. |
-| `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth}.ts`, `docs/api/README.md`, `docs/adr/*` | T02 | Solo lectura; un cambio = tarea `fix` serial. |
+| `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth,limits}.ts`, `docs/api/README.md` | T02 | Solo lectura; un cambio = tarea `fix` serial. |
 | `packages/shared/src/content/**`, `packages/server/src/content/**`, `docs/api/content.md` | T03 | Solo lectura. |
 | `packages/server/src/{app,env}.ts`, `src/http/**`, `modules/audit/service.ts`, `modules/media/` (lectura), `test/setup*`, `test/helpers/{db,request}.ts` | T04 | T05 puede editar `app.ts` (montar auth). Nadie más. |
 | `packages/server/src/auth/**`, `scripts/seed-admin.ts`, `test/helpers/auth.ts`, `docs/api/auth.md` | T05 | Solo lectura. |
 | `modules/*/public-*.ts`, `src/public/**`, `packages/shared/src/schemas/public.ts`, `docs/api/public.md` | T06 | Los módulos no editan `public-*`. |
 | `modules/<m>/{routes,service,repository}.ts`, `packages/shared/src/schemas/<m>.ts`, `docs/api/<m>.md`, `test/<m>/**` | la tarea del módulo | Cada uno solo el suyo. `posts`: T10 y luego T11 (en serie). `media`: T09 amplía lo de T04 sin cambiar la firma de lectura. |
 | `.github/workflows/**` | T07 | — |
+| `docs/adr/**` | coordinador | Solo lectura para los workers. Una decisión nueva → bloqueo (ADR-0001). |
 | `test/hardening/**`, `scripts/api-smoke.mjs`, sección *API* del `README.md` | T16 | — |
 
 **Si una tarea necesita una dependencia, un script o un cambio fuera de su zona:**
@@ -105,8 +106,9 @@ activa.
 | P-9 | SvelteKit mínimo en T00 (sin Tailwind ni shadcn) para montar Hono | Worker solo de API | Respeta D-1 (un Worker) y prueba la delegación real desde `hooks.server.ts`. |
 | P-10 | Sin despliegue en esta feature | Deploy a staging en T16 | No hay cuenta de Cloudflare ni IDs de staging; no es una decisión técnica abierta, sino un prerrequisito del usuario. |
 
-Las decisiones P-4, P-5, P-6 y P-7 se registran como ADR en `docs/adr/` (T02),
-con estado *aceptada (supuesto reversible)*.
+Registradas como ADR con estado `supuesto` (índice en `docs/adr/README.md`): P-4 → ADR-0015,
+P-5 → ADR-0022, P-6 → ADR-0019, P-7 → ADR-0017 y P-8 → ADR-0025. Las decisiones confirmadas
+de `PROYECTO.md` que este plan aplica están en ADR-0002…0031.
 
 ## Archivos
 
@@ -116,7 +118,7 @@ con estado *aceptada (supuesto reversible)*.
 | `packages/config/**`, esqueletos de `packages/{shared,db,server}` (package.json, tsconfig, vitest config), `apps/web/**` | crear | T00 |
 | `packages/server/src/app.ts` (mínimo con `/api/health`), `packages/server/test/health.test.ts` | crear | T00 (lo amplía T04) |
 | `packages/db/src/schema/*.ts`, `src/index.ts`, `migrations/0000_*.sql` (esquema), `0001_*.sql` (datos fijos), `drizzle.config.ts`, `src/seed.sql` (demo), `test/**`, `database.sql` | crear / cambiar (S-7) | T01 |
-| `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth}.ts`, `test/**`, `docs/api/README.md`, `docs/adr/0001…0004-*.md` | crear | T02 |
+| `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth,limits}.ts`, `test/**`, `docs/api/README.md` | crear | T02 |
 | `packages/shared/src/content/{schema,embeds}.ts`, `packages/server/src/content/**`, `docs/api/content.md` | crear | T03 |
 | `packages/server/src/{app,env}.ts`, `src/http/**`, `src/modules/*/routes.ts` (vacíos), `modules/audit/{service,repository}.ts`, `modules/media/{service,repository}.ts` (lectura), `test/setup.ts`, `test/helpers/{db,request}.ts`, `test/core/**` | crear / cambiar | T04 |
 | `packages/server/src/auth/**`, `src/app.ts` (montar auth y gates), `scripts/seed-admin.ts`, `test/helpers/auth.ts`, `test/auth/**`, `docs/api/auth.md` | crear / cambiar | T05 |

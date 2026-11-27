@@ -8,7 +8,7 @@ Claude Code coordina. Tú recibes un **encargo** (archivo `specs/NNN-slug/dispat
 con ID, rol, commit base, rama, worktree, documentos, alcance de edición,
 pruebas esperadas y ruta de tu checkpoint.
 
-1. Lee `docs/constitution.md` y `docs/sdd-workflow.md` (§1, §7, §8).
+1. Lee `docs/constitution.md`, `docs/sdd-workflow.md` (§1, §7, §8) y `docs/adr/README.md` (decisiones de arquitectura vigentes; solo lectura).
 2. Lee las instrucciones de tu rol: `.agents/skills/sdd/references/{planner,implementer,reviewer}.md`.
 3. Verifica que estás en el worktree y la rama del encargo (`pwd`, `git rev-parse --abbrev-ref HEAD`). Si no coinciden, no edites: reporta el bloqueo.
 4. Escribe tu checkpoint **al iniciar** y actualízalo tras cada unidad pequeña, cada prueba relevante y cada bloqueo.

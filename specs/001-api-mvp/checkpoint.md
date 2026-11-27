@@ -1,7 +1,7 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-26 23:17 CST (America/Mexico_City)
+- Actualizado: 2026-11-26 23:31 CST (America/Mexico_City)
 - Fase: tasks (comprometido) → siguiente: implementación de T00
 - Rama de integración: `feat/001-api-mvp` (desde `chore/sdd-bootstrap` @ `83c789e`, S-1) · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida
@@ -11,6 +11,11 @@
 - **Siguiente acción:** `scripts/sdd/new-worktree.sh 001-api-mvp T00 foundation`, verificar rama/base/status, escribir `specs/001-api-mvp/dispatch/T00-implementer.md` desde la tarjeta T00 de `tasks.md`, registrar el despacho aquí y lanzar `scripts/sdd/dispatch.sh f001-t00-impl <wt> <encargo>`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-26 23:31 CST (America/Mexico_City) — ADR del proyecto
+- Tarea/rol: coordinador, a petición del usuario ("genera todos los ADR para este proyecto").
+- Evidencia: `docs/adr/` con ADR-0001…0031, `README.md` (índice, trazabilidad con `PROYECTO.md` §17 y con S-1…S-12) y `_plantilla.md`. Enlaces y referencias cruzadas verificados (sin rotos).
+- Decisión: los ADR pasan a ser del coordinador; se retiran del alcance de T02 (aún no despachada, sin worktrees). T06 suma la interfaz `ReadCache` (ADR-0009). `AGENTS.md` y la referencia del reviewer incluyen los ADR. Supuestos pendientes de confirmar por el usuario: ADR-0015, 0017, 0019, 0022, 0025 y los detalles S-5, S-6, S-7, S-8, S-10, S-11.
 
 ### 2026-11-26 23:17 CST (America/Mexico_City) — spec, plan y tareas
 - Tarea/rol: coordinador (sin worker).

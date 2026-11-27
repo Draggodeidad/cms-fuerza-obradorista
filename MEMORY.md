@@ -24,3 +24,4 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - **2026-11-26** — Dependencias y scripts del monorepo solo los instala/define T00 (un único `pnpm-lock.yaml`). Una tarea posterior que necesite otra dependencia lo reporta como bloqueo; el coordinador decide (plan 001 §Propiedad de archivos).
 - **2026-11-26** — Tope de 3 implementers Codex simultáneos más sus reviewers; con menos de ~15 % de cuota de 5 h no se abren implementers nuevos.
 - **2026-11-26** — Cada worker corre `pnpm install --frozen-lockfile` en su worktree (store de pnpm compartido). Sin servidores `dev` en paralelo salvo T00/T05/T16, cada uno con puerto propio anotado en su checkpoint.
+- **2026-11-26** — ADR iniciales ADR-0001…0031 en `docs/adr/` (índice `docs/adr/README.md`). Solo el coordinador escribe ADR; los de estado `supuesto` se aplican hasta que el usuario los confirme o reemplace (ADR-0001).

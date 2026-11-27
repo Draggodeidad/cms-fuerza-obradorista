@@ -11,7 +11,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 |----|-------|-----------|--------------------|-----------|--------|------|--------|
 | T00 | Foundation: monorepo, configs, dependencias, SvelteKit + Hono, health | — | raíz (`package.json`, lock, configs), `packages/config/**`, esqueletos de paquetes, `apps/web/**`, `scripts/check-architecture.mjs`, `README.md` | CA-1 | lista | `feat/001-t00-foundation` | |
 | T01 | Esquema Drizzle, migraciones y datos base | T00 | `packages/db/**`, `database.sql` | CA-2 | pendiente | `feat/001-t01-db-schema` | |
-| T02 | Contratos base de la API (shared) + ADRs | T00 | `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth}.ts`, `packages/shared/test/**`, `docs/api/README.md`, `docs/adr/**` | CA-3 | pendiente | `feat/001-t02-contracts` | |
+| T02 | Contratos base de la API (shared) | T00 | `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth,limits}.ts`, `packages/shared/test/**`, `docs/api/README.md` | CA-3 | pendiente | `feat/001-t02-contracts` | |
 | T03 | Contenido enriquecido: esquema Tiptap, embeds y render HTML | T02 | `packages/shared/src/content/**`, `packages/shared/test/content*`, `packages/server/src/content/**`, `packages/server/test/content/**`, `docs/api/content.md` | CA-4 | pendiente | `feat/001-t03-content` | |
 | T04 | Núcleo del servidor: app, errores, validación, logs, cabeceras, auditoría, lectura de medios, routers | T01, T02 | `packages/server/src/{app,env}.ts`, `src/http/**`, `src/modules/*/routes.ts`, `modules/audit/*`, `modules/media/{service,repository}.ts`, `test/{setup*,helpers/db.ts,helpers/request.ts,core/**}` | CA-5 | pendiente | `feat/001-t04-core` | |
 | T05 | Autenticación y autorización (Better Auth, Turnstile, 2FA, gates, seed-admin) | T04 | `packages/server/src/auth/**`, `src/app.ts`, `scripts/seed-admin.ts`, `test/helpers/auth.ts`, `test/auth/**`, `docs/api/auth.md` (+ `packages/db` y `database.sql` solo si Better Auth exige columnas) | CA-6, CA-7 | pendiente | `feat/001-t05-auth` | |
@@ -65,6 +65,8 @@ Formato: objetivo · requisito · dependencias y condición para empezar · alca
 entregable · criterios observables · verificación · tamaño · paralelo.
 Cada encargo (`dispatch/TNN-implementer.md`) copia el alcance y los criterios de su tarjeta.
 Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
+Decisiones de arquitectura: `docs/adr/` (índice en `docs/adr/README.md`; solo lectura para
+los workers). Implementer y reviewer las respetan igual que la constitución.
 
 ### T00 — Foundation
 - **Objetivo:** que cualquier worker pueda instalar, verificar, levantar y probar la API de forma reproducible.
@@ -97,9 +99,9 @@ Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
 
 ### T02 — Contratos base de la API
 - **Objetivo:** fijar lo que comparten todos los workers y el frontend.
-- **Requisito:** R-02 · CA-3 · S-5, S-8, S-11.
+- **Requisito:** R-02 · CA-3 · S-5, S-8, S-11 · ADR-0008, ADR-0016.
 - **Depende de:** T00 · **Empieza:** T00 `hecha`.
-- **Alcance:** `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth,limits}.ts`, `packages/shared/test/**` (excepto `content*`), `docs/api/README.md`, `docs/adr/0001-*.md` … `0004-*.md`.
+- **Alcance:** `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth,limits}.ts`, `packages/shared/test/**` (excepto `content*`), `docs/api/README.md`.
 - **Entregable:**
   - `errors.ts`: envelope, `ErrorCode` y mapa a HTTP, con los códigos de la spec y mensajes por defecto en español.
   - `pagination.ts`: query (`page`, `pageSize` ≤ 50) y respuesta genérica.
@@ -108,15 +110,14 @@ Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
   - `dto.ts`: `MediaItem`, `UserSummary` y `isoDate`.
   - `auth.ts`: `AuthUser` (`id`, `email`, `name`, `role`, `twoFactorEnabled`, `mustChangePassword`).
   - `limits.ts`: tamaños y ventanas.
-  - `docs/api/README.md`: convenciones con ejemplos de error, paginación, concurrencia y uso de `hc`.
-  - ADR de P-4, P-5, P-6 y P-7.
+  - `docs/api/README.md`: convenciones con ejemplos de error, paginación, concurrencia y uso de `hc` (ADR-0016, ADR-0017).
 - **Criterios:** CA-3. Los enums coinciden con los `CHECK` de `database.sql` (prueba que lee una copia literal de las listas). `slugify` cubre acentos, ñ, signos, espacios dobles y cadena vacía.
 - **Verificación:** `pnpm --filter @fo/shared test && pnpm typecheck && pnpm lint`.
 - **Tamaño:** M · **Paralelo:** sí, con T01 y T07.
 
 ### T03 — Contenido enriquecido y embeds
 - **Objetivo:** documento Tiptap seguro por construcción y su HTML.
-- **Requisito:** R-06 · CA-4 · S-10.
+- **Requisito:** R-06 · CA-4 · S-10 · ADR-0018, ADR-0019, ADR-0020.
 - **Depende de:** T02 · **Empieza:** T02 `hecha`.
 - **Alcance:** `packages/shared/src/content/**`, `packages/shared/test/content*.test.ts`, `packages/server/src/content/**`, `packages/server/test/content/**`, `docs/api/content.md`.
 - **Entregable:**
@@ -131,7 +132,7 @@ Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
 
 ### T04 — Núcleo del servidor
 - **Objetivo:** piezas transversales que usan todos los módulos.
-- **Requisito:** R-02, R-11 (escritura) · CA-5.
+- **Requisito:** R-02, R-11 (escritura) · CA-5 · ADR-0014, ADR-0016, ADR-0024, ADR-0027.
 - **Depende de:** T01, T02 · **Empieza:** ambas `hecha`.
 - **Alcance:** `packages/server/src/{app,env}.ts`, `src/http/**`, `src/modules/{users,media,posts,albums,social,settings,audit}/routes.ts` (routers vacíos), `src/modules/audit/{service,repository}.ts`, `src/modules/media/{service,repository}.ts` (solo `getMediaByIds`), `packages/server/test/{setup.ts,helpers/db.ts,helpers/request.ts,core/**}`, `packages/server/test/health.test.ts`.
 - **Entregable:**
@@ -147,7 +148,7 @@ Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
 
 ### T05 — Autenticación y autorización
 - **Objetivo:** login seguro y la barrera real de permisos.
-- **Requisito:** R-03 · CA-6, CA-7 · S-2, S-6, S-7, S-8, S-11.
+- **Requisito:** R-03 · CA-6, CA-7 · S-2, S-6, S-7, S-8, S-11 · ADR-0010…0015, ADR-0017.
 - **Depende de:** T04 · **Empieza:** T04 `hecha`.
 - **Alcance:** `packages/server/src/auth/**`, `packages/server/src/app.ts` (montar `/api/auth/*`, sesión y gates), `packages/server/scripts/seed-admin.ts`, `packages/server/test/helpers/auth.ts`, `packages/server/test/auth/**`, `docs/api/auth.md`. Solo si `@better-auth/cli generate` difiere: `packages/db/src/schema/auth.ts`, `packages/db/migrations/0002_*.sql` (nueva) y `database.sql`.
 - **Entregable:**
@@ -163,10 +164,10 @@ Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
 
 ### T06 — Servicios de lectura pública
 - **Objetivo:** lo que necesitan las páginas públicas, sin HTTP.
-- **Requisito:** R-12 · CA-8.
+- **Requisito:** R-12 · CA-8 · ADR-0025.
 - **Depende de:** T04 · **Empieza:** T04 `hecha`.
 - **Alcance:** `packages/server/src/modules/{posts,albums,settings,social}/public-{service,repository}.ts`, `packages/server/src/public/**`, `packages/shared/src/schemas/public.ts`, `packages/server/test/public/**`, `docs/api/public.md`.
-- **Entregable:** funciones de la spec §Contrato de lectura pública, con DTOs públicos (sin `content_json`, sin IDs de autor, con URLs de medios vía `mediaUrl`); relacionadas = misma categoría, publicadas y excluyendo la actual (máx. 3); orden por `published_at DESC`.
+- **Entregable:** funciones de la spec §Contrato de lectura pública, con DTOs públicos (sin `content_json`, sin IDs de autor, con URLs de medios vía `mediaUrl`); relacionadas = misma categoría, publicadas y excluyendo la actual (máx. 3); orden por `published_at DESC`. Ajustes y redes se leen a través de una interfaz `ReadCache` inyectada cuya implementación inicial no cachea (ADR-0009, ADR-0025).
 - **Criterios:** CA-8. Las fixtures incluyen borradores y archivados, que nunca aparecen.
 - **Verificación:** `pnpm --filter @fo/server test -- public`.
 - **Tamaño:** M · **Paralelo:** sí, con T05.
@@ -183,7 +184,7 @@ Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
 
 ### T08 — Usuarios
 - **Objetivo:** gestión de cuentas con las reglas de §3.
-- **Requisito:** R-04 · CA-10 · S-2, S-8.
+- **Requisito:** R-04 · CA-10 · S-2, S-8 · ADR-0015.
 - **Depende de:** T05 · **Empieza:** T05 `hecha`.
 - **Alcance:** `packages/server/src/modules/users/**`, `packages/shared/src/schemas/users.ts`, `packages/server/test/users/**`, `docs/api/users.md`.
 - **Entregable:** endpoints de usuarios de la spec. El servicio llama a la API interna de Better Auth (`auth.api.*`) con las reglas de último admin y cuenta propia; bloquear revoca sesiones. Todo auditado. Docs con ejemplos y errores.
@@ -193,7 +194,7 @@ Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
 
 ### T09 — Medios
 - **Objetivo:** subida segura a R2 y biblioteca.
-- **Requisito:** R-05 · CA-11 · S-9, S-11.
+- **Requisito:** R-05 · CA-11 · S-9, S-11 · ADR-0021, ADR-0022, ADR-0023.
 - **Depende de:** T05 · **Empieza:** T05 `hecha`.
 - **Alcance:** `packages/server/src/modules/media/**` (sin cambiar la firma de `getMediaByIds`), `packages/shared/src/schemas/media.ts`, `packages/server/test/media/**`, `docs/api/media.md`.
 - **Entregable:** endpoints de medios y `GET /media/*` de la spec; detección de magic bytes (WebP, JPEG, PNG, AVIF); claves del servidor; limpieza de R2 si falla la BD; consulta de usos (S-9) y 409 con usos.
@@ -213,7 +214,7 @@ Siempre se permite además `specs/001-api-mvp/checkpoints/TNN.md`.
 
 ### T11 — Notas: estados y borrado
 - **Objetivo:** flujo editorial de §5.2.
-- **Requisito:** R-07 · CA-13 · S-8.
+- **Requisito:** R-07 · CA-13 · S-8 · ADR-0023, ADR-0024.
 - **Depende de:** T10 · **Empieza:** T10 `hecha`.
 - **Alcance:** `packages/server/src/modules/posts/{routes,service,repository}.ts`, `packages/shared/src/schemas/posts.ts`, `packages/server/test/posts-state/**`, `docs/api/posts.md`.
 - **Entregable:** `publish`, `unpublish`, `archive`, `restore` y `DELETE` (admin). Los requisitos para publicar se devuelven como lista. Corrección de `publishedAt` por `PATCH`. Docs del diagrama de estados.
