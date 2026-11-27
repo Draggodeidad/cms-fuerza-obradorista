@@ -1,7 +1,7 @@
 # 001 — API del MVP · Tareas
 
 > Tablero del coordinador. **Solo Claude edita este archivo.**
-> Commit base de la feature: ver `checkpoint.md` · Rama de integración: `feat/001-api-mvp`
+> Commit base de la feature: `2bd6bf8` (cada tarea usa como base la punta integrada al crear su worktree) · Rama de integración: `feat/001-api-mvp`
 > Cada tarea: rama `feat/001-tNN-<slug>`, worktree `../fuerza-obradorista.worktrees/001-TNN`
 > (`scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug>`), creado **después** de integrar sus dependencias.
 

@@ -3,7 +3,7 @@
 ## Estado actual
 - Actualizado: 2026-11-26 23:17 CST (America/Mexico_City)
 - Fase: tasks (comprometido) → siguiente: implementación de T00
-- Rama de integración: `feat/001-api-mvp` (desde `chore/sdd-bootstrap` @ `83c789e`, S-1) · Commit base: ver el registro · Último commit: ver `git log -1`
+- Rama de integración: `feat/001-api-mvp` (desde `chore/sdd-bootstrap` @ `83c789e`, S-1) · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida
 - Despachos abiertos: ninguno
 - Codex: disponible (sin lectura de cuota todavía; anotarla al recibir el primer resultado)
@@ -15,4 +15,5 @@
 ### 2026-11-26 23:17 CST (America/Mexico_City) — spec, plan y tareas
 - Tarea/rol: coordinador (sin worker).
 - Evidencia: `spec.md` (R-00…R-13, CA-1…CA-18, supuestos S-1…S-12, contrato HTTP y de lectura pública), `plan.md` (diseño, propiedad de archivos, decisiones P-1…P-10) y `tasks.md` (T00–T16, tandas, camino crítico). Estado del repo verificado: sin código de aplicación; `scripts/sdd/check.sh` OK; Node 26.2.0, pnpm 11.4.0, hc 0.1.22, codex-cli 0.169.0; sin wrangler global.
+- Commit base: `2bd6bf8` (`docs(001): spec, plan y tareas de la API del MVP`).
 - Decisión: el plan lo escribe el coordinador por petición explícita del usuario (backlog completo en una sesión), sin despachar planner; revisado contra la constitución. Ninguna tarea queda bloqueada por decisiones abiertas; el despliegue queda fuera (falta la cuenta de Cloudflare).
