@@ -126,7 +126,8 @@ Reglas:
 - El encargo va en el `run`: un `send` a un agente que arranca puede perderse. Revisa `first_message.sent` en la respuesta; si es `false`, `hc read` primero (puede haber un diálogo de confianza: `hc keys N down enter`) y luego envía. No reenvíes a ciegas.
 - Estado `idle`/`done` en Herdr **no** cierra nada: la tarea queda *pendiente de verificación* hasta revisar checkpoint, `git log` y pruebas.
 - `blocked`: una persona debe decidir. Lee la pantalla y pregunta al usuario; no uses `--force` para saltar un permiso.
-- Lanzador: `scripts/sdd/dispatch.sh` (envuelve `hc run` + pane + etiquetas).
+- Lanzador: `scripts/sdd/dispatch.sh` (envuelve `hc run` + pane + etiquetas). `herdr-app do terminal.keep` falla si se llama justo después de `hc run` (la ventana aún no ve la terminal): el script reintenta.
+- Un Codex worker que termina su turno queda vivo en `idle`/`done`; reutilízalo con `hc send` para cambios, o `hc kill` + `hc rm` al aceptar.
 - Limpieza al aceptar el trabajo: `hc kill N; hc rm N`. Solo terminales que lanzaste.
 
 Nombres de terminal: `fNNN-ID-rol` en minúsculas (p. ej. `f001-t01-impl`, `f001-t01-rev`, `f001-plan`).
@@ -203,7 +204,7 @@ worktree (no se descarta ni se hace `stash` sin anotarlo en el checkpoint).
 
 | Situación | Qué hace el coordinador |
 |-----------|-------------------------|
-| **Se agota Codex** (mensaje de límite visible en `hc read`) | Conserva el worktree. Registra el límite en `checkpoint.md` con la cita del mensaje y la hora de restablecimiento si aparece. Deja la siguiente acción escrita. **Pausa** nuevos despachos a Codex. Puede seguir con spec, plan o tasks. |
+| **Se agota Codex** (mensaje de límite visible en `hc read`; la barra de Codex muestra antes `⚠ 5h limit: N% left`, anótalo en el checkpoint al recibir cada resultado) | Conserva el worktree. Registra el límite en `checkpoint.md` con la cita del mensaje y la hora de restablecimiento si aparece. Deja la siguiente acción escrita. **Pausa** nuevos despachos a Codex. Puede seguir con spec, plan o tasks. |
 | **Se agota Claude** | Los workers (lanzados con `--outlive-parent`) terminan su encargo y guardan su checkpoint. No se asignan tareas nuevas ni se integra hasta que vuelva el coordinador (`/sdd-resume`). |
 | **Timeout de espera** | `hc get N`: si sigue `working`, vuelve a esperar. No reenvíes la tarea. Solo registra *límite de cuenta* si hay un mensaje que lo confirme. |
 | **Worker `error`/terminado** | `hc read N --lines 200`, registra en `checkpoint.md`, revisa `git status` del worktree, y retoma (§10). |

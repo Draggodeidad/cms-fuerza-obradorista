@@ -27,5 +27,10 @@ out="$(hc run --bg --outlive-parent --json --name "$name" --cwd "$cwd" \
 echo "$out"
 addr="$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d.get("address") or d.get("terminal",{}).get("address",""))' "$out" 2>/dev/null || true)"
 if [[ -n "$addr" ]] && command -v herdr-app >/dev/null; then
-  herdr-app do terminal.keep "{\"terminal\":\"$addr\",\"place\":\"right\"}" >&2 || echo "aviso: no se pudo dar pane a $addr" >&2
+  # La ventana tarda un momento en ver la terminal nueva: reintenta.
+  for i in 1 2 3 4 5; do
+    herdr-app do terminal.keep "{\"terminal\":\"$addr\",\"place\":\"right\"}" >/dev/null 2>&1 && { echo "pane: $addr" >&2; break; }
+    [[ $i -eq 5 ]] && echo "aviso: no se pudo dar pane a $addr (herdr-app do terminal.keep '{\"terminal\":\"$addr\",\"place\":\"right\"}')" >&2
+    sleep 1
+  done
 fi

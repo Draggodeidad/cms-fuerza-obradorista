@@ -15,3 +15,5 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - **2026-11-26** — El reviewer trabaja en el worktree del implementer, con este ya detenido, y solo escribe `checkpoints/ID-review.md`.
 - **2026-11-26** — `specs/000-sdd-smoke/` es la prueba de humo del flujo (sin código de aplicación).
 - **2026-11-26** — No había OpenCode en el repo al arrancar (`.opencode/`, `opencode.json[c]` ausentes); la integración global de OpenCode del usuario no se tocó.
+- **2026-11-26** — Prueba de humo verificada con Codex real (`codex-cli 0.169.0`) en Herdr: checkpoint, pérdida simulada (`hc kill`) y recuperación desde sesión nueva sin discrepancias (`specs/000-sdd-smoke/`).
+- **2026-11-26** — Los workers Codex usan también Concord por su configuración global (registran `start_work`/`finish_work`); no sustituye al checkpoint ni al tablero.
