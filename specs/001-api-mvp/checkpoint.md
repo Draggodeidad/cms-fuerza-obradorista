@@ -2,15 +2,25 @@
 
 ## Estado actual
 - Actualizado: 2026-11-28 10:57 CST (America/Mexico_City)
-- Fase: implementación · tanda 3 (T05, T06 lista; T00–T04, T07, T17 hechas)
+- Fase: implementación · tanda 3 (T05, T06 en curso; T00–T04, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos: ninguno
+- Despachos abiertos:
+  | Tarea | Rol | Terminal | Worktree | Base | Rama |
+  |-------|-----|----------|----------|------|------|
+  | T05 | implementer | `f001-t05-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
+  | T06 | implementer | `f001-t06-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T06` | `35b6795` | `feat/001-t06-public-read` |
 - Codex: disponible — última lectura 34 % (10:29 CST; reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** despachar T05 (auth) y T06 (public-read).
+- **Siguiente acción:** supervisar T05 y T06 con `hc wait --children any --timeout 600`; con T05 hecha, despachar la tanda 4 (T10, T09, T12, T14, T08, T13, T15; máx. 3 implementers).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:57 CST (America/Mexico_City) — despacho tanda 3 (T05, T06)
+- Worktrees desde `35b6795` verificados (rama, HEAD = punta, status vacío, tasks.md): `001-T05` (`feat/001-t05-auth`), `001-T06` (`feat/001-t06-public-read`).
+- Archivos disjuntos: T05 `src/auth/**`, `app.ts`, `scripts/seed-admin.ts`, `test/{helpers/auth.ts,auth/**}`, `docs/api/auth.md` (+ `packages/db` solo con migración 0002 si Better Auth la exige) / T06 `modules/*/public-*.ts`, `src/public/**`, `schemas/public.ts`, `test/public/**`, `docs/api/public.md`.
+- Ampliación de T05 (opción 1, ninguna tarea activa los toca): `packages/server/{wrangler.test.jsonc,vitest.config.ts}` y `test/env.d.ts` solo para bindings de prueba de auth. Puerto dev de T05: 5315.
+- Encargos: `dispatch/T05-implementer.md`, `dispatch/T06-implementer.md`.
 
 ### 2026-11-28 10:57 CST (America/Mexico_City) — T04 integrada (`hecha`)
 - Revisión: `f001-t04-rev` → aprobado (informe en `checkpoints/T04-review.md`).
