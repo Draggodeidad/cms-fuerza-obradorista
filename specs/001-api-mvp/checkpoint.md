@@ -1,20 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:39 CST (America/Mexico_City)
-- Fase: implementación · tanda 4 (T09 en curso; T10 en revisión; T08, T12–T15 lista)
+- Actualizado: 2026-11-28 11:42 CST (America/Mexico_City)
+- Fase: implementación · tanda 4 (T09 y T10 en revisión; T08, T12–T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T09 | implementer | `f001-t09-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
+  | T09 | reviewer | `f001-t09-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
   | T10 | reviewer | `f001-t10-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T10` | `7d4604b` | `feat/001-t10-posts` |
 - Codex: disponible — última lectura 21 % (11:28 CST; umbral ~15 %)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T09 y `f001-t10-rev`; leer la cuota; si ≥ ~15 %, abrir T12.
+- **Siguiente acción:** supervisar `f001-t09-rev` y `f001-t10-rev`; integrar en serie al aprobarse; leer la cuota y, si ≥ ~15 %, abrir T12 y T14.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:42 CST (America/Mexico_City) — T09 → revisión
+- Informe "hecho" de `f001-t09-impl` (t2t). Verificación propia: commits `9740868`, `e1686cd`, `c80a987`; diff `7d4604b..HEAD` = 10 archivos dentro del alcance ampliado (en `core/http.test.ts` solo el caso `/media/*`: siembra R2 y usa `createApp`); media 26/26, server 103/103, lint y typecheck → exit 0. Se lanza `f001-t09-rev`.
 
 ### 2026-11-28 11:39 CST (America/Mexico_City) — T10 → revisión; T09 pide ampliar alcance
 - T10: informe "hecho" de `f001-t10-impl` (t2s). Verificación propia: commits `bbe8962`, `9ef735d`; diff `7d4604b..HEAD` = 9 archivos en el alcance; posts 17/17, server 94/94, lint y typecheck → exit 0; 7 usos de `requireRole` en `routes.ts`. Se lanza `f001-t10-rev`.
