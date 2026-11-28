@@ -1,8 +1,17 @@
-/// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest';
 import { errorCodes } from '@fo/shared/errors';
 import { routes, authRoutes, mountedRoutes } from './routes';
 
+// Vite supplies this test transform through the Workers pool. The server has
+// no direct Vite dependency; keep the raw-glob type local to the test suite.
+declare global {
+  interface ImportMeta {
+    glob<T>(
+      pattern: string,
+      options: { eager: true; query: '?raw'; import: 'default' },
+    ): Record<string, T>;
+  }
+}
 const documents = Object.values(
   import.meta.glob<string>('../../../../docs/api/*.md', {
     eager: true,

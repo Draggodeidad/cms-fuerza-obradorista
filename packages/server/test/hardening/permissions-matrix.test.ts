@@ -82,10 +82,11 @@ describe('hardening normative Better Auth endpoints behind the delegate', () => 
               ? (adminStatus ?? allowed)
               : allowed,
         );
-        if (path.endsWith('/get-session'))
-          expect(await response.json()).toMatchObject(
-            role === 'anon' ? null : { user: { role } },
-          );
+        if (path.endsWith('/get-session')) {
+          const data: unknown = await response.json();
+          if (role === 'anon') expect(data).toBeNull();
+          else expect(data).toMatchObject({ user: { role } });
+        }
       }
     });
   }
