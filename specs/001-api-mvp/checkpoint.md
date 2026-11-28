@@ -1,21 +1,26 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:48 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T16, T18, T19 en revisión; T20, T21 bloqueadas por decisión del usuario)
+- Actualizado: 2026-11-28 12:50 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T16 en cambios por decidir; T18 en revisión; T19 hecha; T20, T21 bloqueadas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T16 | reviewer | `f001-t16-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `c3e25db` | `feat/001-t16-hardening` |
   | T18 | reviewer | `f001-t18-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T18` | `949fd47` | `feat/001-t18-auth-audit` |
-  | T19 | reviewer | `f001-t19-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T19` | `949fd47` | `feat/001-t19-users-race` |
-- Codex: disponible — 26 % usado (ventana hasta 17:28 CST)
-- Bloqueo: T20 y T21 esperan decisión del usuario (no bloquean CA-18)
-- **Siguiente acción:** supervisar los reviewers de T16, T18 y T19; integrar T18 y T19; rebasar T16, integrarla y re-correr su validación.
+- Codex: disponible — ~35 % usado (ventana hasta 17:28 CST)
+- Bloqueo: T20 y T21 esperan decisión del usuario
+- **Siguiente acción:** decidir R1 de T16 (lista blanca de `/api/auth/*`) y plegarlo en T18 tras su veredicto.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:50 CST (America/Mexico_City) — T19 integrada (`hecha`)
+- Revisión: `f001-t19-rev` → aprobado (informe en `checkpoints/T19-review.md`).
+- Integración: cherry-pick → `94437d9 2ebf9b5 `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 262 passed (262);).
+- Evidencia: CA-10 (concurrencia): `packages/server/test/users/last-admin-race.test.ts` (dos `asAdmin()` por HTTP, sincronizadas antes del UPDATE; exige 2xx + 409 `LAST_ADMIN` en rol y bloqueo; control negativo documentado). Revisión: aprobado.
+- Limpieza: terminal `f001-t19-rev` cerrada; worktree `001-T19` retirado (rama conservada).
 
 ### 2026-11-28 12:48 CST (America/Mexico_City) — T18 → revisión
 - `f001-t18-impl` (t3q): `a5cfbbd`, `2fec8b3` (corrigió un hash mal transcrito en su primer aviso). Verificación propia: diff `949fd47..HEAD` = `auth/handler.ts`, `test/auth/account-audit.test.ts`, `docs/api/auth.md` y checkpoint; auth 34/34, server 273/273, lint y typecheck → exit 0; `metadata.change` con los cinco valores del contrato.

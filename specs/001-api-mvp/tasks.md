@@ -28,7 +28,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T16 | Endurecimiento del MVP | T06–T15, T17 (y T18, T19 para cerrar) | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | en-revision | `feat/001-t16-hardening` | `f001-t16-rev` (Codex) |
 | T17 | fix(deps): SvelteKit ≥ 3.1.1 para que `pnpm audit --prod` no tenga altas | T00 | `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` (solo peers), `README.md` (sección *Desarrollo*) | CA-1, CA-9 (paso audit), CA-18 (audit) | hecha | `feat/001-t17-sveltekit-audit` | `f001-t17-rev` (Codex) |
 | T18 | fix(auth): auditar las mutaciones de cuenta (D1 de T16) | T05 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-18 (auditoría), CA-6 | en-revision | `feat/001-t18-auth-audit` | `f001-t18-rev` (Codex) |
-| T19 | fix(users): la prueba de carrera de último admin aísla el guard SQL (D4 de T16) | T08 | `packages/server/test/users/**` | CA-10 | en-revision | `feat/001-t19-users-race` | `f001-t19-rev` (Codex) |
+| T19 | fix(users): la prueba de carrera de último admin aísla el guard SQL (D4 de T16) | T08 | `packages/server/test/users/**` | CA-10 | hecha | `feat/001-t19-users-race` | `f001-t19-rev` (Codex) |
 | T20 | Bitácora atómica con la mutación (D2 de T16) | T16 | transversal: `modules/audit/service.ts` + servicios de todos los módulos | ADR-0024, CA-18 | bloqueada | — | — |
 | T21 | HTML publicado con el alt vigente tras editar un medio (D3 de T16) | T16 | `modules/{posts,media,settings}` o lectura pública (según decisión) | CA-13, constitución IV.5 | bloqueada | — | — |
 
