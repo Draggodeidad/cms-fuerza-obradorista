@@ -277,7 +277,11 @@ describe('core HTTP conventions', () => {
   });
 
   it('keeps public media caching outside API no-store', async () => {
-    const response = await request('/media/example.webp', {}, exampleApp());
+    await env.MEDIA.put('media/example.webp', 'image', {
+      httpMetadata: { contentType: 'image/webp' },
+    });
+    const response = await request('/media/example.webp', {}, createApp());
+    expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe(
       'public, max-age=31536000, immutable',
     );
