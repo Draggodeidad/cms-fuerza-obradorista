@@ -1,8 +1,8 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:03 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T08, T13, T14 en curso; T11, T12 en revisión; T15 lista)
+- Actualizado: 2026-11-28 12:06 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T08, T13, T15 en curso; T11, T12, T14 en revisión)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -10,14 +10,20 @@
   |-------|-----|----------|----------|------|------|
   | T08 | implementer | `f001-t08-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
   | T13 | implementer | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
-  | T14 | implementer | `f001-t14-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
+  | T15 | implementer | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
   | T11 | reviewer | `f001-t11-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
-  | T12 | reviewer | `f001-t12-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
-- Codex: disponible — 66 % usado (ventana hasta 16:29 CST)
+  | T12 | reviewer (cambios) | `f001-t12-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
+  | T14 | reviewer | `f001-t14-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
+- Codex: disponible — ~7 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T08, T13, T14, `f001-t11-rev` y `f001-t12-rev`; integrar en serie al aprobarse; T15 cuando haya hueco.
+- **Siguiente acción:** verificar los hallazgos de `checkpoints/T12-review.md` (veredicto cambios); supervisar T08, T13, T15 y los reviewers de T11 y T14.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:06 CST (America/Mexico_City) — T14 → revisión; despacho T15; cuota
+- T14: informe "hecho" de `f001-t14-impl` (t31). Verificación propia: commits `b8ef011`, `e755de9`; diff `3281efa..HEAD` = 7 archivos en el alcance; settings 12/12, server 106/106, lint y typecheck → exit 0. Se lanza `f001-t14-rev`.
+- Cuota Codex: la ventana de 5 h volvió a reiniciarse hacia las 12:04 (lecturas coherentes en 5 sesiones: 4–7 % usado, reinicio 17:04). Antes del reinicio llegó a 77 % usado y se pausó T15 brevemente.
+- T15: worktree `001-T15` desde `8e45514` verificado (rama `feat/001-t15-audit-read`). Encargo `dispatch/T15-implementer.md`. Disjunto: `modules/audit/routes.ts` + lectura nueva en `audit/{service,repository}.ts` (sin cambiar `record`).
 
 ### 2026-11-28 12:03 CST (America/Mexico_City) — despacho T13
 - Worktree `001-T13` desde `fce9a64` verificado (rama `feat/001-t13-social`, HEAD = punta, status vacío, tasks.md). Encargo `dispatch/T13-implementer.md`. Archivos disjuntos (`modules/social` sin `public-*`, `schemas/social.ts`).
