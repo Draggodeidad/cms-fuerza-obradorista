@@ -1,19 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:25 CST (America/Mexico_City)
-- Fase: implementación · tanda 3 (T05 en re-revisión; T00–T04, T06, T07, T17 hechas)
+- Actualizado: 2026-11-28 11:29 CST (America/Mexico_City)
+- Fase: implementación · tanda 4 (T08–T10, T12–T15 lista; T00–T06, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos:
-  | Tarea | Rol | Terminal | Worktree | Base | Rama |
-  |-------|-----|----------|----------|------|------|
-  | T05 | reviewer | `f001-t05-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
-- Codex: disponible — 30 % (11:2x CST)
+- Despachos abiertos: ninguno
+- Codex: disponible — 21 % (11:28 CST; umbral ~15 %)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t05-rev`; al aprobar, integrar T05 y despachar T10, T09, T12.
+- **Siguiente acción:** despachar T10 y T09 (cuota 21 %); volver a leer la cuota antes de abrir más.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:29 CST (America/Mexico_City) — T05 integrada (`hecha`)
+- Revisión: `f001-t05-rev` → aprobado (informe en `checkpoints/T05-review.md`).
+- Integración: cherry-pick → `b110efa`…`78f5169` (6 commits), sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 77 passed (77);).
+- Evidencia: CA-6/CA-7: `packages/server/test/auth/auth.test.ts` (23 pruebas: Turnstile ausente/inválido, cookie HttpOnly + SameSite=Lax, sign-up bloqueado, 429 tras intentos, `login`/`login_failed` incl. segundo factor, 401/403/2xx de `requireRole`, `TWO_FACTOR_REQUIRED`, `PASSWORD_CHANGE_REQUIRED`, bloqueado sin login, `/api/auth/admin/*` inaccesible); verificación manual del worker en :5315 (seed-admin, login real con la clave de prueba de Turnstile, cambio de contraseña y logout). Suite integrada 131/56/77; `db:generate` sin cambios; migraciones 0000–0002 desde cero. Revisión 1: cambios (H1 confirmado); re-revisión: aprobado.
+- Limpieza: terminal `f001-t05-rev` cerrada; worktree `001-T05` retirado (rama conservada).
+- Desbloqueo: T08 T09 T10 T12 T13 T14 T15 → `lista`.
 
 ### 2026-11-28 11:25 CST (America/Mexico_City) — T05 cambios entregados → re-revisión
 - `f001-t05-impl` (t2q): H1 corregido en `9bc0a8c` + `96330b5` (checkpoint). Verificación propia: diff `19ad41e..HEAD` = `auth/handler.ts`, `test/auth/auth.test.ts`, `docs/api/auth.md` y checkpoint; auth 23/23, server 67/67, lint y typecheck → exit 0.
