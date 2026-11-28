@@ -2,6 +2,7 @@
 
 > Tablero del coordinador. **Solo Claude edita este archivo.**
 > Commit base de la feature: `2bd6bf8` (cada tarea usa como base la punta integrada al crear su worktree) · Rama de integración: `feat/001-api-mvp`
+> **Seguimiento (2026-11-28):** T20a–T20f, T21, T23 y T24 se integran en `feat/001-seguimiento` (desde `main` @ `9e95e0a`); worktree con `scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug> feat/001-seguimiento`. Diseño: `plan.md` §Seguimiento 2026-11-28.
 > Cada tarea: rama `feat/001-tNN-<slug>`, worktree `../fuerza-obradorista.worktrees/001-TNN`
 > (`scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug>`), creado **después** de integrar sus dependencias.
 
@@ -29,9 +30,17 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T17 | fix(deps): SvelteKit ≥ 3.1.1 para que `pnpm audit --prod` no tenga altas | T00 | `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` (solo peers), `README.md` (sección *Desarrollo*) | CA-1, CA-9 (paso audit), CA-18 (audit) | hecha | `feat/001-t17-sveltekit-audit` | `f001-t17-rev` (Codex) |
 | T18 | fix(auth): auditar las mutaciones de cuenta (D1 de T16) | T05 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-18 (auditoría), CA-6 | hecha | `feat/001-t18-auth-audit` | `f001-t18-rev` (Codex) |
 | T19 | fix(users): la prueba de carrera de último admin aísla el guard SQL (D4 de T16) | T08 | `packages/server/test/users/**` | CA-10 | hecha | `feat/001-t19-users-race` | `f001-t19-rev` (Codex) |
-| T20 | Bitácora atómica con la mutación (D2 de T16) | T16 | transversal: `modules/audit/service.ts` + servicios de todos los módulos | ADR-0024, CA-18 | bloqueada | — | — |
-| T21 | HTML publicado con el alt vigente tras editar un medio (D3 de T16) | T16 | `modules/{posts,media,settings}` o lectura pública (según decisión) | CA-13, constitución IV.5 | bloqueada | — | — |
+| T20 | Bitácora atómica con la mutación (D2 de T16): **opción A, solo servicios** (decisión del usuario) | T16 | dividida en T20a–T20f | CA-19 | en-curso (por subtareas) | — | — |
+| T20a | Builders de auditoría (`auditInsert`, variante condicional) + pruebas permanentes del batch | ADR-0024 alineado | `src/modules/audit/{service,repository}.ts`, `test/audit-atomic/audit.test.ts`, `test/core/services.test.ts` (si cambia), `docs/api/audit.md` | CA-19 | lista | — | — |
+| T20b | Notas y categorías en batch auditado (slug/redirect, transiciones, borrado) | T20a | `src/modules/posts/{service,repository,categories.service,categories.repository}.ts`, `test/audit-atomic/posts.test.ts`, `test/{posts,posts-state}/**` | CA-19 | pendiente | — | — |
+| T20c | Álbumes (8 acciones, fotos y portada) en batch auditado | T20a | `src/modules/albums/{service,repository}.ts`, `test/audit-atomic/albums.test.ts`, `test/albums/**` | CA-19 | pendiente | — | — |
+| T20d | Medios en batch auditado (CAS interno; R2 en el orden actual) | T20a | `src/modules/media/{service,repository}.ts`, `test/audit-atomic/media.test.ts`, `test/media/**`, `docs/api/media.md` | CA-19 | pendiente | — | — |
+| T20e | Redes y ajustes en batch auditado (reorder con `json_each`, CAS) | T20a | `src/modules/{social,settings}/{service,repository}.ts`, `test/audit-atomic/social-settings.test.ts`, `test/{social,settings}/**` | CA-19 | pendiente | — | — |
+| T20f | Cobertura transversal y cierre de CA-19 | T20b–T20e | `test/hardening/audit-coverage.test.ts`, `docs/api/audit.md` | CA-19 | pendiente | — | — |
+| T21 | Aviso `staleContent` en `PATCH` de medios + `POST /api/admin/{posts,settings}/rerender` (**opción C con botón**) | T20f | `src/modules/{media,posts,settings}/{service,repository,routes}.ts`, `packages/shared/src/{schemas/media,schemas/posts,schemas/settings,errors}.ts`, `packages/shared/test/**`, `test/rerender/**`, `test/media/media.test.ts`, `test/hardening/{routes.ts,permissions-matrix,audit-coverage,contracts}.test.ts`, `test/core/app-type.test.ts`, `docs/api/{media,posts,settings,content,README}.md` | CA-20, S-14 | pendiente | — | — |
 | T22 | fix(auth): lista blanca de `/api/auth/*` (S-13; R1 de la revisión de T16) | T05, T18 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-7, CA-18 | hecha | `feat/001-t22-auth-allowlist` | `f001-t22-rev` (Codex) |
+| T23 | Spike de frontend: Tailwind v4 + shadcn-svelte + Superforms/Formsnap en SvelteKit 3 (**no se integra**) | T24 | solo en su rama: `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` (si hace falta), `checkpoints/T23.md` | CA-21 | pendiente | — | — |
+| T24 | fix(deps): quitar el *peer* opcional `drizzle-kit` de `better-auth` del grafo de producción | — | `.pnpmfile.cjs`, `pnpm-lock.yaml`, `README.md` (nota), `pnpm-workspace.yaml` (solo si se justifica) | CA-22 | lista | — | — |
 
 Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packages/server/test/…`;
 `schemas/…` es `packages/shared/src/schemas/…`.
@@ -309,15 +318,53 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 - **Verificación:** `pnpm --filter @fo/server test -- users`.
 - **Tamaño:** S · **Paralelo:** sí, con T18.
 
-### T20 — Bitácora atómica (bloqueada: decisión del usuario)
-- **Origen:** T16 D2 (y revisión 1 de T09, H2): si falla el INSERT en `audit_log`, la mutación ya está confirmada (500 con el cambio persistido y sin fila). ADR-0024 pide "la misma petición", no una transacción.
-- **Bloqueo:** decisión de diseño transversal. Opción A: `record` devuelve una sentencia preparada y cada servicio usa `db.batch([mutación, auditoría])` (transaccional en D1); toca todos los módulos en serie. Opción B: aceptar el riesgo y documentarlo en ADR-0024.
-- **Desbloquea:** el usuario elige A o B.
+### T20 — Bitácora atómica (opción A, decidida el 2026-11-28)
+- **Decisión del usuario:** opción A **solo en los servicios propios**. Better Auth (login, `login_failed`, sign-out, 2FA, cambio de contraseña) y `users` (llamadas a la API interna de Better Auth) siguen con `record` como riesgo aceptado (ADR-0024 @ `d9348e1`, `PROYECTO.md` §7.4). Diseño: `plan.md` §Seguimiento (inventario de 23 llamadas, `changes() > 0` adyacente, límites con R2).
+- Dividida en T20a–T20f. La opción de reescribir `changeUserRole` como `UPDATE` propio **no** se despacha sin una decisión nueva.
 
-### T21 — Alt vigente en HTML publicado (bloqueada: decisión del usuario)
-- **Origen:** T16 D3: al editar el alt de un medio después de publicar, `content_html` de notas (y de quiénes somos/privacidad) conserva el alt anterior hasta la siguiente edición.
-- **Bloqueo:** decisión de diseño. Opción A: la lectura pública re-renderiza `content_json` con los medios vigentes (coste de CPU por lectura; toca T06). Opción B: al editar un medio, un servicio de "re-render" invoca a `posts`/`settings` (rompe ADR-0022, que prohíbe que `media` llame a esos módulos). Opción C: aceptar y documentar (el panel avisa de que hay que volver a publicar).
-- **Desbloquea:** el usuario elige A, B o C.
+### T20a — Builders de auditoría
+- **Depende de:** ADR-0024 alineado (hecho) · **Empieza:** ya.
+- **Alcance:** `packages/server/src/modules/audit/{service,repository}.ts`, `packages/server/test/audit-atomic/audit.test.ts`, `packages/server/test/core/services.test.ts` (solo si cambia el contrato interno), `docs/api/audit.md`.
+- **Entregable:** `auditInsert(deps, entry, { onlyIfChanged? })`, síncrona, que devuelve un *builder* Drizzle válido para `deps.db.batch`. La variante condicional equivale a `INSERT … SELECT … WHERE changes() > 0` y su SQL vive en `audit/repository.ts`. `record` se conserva como `await auditInsert(...)` para auth/users. Las pruebas permanentes en D1 de Miniflare reproducen el spike de PLAN2: ganador auditado, cero filas sin fila de bitácora, DELETE, *trigger* que revierte, DML intermedio (falso positivo documentado) y carrera tipo último admin. `docs/api/audit.md` explica la atomicidad y el límite con Better Auth.
+- **Verificación:** `pnpm --filter @fo/server test -- audit-atomic && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck`.
+- **Tamaño:** S · **Paralelo:** sí, con T24.
+
+### T20b — Notas y categorías
+- **Depende de:** T20a · **Alcance:** ver tablero.
+- **Entregable:** `createPost`, `updatePost` (incluido el redirect de slug), `transitionPost`, `deletePost` y `renameCategory` componen un único `db.batch` con sus *builders* y `auditInsert(..., { onlyIfChanged: true })` justo después de la sentencia decisiva. Deciden el éxito o el 409/404 a partir del RETURNING del mismo batch, conservan el reintento de slug y el mapeo `SLUG_TAKEN`, y no usan `waitUntil`.
+- **Criterios:** CA-19 para cada función: con un *trigger* que aborta la auditoría → 500 `INTERNAL_ERROR` y la D1 igual que antes (incluidos `updatedAt`, estado, HTML y redirect); una carrera forzada después de validar → 409 sin fila; regresiones de `posts`/`posts-state` en verde.
+- **Verificación:** `pnpm --filter @fo/server test -- audit-atomic/posts && pnpm --filter @fo/server test -- posts && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck`.
+
+### T20c — Álbumes
+- **Depende de:** T20a · **Entregable:** las 8 acciones de `albums/service.ts` (crear, editar, transición con el estado en la guarda, borrar y las 4 de fotos) en un batch con la auditoría adyacente al UPDATE del álbum. Se lee el RETURNING del álbum, no el último resultado del batch.
+- **Criterios:** CA-19 por acción (trigger → 500 sin cambios en álbum, fotos ni portada; carrera → 409 sin fila).
+- **Verificación:** `pnpm --filter @fo/server test -- audit-atomic/albums && pnpm --filter @fo/server test -- albums && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck`.
+
+### T20d — Medios
+- **Depende de:** T20a · **Entregable:** `patchMedia` con un CAS interno por `updatedAt` leído (sin exigirlo al cliente; si pierde → `EDIT_CONFLICT` sin auditoría). `uploadMedia`: R2 original → R2 miniatura → batch `[INSERT RETURNING, audit]`; si algo falla, se borran ambas claves y se quita la compensación manual de la fila. `deleteMedia`: usos → `R2.delete` de ambas claves → batch `[DELETE RETURNING, audit]`. `docs/api/media.md` documenta que el rollback solo cubre D1.
+- **Criterios:** CA-19, más: un fallo del batch de subida limpia R2; un fallo de R2 al borrar conserva D1 y no deja fila de bitácora; un fallo de auditoría al borrar conserva D1 y no deja fila (no exige restaurar R2), y el reintento completa el borrado.
+- **Verificación:** `pnpm --filter @fo/server test -- audit-atomic/media && pnpm --filter @fo/server test -- media && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck`.
+
+### T20e — Redes y ajustes
+- **Depende de:** T20a · **Entregable:** `create/update/delete/reorderSocialLinks` y `updateSettings` en un batch auditado. El reorder pasa a un `UPDATE … FROM json_each(?)` RETURNING con un evento global; con una lista vacía no hay escritura ni auditoría. `updateSettings` conserva el CAS.
+- **Criterios:** CA-19 para cada función; reorder fallido → todos los órdenes intactos.
+- **Verificación:** `pnpm --filter @fo/server test -- audit-atomic/social-settings && pnpm --filter @fo/server test -- social && pnpm --filter @fo/server test -- settings && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck`.
+
+### T20f — Cierre de CA-19
+- **Depende de:** T20b–T20e integradas · **Entregable:** `test/hardening/audit-coverage.test.ts` comprueba la atomicidad de todas las funciones del inventario de CA-19 y que auth/users siguen auditando con `record`; `docs/api/audit.md` queda cerrado. No reabre archivos de dominio (si encuentra un hueco, lo reporta como bloqueo).
+- **Verificación:** `pnpm --filter @fo/server test -- hardening && pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+
+### T21 — Re-render explícito tras cambiar el alt (opción C con botón, decidida el 2026-11-28)
+- **Depende de:** T20f · **Alcance:** ver tablero. No edita `content/render.ts` ni `public-*`.
+- **Entregable:** el diseño de `plan.md` §Seguimiento (T21):
+  - `staleContentForMedia` en `media/repository.ts`: solo lectura, notas publicadas más about/privacy por coincidencia canónica de `"mediaId":"<id>"`.
+  - El `PATCH` de medios responde con el `MediaItem` más `staleContent` siempre presente, que solo se llena si el alt cambió de verdad.
+  - `POST /api/admin/posts/rerender` (E+) recibe `{ ids }` (1–50, sin duplicados). Re-render por nota en un batch con CAS y auditoría `update` con `metadata.change = "content_rerendered"`. Devuelve `{ updated, skipped }`, con un reintento por carrera y, después, 409.
+  - `POST /api/admin/settings/rerender` (A) recibe `{}`, hace un batch con CAS y devuelve `SiteSettingsDetail`.
+  - Nuevo texto de `EDIT_CONFLICT`: "Este contenido cambió por otra persona o por una actualización automática. Recarga antes de guardar."
+  - Matriz de permisos, inventario de T16, `AppType` y `docs/api/**`.
+- **Criterios:** CA-20 y S-14 (detalle de pruebas en el plan). `media` no importa `posts` ni `settings` (`pnpm lint` → check-architecture).
+- **Verificación:** `pnpm --filter @fo/server test -- rerender && pnpm --filter @fo/server test -- media && pnpm --filter @fo/server test -- hardening && pnpm --filter @fo/shared test && pnpm lint && pnpm typecheck && pnpm test`.
 
 ### T22 — fix(auth): lista blanca de `/api/auth/*`
 - **Origen:** revisión 1 de T16 (R1, `checkpoints/T16-review-r1.md`): la lista negra de T05 deja accesibles endpoints de Better Auth fuera del contrato (`update-user`, `revoke-sessions`, `revoke-session`, `list-sessions`, `two-factor/generate-backup-codes`, `change-email`, `delete-user`…), sin contrato ni auditoría. Decisión del coordinador S-13 (MEMORY.md).
@@ -327,3 +374,17 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 - **Criterios:** prueba que enumera los endpoints de `createAuth(...).api` y comprueba que cada uno, salvo los permitidos, responde 404 (incluidas variantes de mayúsculas, barra final, dobles barras y `%2F`); los permitidos siguen funcionando (suite `auth` en verde).
 - **Verificación:** `pnpm --filter @fo/server test -- auth && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck`.
 - **Tamaño:** S · **Paralelo:** sí, con los cambios de T16 (archivos disjuntos).
+
+### T23 — Spike de frontend (no se integra)
+- **Depende de:** T24 integrada (la rama del spike parte de su lockfile) · **Alcance:** solo su rama, `feat/001-t23-frontend-spike`: `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` (si hace falta) y `checkpoints/T23.md`. No toca `packages/**`.
+- **Entregable:** Tailwind CSS v4 (`@tailwindcss/vite`), shadcn-svelte (Button, Input, Checkbox y Form generados), Superforms 3 y Formsnap 2 sobre SvelteKit 3.4.1 / Svelte 5.59.2 / Vite 8.4.0, sin cambiar esas versiones. Ruta `/spike-form` que valida `createSocialLinkSchema` de `@fo/shared`. Versiones resueltas exactas.
+- **Criterios:** CA-21. `pnpm --filter @fo/web typecheck`, `pnpm build` y una prueba del formulario (POST con `http://` → errores; con `https://` → éxito) en verde. Si se puede, se comprueba en el navegador (`use:enhance`, sin JS, teclado); si no hay navegador, se anota como no verificado. Ante una incompatibilidad: error reproducible, paso mínimo y alternativa, sin bajar Kit/Svelte.
+- **Integración:** **ninguna**. El coordinador copia la conclusión a `MEMORY.md` y a una nota en ADR-0031. La rama se conserva como referencia para la feature de frontend.
+
+### T24 — fix(deps): `drizzle-kit` fuera del grafo de producción
+- **Depende de:** — · **Empieza:** ya.
+- **Alcance:** `.pnpmfile.cjs` (nuevo), `pnpm-lock.yaml`, `README.md` (nota en *Desarrollo*), `pnpm-workspace.yaml` solo si se justifica. Sin cambiar versiones ni `package.json`.
+- **Entregable:** el *hook* `readPackage` acotado a `better-auth@1.7.28` que quita el *peer* opcional `drizzle-kit` (`plan.md` §Seguimiento, T24). Lockfile regenerado sin tocar entradas a mano. En `README.md`, la razón y cuándo retirar el *hook*. Si ESLint lo analiza, el archivo CommonJS no rompe `pnpm lint`.
+- **Criterios:** CA-22. `pnpm audit --prod` → 0 avisos sin `auditConfig.ignore*`; `pnpm why --prod drizzle-kit` vacío; `pnpm db:generate` sin deriva; `pnpm install --frozen-lockfile` y la suite completa en verde (incluido CI: no exige cambios en `.github/`).
+- **Verificación:** `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod && pnpm db:generate && git diff --exit-code packages/db`.
+- **Tamaño:** S · **Paralelo:** sí, con T20a.
