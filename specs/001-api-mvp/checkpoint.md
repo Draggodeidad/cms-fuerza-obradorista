@@ -1,8 +1,8 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:21 CST (America/Mexico_City)
-- Fase: implementación · tanda 1 (T01, T02 en curso; T07 en revisión; T17 por despachar)
+- Actualizado: 2026-11-28 10:22 CST (America/Mexico_City)
+- Fase: implementación · tanda 1 (T01, T02, T17 en curso; T07 en revisión)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -10,12 +10,18 @@
   |-------|-----|----------|----------|------|------|
   | T01 | implementer | `f001-t01-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
   | T02 | implementer | `f001-t02-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T02` | `f626b8b` | `feat/001-t02-contracts` |
+  | T17 | implementer | `f001-t17-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
   | T07 | reviewer | `f001-t07-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T07` | `f626b8b` | `feat/001-t07-ci` |
 - Codex: disponible (la barra no muestra `5h limit`)
 - Bloqueo: ninguno
-- **Siguiente acción:** crear el worktree de T17 (`new-worktree.sh 001-api-mvp T17 sveltekit-audit`), escribir y comprometer `dispatch/T17-implementer.md` y lanzar `f001-t17-impl`; seguir supervisando T01, T02 y `f001-t07-rev`.
+- **Siguiente acción:** supervisar con `hc wait --children any --timeout 600`; al recibir cada resultado verificar checkpoint, `git log/diff --stat <base>..HEAD` y las pruebas de su tarjeta.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:22 CST (America/Mexico_City) — despacho T17 (registro tardío)
+- Worktree `001-T17` desde `6334b4a` (verificado: rama `feat/001-t17-sveltekit-audit`, HEAD = punta, status vacío, tarjeta T17 presente). Encargo `dispatch/T17-implementer.md`; puerto dev 5317. Terminal `f001-t17-impl` (t27).
+- Incidencia del coordinador: el script que actualizaba este checkpoint falló antes del lanzamiento; el commit `a243ae2` solo llevó el tablero. Se registra aquí justo después del lanzamiento. Sin impacto en el worker.
+- Reviewer `f001-t07-rev` (t26) lanzado para T07 (encargo `dispatch/T07-reviewer.md`).
 
 ### 2026-11-28 10:21 CST (America/Mexico_City) — resultado T07 implementer; nueva tarea T17
 - Informe de `f001-t07-impl` (t25, sesión Codex `01a222f2-29b4-7341-80ea-c43d3129484e`): "bloqueado" por `pnpm audit --prod --audit-level high` → 1 alta GHSA-3r8g-jcqq-3p5j en `@sveltejs/kit` 2.70.4 (vía `@fo/server > better-auth`, peer opcional). Commits `287cba8` (workflow) y `63bc23d` (checkpoint).
