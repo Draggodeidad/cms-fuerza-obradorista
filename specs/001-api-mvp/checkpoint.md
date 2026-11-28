@@ -1,20 +1,26 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:37 CST (America/Mexico_City)
-- Fase: implementación · tanda 2 (T04 en curso; T03 en revisión; T00, T01, T02, T07, T17 hechas)
+- Actualizado: 2026-11-28 10:41 CST (America/Mexico_City)
+- Fase: implementación · tanda 2 (T04 en curso; T00, T01, T02, T03, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T04 | implementer | `f001-t04-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
-  | T03 | reviewer | `f001-t03-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T03` | `0cce45f` | `feat/001-t03-content` |
 - Codex: disponible — última lectura 34 % (10:29 CST; reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T04 y `f001-t03-rev`; integrar T03 al aprobarse; al integrar T04, despachar T05 y T06.
+- **Siguiente acción:** resolver el aviso de T04 sobre `MEDIA_BASE_URL` en `apps/web/wrangler.jsonc`; supervisar T04.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:41 CST (America/Mexico_City) — T03 integrada (`hecha`)
+- Revisión: `f001-t03-rev` → aprobado (informe en `checkpoints/T03-review.md`).
+- Integración: cherry-pick → `6c88b42`, `3e0649b`, `16ae12b`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 28 passed (28);).
+- Evidencia: CA-4: `packages/shared/test/content.test.ts` (lista cerrada, enlaces, embeds de 5 plataformas válidos/ inválidos, mensaje exacto) y `packages/server/test/content/render.test.ts` (escape de `<script>`, fachada sin `<script>`/`<iframe>`); suite integrada 131 shared + 28 server.
+- Limpieza: terminal `f001-t03-rev` cerrada; worktree `001-T03` retirado (rama conservada).
 
 ### 2026-11-28 10:37 CST (America/Mexico_City) — resultado T03 implementer → revisión
 - Informe "hecho" de `f001-t03-impl` (t2b). Verificación propia: commits `2df6051`, `f988a8f`, `2a86529`; diff `0cce45f..HEAD` = 8 archivos en el alcance; `pnpm --filter @fo/shared test` (131) `&& pnpm --filter @fo/server test -- content` (25) `&& pnpm lint && pnpm typecheck` → exit 0; sin `<script>`/`<iframe>` en `packages/server/src/content/`.
