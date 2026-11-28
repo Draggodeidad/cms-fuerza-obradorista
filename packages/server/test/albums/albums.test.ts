@@ -19,6 +19,7 @@ import {
 } from '../helpers/auth';
 import { insertMedia, testDeps } from '../helpers/db';
 import * as repository from '../../src/modules/albums/repository';
+import { getAlbumBySlug } from '../../src/modules/albums/public-service';
 import { updateAlbum } from '../../src/modules/albums/service';
 
 const deps = testDeps();
@@ -220,6 +221,72 @@ describe('albums CA-14: CRUD and concurrency', () => {
       updatedAt: other.updatedAt,
     });
     expect(renamed.slug).not.toBe(other.slug);
+  });
+
+  it('rejects explicit slugs longer than 200 on create and update', async () => {
+    const slug = 'a'.repeat(201);
+    await code(
+      await editor.request(base, json('POST', { slug })),
+      400,
+      'VALIDATION_ERROR',
+    );
+    const row = await create();
+    await code(
+      await editor.request(
+        `${base}/${row.id}`,
+        json('PATCH', { slug, updatedAt: row.updatedAt }),
+      ),
+      400,
+      'VALIDATION_ERROR',
+    );
+    expect(await (await editor.request(`${base}/${row.id}`)).json()).toEqual(
+      row,
+    );
+    expect(await entries(row.id)).toHaveLength(1);
+  });
+
+  it('bounds generated slugs and reserves space as collision suffixes grow', async () => {
+    const title = 'a'.repeat(300);
+    const slugs: string[] = [];
+    for (let count = 1; count <= 10; count++) {
+      const row = await create({ title });
+      const suffix = count === 1 ? '' : `-${count}`;
+      expect(row.slug).toBe(`${'a'.repeat(200 - suffix.length)}${suffix}`);
+      expect(row.slug.length).toBeLessThanOrEqual(200);
+      slugs.push(row.slug);
+    }
+    expect(new Set(slugs).size).toBe(10);
+  });
+
+  it.each([197, 199])(
+    'removes trailing hyphens when truncating a base or a suffixed slug (word length %i)',
+    async (wordLength) => {
+      const title = `${'b'.repeat(wordLength)} ${'c'.repeat(299 - wordLength)}`;
+      const first = await create({ title });
+      const second = await create({ title });
+      expect(second.slug).not.toBe(first.slug);
+      expect(second.slug).toMatch(/-2$/);
+      for (const { slug } of [first, second]) {
+        expect(slug.length).toBeLessThanOrEqual(200);
+        expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      }
+    },
+  );
+
+  it('publishes an album with a 200-character slug and reads it through the public reader', async () => {
+    const row = await create({
+      title: 'Álbum al límite',
+      slug: 'd'.repeat(200),
+    });
+    const photo = await insertMedia({ altText: 'Asamblea comunitaria' });
+    await change(row.id, 'POST', '/photos', { mediaIds: [photo.id] });
+    const published = await change(row.id, 'POST', '/publish');
+    expect(await getAlbumBySlug(deps, row.slug)).toMatchObject({
+      slug: row.slug,
+      title: row.title,
+      publishedAt: published.publishedAt,
+      photos: [{ media: { altText: photo.altText }, sortOrder: 0 }],
+    });
   });
 
   it('filters title, description, location and status, and paginates with correct totals', async () => {

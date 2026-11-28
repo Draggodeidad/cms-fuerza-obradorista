@@ -122,8 +122,10 @@ export async function getAlbum(deps: Deps, actor: AuthUser, id: string) {
 }
 async function availableSlug(deps: Deps, base: string) {
   let candidate = base;
-  for (let suffix = 2; await repository.slugExists(deps, candidate); suffix++)
-    candidate = `${base}-${suffix}`;
+  for (let suffix = 2; await repository.slugExists(deps, candidate); suffix++) {
+    const ending = `-${suffix}`;
+    candidate = `${base.slice(0, 200 - ending.length).replace(/-+$/, '')}${ending}`;
+  }
   return candidate;
 }
 export async function createAlbum(
@@ -137,7 +139,10 @@ export async function createAlbum(
       'Primero agrega la portada a las fotos del álbum.',
       { fields: ['coverMediaId'] },
     );
-  const base = slugify(input.title ?? '') || 'album';
+  const base =
+    slugify(input.title ?? '')
+      .slice(0, 200)
+      .replace(/-+$/, '') || 'album';
   for (;;) {
     const slug = input.slug ?? (await availableSlug(deps, base));
     if (input.slug && (await repository.slugExists(deps, slug)))

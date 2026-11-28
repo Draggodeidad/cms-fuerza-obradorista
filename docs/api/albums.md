@@ -97,7 +97,7 @@ Errores: comunes; paginación o filtros inválidos → 400 `VALIDATION_ERROR`.
 ## POST /api/admin/albums
 
 Rol E+. Sin query. Cuerpo: todos los campos son opcionales: `title` (hasta
-300), `slug` (1–300, minúsculas ASCII, números y guiones), `description`
+300), `slug` (1–200, minúsculas ASCII, números y guiones), `description`
 (hasta 10000), `eventDate` (ISO UTC o `null`), `location` (hasta 500 o `null`),
 `coverMediaId` (`null` al crear, pues aún no hay fotos).
 
@@ -106,8 +106,11 @@ Rol E+. Sin query. Cuerpo: todos los campos son opcionales: `title` (hasta
 ```
 
 Respuesta 201: el ejemplo `AlbumDetail` anterior. Crea siempre un borrador;
-se permite título vacío. El slug generado usa `slugify(title)` o `album`, con
-sufijos `-2`, `-3`, etc. Un slug explícito no recibe sufijos.
+se permite título vacío. El slug generado usa `slugify(title)` recortado a
+200 caracteres sin guiones finales, o `album` si queda vacío. Ante colisiones
+añade sufijos `-2`, `-3`, etc., recortando la base sin guiones finales para que
+el total siga siendo de hasta 200 caracteres. Un slug explícito no recibe
+sufijos; más de 200 caracteres → 400 `VALIDATION_ERROR`, también en `PATCH`.
 
 Errores: comunes; 409 `SLUG_TAKEN`; 400 `VALIDATION_ERROR` si se intenta
 asignar una portada antes de agregar fotos.
