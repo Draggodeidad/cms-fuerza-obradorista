@@ -1,16 +1,25 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-26 23:45 CST (America/Mexico_City)
-- Fase: tasks (comprometido) → siguiente: implementación de T00
-- Rama de integración: `feat/001-api-mvp` (desde `chore/sdd-bootstrap` @ `83c789e`, S-1) · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
-- Coordinador: terminal `t1y` · sesión Claude: desconocida
-- Despachos abiertos: ninguno
-- Codex: disponible (sin lectura de cuota todavía; anotarla al recibir el primer resultado)
+- Actualizado: 2026-11-28 09:58 CST (America/Mexico_City)
+- Fase: implementación · tanda 0 (T00)
+- Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
+- Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
+- Despachos abiertos:
+  | Tarea | Rol | Terminal | Worktree | Base | Rama |
+  |-------|-----|----------|----------|------|------|
+  | T00 | implementer | `f001-t00-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T00` | `bc82fc3` | `feat/001-t00-foundation` |
+- Codex: disponible (cuota sin leer; anotarla al recibir el primer resultado)
 - Bloqueo: ninguno
-- **Siguiente acción:** `scripts/sdd/new-worktree.sh 001-api-mvp T00 foundation`, verificar rama/base/status, escribir `specs/001-api-mvp/dispatch/T00-implementer.md` desde la tarjeta T00 de `tasks.md`, registrar el despacho aquí y lanzar `scripts/sdd/dispatch.sh f001-t00-impl <wt> <encargo>`.
+- **Siguiente acción:** supervisar `f001-t00-impl` (`hc wait f001-t00-impl --timeout 600`, `hc read f001-t00-impl --lines 60`); al terminar, verificar `checkpoints/T00.md`, `git -C <wt> log --oneline bc82fc3..HEAD`, diff contra alcance y la suite de la tarjeta.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 09:58 CST (America/Mexico_City) — despacho T00
+- Tarea/rol: T00 implementer · terminal `f001-t00-impl` · worktree `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T00` · rama `feat/001-t00-foundation` · base `bc82fc3`.
+- Verificado antes de lanzar: rama correcta, HEAD = punta de `feat/001-api-mvp` (`bc82fc3`), `status` vacío, `specs/001-api-mvp/tasks.md` presente.
+- Preparación: `hc` 0.1.22 y `hc run/wait/send/read/get/keys/kill/rm --help` coinciden con `docs/sdd-workflow.md` §5 (sin cambios). `codex-cli` 0.169.0. Sandbox de Codex del usuario: acceso completo (no se cambia).
+- Encargo: `specs/001-api-mvp/dispatch/T00-implementer.md` (puerto dev 5310).
 
 ### 2026-11-26 23:45 CST (America/Mexico_City) — supuestos confirmados
 - Tarea/rol: coordinador. El usuario confirmó ADR-0015, 0017, 0019, 0022 y 0025 → `aceptada` (solo cambian Estado y Decidida por, ADR-0001).

@@ -9,7 +9,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 
 | ID | Tarea | Depende de | Archivos previstos | Criterios | Estado | Rama | Worker |
 |----|-------|-----------|--------------------|-----------|--------|------|--------|
-| T00 | Foundation: monorepo, configs, dependencias, SvelteKit + Hono, health | — | raíz (`package.json`, lock, configs), `packages/config/**`, esqueletos de paquetes, `apps/web/**`, `scripts/check-architecture.mjs`, `README.md` | CA-1 | lista | `feat/001-t00-foundation` | |
+| T00 | Foundation: monorepo, configs, dependencias, SvelteKit + Hono, health | — | raíz (`package.json`, lock, configs), `packages/config/**`, esqueletos de paquetes, `apps/web/**`, `scripts/check-architecture.mjs`, `README.md` | CA-1 | en-curso | `feat/001-t00-foundation` | `f001-t00-impl` (Codex) |
 | T01 | Esquema Drizzle, migraciones y datos base | T00 | `packages/db/**`, `database.sql` | CA-2 | pendiente | `feat/001-t01-db-schema` | |
 | T02 | Contratos base de la API (shared) | T00 | `packages/shared/src/{errors,pagination,enums,ids,slug,media,dto,auth,limits}.ts`, `packages/shared/test/**`, `docs/api/README.md` | CA-3 | pendiente | `feat/001-t02-contracts` | |
 | T03 | Contenido enriquecido: esquema Tiptap, embeds y render HTML | T02 | `packages/shared/src/content/**`, `packages/shared/test/content*`, `packages/server/src/content/**`, `packages/server/test/content/**`, `docs/api/content.md` | CA-4 | pendiente | `feat/001-t03-content` | |
