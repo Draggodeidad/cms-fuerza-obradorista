@@ -1,16 +1,22 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 13:13 CST (America/Mexico_City)
-- Fase: **cerrada** — T00–T19 y T22 `hecha`; T20 y T21 `bloqueadas` por decisión del usuario
-- Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
-- Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos: ninguno
-- Codex: disponible — ~65 % usado (ventana hasta 17:28 CST)
-- Bloqueo: T20 y T21: decisión del usuario
-- **Siguiente acción:** esperar la decisión del usuario sobre T20 (bitácora atómica) y T21 (alt vigente en HTML publicado) y la confirmación de S-13; después, PR de `chore/sdd-bootstrap` y de `feat/001-api-mvp` cuando el usuario lo decida (sin push desde agentes).
+- Actualizado: 2026-11-28 17:41 CST (America/Mexico_City)
+- Fase: **seguimiento** — plan del seguimiento (T20 opción A, T21 opción C con botón, T23 spike de frontend, T24 audit) tras la revisión del usuario
+- Rama de integración: `feat/001-seguimiento` (desde `main` @ `9e95e0a`) · Commit base del seguimiento: pendiente (spec @ `bf71d41`)
+- Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
+- Despachos abiertos: PLAN2 planner (`f001-plan2`, raíz del repo)
+- Codex: la ventana de 5 h se reinició a las 17:28 CST (la última lectura, 68 % usado, es anterior al reinicio)
+- Bloqueo: ninguno
+- **Siguiente acción:** esperar a `f001-plan2` (`hc wait f001-plan2 --timeout 600`), revisar la sección nueva de `plan.md` contra la constitución y los ADR, y escribir las tarjetas en `tasks.md`
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 17:41 CST (America/Mexico_City) — revisión del usuario y despacho de PLAN2
+- El usuario eligió T20 → A (solo servicios; Better Auth es un riesgo aceptado), T21 → C con botón para actualizar el contenido, y confirmó S-13 con la regla de auditoría y pruebas. Pidió además un spike de Superforms/shadcn-svelte con SvelteKit 3 y revisar `drizzle-kit` en `pnpm audit --prod`. Rama nueva, commits atómicos y PR al final.
+- Verificación del coordinador: `drizzle-kit` ya está en `devDependencies` de `@fo/db`. El aviso entra por `better-auth>drizzle-kit`, un *peer* opcional (`pnpm why esbuild --prod`). La auditoría de `users` (rol, bloqueo, contraseña) pasa por la API interna de Better Auth y después por `record`, así que no cabe en el mismo batch.
+- Commits: `0b69b82` (MEMORY), `bf71d41` (spec: CA-19…CA-22, S-13, S-14, contrato).
+- Despacho: PLAN2 planner → `f001-plan2`, cwd en la raíz del repo, rama `feat/001-seguimiento`, base `bf71d41`, encargo `dispatch/PLAN2-planner.md`. Solo puede editar `plan.md` (sección al final) y `checkpoints/PLAN2.md`.
 
 ### 2026-11-28 13:35 CST (America/Mexico_City) — PR abiertos y merge autorizado
 - PR #1 (`chore/sdd-bootstrap` → `main`) y PR #2 (`feat/001-api-mvp`, apilado) abiertos a petición del usuario; CI del #2 en verde (run 46181300148, 2m19s). El usuario pidió fusionarlos: #1 primero, luego el #2 con base `main`, ambos con merge commit.
