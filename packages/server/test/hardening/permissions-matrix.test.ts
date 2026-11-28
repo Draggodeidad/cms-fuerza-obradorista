@@ -65,7 +65,7 @@ describe('hardening permissions for every mounted route', () => {
 
 describe('hardening normative Better Auth endpoints behind the delegate', () => {
   for (const [method, path, permission, allowed, adminStatus] of authRoutes) {
-    it(`${method} ${path} × anon/editor/admin`, async () => {
+    it(`${method} ${path} × anon/editor/admin (${permission})`, async () => {
       for (const role of ['anon', 'editor', 'admin'] as const) {
         const init = method === 'GET' ? {} : json(method);
         const headers = new Headers(init.headers);
