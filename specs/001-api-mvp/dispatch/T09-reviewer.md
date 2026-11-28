@@ -17,19 +17,16 @@
 
 ## Tarea
 
-Revisa el diff `7d4604b..HEAD` de `feat/001-t09-media` contra la tarjeta T09, **CA-11** (S-9, S-11; ADR-0021, ADR-0022, ADR-0023; constitución III.5, IV.2), el plan
+Revisa el diff `7d4604b..HEAD` de `feat/001-t09-media` contra la tarjeta T09, **CA-11** — **re-revisión acotada** de H1 y H3 de la primera revisión (`/home/dragodeidad/Documents/fuerza-obradorista/specs/001-api-mvp/checkpoints/T09-review-r1.md`). El resto ya se revisó; céntrate en `git diff c80a987..HEAD` (commits `b652916`, `22068a5`, `d82f886`), el plan
 y la constitución. No edites código ni hagas commits. Si ya hay `pnpm install` hecho, corre igualmente
 `pnpm install --frozen-lockfile` al empezar.
 
 Comprueba en particular:
-1. Rutas y roles de la spec: `GET · POST /api/admin/media` (E+), `GET · PATCH /api/admin/media/:id` (E+), `GET /api/admin/media/:id/usage` (E+), `DELETE /api/admin/media/:id` (A), `GET /media/*` (público). Prueba de permisos sin sesión/editor/admin en cada ruta de admin.
-2. Subida: MIME en lista cerrada **y** magic bytes de WebP/JPEG/PNG/AVIF (prueba tú: PNG renombrado a webp, SVG con `image/svg+xml` y con MIME falso, polyglot, archivo vacío, cabecera truncada) → 415; > 5 MB → 413 sin leer cuerpos enormes a memoria si es evitable (¿se comprueba `Content-Length` o el tamaño del `File`?); imagen y miniatura validadas por separado.
-3. Claves `media/AAAA/MM/<uuid>.<ext>` y `_thumb` generadas por el servidor; el nombre del cliente nunca entra en la clave (path traversal).
-4. Si falla la BD, se borran los objetos de R2 (prueba simulada).
-5. `GET /media/*`: solo sirve claves bajo `media/` (¿`/media/../`, `%2e%2e`, claves de otros prefijos?), `Content-Type` guardado, `ETag`, `public, max-age=31536000, immutable`, `x-content-type-options: nosniff`; 404 con envelope.
-6. `usage` (ADR-0022): consultas de solo lectura sobre portada de nota, `content_json` (`"mediaId":"<id>"`), fotos y portada de álbum, hero/about/OG; sin importar otros módulos. `DELETE` → 409 `MEDIA_IN_USE` con usos o 204 borrando R2 y fila.
-7. `getMediaByIds` conserva su firma; `PATCH` edita `altText` y `credit` con Zod; bitácora `create`/`update`/`delete`.
-8. Ampliación autorizada: en `test/core/http.test.ts` solo el caso `/media/*`. Sin binarios en el repo (bytes generados en la prueba).
+1. H1: repite tus sondas de la primera revisión (JPEG de 3 bytes, PNG de 24, WebP de 20, AVIF solo `ftyp`, prefijo JPEG + SVG) en imagen **y** miniatura, con y sin `width`/`height` del cliente → 415. Las dimensiones se leen de la cabecera; comprueba que el recorrido de segmentos JPEG / cajas AVIF no puede entrar en bucle infinito ni leer fuera de rango con longitudes manipuladas (0, enormes, negativas).
+2. Imágenes válidas mínimas de los 4 formatos siguen aceptándose con sus dimensiones correctas.
+3. H3: R2 se borra antes que la fila; un fallo de R2 deja la fila y un reintento completa el borrado (regresión).
+4. H2 fue **descartado** por el coordinador para T09 (decisión transversal pendiente): no lo cuentes.
+5. Sin cambios fuera de `modules/media/**`, `test/media/**`, `docs/api/media.md` y el checkpoint.
 
 Revisión general obligatoria: alcance (solo archivos de la tarjeta + su checkpoint); capas
 `routes → service → repository → db` y ningún módulo importa el repository de otro; Zod en toda

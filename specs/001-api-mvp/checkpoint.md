@@ -1,21 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:51 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T09 en cambios; T11, T12 en curso; T08, T13–T15 lista)
+- Actualizado: 2026-11-28 11:57 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T11, T12 en curso; T09 en re-revisión; T08, T13–T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T09 | implementer (cambios) | `f001-t09-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
   | T11 | implementer | `f001-t11-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
   | T12 | implementer | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
-- Codex: disponible — 35 % usado (ventana hasta 16:29 CST)
+  | T09 | reviewer | `f001-t09-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
+- Codex: disponible — 52 % usado (ventana hasta 16:29 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T09, T11 y T12 con `hc wait --children any --timeout 600`; leer la cuota en `~/.codex/sessions`.
+- **Siguiente acción:** supervisar T11, T12 y `f001-t09-rev`; integrar T09 al aprobarse; con hueco, despachar T14.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:57 CST (America/Mexico_City) — T09 cambios entregados → re-revisión
+- `f001-t09-impl` (t2x): H1 y H3 corregidos (`b652916`, `22068a5`, `d82f886`). Verificación propia: diff `c80a987..HEAD` = `media/{images,service}.ts`, `test/media/**`, `docs/api/media.md` y checkpoint; media 39/39, server 116/116, lint y typecheck → exit 0; `deleteMedia` borra R2 antes que la fila. Cuota: 52 % usado (reinicio 16:29).
 
 ### 2026-11-28 11:51 CST (America/Mexico_City) — revisión T09: cambios; despacho T11 y T12
 - `f001-t09-rev` (t2w) → **cambios** (informe en `checkpoints/T09-review-r1.md`). Verificación del coordinador:
