@@ -7,7 +7,7 @@
     "dev": "vite dev --host 127.0.0.1 --port 5310 --strictPort",
     "build": "vite build",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "types": "wrangler types src/worker-configuration.d.ts --include-runtime=false"
+    "types": "wrangler types src/worker-configuration.d.ts --include-runtime=false --include-main-module=false --env-file=../../.dev.vars.example"
   },
   "dependencies": {
     "@fo/server": "workspace:*"
