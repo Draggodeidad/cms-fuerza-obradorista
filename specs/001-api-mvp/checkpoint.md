@@ -1,22 +1,25 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:22 CST (America/Mexico_City)
-- Fase: implementación · tanda 1 (T01, T02, T17 en curso; T07 en revisión)
+- Actualizado: 2026-11-28 10:24 CST (America/Mexico_City)
+- Fase: implementación · tanda 1 (T01, T17 en curso; T02 en revisión; T07 integrando)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T01 | implementer | `f001-t01-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
-  | T02 | implementer | `f001-t02-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T02` | `f626b8b` | `feat/001-t02-contracts` |
   | T17 | implementer | `f001-t17-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
-  | T07 | reviewer | `f001-t07-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T07` | `f626b8b` | `feat/001-t07-ci` |
+  | T02 | reviewer | `f001-t02-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T02` | `f626b8b` | `feat/001-t02-contracts` |
 - Codex: disponible (la barra no muestra `5h limit`)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar con `hc wait --children any --timeout 600`; al recibir cada resultado verificar checkpoint, `git log/diff --stat <base>..HEAD` y las pruebas de su tarjeta.
+- **Siguiente acción:** integrar T07 (`git cherry-pick f626b8b..feat/001-t07-ci` + suite en la raíz); seguir supervisando T01, T17 y `f001-t02-rev`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:24 CST (America/Mexico_City) — resultado T02 implementer → revisión; T07 aprobada → integrando
+- T02: informe "hecho" de `f001-t02-impl` (t24). Verificación propia: commits `975272c`, `d4e4141`; diff `f626b8b..HEAD` = 12 archivos, todos en el alcance; `pnpm --filter @fo/shared test` (53 pruebas) `&& pnpm typecheck && pnpm lint` → exit 0. Se detiene el implementer y se lanza `f001-t02-rev`.
+- T07: `f001-t07-rev` (t26) → **aprobado**, sin hallazgos (la auditoría fallida queda asignada a T17). Pasa a integración.
 
 ### 2026-11-28 10:22 CST (America/Mexico_City) — despacho T17 (registro tardío)
 - Worktree `001-T17` desde `6334b4a` (verificado: rama `feat/001-t17-sveltekit-audit`, HEAD = punta, status vacío, tarjeta T17 presente). Encargo `dispatch/T17-implementer.md`; puerto dev 5317. Terminal `f001-t17-impl` (t27).
