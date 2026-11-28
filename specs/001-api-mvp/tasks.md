@@ -136,7 +136,7 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 - **Objetivo:** piezas transversales que usan todos los módulos.
 - **Requisito:** R-02, R-11 (escritura) · CA-5 · ADR-0014, ADR-0016, ADR-0024, ADR-0027.
 - **Depende de:** T01, T02 · **Empieza:** ambas `hecha`.
-- **Alcance:** `packages/server/src/{app,env}.ts`, `src/http/**`, `src/modules/{users,media,posts,albums,social,settings,audit}/routes.ts` (routers vacíos), `src/modules/audit/{service,repository}.ts`, `src/modules/media/{service,repository}.ts` (solo `getMediaByIds`), `packages/server/test/{setup.ts,helpers/db.ts,helpers/request.ts,core/**}`, `packages/server/test/health.test.ts`.
+- **Alcance:** `packages/server/src/{app,env}.ts`, `src/http/**`, `src/modules/{users,media,posts,albums,social,settings,audit}/routes.ts` (routers vacíos), `src/modules/audit/{service,repository}.ts`, `src/modules/media/{service,repository}.ts` (solo `getMediaByIds`), `packages/server/test/{setup.ts,helpers/db.ts,helpers/request.ts,core/**}`, `packages/server/test/health.test.ts`. **Ampliado por el coordinador (2026-11-28):** `packages/server/{vitest.config.ts,wrangler.test.jsonc,src/index.ts}` y `packages/server/test/env.d.ts` (setup de migraciones y bindings de prueba; ninguna tarea activa los toca).
 - **Entregable:**
   - `createApp()` con request-id, logger JSON, `secureHeaders`, `no-store` en `/api/*`, deps por petición, `onError` y `notFound` con envelope.
   - `validator()` y `AppError`.
