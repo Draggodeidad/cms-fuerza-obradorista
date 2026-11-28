@@ -2,7 +2,7 @@
 
 ## Estado actual
 - Actualizado: 2026-11-28 12:50 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T16 en cambios por decidir; T18 en revisión; T19 hecha; T20, T21 bloqueadas)
+- Fase: validación · tanda 6 (T18 en revisión; T16 en cambios a la espera de T18; T19 hecha; T20, T21 bloqueadas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -11,9 +11,16 @@
   | T18 | reviewer | `f001-t18-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T18` | `949fd47` | `feat/001-t18-auth-audit` |
 - Codex: disponible — ~35 % usado (ventana hasta 17:28 CST)
 - Bloqueo: T20 y T21 esperan decisión del usuario
-- **Siguiente acción:** decidir R1 de T16 (lista blanca de `/api/auth/*`) y plegarlo en T18 tras su veredicto.
+- **Siguiente acción:** al llegar el veredicto de T18, devolverla con la lista blanca S-13 (+ hallazgos que haya); integrar T18; rebasar T16 y lanzar sus cambios (R1 + R2).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:50 CST (America/Mexico_City) — revisión T16: cambios; decisión S-13 (lista blanca de auth)
+- `f001-t16-rev` (t3p) → **cambios** (informe `checkpoints/T16-review-r1.md`).
+  - R1 (bloqueante) **confirmado** leyendo `src/auth/better-auth.ts:43`: `isBlockedAuthPath` es una lista negra; `update-user`, `revoke-sessions`, `revoke-session`, `generate-backup-codes`, `list-sessions` (y otros de Better Auth) responden sin contrato ni auditoría, y el inventario de `test/hardening/routes.ts` no los detecta.
+  - R2 (menor) aceptado: la matriz manda `{}` a rutas de sesión y acepta el mismo 400 para anónimo y editor.
+- **Decisión S-13** (MEMORY.md): `/api/auth/*` = lista blanca del contrato de la spec; resto → 404. Se pliega en T18 (mismos archivos) tras su veredicto. Después T16 (cambios): inventario contrastado con `createAuth(...).api` (cada endpoint está permitido con contrato o responde 404) + R2.
+- T19 integrada (`94437d9`, `2ebf9b5`).
 
 ### 2026-11-28 12:50 CST (America/Mexico_City) — T19 integrada (`hecha`)
 - Revisión: `f001-t19-rev` → aprobado (informe en `checkpoints/T19-review.md`).
