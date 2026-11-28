@@ -116,6 +116,11 @@ await auth.signOut();
 `POST /api/auth/sign-out` registra `logout`; `login` se registra al completar la
 autenticación y `login_failed` incluye el correo intentado (también para rechazos
 de captcha o límite de intentos), sin contraseñas ni tokens.
+Los rechazos de ambos verificadores durante un login pendiente registran también
+`login_failed`, incluso un 429, con `metadata: { step: "two_factor" }`. El usuario
+y correo se resuelven desde el desafío firmado y vigente; si no se puede validar,
+quedan en null. Los códigos y cookies no se guardan. La configuración de 2FA con
+sesión activa no se considera un intento de login.
 
 Todo `/api/admin/*` exige globalmente al menos editor y aplica, en este orden:
 401 `UNAUTHENTICATED`; admin sin 2FA → 403 `TWO_FACTOR_REQUIRED`; contraseña

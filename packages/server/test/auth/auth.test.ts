@@ -6,6 +6,7 @@ import {
   rateLimit,
   twoFactor,
   session,
+  verification,
 } from '@fo/db';
 import { eq, and } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -359,12 +360,34 @@ describe('auth CA-6 and CA-7', () => {
 
   it('allows an editor to enable, verify and disable optional 2FA', async () => {
     const optional = await asEditor();
+    const failures = () =>
+      db.select().from(auditLog).where(eq(auditLog.action, 'login_failed'));
+    const before = await failures();
+    expect(
+      (
+        await optional.request(
+          '/api/auth/two-factor/enable',
+          json({ password: 'TEST_ONLY_wrong_password' }),
+        )
+      ).ok,
+    ).toBe(false);
     const enable = await optional.request(
       '/api/auth/two-factor/enable',
       json({ password: TEST_PASSWORD }),
     );
     expect(enable.status).toBe(200);
     const { totpURI } = (await enable.json()) as { totpURI: string };
+    for (const path of ['verify-totp', 'verify-backup-code']) {
+      expect(
+        (
+          await optional.request(
+            `/api/auth/two-factor/${path}`,
+            json({ code: 'TEST_ONLY_invalid_enrollment_code' }),
+          )
+        ).ok,
+      ).toBe(false);
+    }
+    expect(await failures()).toHaveLength(before.length);
     const verify = await optional.request(
       '/api/auth/two-factor/verify-totp',
       json({ code: await totp(new URL(totpURI).searchParams.get('secret')!) }),
@@ -381,6 +404,121 @@ describe('auth CA-6 and CA-7', () => {
         ?.twoFactorEnabled,
     ).toBe(false);
   }, 30_000);
+
+  it.each(['verify-totp', 'verify-backup-code'])(
+    'audits exactly one pending-login failure for %s, including rate limits',
+    async (endpoint) => {
+      const pending = asAnon();
+      pending.ip = endpoint === 'verify-totp' ? '192.0.2.83' : '192.0.2.84';
+      const login = await pending.request(
+        '/api/auth/sign-in/email',
+        json({ email: admin.email, password: TEST_PASSWORD }),
+      );
+      expect(await login.json()).toHaveProperty('twoFactorRedirect', true);
+      pending.cookie = cookieFrom(login);
+      const failures = () =>
+        db
+          .select()
+          .from(auditLog)
+          .where(
+            and(
+              eq(auditLog.action, 'login_failed'),
+              eq(auditLog.ipAddress, pending.ip),
+            ),
+          );
+      expect(await failures()).toHaveLength(0);
+      const invalidCode = 'TEST_ONLY_invalid_second_factor';
+      const invalid = await pending.request(
+        `/api/auth/two-factor/${endpoint}`,
+        json({ code: invalidCode, email: editor.email }),
+      );
+      expect(invalid.status).toBe(401);
+      expect(await invalid.json()).toHaveProperty(
+        'code',
+        endpoint === 'verify-totp' ? 'INVALID_CODE' : 'INVALID_BACKUP_CODE',
+      );
+      const rows = await failures();
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        userId: admin.user!.id,
+        userEmail: admin.email,
+        metadata: JSON.stringify({ step: 'two_factor' }),
+      });
+      expect(JSON.stringify(rows)).not.toContain(invalidCode);
+      expect(JSON.stringify(rows)).not.toContain(pending.cookie);
+      // Malformed bodies fill the IP bucket without locking the account.
+      for (let i = 0; i < 4; i++) {
+        expect(
+          (await pending.request(`/api/auth/two-factor/${endpoint}`, json({})))
+            .status,
+        ).toBe(400);
+      }
+      expect(await failures()).toHaveLength(5);
+      const limited = await pending.request(
+        `/api/auth/two-factor/${endpoint}`,
+        json({ code: invalidCode }),
+      );
+      expect(limited.status).toBe(429);
+      const limitedRows = await failures();
+      expect(limitedRows).toHaveLength(6);
+      expect(limitedRows.every((row) => row.userEmail === admin.email)).toBe(
+        true,
+      );
+      expect(
+        limitedRows.every(
+          (row) => row.metadata === JSON.stringify({ step: 'two_factor' }),
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it.each(['tampered', 'expired', 'missing'])(
+    'does not attribute a %s two-factor challenge to a user',
+    async (kind) => {
+      const pending = asAnon();
+      pending.ip = {
+        tampered: '192.0.2.85',
+        expired: '192.0.2.86',
+        missing: '192.0.2.87',
+      }[kind]!;
+      if (kind !== 'missing') {
+        const login = await pending.request(
+          '/api/auth/sign-in/email',
+          json({ email: admin.email, password: TEST_PASSWORD }),
+        );
+        expect(await login.json()).toHaveProperty('twoFactorRedirect', true);
+        pending.cookie = cookieFrom(login);
+        if (kind === 'tampered') {
+          pending.cookie = pending.cookie.replace('=2fa-', '=2fa-tampered-');
+        } else {
+          await db
+            .update(verification)
+            .set({ expiresAt: new Date(0) })
+            .where(eq(verification.value, admin.user!.id));
+        }
+      }
+      const response = await pending.request(
+        '/api/auth/two-factor/verify-totp',
+        json({ code: 'TEST_ONLY_invalid_second_factor', email: admin.email }),
+      );
+      expect(response.status).toBe(401);
+      const rows = await db
+        .select()
+        .from(auditLog)
+        .where(
+          and(
+            eq(auditLog.action, 'login_failed'),
+            eq(auditLog.ipAddress, pending.ip),
+          ),
+        );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        userId: null,
+        userEmail: null,
+        metadata: JSON.stringify({ step: 'two_factor' }),
+      });
+    },
+  );
 
   it('does not create a session or login audit until the second factor succeeds', async () => {
     const pending = asAnon();
