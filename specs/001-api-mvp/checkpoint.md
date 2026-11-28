@@ -1,20 +1,27 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:42 CST (America/Mexico_City)
-- Fase: implementación · tanda 4 (T09 y T10 en revisión; T08, T12–T15 lista)
+- Actualizado: 2026-11-28 11:44 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T09 en revisión; T11, T08, T12–T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T09 | reviewer | `f001-t09-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
-  | T10 | reviewer | `f001-t10-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T10` | `7d4604b` | `feat/001-t10-posts` |
 - Codex: disponible — última lectura 21 % (11:28 CST; umbral ~15 %)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t09-rev` y `f001-t10-rev`; integrar en serie al aprobarse; leer la cuota y, si ≥ ~15 %, abrir T12 y T14.
+- **Siguiente acción:** despachar T11 (incluye H1 menor de la revisión de T10); supervisar `f001-t09-rev`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:44 CST (America/Mexico_City) — T10 integrada (`hecha`)
+- Revisión: `f001-t10-rev` → aprobado (informe en `checkpoints/T10-review.md`).
+- Integración: cherry-pick → `b6322c4 082f2cc `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 94 passed (94);).
+- Evidencia: CA-12: `packages/server/test/posts/posts.test.ts` (17 pruebas: borradores incompletos, slug sin acentos con sufijo, 409 `SLUG_TAKEN`, filtros y paginación ≤ 50, 409 `EDIT_CONFLICT`, redirect al cambiar slug de publicada, `content_json` validado y `content_html` generado, portada/imágenes existentes, categorías E+/A, auditoría, matriz de permisos). Revisión: aprobado con H1 **menor confirmado** (`availableSlug` puede superar 300 caracteres con el sufijo) → se corrige en T11 (mismos archivos, siguiente en serie).
+- Limpieza: terminal `f001-t10-rev` cerrada; worktree `001-T10` retirado (rama conservada).
+- Desbloqueo: T11 → `lista`.
 
 ### 2026-11-28 11:42 CST (America/Mexico_City) — T09 → revisión
 - Informe "hecho" de `f001-t09-impl` (t2t). Verificación propia: commits `9740868`, `e1686cd`, `c80a987`; diff `7d4604b..HEAD` = 10 archivos dentro del alcance ampliado (en `core/http.test.ts` solo el caso `/media/*`: siembra R2 y usa `createApp`); media 26/26, server 103/103, lint y typecheck → exit 0. Se lanza `f001-t09-rev`.
