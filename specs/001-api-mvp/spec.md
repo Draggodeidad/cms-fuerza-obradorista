@@ -80,7 +80,7 @@ ejemplos y esquemas en `docs/api/` (los escribe cada tarea). Rol: `—` público
 | `POST /api/admin/users/:id/{ban,unban}` | A | T08 | Bloquear revoca las sesiones. 409 `LAST_ADMIN`. |
 | `POST /api/admin/users/:id/password` | A | T08 | Contraseña temporal nueva; marca `mustChangePassword`. |
 | `GET /api/admin/media` · `POST /api/admin/media` | E+ | T09 | Biblioteca (`q`, paginación) / subida multipart. 413 · 415. |
-| `GET · PATCH /api/admin/media/:id` | E+ | T09 | Leer / `altText`, `credit`. |
+| `GET · PATCH /api/admin/media/:id` | E+ | T09, T21 | Leer / `altText`, `credit`. Si `PATCH` cambia `altText`, la respuesta incluye `staleContent` con el contenido publicado cuyo HTML usa ese medio (T21). |
 | `GET /api/admin/media/:id/usage` | E+ | T09 | Lista de usos. |
 | `DELETE /api/admin/media/:id` | A | T09 | 204 · 409 `MEDIA_IN_USE` con los usos. |
 | `GET /media/*` | — | T09 | Objeto de R2, `Cache-Control: public, max-age=31536000, immutable`. |
@@ -90,6 +90,7 @@ ejemplos y esquemas en `docs/api/` (los escribe cada tarea). Rol: `—` público
 | `GET · PATCH /api/admin/posts/:id` | E+ | T10 | `PATCH` exige `updatedAt` → 409 `EDIT_CONFLICT`. |
 | `POST /api/admin/posts/:id/{publish,unpublish,archive,restore}` | E+ | T11 | 400 `PUBLISH_REQUIREMENTS` · 409 `INVALID_TRANSITION`. |
 | `DELETE /api/admin/posts/:id` | A | T11 | Borrado definitivo, auditado. |
+| `POST /api/admin/posts/rerender` | E+ | T21 | `{ ids }` (1–50): vuelve a generar el HTML de esas notas publicadas con los medios vigentes. `{ updated: [{ id, updatedAt }], skipped: [id] }`. |
 | `GET · POST /api/admin/albums` | E+ | T12 | Listado / crear. |
 | `GET · PATCH /api/admin/albums/:id` · `DELETE` (A) | E+ | T12 | Incluye fotos ordenadas y portada. |
 | `POST /api/admin/albums/:id/{publish,unpublish,archive,restore}` | E+ | T12 | S-4. |
@@ -99,6 +100,7 @@ ejemplos y esquemas en `docs/api/` (los escribe cada tarea). Rol: `—` público
 | `GET · POST /api/admin/social-links` · `PATCH · DELETE /:id` | A | T13 | `url` con `https://`, plataforma de lista cerrada. |
 | `PUT /api/admin/social-links/order` | A | T13 | `{ ids }`. |
 | `GET · PUT /api/admin/settings` | A | T14 | Fila única. `PUT` exige `updatedAt`. |
+| `POST /api/admin/settings/rerender` | A | T21 | Vuelve a generar el HTML de Quiénes somos y Privacidad con los medios vigentes. Devuelve los ajustes con su `updatedAt` nuevo. |
 | `GET /api/admin/audit-log` | A | T15 | Filtros `userId`, `action`, `entityType`, `entityId`, `from`, `to`; paginación. |
 
 **Convenciones (R-02, `PROYECTO.md` §10.2):**
@@ -145,6 +147,10 @@ Los comandos son los scripts raíz que define T00.
 - **CA-16 (T14)** — El admin lee y actualiza `site_settings`. Quiénes somos y privacidad se validan como contenido (T03) y generan su HTML. Los medios referidos deben existir. `hero_cta_url` es `https://` o una ruta relativa. Un `updatedAt` viejo → 409. Un editor → 403. Se audita `update site_settings`. · Verificación: `pnpm --filter @fo/server test -- settings`.
 - **CA-17 (T15)** — El admin lee la bitácora paginada (más reciente primero) con filtros. Un editor → 403. No hay ruta que modifique ni borre filas de `audit_log`. · Verificación: `pnpm --filter @fo/server test -- audit`.
 - **CA-18 (T16)** — En un clon limpio de `feat/001-api-mvp`: instalar, verificar, migrar desde cero (dos veces, la segunda sin cambios), sembrar, `db:seed-admin`, levantar y correr `pnpm api:smoke`, que recorre por HTTP real login → 2FA → notas → medios → álbum → redes → ajustes → bitácora. La matriz de permisos (sin sesión / editor / admin) cubre **todas** las rutas de `AppType` y está en verde. Ningún log contiene contraseñas, tokens ni cookies. Cada acción que modifica algo deja su fila en `audit_log`. `pnpm audit --prod` sin altas ni críticas. Todas las rutas aparecen en `docs/api/`. · Verificación: `pnpm test`, `pnpm api:smoke` y el reporte `checkpoints/T16.md`.
+- **CA-19 (T20)** — En cada servicio que modifica datos (`media`, `posts`, categorías, `albums`, `social`, `settings`), la mutación y su fila de `audit_log` se confirman juntas en un `db.batch`. Si la inserción en `audit_log` falla (prueba con un *trigger* que la aborta), la respuesta es 500 y la mutación no persiste. Si la mutación no afecta filas (por ejemplo, 409 `EDIT_CONFLICT` por una carrera), no queda fila de bitácora. Las acciones que ocurren dentro de Better Auth (login, `login_failed`, `sign-out`, 2FA, cambio de contraseña y las llamadas de `users` a su API interna) quedan fuera, como riesgo aceptado y documentado en ADR-0024. · Verificación: `pnpm --filter @fo/server test -- audit-atomic` y la suite completa.
+- **CA-20 (T21)** — Al cambiar el `altText` de un medio usado en el cuerpo de notas publicadas o de Quiénes somos/Privacidad, `PATCH /api/admin/media/:id` responde con `staleContent: [{ type, id, title }]` (vacío si no cambia el alt o no hay usos publicados). `POST /api/admin/posts/rerender` regenera el `content_html` de esas notas con el alt vigente, cambia su `updatedAt`, audita `update` con `metadata.change = "content_rerendered"` y omite (`skipped`) las que ya no existen o no están publicadas. `POST /api/admin/settings/rerender` hace lo mismo con los ajustes (solo admin). El mensaje de `EDIT_CONFLICT` explica que la nota pudo cambiar por otra persona o por una actualización automática. `media` no importa `posts` ni `settings` (ADR-0022). · Verificación: `pnpm --filter @fo/server test -- rerender && pnpm --filter @fo/server test -- media && pnpm lint`.
+- **CA-21 (T23, spike, no se integra)** — En una rama propia, `apps/web` con Tailwind CSS v4, un componente de shadcn-svelte y un formulario mínimo con Superforms + Formsnap que valida un esquema Zod de `@fo/shared` sobre SvelteKit 3.4.1 y Svelte 5. `pnpm build`, `svelte-check` y una prueba del formulario (inválido → errores, válido → éxito) en verde, o un bloqueo documentado con la evidencia (versiones y errores) y las alternativas. · Verificación: `checkpoints/T23.md`.
+- **CA-22 (T24)** — `pnpm audit --prod` ya no cuenta `drizzle-kit`/`esbuild` como dependencia de producción a través del *peer* opcional de `better-auth`, sin silenciar avisos (`auditConfig.ignore*`); o, si no hay forma limpia, el motivo queda documentado. `pnpm install --frozen-lockfile` y la suite completa en verde. · Verificación: `pnpm audit --prod` y la suite completa.
 
 ## Restricciones de la constitución que aplican
 
@@ -169,6 +175,8 @@ Los comandos son los scripts raíz que define T00.
 | S-10 | Facebook: solo URLs de publicación o video con ID en la ruta (`/posts/`, `/videos/`, `/reel/`, `watch?v=`, `permalink.php?story_fbid=`). Los enlaces cortos (`fb.watch`, `vm.tiktok.com`) se rechazan porque no se pueden resolver sin red. | T03 | Agregar patrones. |
 | S-11 | Límites: subida de 5 MB por archivo (imagen y miniatura); login con 5 intentos por minuto por IP (`cf-connecting-ip`). | T05, T09 | Constantes en `shared`. |
 | S-12 | Todas las dependencias de la API se instalan en T00 (un solo `pnpm-lock.yaml`). Las tareas siguientes no editan `package.json` ni el lockfile salvo autorización del coordinador (ver plan §Propiedad de archivos). | todas | — |
+| S-13 | `/api/auth/*` es una **lista blanca**: solo los endpoints de la tabla *Contrato HTTP*; el resto → 404. Cada endpoint que se reabra lleva su auditoría y su prueba de permisos. | T05, T22 | **Confirmado** por el usuario (2026-11-28). |
+| S-14 | T21 incluye Quiénes somos y Privacidad, cuyo HTML también lleva el alt de los medios. Su re-render es solo para admin, porque los ajustes son de admin. Un editor ve el aviso, pero solo puede actualizar las notas. | T21 | Quitar `settings/rerender` y avisar solo de notas. |
 
 ## Preguntas abiertas
 
