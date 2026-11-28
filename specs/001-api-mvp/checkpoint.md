@@ -16,6 +16,10 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 11:09 CST (America/Mexico_City) — T05 pide ampliar alcance (metadatos Drizzle)
+- `f001-t05-impl` (t2k): suite 62/62, DB 56/56, lint/typecheck y prueba manual (seed-admin, login, cambio de contraseña, logout en :5315) en verde. Commit `a1d1d26` con la migración `0002` de segundo factor; `meta/_journal.json` y el snapshot no la conocen → un `db:generate` futuro duplicaría columnas (rompe CA-2).
+- Decisión: ampliar a `packages/db/migrations/meta/{_journal.json,0002_snapshot.json}` generados con drizzle-kit (opción 1: ninguna tarea activa toca `packages/db`). Condición: `pnpm db:generate` sin cambios y `db:migrate:local` desde cero en verde.
+
 ### 2026-11-28 11:07 CST (America/Mexico_City) — resultado T06 implementer → revisión
 - Informe "hecho" de `f001-t06-impl` (t2m). Cuota Codex en su barra: **"5h limit: 49% left"**.
 - Verificación propia: commits `5700f3a`, `e67a1b7`; diff `35b6795..HEAD` = 16 archivos en el alcance; `pnpm --filter @fo/server test -- public` (10) `&& pnpm --filter @fo/server test` (54) `&& pnpm lint && pnpm typecheck` → exit 0; los `public-repository` solo importan `@fo/db`, `drizzle-orm` y `env`.
