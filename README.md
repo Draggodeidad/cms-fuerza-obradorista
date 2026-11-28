@@ -79,3 +79,71 @@ scripts/sdd/check.sh
 
 Los scripts marcados T01, T05 y T16 quedan declarados para esas tareas;
 requieren sus implementaciones. La API inicial solo expone `/api/health`.
+
+## API: levantar y verificar
+
+Usa un **clon local desechable**, Node y pnpm de la sección Desarrollo. El smoke
+crea y publica contenido de prueba, cambia la contraseña temporal y activa 2FA.
+Los contratos completos están en [`docs/api/`](./docs/api/README.md).
+
+```sh
+git clone <URL-del-repositorio> fuerza-obradorista-api
+cd fuerza-obradorista-api
+# Selecciona la rama integrada que vas a verificar.
+pnpm install --frozen-lockfile
+cp .dev.vars.example apps/web/.dev.vars
+node --input-type=module <<'JS'
+import { randomBytes } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+const file = 'apps/web/.dev.vars';
+const vars = readFileSync(file, 'utf8').replace(
+  'REEMPLAZAR_POR_UN_SECRETO_LOCAL_ALEATORIO', randomBytes(48).toString('hex'),
+);
+writeFileSync(file, vars + '\nBETTER_AUTH_URL=http://127.0.0.1:5316\nPUBLIC_SITE_URL=http://127.0.0.1:5316\nMEDIA_BASE_URL=http://127.0.0.1:5316\n', { mode: 0o600 });
+JS
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm db:migrate:local
+pnpm db:migrate:local # Debe indicar que no hay migraciones pendientes.
+# Opcional: datos de demostración; las categorías y ajustes ya vienen en migraciones.
+# pnpm db:seed
+read -r -p 'Correo del admin local: ' ADMIN_EMAIL
+read -r -s -p 'Contraseña temporal (12–128 caracteres): ' ADMIN_PASSWORD; printf '\n'
+read -r -s -p 'Contraseña nueva distinta (12–128 caracteres): ' SMOKE_NEW_PASSWORD; printf '\n'
+export ADMIN_EMAIL ADMIN_PASSWORD SMOKE_NEW_PASSWORD
+pnpm db:seed-admin
+```
+
+Conserva esa terminal para ejecutar el smoke y abre otra para el servidor:
+
+```sh
+cd fuerza-obradorista-api/apps/web
+pnpm exec vite dev --host 127.0.0.1 --port 5316 --strictPort
+```
+
+En la primera terminal, desde la raíz del clon:
+
+```sh
+API_BASE_URL=http://127.0.0.1:5316 pnpm api:smoke
+pnpm audit --prod
+scripts/sdd/check.sh
+unset ADMIN_EMAIL ADMIN_PASSWORD SMOKE_NEW_PASSWORD
+```
+
+El smoke sale al primer fallo con código distinto de cero e identifica el paso
+y el estado HTTP, sin imprimir credenciales, cookies, códigos ni respuestas.
+Usa `fetch`, `node:crypto` (TOTP RFC 6238) y `node:zlib` para generar un PNG mínimo;
+no requiere dependencias adicionales. Recorre login → cambio de contraseña si
+es temporal → activación y login con 2FA → crear/editar/publicar nota → subir
+medio y asignar portada → crear/publicar álbum con foto → redes → ajustes →
+consultar las filas correspondientes de bitácora → cerrar sesión. La nota se
+publica después de subir y asignar su portada.
+
+`API_BASE_URL` toma por defecto `http://127.0.0.1:5316`; debe coincidir con
+`BETTER_AUTH_URL` y el origen del servidor. El archivo `.dev.vars` permanece
+ignorado por Git. Las claves incluidas y el token del smoke son los
+[valores públicos de prueba de Turnstile](https://developers.cloudflare.com/turnstile/troubleshooting/testing/);
+el servidor necesita conexión a su verificador. El smoke está pensado para un
+admin recién sembrado: no imprime ni conserva el secreto TOTP ni los códigos de
+respaldo generados. Para repetir sobre una cuenta con 2FA ya configurado,
+proporciona `SMOKE_TOTP_SECRET` y la contraseña actual en `ADMIN_PASSWORD`, o usa
+otro clon desechable con un admin nuevo. Detén Vite con **Ctrl+C** al terminar.
