@@ -1,19 +1,29 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:44 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T09 en revisión; T11, T08, T12–T15 lista)
+- Actualizado: 2026-11-28 11:51 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T09 en cambios; T11, T12 en curso; T08, T13–T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T09 | reviewer | `f001-t09-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
-- Codex: disponible — última lectura 21 % (11:28 CST; umbral ~15 %)
+  | T09 | implementer (cambios) | `f001-t09-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
+  | T11 | implementer | `f001-t11-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
+  | T12 | implementer | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
+- Codex: disponible — 35 % usado (ventana hasta 16:29 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** despachar T11 (incluye H1 menor de la revisión de T10); supervisar `f001-t09-rev`.
+- **Siguiente acción:** supervisar T09, T11 y T12 con `hc wait --children any --timeout 600`; leer la cuota en `~/.codex/sessions`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:51 CST (America/Mexico_City) — revisión T09: cambios; despacho T11 y T12
+- `f001-t09-rev` (t2w) → **cambios** (informe en `checkpoints/T09-review-r1.md`). Verificación del coordinador:
+  - H1 **confirmado** (`images.ts` `sniff`: JPEG de 3 bytes, PNG ≥ 24 con IHDR, WebP ≥ 20; dimensiones del cliente aceptadas) → requerido, con regla nueva: dimensiones leídas de la cabecera o 415.
+  - H2 **descartado para T09**: la mutación y `record` no son atómicas, pero ADR-0024 pide "la misma petición", no transacción, y `posts` (T10, integrada) usa el mismo patrón; es una decisión transversal → anotada en MEMORY.md como pendiente del usuario.
+  - H3 **confirmado** (`deleteMedia` borra la fila antes que R2) → requerido: R2 primero, reintento idempotente.
+- Cuota Codex (de `~/.codex/sessions/*.jsonl`, `rate_limits.primary`): **35 % usado** en la ventana nueva (reinicio hacia las 11:29; siguiente a las 16:29 CST). La barra no mostraba nada desde las 11:28. Método anotado en MEMORY.md.
+- Despachos: `f001-t09-impl` (cambios, `dispatch/T09-implementer-cambios.md`); T11 y T12 desde `6597e3b` (worktrees verificados). T11 incluye la corrección del H1 menor de T10 (slug > 300). Archivos disjuntos: `modules/media` / `modules/posts` / `modules/albums`.
 
 ### 2026-11-28 11:44 CST (America/Mexico_City) — T10 integrada (`hecha`)
 - Revisión: `f001-t10-rev` → aprobado (informe en `checkpoints/T10-review.md`).
