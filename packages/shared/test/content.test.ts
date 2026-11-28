@@ -54,6 +54,7 @@ describe('parseEmbedUrl', () => {
     'https://youtu.be/\ndQw4w9WgXcQ',
     'https://youtu.be\\@evil.test/dQw4w9WgXcQ',
     'https://x.com/a/status/123/extra',
+    `https://x.com/a/status/${'1'.repeat(257)}`,
     `https://youtu.be/dQw4w9WgXcQ?q=${'x'.repeat(2048)}`,
   ])('rechaza %s con el mensaje exacto', (url) => {
     expect(() => parseEmbedUrl(url)).toThrow(new Error(EMBED_URL_ERROR));
@@ -260,6 +261,21 @@ describe('contentDocumentSchema', () => {
     const cyclic: { type: string; content: unknown[] } = doc();
     cyclic.content.push(cyclic);
     expect(contentDocumentSchema.safeParse(cyclic).success).toBe(false);
+  });
+
+  it('acepta anidación dentro del límite y rechaza un nodo desconocido en su interior', () => {
+    const nest = (leaf: unknown) => {
+      let value = leaf;
+      for (let i = 0; i < 12; i++)
+        value = { type: 'blockquote', content: [value] };
+      return doc(value);
+    };
+    expect(contentDocumentSchema.safeParse(nest(paragraph())).success).toBe(
+      true,
+    );
+    expect(
+      contentDocumentSchema.safeParse(nest({ type: 'script' })).success,
+    ).toBe(false);
   });
 
   it('limita cantidad de nodos y tamaño UTF-8 total', () => {

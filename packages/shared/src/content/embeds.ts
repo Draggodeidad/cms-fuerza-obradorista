@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { embedProviderSchema, type EmbedProvider } from '../enums';
+import { hasUnsafeUrlCharacters } from './urls';
 
 export const EMBED_URL_ERROR = 'Esta URL no es de una plataforma permitida';
 export const MAX_EMBED_URL_LENGTH = 2048;
+export const MAX_EMBED_ID_LENGTH = 256;
 export interface Embed {
   provider: EmbedProvider;
   id: string;
@@ -10,7 +12,7 @@ export interface Embed {
 }
 
 function recognizeEmbed(value: string): Embed | undefined {
-  if (/[\s\\\u0000-\u001f\u007f]/u.test(value)) return;
+  if (hasUnsafeUrlCharacters(value)) return;
   let url: URL;
   try {
     url = new URL(value);
@@ -69,7 +71,9 @@ function recognizeEmbed(value: string): Embed | undefined {
     provider = 'tiktok';
     id = /^\/@[A-Za-z0-9_.]+\/video\/([0-9]+)\/?$/.exec(path)?.[1];
   }
-  return provider && id ? { provider, id, url: value } : undefined;
+  return provider && id && id.length <= MAX_EMBED_ID_LENGTH
+    ? { provider, id, url: value }
+    : undefined;
 }
 
 export const embedUrlSchema = z
@@ -91,7 +95,7 @@ export function parseEmbedUrl(url: string): Embed {
 export const embedSchema = z
   .object({
     provider: embedProviderSchema,
-    id: z.string().min(1).max(256),
+    id: z.string().min(1).max(MAX_EMBED_ID_LENGTH),
     url: z.string().max(MAX_EMBED_URL_LENGTH),
   })
   .strict()

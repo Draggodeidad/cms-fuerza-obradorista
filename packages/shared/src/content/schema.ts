@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { uuidSchema } from '../ids';
 import { embedSchema } from './embeds';
+import { hasUnsafeUrlCharacters } from './urls';
 
 export const MAX_CONTENT_BYTES = 1024 * 1024;
 /** JSON container depth, counting the document object as 1. */
@@ -14,7 +15,7 @@ export const linkHrefSchema = z
   .min(1)
   .max(2048)
   .refine((href) => {
-    if (/[\s\\\u0000-\u001f\u007f]/u.test(href)) return false;
+    if (hasUnsafeUrlCharacters(href)) return false;
     try {
       const url = new URL(href);
       return ['https:', 'http:', 'mailto:'].includes(url.protocol);
@@ -112,7 +113,7 @@ const listItemSchema: z.ZodType<ListItemNode> = z.lazy(() =>
     .strict(),
 );
 const blockNodeSchema: z.ZodType<BlockNode> = z.lazy(() =>
-  z.union([
+  z.discriminatedUnion('type', [
     paragraphSchema,
     headingSchema,
     horizontalRuleSchema,
