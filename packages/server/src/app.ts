@@ -1,4 +1,8 @@
 import { Hono } from 'hono';
+import { authHandler } from './auth/handler';
+import { sessionMiddleware } from './auth/session';
+import { requireRole } from './auth/require-role';
+import { accountGates } from './auth/gates';
 import type { AppEnv, Env } from './env';
 import { dependencies } from './http/dependencies';
 import { onError, notFound, errorBoundary } from './http/errors';
@@ -27,8 +31,9 @@ export function createApp() {
   app.use('*', requestId(), logger(), securityHeaders());
   app.use('/api/*', noStore());
   app.use('*', errorBoundary(), dependencies());
-  // T05: mount session middleware here, then /api/auth/* and admin gates.
-  // Auth stays outside the admin gates and keeps Better Auth's error format.
+  app.use('/api/*', sessionMiddleware());
+  app.all('/api/auth/*', authHandler);
+  app.use('/api/admin/*', requireRole('editor'), accountGates());
   return app
     .get('/api/health', (c) => c.json({ status: 'ok' as const }))
     .route('/api/admin/users', createUsersRoutes())

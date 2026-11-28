@@ -1,11 +1,24 @@
 import { env } from 'cloudflare:workers';
 import { Hono } from 'hono';
 import { hc } from 'hono/client';
-import { expect, expectTypeOf, it } from 'vitest';
+import { afterAll, beforeAll, expect, expectTypeOf, it } from 'vitest';
+import {
+  asEditor,
+  installTurnstileMock,
+  type AuthFixture,
+} from '../helpers/auth';
 import { createApp, type AppType } from '../../src/index';
 import type { AppEnv } from '../../src/env';
 import { validator } from '../../src/http/validator';
 import { z } from 'zod';
+
+let editor: AuthFixture;
+let turnstile: ReturnType<typeof installTurnstileMock>;
+beforeAll(async () => {
+  turnstile = installTurnstileMock();
+  editor = await asEditor();
+});
+afterAll(() => turnstile?.mockRestore());
 
 it('exposes health through AppType and infers chained module routes and validator output', async () => {
   const app = createApp();
@@ -28,7 +41,11 @@ it('exposes health through AppType and infers chained module routes and validato
   const extended = createApp().route('/api/admin/users', moduleRoutes);
   const typed = hc<typeof extended>('https://example.test', {
     fetch: (input: RequestInfo | URL, init?: RequestInit) =>
-      extended.request(input, init, env),
+      extended.request(
+        input,
+        { ...init, headers: { ...init?.headers, cookie: editor.cookie } },
+        env,
+      ),
   });
   const response = await typed.api.admin.users[':id'].$get({
     param: { id: 'example' },
