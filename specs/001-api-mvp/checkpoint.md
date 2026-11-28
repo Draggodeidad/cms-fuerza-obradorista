@@ -2,18 +2,23 @@
 
 ## Estado actual
 - Actualizado: 2026-11-28 12:26 CST (America/Mexico_City)
-- Fase: implementación · tanda 4 (T15 por integrar; T00–T14, T17 hechas)
+- Fase: implementación · tanda 6 (T16 lista; T00–T15, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos:
-  | Tarea | Rol | Terminal | Worktree | Base | Rama |
-  |-------|-----|----------|----------|------|------|
-  | T15 | reviewer | `f001-t15-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
+- Despachos abiertos: ninguno
 - Codex: disponible — ~60 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** integrar T15; después despachar T16.
+- **Siguiente acción:** despachar T16 (`new-worktree.sh 001-api-mvp T16 hardening`, encargo desde `T16.json`).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:26 CST (America/Mexico_City) — T15 integrada (`hecha`)
+- Revisión: `f001-t15-rev` → aprobado (informe en `checkpoints/T15-review.md`).
+- Integración: cherry-pick → `0b1f86a 73312d2 d35523e d13799b `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 262 passed (262);).
+- Evidencia: CA-17: `packages/server/test/audit/audit.test.ts` (25 pruebas: paginación más reciente primero, filtros, metadata como objeto y `null` si es inválida sin perder filas, editor 403, ninguna ruta de escritura/borrado, matriz de permisos). Revisión 1: cambios (H1 confirmado); re-revisión: aprobado.
+- Limpieza: terminal `f001-t15-rev` cerrada; worktree `001-T15` retirado (rama conservada).
+- Desbloqueo: T16 → `lista`.
 
 ### 2026-11-28 12:26 CST (America/Mexico_City) — T13 integrada (`hecha`)
 - Revisión: `f001-t13-rev` → aprobado (informe en `checkpoints/T13-review.md`).
