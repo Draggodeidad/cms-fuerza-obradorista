@@ -1,19 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:13 CST (America/Mexico_City)
-- Fase: implementación · tanda 3 (T05 en revisión; T00–T04, T06, T07, T17 hechas)
+- Actualizado: 2026-11-28 11:20 CST (America/Mexico_City)
+- Fase: implementación · tanda 3 (T05 en cambios; T00–T04, T06, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T05 | reviewer | `f001-t05-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
-- Codex: disponible — 49 % (11:1x CST)
+  | T05 | implementer (cambios) | `f001-t05-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
+- Codex: disponible — 30 % (11:2x CST); con < ~15 % no se abren implementers nuevos
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t05-rev`; al aprobar, integrar T05 y despachar T10, T09, T12 (encargos ya redactados en el scratchpad: `T10.json`, `T09.json`, `T12.json`…; regenerar con la base nueva).
+- **Siguiente acción:** supervisar `f001-t05-impl` (H1); después, re-revisión acotada, integrar T05 y despachar T10, T09, T12.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:20 CST (America/Mexico_City) — revisión T05: cambios
+- `f001-t05-rev` (t2p) → **cambios** (informe guardado como `checkpoints/T05-review-r1.md`). Cuota Codex: **"5h limit: 30% left"**.
+- H1 (bloqueante) **confirmado** leyendo `packages/server/src/auth/handler.ts`: `attempt` solo se calcula para `POST /sign-in/email`; el hook `after` de `better-auth.ts` solo registra éxitos → los fallos de `two-factor/verify-totp` y `verify-backup-code` no dejan `login_failed` (el reviewer lo reprodujo por HTTP en :5316). Incumple ADR-0024 y constitución I.4.
+- Acción: T05 → `cambios`; implementer nuevo `f001-t05-impl` en la misma rama con `dispatch/T05-implementer-cambios.md`.
 
 ### 2026-11-28 11:13 CST (America/Mexico_City) — resultado T05 implementer → revisión
 - Informe "hecho" de `f001-t05-impl` (t2k); después su terminal salió con señal 1 (`hc` lo notificó; sin trabajo pendiente: árbol limpio, HEAD `19ad41e`). Terminal retirada.
