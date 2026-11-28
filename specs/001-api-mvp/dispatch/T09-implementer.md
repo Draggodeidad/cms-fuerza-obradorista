@@ -13,6 +13,7 @@
   - `packages/shared/src/schemas/media.ts`
   - `packages/server/test/media/**`
   - `docs/api/media.md`
+  - **Ampliación (coordinador, tras tu aviso):** `packages/server/test/core/http.test.ts` — solo el caso de `/media/*` (línea ~281): siembra el objeto en R2 en la prueba y usa la ruta real de `createApp`, conservando lo que comprueba (cabeceras de la respuesta de `/media/*`); nada más de ese archivo
   - `specs/001-api-mvp/checkpoints/T09.md`
 - Criterios de aceptación: **CA-11** de la spec + matriz de permisos del módulo.
 - Pruebas esperadas:

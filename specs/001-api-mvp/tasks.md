@@ -19,7 +19,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T07 | CI básica (sin despliegue) | T00 | `.github/workflows/ci.yml` | CA-9 | hecha | `feat/001-t07-ci` | `f001-t07-rev` (Codex) |
 | T08 | Usuarios (admin) | T05 | `src/modules/users/**`, `schemas/users.ts`, `test/users/**`, `docs/api/users.md` | CA-10 | lista | `feat/001-t08-users` | |
 | T09 | Medios: subida, biblioteca, uso, borrado y `/media/*` | T05 | `src/modules/media/**` (excepto firma de lectura), `schemas/media.ts`, `test/media/**`, `docs/api/media.md` | CA-11 | en-curso | `feat/001-t09-media` | `f001-t09-impl` (Codex) |
-| T10 | Notas: CRUD, slugs, redirecciones, concurrencia y categorías | T03, T05 | `src/modules/posts/{routes,service,repository}.ts` (+ `categories.*`), `schemas/posts.ts`, `test/posts/**`, `docs/api/posts.md` | CA-12 | en-curso | `feat/001-t10-posts` | `f001-t10-impl` (Codex) |
+| T10 | Notas: CRUD, slugs, redirecciones, concurrencia y categorías | T03, T05 | `src/modules/posts/{routes,service,repository}.ts` (+ `categories.*`), `schemas/posts.ts`, `test/posts/**`, `docs/api/posts.md` | CA-12 | en-revision | `feat/001-t10-posts` | `f001-t10-rev` (Codex) |
 | T11 | Notas: estados, validación para publicar y borrado | T10 | `src/modules/posts/{routes,service,repository}.ts`, `schemas/posts.ts`, `test/posts-state/**`, `docs/api/posts.md` | CA-13 | pendiente | `feat/001-t11-posts-state` | |
 | T12 | Galería: álbumes, fotos, orden, portada y estados | T05 | `src/modules/albums/**` (excepto `public-*`), `schemas/albums.ts`, `test/albums/**`, `docs/api/albums.md` | CA-14 | lista | `feat/001-t12-albums` | |
 | T13 | Redes sociales | T05 | `src/modules/social/**` (excepto `public-*`), `schemas/social.ts`, `test/social/**`, `docs/api/social.md` | CA-15 | lista | `feat/001-t13-social` | |
@@ -198,7 +198,7 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 - **Objetivo:** subida segura a R2 y biblioteca.
 - **Requisito:** R-05 · CA-11 · S-9, S-11 · ADR-0021, ADR-0022, ADR-0023.
 - **Depende de:** T05 · **Empieza:** T05 `hecha`.
-- **Alcance:** `packages/server/src/modules/media/**` (sin cambiar la firma de `getMediaByIds`), `packages/shared/src/schemas/media.ts`, `packages/server/test/media/**`, `docs/api/media.md`.
+- **Alcance:** `packages/server/src/modules/media/**` (sin cambiar la firma de `getMediaByIds`) + (ampliado por el coordinador el 2026-11-28) el caso `/media/*` de `packages/server/test/core/http.test.ts`, `packages/shared/src/schemas/media.ts`, `packages/server/test/media/**`, `docs/api/media.md`.
 - **Entregable:** endpoints de medios y `GET /media/*` de la spec; detección de magic bytes (WebP, JPEG, PNG, AVIF); claves del servidor; limpieza de R2 si falla la BD; consulta de usos (S-9) y 409 con usos.
 - **Criterios:** CA-11 + matriz de permisos. Los bytes de prueba se generan en el test (cabeceras mínimas), sin binarios en el repo.
 - **Verificación:** `pnpm --filter @fo/server test -- media`.

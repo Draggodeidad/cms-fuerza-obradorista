@@ -1,20 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:29 CST (America/Mexico_City)
-- Fase: implementación · tanda 4 (T10, T09 en curso; T08, T12–T15 lista; T00–T06, T07, T17 hechas)
+- Actualizado: 2026-11-28 11:39 CST (America/Mexico_City)
+- Fase: implementación · tanda 4 (T09 en curso; T10 en revisión; T08, T12–T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T10 | implementer | `f001-t10-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T10` | `7d4604b` | `feat/001-t10-posts` |
   | T09 | implementer | `f001-t09-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
-- Codex: disponible — 21 % (11:28 CST; umbral ~15 %)
+  | T10 | reviewer | `f001-t10-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T10` | `7d4604b` | `feat/001-t10-posts` |
+- Codex: disponible — última lectura 21 % (11:28 CST; umbral ~15 %)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T10 y T09; leer la cuota en su barra (`hc read <t> | grep '5h limit'`); si ≥ ~15 %, abrir T12 como tercer implementer.
+- **Siguiente acción:** supervisar T09 y `f001-t10-rev`; leer la cuota; si ≥ ~15 %, abrir T12.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:39 CST (America/Mexico_City) — T10 → revisión; T09 pide ampliar alcance
+- T10: informe "hecho" de `f001-t10-impl` (t2s). Verificación propia: commits `bbe8962`, `9ef735d`; diff `7d4604b..HEAD` = 9 archivos en el alcance; posts 17/17, server 94/94, lint y typecheck → exit 0; 7 usos de `requireRole` en `routes.ts`. Se lanza `f001-t10-rev`.
+- T09: `f001-t09-impl` (t2t) informa 26 pruebas de media en verde y 1 fallo fuera de alcance: `test/core/http.test.ts:281` (T04) monta `/media/example.webp` después del router real de `/media/*`, que ahora responde 404 sin el objeto en R2. **Confirmado** leyendo la prueba. Decisión: ampliar T09 con ese caso del archivo (opción 1: ninguna tarea activa lo toca): sembrar el objeto en R2 y usar la ruta real.
 
 ### 2026-11-28 11:31 CST (America/Mexico_City) — T10 bloqueado: autor `UserSummary`
 - `f001-t10-impl` (t2s): el encargo pedía resolver usuarios "por su servicio", pero `modules/users/service.ts` no existe todavía (es de T08, no iniciada). Sin código editado.
