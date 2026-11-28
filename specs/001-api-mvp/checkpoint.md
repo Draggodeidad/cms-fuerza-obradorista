@@ -2,21 +2,25 @@
 
 ## Estado actual
 - Actualizado: 2026-11-28 12:00 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T12, T14 en curso; T09, T11 en revisión; T08, T13, T15 lista)
+- Fase: implementación · tanda 4–5 (T08, T12, T14 en curso; T09, T11 en revisión; T13, T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
+  | T08 | implementer | `f001-t08-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
   | T12 | implementer | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
   | T14 | implementer | `f001-t14-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
   | T09 | reviewer | `f001-t09-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
   | T11 | reviewer | `f001-t11-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
 - Codex: disponible — 54 % usado (ventana hasta 16:29 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T12, T14, `f001-t09-rev` y `f001-t11-rev`; con hueco, despachar T08.
+- **Siguiente acción:** supervisar T08, T12, T14, `f001-t09-rev` y `f001-t11-rev`; integrar en serie al aprobarse.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:00 CST (America/Mexico_City) — despacho T08
+- Worktree `001-T08` desde `9f073d1` verificado (rama `feat/001-t08-users`, HEAD = punta, status vacío, tasks.md). Encargo `dispatch/T08-implementer.md`. Archivos disjuntos con T12 y T14 (`modules/users`, `schemas/users.ts`).
 
 ### 2026-11-28 12:00 CST (America/Mexico_City) — T11 → revisión
 - Informe "hecho" de `f001-t11-impl` (t2y). Verificación propia: commits `9491f55`, `a089031`; diff `6597e3b..HEAD` = 7 archivos en el alcance; posts-state 25/25, posts 42/42, server 119/119, lint y typecheck → exit 0. Incluye la corrección del H1 menor de T10. Cuota 54 % usado.
