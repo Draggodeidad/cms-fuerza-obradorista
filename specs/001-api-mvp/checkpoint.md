@@ -12,6 +12,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 13:21 CST (America/Mexico_City) — push autorizado por el usuario
+- Petición explícita del usuario: "agrégalo al repo https://github.com/Draggodeidad/cms-fuerza-obradorista.git". Remoto vacío; `gh` autenticado como Draggodeidad; sin archivos sensibles rastreados ni `.dev.vars` en el historial. Se añade `origin` y se suben `main`, `chore/sdd-bootstrap` y `feat/001-api-mvp`. Sin PR (pendiente de confirmar con el usuario).
+
 ### 2026-11-28 13:14 CST (America/Mexico_City) — REPORTE FINAL de la feature 001 (API del MVP)
 
 **1. Tareas**
