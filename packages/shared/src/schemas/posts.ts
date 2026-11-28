@@ -6,6 +6,18 @@ import { uuidSchema } from '../ids';
 import { paginationQuerySchema } from '../pagination';
 
 export const emptyPostsQuerySchema = z.object({}).strict();
+export const postTransitionBodySchema = z.object({}).strict();
+export type PostTransition = 'publish' | 'unpublish' | 'archive' | 'restore';
+export interface PublishRequirement {
+  field:
+    | 'title'
+    | 'excerpt'
+    | 'categoryId'
+    | 'coverMediaId'
+    | 'cover.altText'
+    | 'contentJson.images.altText';
+  mediaId?: string;
+}
 export const postParamsSchema = z.object({ id: uuidSchema }).strict();
 // Fixed seed identifiers predate UUID v7 (see the common API conventions).
 export const categoryIdSchema = z.string().trim().min(1).max(100);
@@ -40,6 +52,7 @@ export const createPostSchema = z.object(editableFields).partial().strict();
 // Missing concurrency tokens are handled as EDIT_CONFLICT by the service.
 export const updatePostSchema = createPostSchema.extend({
   updatedAt: isoDateSchema.optional(),
+  publishedAt: isoDateSchema.optional(),
 });
 export const renameCategorySchema = z
   .object({

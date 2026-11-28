@@ -4,6 +4,7 @@ import {
   createPostSchema,
   emptyPostsQuerySchema,
   postParamsSchema,
+  postTransitionBodySchema,
   postsQuerySchema,
   renameCategorySchema,
   updatePostSchema,
@@ -12,7 +13,14 @@ import { requireRole } from '../../auth/require-role';
 import type { AppEnv } from '../../env';
 import { validator } from '../../http/validator';
 import { listCategories, renameCategory } from './categories.service';
-import { createPost, getPost, listPosts, updatePost } from './service';
+import {
+  createPost,
+  deletePost,
+  getPost,
+  listPosts,
+  transitionPost,
+  updatePost,
+} from './service';
 
 export function createPostsRoutes() {
   return new Hono<AppEnv>()
@@ -57,6 +65,80 @@ export function createPostsRoutes() {
             c.req.valid('json'),
           ),
         ),
+    )
+    .post(
+      '/:id/publish',
+      requireRole('editor'),
+      validator('param', postParamsSchema),
+      validator('query', emptyPostsQuerySchema),
+      validator('json', postTransitionBodySchema),
+      async (c) =>
+        c.json(
+          await transitionPost(
+            c.var.deps,
+            c.var.user!,
+            c.req.valid('param').id,
+            'publish',
+          ),
+        ),
+    )
+    .post(
+      '/:id/unpublish',
+      requireRole('editor'),
+      validator('param', postParamsSchema),
+      validator('query', emptyPostsQuerySchema),
+      validator('json', postTransitionBodySchema),
+      async (c) =>
+        c.json(
+          await transitionPost(
+            c.var.deps,
+            c.var.user!,
+            c.req.valid('param').id,
+            'unpublish',
+          ),
+        ),
+    )
+    .post(
+      '/:id/archive',
+      requireRole('editor'),
+      validator('param', postParamsSchema),
+      validator('query', emptyPostsQuerySchema),
+      validator('json', postTransitionBodySchema),
+      async (c) =>
+        c.json(
+          await transitionPost(
+            c.var.deps,
+            c.var.user!,
+            c.req.valid('param').id,
+            'archive',
+          ),
+        ),
+    )
+    .post(
+      '/:id/restore',
+      requireRole('editor'),
+      validator('param', postParamsSchema),
+      validator('query', emptyPostsQuerySchema),
+      validator('json', postTransitionBodySchema),
+      async (c) =>
+        c.json(
+          await transitionPost(
+            c.var.deps,
+            c.var.user!,
+            c.req.valid('param').id,
+            'restore',
+          ),
+        ),
+    )
+    .delete(
+      '/:id',
+      requireRole('admin'),
+      validator('param', postParamsSchema),
+      validator('query', emptyPostsQuerySchema),
+      async (c) => {
+        await deletePost(c.var.deps, c.var.user!, c.req.valid('param').id);
+        return c.body(null, 204);
+      },
     );
 }
 export function createCategoriesRoutes() {

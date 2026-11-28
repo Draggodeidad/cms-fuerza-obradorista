@@ -135,6 +135,35 @@ export async function update(
   const [row] = await statement;
   return row ?? null;
 }
+
+export async function transition(
+  deps: Deps,
+  current: PostRow,
+  changes: PostChanges,
+) {
+  // Compare the state AND snapshot: publishing must not validate stale content.
+  const [row] = await deps.db
+    .update(post)
+    .set(changes)
+    .where(
+      and(
+        eq(post.id, current.id),
+        eq(post.status, current.status),
+        eq(post.updatedAt, current.updatedAt),
+      ),
+    )
+    .returning();
+  return row ?? null;
+}
+
+export async function remove(deps: Deps, id: string) {
+  // FK ON DELETE CASCADE removes redirects; media rows and R2 stay untouched.
+  const [row] = await deps.db
+    .delete(post)
+    .where(eq(post.id, id))
+    .returning({ id: post.id });
+  return row ?? null;
+}
 /** Identify only the post slug constraint, preserving unrelated DB failures. */
 export function isSlugConstraint(error: unknown): boolean {
   if (!(error instanceof Error)) return false;

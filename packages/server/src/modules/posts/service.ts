@@ -13,6 +13,8 @@ import type {
   PostsQuery,
   PostDetail,
   PostSummary,
+  PostTransition,
+  PublishRequirement,
 } from '@fo/shared/schemas/posts';
 import { slugify } from '@fo/shared/slug';
 import type { Deps } from '../../env';
@@ -134,9 +136,11 @@ async function requireCategory(deps: Deps, id: string) {
     );
 }
 async function availableSlug(deps: Deps, base: string) {
-  let candidate = base;
-  for (let suffix = 2; await repository.slugExists(deps, candidate); suffix++)
-    candidate = `${base}-${suffix}`;
+  let candidate = base.slice(0, 300).replace(/-+$/, '');
+  for (let suffix = 2; await repository.slugExists(deps, candidate); suffix++) {
+    const ending = `-${suffix}`;
+    candidate = `${base.slice(0, 300 - ending.length).replace(/-+$/, '')}${ending}`;
+  }
   return candidate;
 }
 export async function createPost(
@@ -200,8 +204,14 @@ export async function updatePost(
   if (!current) throw new AppError('NOT_FOUND', 'No encontramos esta nota.');
   if (input.updatedAt !== isoDate(current.updatedAt))
     throw new AppError('EDIT_CONFLICT');
-  const { updatedAt: expected, contentJson, ...fields } = input;
+  const { updatedAt: expected, publishedAt, contentJson, ...fields } = input;
   void expected;
+  if (publishedAt !== undefined && current.publishedAt === null)
+    throw new AppError(
+      'VALIDATION_ERROR',
+      'La fecha solo puede corregirse después de la primera publicación.',
+      { fields: ['publishedAt'] },
+    );
   if (fields.categoryId !== undefined)
     await requireCategory(deps, fields.categoryId);
   if (
@@ -225,6 +235,9 @@ export async function updatePost(
   try {
     row = await repository.update(deps, current, {
       ...fields,
+      ...(publishedAt === undefined
+        ? {}
+        : { publishedAt: new Date(publishedAt) }),
       ...content,
       updatedBy: actor.id,
       updatedAt: new Date(
@@ -248,4 +261,111 @@ export async function updatePost(
     },
   });
   return toDetail(deps, row);
+}
+
+async function requirePublishable(deps: Deps, row: repository.PostRow) {
+  const missing: PublishRequirement[] = [];
+  if (!row.title.trim()) missing.push({ field: 'title' });
+  if (!row.excerpt.trim()) missing.push({ field: 'excerpt' });
+  if (!(await repository.getCategory(deps, row.categoryId)))
+    missing.push({ field: 'categoryId' });
+  const doc = contentDocumentSchema.parse(
+    JSON.parse(row.contentJson) as unknown,
+  );
+  const bodyIds = collectMediaIds(doc);
+  const media = new Map(
+    (
+      await getMediaByIds(deps, [
+        ...new Set([
+          ...(row.coverMediaId ? [row.coverMediaId] : []),
+          ...bodyIds,
+        ]),
+      ])
+    ).map((item) => [item.id, item]),
+  );
+  if (!row.coverMediaId) missing.push({ field: 'coverMediaId' });
+  else if (!media.get(row.coverMediaId)?.altText?.trim())
+    missing.push({ field: 'cover.altText', mediaId: row.coverMediaId });
+  for (const mediaId of bodyIds)
+    if (!media.get(mediaId)?.altText?.trim())
+      missing.push({ field: 'contentJson.images.altText', mediaId });
+  if (missing.length)
+    throw new AppError(
+      'PUBLISH_REQUIREMENTS',
+      'Completa los requisitos de la nota antes de publicarla.',
+      { missing },
+    );
+}
+
+export async function transitionPost(
+  deps: Deps,
+  actor: AuthUser,
+  id: string,
+  transition: PostTransition,
+): Promise<PostDetail> {
+  const current = await repository.get(deps, id);
+  if (!current) throw new AppError('NOT_FOUND', 'No encontramos esta nota.');
+  const allowed = {
+    publish: current.status === 'draft',
+    unpublish: current.status === 'published',
+    archive: current.status === 'draft' || current.status === 'published',
+    restore: current.status === 'archived',
+  };
+  if (!allowed[transition]) throw new AppError('INVALID_TRANSITION');
+  if (transition === 'publish') await requirePublishable(deps, current);
+  const now = deps.now();
+  const row = await repository.transition(deps, current, {
+    status:
+      transition === 'publish'
+        ? 'published'
+        : transition === 'archive'
+          ? 'archived'
+          : 'draft',
+    publishedAt:
+      transition === 'publish'
+        ? (current.publishedAt ?? now)
+        : current.publishedAt,
+    updatedBy: actor.id,
+    updatedAt: new Date(
+      Math.max(now.getTime(), current.updatedAt.getTime() + 1),
+    ),
+  });
+  if (!row)
+    throw new AppError(
+      'INVALID_TRANSITION',
+      'La nota cambió durante la operación. Recarga e inténtalo de nuevo.',
+    );
+  const summaries = {
+    publish: 'Nota publicada.',
+    unpublish: 'Nota devuelta a borrador.',
+    archive: 'Nota archivada.',
+    restore: 'Nota restaurada como borrador.',
+  };
+  await record(deps, {
+    userId: actor.id,
+    userEmail: actor.email,
+    action: transition === 'restore' ? 'update' : transition,
+    entityType: 'post',
+    entityId: id,
+    summary: summaries[transition],
+    metadata: { transition, from: current.status, to: row.status },
+  });
+  return toDetail(deps, row);
+}
+
+export async function deletePost(
+  deps: Deps,
+  actor: AuthUser,
+  id: string,
+): Promise<void> {
+  if (!(await repository.remove(deps, id)))
+    throw new AppError('NOT_FOUND', 'No encontramos esta nota.');
+  await record(deps, {
+    userId: actor.id,
+    userEmail: actor.email,
+    action: 'delete',
+    entityType: 'post',
+    entityId: id,
+    summary: 'Nota eliminada definitivamente.',
+  });
 }

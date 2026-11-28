@@ -1,6 +1,6 @@
 # Notas y categorías
 
-Contrato de T10 (CA-12). Base `/api/admin`, JSON y sesión por cookie.
+Contrato de T10 y T11 (CA-12, CA-13). Base `/api/admin`, JSON y sesión por cookie.
 Esquemas y DTOs: `@fo/shared/schemas/posts`. Convenciones y catálogo completo:
 [README](./README.md); autenticación y gates: [auth](./auth.md).
 
@@ -73,20 +73,21 @@ mínimo de ejemplo:
 
 Todos los campos son opcionales, también se acepta `{}`:
 
-| Campo | Regla / valor por defecto |
-| --- | --- |
-| `title` | Texto de hasta 300 caracteres, sin espacios extremos; `""` |
-| `slug` | 1–300 caracteres, letras minúsculas ASCII, números y guiones internos; generado si se omite |
-| `excerpt` | Texto hasta 2000 caracteres; `""` |
-| `contentJson` | Documento validado de [contenido](./content.md); `{ "type": "doc", "content": [] }` |
-| `coverMediaId` | UUID v7 de medio existente o `null`; `null` |
-| `categoryId` | ID de categoría existente; `cat_noticia` |
-| `isFeatured` | Booleano; `false` |
-| `seoTitle` | Texto hasta 300 caracteres o `null`; `null` |
-| `seoDescription` | Texto hasta 2000 caracteres o `null`; `null` |
+| Campo            | Regla / valor por defecto                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `title`          | Texto de hasta 300 caracteres, sin espacios extremos; `""`                                  |
+| `slug`           | 1–300 caracteres, letras minúsculas ASCII, números y guiones internos; generado si se omite |
+| `excerpt`        | Texto hasta 2000 caracteres; `""`                                                           |
+| `contentJson`    | Documento validado de [contenido](./content.md); `{ "type": "doc", "content": [] }`         |
+| `coverMediaId`   | UUID v7 de medio existente o `null`; `null`                                                 |
+| `categoryId`     | ID de categoría existente; `cat_noticia`                                                    |
+| `isFeatured`     | Booleano; `false`                                                                           |
+| `seoTitle`       | Texto hasta 300 caracteres o `null`; `null`                                                 |
+| `seoDescription` | Texto hasta 2000 caracteres o `null`; `null`                                                |
 
 Un slug generado usa `slugify(title)` sin acentos; si queda vacío usa `nota`.
-Las colisiones agregan `-2`, `-3`, etc. Un slug explícito ocupado produce 409
+Las colisiones agregan `-2`, `-3`, etc. La base se recorta para reservar el
+sufijo, sin guiones finales: el slug completo nunca supera 300 caracteres. Un slug explícito ocupado produce 409
 `SLUG_TAKEN`. Los slugs históricos de redirección también quedan reservados.
 El cliente nunca envía HTML, estado, autor, IDs propios ni fechas de creación.
 
@@ -156,13 +157,13 @@ Audita `create` sobre `post` antes de responder.
 
 Rol: editor o admin. Sin cuerpo. Query:
 
-| Campo | Regla |
-| --- | --- |
-| `q` | Busca una subcadena literal en título o resumen, sin distinguir mayúsculas ASCII; hasta 200 caracteres |
-| `status` | `draft`, `published` o `archived` |
-| `category` | ID de categoría, por ejemplo `cat_comunicado` |
-| `page` | Entero ≥ 1, por defecto 1 |
-| `pageSize` | Entero 1–50, por defecto 20 |
+| Campo      | Regla                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| `q`        | Busca una subcadena literal en título o resumen, sin distinguir mayúsculas ASCII; hasta 200 caracteres |
+| `status`   | `draft`, `published` o `archived`                                                                      |
+| `category` | ID de categoría, por ejemplo `cat_comunicado`                                                          |
+| `page`     | Entero ≥ 1, por defecto 1                                                                              |
+| `pageSize` | Entero 1–50, por defecto 20                                                                            |
 
 Los filtros se combinan; orden por `updatedAt` descendente y luego ID
 descendente. `total` cuenta todas las coincidencias antes de paginar. `q` trata
@@ -190,7 +191,7 @@ Errores adicionales: 404 `NOT_FOUND`; ID inválido: 400 `VALIDATION_ERROR`.
 ## PATCH /api/admin/posts/:id
 
 Rol: editor o admin. `id`: UUID v7. Sin query. Acepta los mismos campos editables
-de POST, todos opcionales, más el `updatedAt` de la última lectura. Ejemplo:
+de POST, todos opcionales, más `publishedAt` y el `updatedAt` de la última lectura. Ejemplo:
 
 ```json
 {
@@ -198,7 +199,10 @@ de POST, todos opcionales, más el `updatedAt` de la última lectura. Ejemplo:
   "contentJson": {
     "type": "doc",
     "content": [
-      { "type": "paragraph", "content": [{ "type": "text", "text": "Bienvenidas y bienvenidos" }] }
+      {
+        "type": "paragraph",
+        "content": [{ "type": "text", "text": "Bienvenidas y bienvenidos" }]
+      }
     ]
   },
   "updatedAt": "1970-01-01T00:00:00.000Z"
@@ -227,5 +231,125 @@ Además de los errores comunes: 404 `NOT_FOUND`, 409 `EDIT_CONFLICT`, 409
 inválidos). Audita `update` sobre `post` con los campos cambiados. Los rechazos
 no registran una actualización exitosa.
 
-Las transiciones y el borrado definitivo corresponden a T11; este contrato T10
-no añade esas rutas ni permite cambiar `status` o `publishedAt` mediante PATCH.
+`publishedAt` permite corregir la fecha solo cuando la nota ya tiene una fecha
+asignada por su primera publicación. Se admite en cualquier estado posterior
+(publicada, borrador o archivada); se conserva al republicar. Debe ser ISO 8601
+UTC con milisegundos y `Z`, sin `null`. Una nota nunca publicada devuelve 400
+`VALIDATION_ERROR`, con `details: { "fields": ["publishedAt"] }`; un token
+omitido o viejo tiene prioridad y devuelve 409 `EDIT_CONFLICT`. POST no permite
+asignarla. PATCH tampoco permite cambiar `status`.
+
+Ejemplo de corrección (usar el `updatedAt` recién leído):
+
+```json
+{
+  "publishedAt": "1970-01-01T00:00:00.000Z",
+  "updatedAt": "1970-01-01T00:00:00.001Z"
+}
+```
+
+Respuesta 200: `PostDetail` completo con la fecha corregida y un nuevo
+`updatedAt`; se audita `update` con `metadata.fields` que incluye `publishedAt`.
+
+## Estados de las notas
+
+```text
+draft     --publish-->   published
+published --unpublish--> draft
+draft     --archive-->   archived
+published --archive-->   archived
+archived  --restore-->   draft
+```
+
+El resto de combinaciones, incluida repetir la misma acción, produce 409
+`INVALID_TRANSITION`. Las transiciones comparan atómicamente en BD el estado y
+`updatedAt` leídos. Si la nota cambia mientras se valida, la operación responde
+409 `INVALID_TRANSITION`: recarga antes de reintentar. No se recibe token del
+cliente en estas acciones. Cada transición avanza `updatedAt` y asigna
+`updatedBy`; solo los éxitos se auditan antes de responder.
+
+## POST /api/admin/posts/:id/publish
+
+Rol: editor o admin. `id`: UUID v7. Sin query. Cuerpo JSON: `{}` (sin campos).
+Solo pasa de `draft` a `published`. Exige título y resumen no vacíos tras
+recortar espacios, categoría existente, portada y texto alternativo no vacío
+en portada y **todas** las imágenes del cuerpo, incluidas las anidadas. El texto
+alternativo se consulta en la biblioteca de medios al publicar.
+
+Respuesta 200: `PostDetail` completo, como el ejemplo de creación, con
+`status: "published"`, `publishedAt` ISO UTC y nuevo `updatedAt`.
+`publishedAt` se asigna solo la primera vez; republicar conserva su valor,
+incluidas las correcciones por PATCH. Se audita `publish` sobre `post`.
+
+Además de los errores comunes: 404 `NOT_FOUND`; 409 `INVALID_TRANSITION`;
+400 `PUBLISH_REQUIREMENTS`, con todos los faltantes:
+
+```json
+{
+  "error": {
+    "code": "PUBLISH_REQUIREMENTS",
+    "message": "Completa los requisitos de la nota antes de publicarla.",
+    "details": {
+      "missing": [
+        { "field": "title" },
+        { "field": "excerpt" },
+        { "field": "coverMediaId" },
+        {
+          "field": "contentJson.images.altText",
+          "mediaId": "019ab4d5-1234-7000-8000-000000000099"
+        }
+      ]
+    }
+  }
+}
+```
+
+Formato estable: `details.missing` es una lista de objetos `{ field, mediaId? }`.
+Orden: `title`, `excerpt`, `categoryId`, `coverMediaId` (sin portada) o
+`cover.altText` (con portada sin texto), y `contentJson.images.altText` por cada
+medio del cuerpo sin texto. Los dos campos de texto alternativo incluyen
+`mediaId`; los demás no. Los medios del cuerpo se deduplican por ID en orden
+de aparición en el documento. Un mismo medio usado en portada y cuerpo puede
+aparecer una vez en cada función. Si un medio desaparece, su referencia se
+considera faltante con el mismo campo. Categoría y existencia de medios también
+se validan al guardar; los borradores usan `cat_noticia` si no se indica otra.
+El estado se valida antes que los requisitos.
+
+## POST /api/admin/posts/:id/unpublish
+
+Rol: editor o admin. `id`: UUID v7. Sin query. Cuerpo JSON: `{}`.
+Solo pasa de `published` a `draft`; conserva `publishedAt`.
+Respuesta 200 de ejemplo: `PostDetail` completo con `status: "draft"`, la misma
+fecha de publicación y un nuevo `updatedAt`. Se audita `unpublish` sobre `post`.
+Errores: los comunes, 404 `NOT_FOUND`, 409 `INVALID_TRANSITION`.
+
+## POST /api/admin/posts/:id/archive
+
+Rol: editor o admin. `id`: UUID v7. Sin query. Cuerpo JSON: `{}`.
+Pasa de `draft` o `published` a `archived`; conserva contenido y `publishedAt`
+(incluso `null` si nunca se publicó). El público deja de verla.
+Respuesta 200 de ejemplo: `PostDetail` completo con `status: "archived"` y nuevo
+`updatedAt`. Se audita `archive` sobre `post`.
+Errores: los comunes, 404 `NOT_FOUND`, 409 `INVALID_TRANSITION`.
+
+## POST /api/admin/posts/:id/restore
+
+Rol: editor o admin. `id`: UUID v7. Sin query. Cuerpo JSON: `{}`.
+Solo pasa de `archived` a `draft`; conserva `publishedAt` y el contenido.
+Respuesta 200 de ejemplo: `PostDetail` completo con `status: "draft"` y nuevo
+`updatedAt`. Se audita `update` sobre `post` con
+`metadata.transition = "restore"` (S-8).
+Errores: los comunes, 404 `NOT_FOUND`, 409 `INVALID_TRANSITION`.
+
+Todas las transiciones guardan `metadata: { transition, from, to }`, por ejemplo
+`{ "transition": "restore", "from": "archived", "to": "draft" }`.
+
+## DELETE /api/admin/posts/:id
+
+Rol: **admin**. `id`: UUID v7. Sin cuerpo ni query. Borra definitivamente la
+nota en cualquier estado y sus filas `post_slug_redirect` por la FK con cascade.
+Conserva todos los medios (biblioteca y R2) y la bitácora previa.
+Respuesta de ejemplo: HTTP **204**, sin cuerpo. Se audita `delete` sobre `post`
+con el ID eliminado, autor y copia de su correo.
+Errores: los comunes (editor: 403 `FORBIDDEN`), 404 `NOT_FOUND` si no existe o
+ya se borró. No se exige `updatedAt` para el borrado definitivo.
