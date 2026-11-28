@@ -1,19 +1,27 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:33 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T16 en curso; T00–T15, T17 hechas)
+- Actualizado: 2026-11-28 12:42 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T16 en revisión; T18, T19 en curso; T20, T21 bloqueadas por decisión del usuario)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T16 | implementer | `f001-t16-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `c3e25db` | `feat/001-t16-hardening` |
-- Codex: disponible — 4 % usado (ventana hasta 17:28 CST)
-- Bloqueo: ninguno
-- **Siguiente acción:** esperar el reporte final de T16 (`checkpoints/T16.md`, sección *Defectos*); crear tareas `fix` T18+ por módulo dueño, despacharlas, integrarlas y volver a correr T16.
+  | T18 | implementer | `f001-t18-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T18` | `949fd47` | `feat/001-t18-auth-audit` |
+  | T19 | implementer | `f001-t19-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T19` | `949fd47` | `feat/001-t19-users-race` |
+  | T16 | reviewer | `f001-t16-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `c3e25db` | `feat/001-t16-hardening` |
+- Codex: disponible — ~10 % usado (ventana hasta 17:28 CST)
+- Bloqueo: T20 y T21 esperan decisión del usuario (no bloquean CA-18)
+- **Siguiente acción:** supervisar `f001-t16-rev`, `f001-t18-impl`, `f001-t19-impl`; integrar T18 y T19; rebasar T16 y re-correr su validación.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:42 CST (America/Mexico_City) — resultado T16; defectos → T18–T21
+- `f001-t16-impl` (t3n) "bloqueado" por D1. Verificación propia: 7 commits (`f6c6552`…`a90ad72`); diff `c3e25db..HEAD` = `test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` y checkpoint (alcance OK). Según su checkpoint: hardening 265 OK / 4 fallos (solo D1), smoke HTTP :5316 OK, migración ×2, seed, build, lint y typecheck OK en clon limpio.
+- Defectos: **D1** (alta) auth sin auditoría de 2FA/contraseña/sesiones → **T18** `fix(auth)` (contrato de `audit-coverage.test.ts` leído y copiado al encargo). **D4** (media) prueba de carrera de T08 → **T19**. **D2** (bitácora no atómica) → **T20 bloqueada** (decisión del usuario, opciones A/B en la tarjeta). **D3** (alt obsoleto en HTML publicado) → **T21 bloqueada** (decisión del usuario, opciones A/B/C).
+- Despachos: reviewer `f001-t16-rev` (con las 4 rojas de D1 esperadas); `f001-t18-impl` y `f001-t19-impl` desde `949fd47`.
+- Plan de cierre: integrar T18 y T19 → rebasar `feat/001-t16-hardening` sobre la punta → hardening en verde → integrar T16 → re-correr la validación de T16 (clon limpio + smoke) y marcar `hecha`.
 
 ### 2026-11-28 12:33 CST (America/Mexico_City) — T16: primer defecto reportado
 - `f001-t16-impl` (t3n): `two-factor/enable`, `change-password` y `revoke-other-sessions` responden 200 sin fila en `audit_log` (CA-18; dueño: `src/auth/**`, zona de T05). Se agrupará con el resto de defectos del reporte de T16 en tareas `fix` T18+.
