@@ -29,3 +29,4 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - **2026-11-28** — T17: SvelteKit 3.4.1 + adapter-cloudflare 9.0.1 (la 2.x no corrige GHSA-3r8g-jcqq-3p5j). `hooks.server.ts` usa `env`/`waitUntil` de `cloudflare:workers` con `ctx` por petición (nota en ADR-0002). Queda 1 aviso moderado de esbuild vía drizzle-kit (no bloquea `--audit-level high`).
 - **2026-11-28** — `scripts/sdd/check.sh` busca la herramienta retirada con `git grep --untracked` (respeta `.gitignore`; antes recorría `node_modules`).
 - **2026-11-28** — `compatibility_date` fijado en 2026-08-22 (tope del workerd de `@cloudflare/vitest-pool-workers` 0.23.0); SvelteKit 3 / adapter 9 en `apps/web`.
+- **2026-11-28** — Módulos: un repositorio puede leer (solo lectura) tablas de otro módulo desde `@fo/db` (p. ej. `user` para `UserSummary`), como ADR-0022 y T06; nunca importa el repositorio/servicio interno de otro módulo (salvo `getMediaByIds`) ni escribe en sus tablas.

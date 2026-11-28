@@ -16,6 +16,10 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 11:31 CST (America/Mexico_City) — T10 bloqueado: autor `UserSummary`
+- `f001-t10-impl` (t2s): el encargo pedía resolver usuarios "por su servicio", pero `modules/users/service.ts` no existe todavía (es de T08, no iniciada). Sin código editado.
+- Causa: redacción del coordinador en la regla común de módulos. Decisión: el repositorio de `posts` puede leer `user` (`id`, `email`, `name`, `role`) de `@fo/db` en **solo lectura**, igual que ADR-0022 (`media.usage`) y los `public-repository` de T06. Regla común corregida en los encargos de T10 y T09 y en los borradores; registrada en MEMORY.md. Sin cambio de alcance.
+
 ### 2026-11-28 11:29 CST (America/Mexico_City) — despacho tanda 4 (T10, T09)
 - Worktrees desde `7d4604b` verificados (rama, HEAD = punta, status vacío, tasks.md): `001-T10` (`feat/001-t10-posts`), `001-T09` (`feat/001-t09-media`). Archivos disjuntos (`modules/posts` + `schemas/posts.ts` / `modules/media` + `schemas/media.ts`).
 - Cuota Codex 21 %: se abren solo 2 implementers; se vuelve a leer la cuota antes de abrir T12/T14/T08/T13/T15.
