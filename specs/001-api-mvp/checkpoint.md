@@ -12,6 +12,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 13:35 CST (America/Mexico_City) — PR abiertos y merge autorizado
+- PR #1 (`chore/sdd-bootstrap` → `main`) y PR #2 (`feat/001-api-mvp`, apilado) abiertos a petición del usuario; CI del #2 en verde (run 46181300148, 2m19s). El usuario pidió fusionarlos: #1 primero, luego el #2 con base `main`, ambos con merge commit.
+
 ### 2026-11-28 13:21 CST (America/Mexico_City) — push autorizado por el usuario
 - Petición explícita del usuario: "agrégalo al repo https://github.com/Draggodeidad/cms-fuerza-obradorista.git". Remoto vacío; `gh` autenticado como Draggodeidad; sin archivos sensibles rastreados ni `.dev.vars` en el historial. Se añade `origin` y se suben `main`, `chore/sdd-bootstrap` y `feat/001-api-mvp`. Sin PR (pendiente de confirmar con el usuario).
 
