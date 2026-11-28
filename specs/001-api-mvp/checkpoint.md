@@ -1,19 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:20 CST (America/Mexico_City)
-- Fase: implementación · tanda 3 (T05 en cambios; T00–T04, T06, T07, T17 hechas)
+- Actualizado: 2026-11-28 11:25 CST (America/Mexico_City)
+- Fase: implementación · tanda 3 (T05 en re-revisión; T00–T04, T06, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T05 | implementer (cambios) | `f001-t05-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
-- Codex: disponible — 30 % (11:2x CST); con < ~15 % no se abren implementers nuevos
+  | T05 | reviewer | `f001-t05-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
+- Codex: disponible — 30 % (11:2x CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t05-impl` (H1); después, re-revisión acotada, integrar T05 y despachar T10, T09, T12.
+- **Siguiente acción:** supervisar `f001-t05-rev`; al aprobar, integrar T05 y despachar T10, T09, T12.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:25 CST (America/Mexico_City) — T05 cambios entregados → re-revisión
+- `f001-t05-impl` (t2q): H1 corregido en `9bc0a8c` + `96330b5` (checkpoint). Verificación propia: diff `19ad41e..HEAD` = `auth/handler.ts`, `test/auth/auth.test.ts`, `docs/api/auth.md` y checkpoint; auth 23/23, server 67/67, lint y typecheck → exit 0.
+- Re-revisión acotada a H1 con un Codex distinto (`f001-t05-rev`).
 
 ### 2026-11-28 11:20 CST (America/Mexico_City) — revisión T05: cambios
 - `f001-t05-rev` (t2p) → **cambios** (informe guardado como `checkpoints/T05-review-r1.md`). Cuota Codex: **"5h limit: 30% left"**.
