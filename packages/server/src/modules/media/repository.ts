@@ -1,5 +1,10 @@
-import { media } from '@fo/db';
-import { inArray } from 'drizzle-orm';
+import { media, post, album, albumPhoto, siteSettings } from '@fo/db';
+import type {
+  MediaQuery,
+  MediaPatch,
+  MediaUsage,
+} from '@fo/shared/schemas/media';
+import { inArray, eq, desc, count, sql, like } from 'drizzle-orm';
 import type { Deps } from '../../env';
 
 export async function getMediaByIds(deps: Deps, ids: string[]) {
@@ -16,4 +21,90 @@ export async function getMediaByIds(deps: Deps, ids: string[]) {
     );
   }
   return rows;
+}
+
+export async function list(deps: Deps, query: MediaQuery) {
+  // instr treats %, _ and quotes as literal user text, not LIKE wildcards.
+  const filter = query.q
+    ? sql`(instr(lower(coalesce(${media.originalName}, '')), lower(${query.q})) > 0
+        or instr(lower(${media.altText}), lower(${query.q})) > 0
+        or instr(lower(coalesce(${media.credit}, '')), lower(${query.q})) > 0)`
+    : undefined;
+  const items = await deps.db
+    .select()
+    .from(media)
+    .where(filter)
+    .orderBy(desc(media.createdAt), desc(media.id))
+    .limit(query.pageSize)
+    .offset((query.page - 1) * query.pageSize);
+  const [result] = await deps.db
+    .select({ total: count() })
+    .from(media)
+    .where(filter);
+  return { items, total: result?.total ?? 0 };
+}
+
+export async function insert(deps: Deps, row: typeof media.$inferInsert) {
+  const [created] = await deps.db.insert(media).values(row).returning();
+  return created!;
+}
+
+export async function update(deps: Deps, id: string, patch: MediaPatch) {
+  const [updated] = await deps.db
+    .update(media)
+    .set({ ...patch, updatedAt: deps.now() })
+    .where(eq(media.id, id))
+    .returning();
+  return updated ?? null;
+}
+
+export async function remove(deps: Deps, id: string) {
+  await deps.db.delete(media).where(eq(media.id, id));
+}
+
+export async function usage(deps: Deps, id: string): Promise<MediaUsage[]> {
+  const pattern = `%"mediaId":"${id}"%`;
+  const covers = await deps.db
+    .select({ id: post.id, title: post.title })
+    .from(post)
+    .where(eq(post.coverMediaId, id));
+  const bodies = await deps.db
+    .select({ id: post.id, title: post.title })
+    .from(post)
+    .where(like(post.contentJson, pattern));
+  const albumCovers = await deps.db
+    .select({ id: album.id, title: album.title })
+    .from(album)
+    .where(eq(album.coverMediaId, id));
+  const photos = await deps.db
+    .select({ id: album.id, title: album.title })
+    .from(albumPhoto)
+    .innerJoin(album, eq(albumPhoto.albumId, album.id))
+    .where(eq(albumPhoto.mediaId, id));
+  const settings = await deps.db
+    .select()
+    .from(siteSettings)
+    .where(eq(siteSettings.id, 1));
+  const uses: MediaUsage[] = [
+    ...covers.map((row) => ({ ...row, type: 'post_cover' as const })),
+    ...bodies.map((row) => ({ ...row, type: 'post_content' as const })),
+    ...albumCovers.map((row) => ({ ...row, type: 'album_cover' as const })),
+    ...photos.map((row) => ({ ...row, type: 'album_photo' as const })),
+  ];
+  for (const row of settings) {
+    const add = (type: MediaUsage['type'], title: string) =>
+      uses.push({ type, id: String(row.id), title });
+    if (row.heroMediaId === id) add('settings_hero', 'Portada del sitio');
+    if (row.aboutMediaId === id) add('settings_about', 'Quiénes somos');
+    if (row.defaultOgMediaId === id)
+      add('settings_og', 'Imagen para compartir');
+    // Same canonical compact JSON contract as post.content_json (ADR-0022).
+    if (row.aboutContentJson.includes(`"mediaId":"${id}"`))
+      add('settings_about_content', 'Texto de quiénes somos');
+    if (row.privacyContentJson.includes(`"mediaId":"${id}"`))
+      add('settings_privacy_content', 'Aviso de privacidad');
+  }
+  return uses.sort(
+    (a, b) => a.type.localeCompare(b.type) || a.id.localeCompare(b.id),
+  );
 }
