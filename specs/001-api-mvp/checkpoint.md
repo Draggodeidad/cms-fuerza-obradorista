@@ -1,20 +1,26 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:07 CST (America/Mexico_City)
-- Fase: implementación · tanda 3 (T05 en curso; T06 en revisión; T00–T04, T07, T17 hechas)
+- Actualizado: 2026-11-28 11:11 CST (America/Mexico_City)
+- Fase: implementación · tanda 3 (T05 en curso; T00–T04, T06, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T05 | implementer | `f001-t05-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
-  | T06 | reviewer | `f001-t06-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T06` | `35b6795` | `feat/001-t06-public-read` |
 - Codex: disponible — 49 % (11:1x CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T05 y `f001-t06-rev`; integrar T06 al aprobarse; con T05 hecha, despachar la tanda 4.
+- **Siguiente acción:** supervisar T05; al integrarla, despachar la tanda 4 (T10, T09, T12 primero; máx. 3 implementers).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:11 CST (America/Mexico_City) — T06 integrada (`hecha`)
+- Revisión: `f001-t06-rev` → aprobado (informe en `checkpoints/T06-review.md`).
+- Integración: cherry-pick → `6445733 143f510 `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 54 passed (54);).
+- Evidencia: CA-8: `packages/server/test/public/reader.test.ts` (10 pruebas con fixtures de borradores y archivados: solo publicado, redirect por slug anterior, páginas de 12 por categoría, home destacada + 6, álbumes con fotos ordenadas, redes visibles en orden, sitemap y RSS); suite integrada en verde.
+- Limpieza: terminal `f001-t06-rev` cerrada; worktree `001-T06` retirado (rama conservada).
 
 ### 2026-11-28 11:09 CST (America/Mexico_City) — T05 pide ampliar alcance (metadatos Drizzle)
 - `f001-t05-impl` (t2k): suite 62/62, DB 56/56, lint/typecheck y prueba manual (seed-admin, login, cambio de contraseña, logout en :5315) en verde. Commit `a1d1d26` con la migración `0002` de segundo factor; `meta/_journal.json` y el snapshot no la conocen → un `db:generate` futuro duplicaría columnas (rompe CA-2).
