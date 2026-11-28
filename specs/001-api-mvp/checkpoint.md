@@ -1,19 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:50 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T18 en revisión; T16 en cambios a la espera de T18; T19 hecha; T20, T21 bloqueadas)
+- Actualizado: 2026-11-28 12:51 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T22 por despachar; T16 en cambios a la espera; T18, T19 hechas; T20, T21 bloqueadas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos:
-  | Tarea | Rol | Terminal | Worktree | Base | Rama |
-  |-------|-----|----------|----------|------|------|
-  | T18 | reviewer | `f001-t18-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T18` | `949fd47` | `feat/001-t18-auth-audit` |
-- Codex: disponible — ~35 % usado (ventana hasta 17:28 CST)
+- Despachos abiertos: ninguno
+- Codex: disponible — ~40 % usado (ventana hasta 17:28 CST)
 - Bloqueo: T20 y T21 esperan decisión del usuario
-- **Siguiente acción:** al llegar el veredicto de T18, devolverla con la lista blanca S-13 (+ hallazgos que haya); integrar T18; rebasar T16 y lanzar sus cambios (R1 + R2).
+- **Siguiente acción:** crear y despachar T22 (lista blanca S-13).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:51 CST (America/Mexico_City) — T18 integrada (`hecha`)
+- Revisión: `f001-t18-rev` → aprobado (informe en `checkpoints/T18-review.md`).
+- Integración: cherry-pick → `292f319 f444215 `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 273 passed (273);).
+- Evidencia: CA-18 (auditoría de cuenta): `packages/server/test/auth/account-audit.test.ts` (cinco mutaciones con `update` + `metadata.change` fijo; rechazos sin fila; login pendiente intacto). Revisión: aprobado.
+- Limpieza: terminal `f001-t18-rev` cerrada; worktree `001-T18` retirado (rama conservada).
 
 ### 2026-11-28 12:50 CST (America/Mexico_City) — revisión T16: cambios; decisión S-13 (lista blanca de auth)
 - `f001-t16-rev` (t3p) → **cambios** (informe `checkpoints/T16-review-r1.md`).
