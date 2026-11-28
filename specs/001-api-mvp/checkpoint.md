@@ -1,19 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:50 CST (America/Mexico_City)
-- Fase: implementación · tanda 2 (T04 en cambios; T00, T01, T02, T03, T07, T17 hechas)
+- Actualizado: 2026-11-28 10:53 CST (America/Mexico_City)
+- Fase: implementación · tanda 2 (T04 en re-revisión; T00, T01, T02, T03, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T04 | implementer (cambios) | `f001-t04-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
+  | T04 | reviewer | `f001-t04-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
 - Codex: disponible — última lectura 34 % (10:29 CST; reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t04-impl` (corrección R1); después, nueva revisión de T04, integrar y despachar T05 y T06.
+- **Siguiente acción:** supervisar `f001-t04-rev`; al aprobar, integrar T04 y despachar T05 y T06 (borradores en el scratchpad del coordinador; regenerar con la base nueva).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:53 CST (America/Mexico_City) — T04 cambios entregados → re-revisión
+- `f001-t04-impl` (t2h): R1 corregido en `7dfe96d` (sin `Error.stack`; regresión con `cookie`/`authorization`) + `34d5eab` (checkpoint). Verificación propia: diff `b250954..HEAD` = `logger.ts`, `test/core/http.test.ts` y checkpoint; `pnpm --filter @fo/server test -- core` (16) `&& pnpm lint && pnpm typecheck` → exit 0.
+- Re-revisión acotada a R1 con un Codex distinto (`f001-t04-rev`, encargo `dispatch/T04-reviewer.md` regenerado).
 
 ### 2026-11-28 10:50 CST (America/Mexico_City) — revisión T04: cambios
 - `f001-t04-rev` (t2g) → **cambios** (informe guardado como `checkpoints/T04-review-r1.md`).

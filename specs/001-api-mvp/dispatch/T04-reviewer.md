@@ -11,28 +11,21 @@
 - Alcance de edición (únicos archivos permitidos):
   - `specs/001-api-mvp/checkpoints/T04-review.md`
 - Pruebas esperadas:
-  - `pnpm --filter @fo/server test -- core` → verde
-  - `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → verde
+  - `pnpm --filter @fo/server test -- core && pnpm lint && pnpm typecheck` → verde
 - Checkpoint: `specs/001-api-mvp/checkpoints/T04-review.md` (plantilla `specs/_templates/checkpoint-worker.md` + secciones *Hallazgos* y *Veredicto*)
 - Coordinador: terminal `t1y`
 
 ## Tarea
 
-Revisa el diff `5b64a7c..HEAD` de `feat/001-t04-core` contra la tarjeta T04, **CA-5** (ADR-0014, ADR-0016, ADR-0024, ADR-0027; constitución II.3, II.4, III.1, III.3), el plan
+Revisa el diff `5b64a7c..HEAD` de `feat/001-t04-core` contra la tarjeta T04, **CA-5** — **re-revisión acotada** del hallazgo R1 de la primera revisión (`/home/dragodeidad/Documents/fuerza-obradorista/specs/001-api-mvp/checkpoints/T04-review-r1.md`). El resto del diff ya se revisó; céntrate en `git diff b250954..HEAD` (commits `7dfe96d`, `34d5eab`), el plan
 y la constitución. No edites código ni hagas commits. Si ya hay `pnpm install` hecho, corre igualmente
 `pnpm install --frozen-lockfile` al empezar.
 
 Comprueba en particular:
-1. Toda respuesta de `/api/*` — también 400, 404, 500 y errores lanzados antes de llegar a una ruta — lleva `x-request-id`, `Cache-Control: private, no-store` y las cabeceras de `secureHeaders`. Comprueba el orden de middlewares en `app.ts` y reprodúcelo con una petición.
-2. 400 `VALIDATION_ERROR` con `details` vía `http/validator.ts`; 404 `NOT_FOUND` con envelope; 500 `INTERNAL_ERROR` sin traza ni mensaje interno en el cuerpo.
-3. Logger: una línea JSON por petición con `requestId`, `method`, `path`, `status`, `durationMs`, `userId`; **sin** query, cuerpos, cookies ni `authorization`; la prueba captura el log con una cookie conocida. Valora si la `stack` registrada en 500 puede filtrar datos sensibles.
-4. `x-request-id` entrante: se valida antes de reutilizarlo (sin inyección en logs/cabeceras).
-5. Sin estado global de módulo; `deps` por petición (`db`, `media`, `env`, `now`, `ctx`).
-6. Routers vacíos de los 7 módulos montados (`/api/admin/{users,media,posts,categories,albums,social-links,settings,audit-log}` y `/media`), y `AppType` infiere rutas añadidas en un router (prueba `app-type.test.ts`); las tareas de módulo no necesitarán tocar `app.ts`.
-7. `audit.record()` inserta en `audit_log` con `user_email` y `metadata` JSON; `getMediaByIds(deps, ids)` → `MediaItem[]` con `mediaUrl` y `MEDIA_BASE_URL`.
-8. Setup de pruebas: aplica las migraciones reales de `packages/db/migrations`; helpers de BD y peticiones reutilizables por otras tareas.
-9. Ampliaciones autorizadas por el coordinador: `packages/server/{vitest.config.ts,wrangler.test.jsonc,src/index.ts}`, `test/env.d.ts`, y en `apps/web` **solo** `MEDIA_BASE_URL` → raíz en `wrangler.jsonc` y `worker-configuration.d.ts` regenerado. Comprueba que no hay otros cambios en `apps/web`.
-10. Capas: rutas → servicio → repositorio; ningún módulo importa el repositorio de otro (`pnpm lint` incluye `check-architecture`).
+1. R1: `packages/server/src/http/logger.ts` ya no registra nada derivado de `Error.stack` ni del mensaje de la excepción; reproduce tú la sonda de la primera revisión (`new Error('detalle\n    at ' + cookie)`) y confirma que el marcador no aparece en ninguna línea de log ni en el cuerpo.
+2. La regresión nueva en `test/core/http.test.ts` cubre `cookie` y `authorization` y fallaría con el código anterior.
+3. El log sigue teniendo `requestId`, `method`, `path`, `status`, `durationMs`, `userId` y, en 5xx, solo un código fijo.
+4. Sin cambios fuera de `logger.ts`, `test/core/**` y el checkpoint. R2 fue descartado por el coordinador: no lo cuentes.
 
 Revisión general obligatoria: alcance (solo archivos de la tarjeta + su checkpoint); capas
 `routes → service → repository → db` y ningún módulo importa el repository de otro; Zod en toda
