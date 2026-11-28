@@ -1,19 +1,27 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 09:58 CST (America/Mexico_City)
-- Fase: implementación · tanda 0 (T00)
+- Actualizado: 2026-11-28 10:11 CST (America/Mexico_City)
+- Fase: implementación · tanda 0 (T00 en revisión)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T00 | implementer | `f001-t00-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T00` | `bc82fc3` | `feat/001-t00-foundation` |
-- Codex: disponible (cuota sin leer; anotarla al recibir el primer resultado)
+  | T00 | reviewer | `f001-t00-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T00` | `bc82fc3` | `feat/001-t00-foundation` |
+- Codex: disponible (la barra no muestra `5h limit`)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t00-impl` (`hc wait f001-t00-impl --timeout 600`, `hc read f001-t00-impl --lines 60`); al terminar, verificar `checkpoints/T00.md`, `git -C <wt> log --oneline bc82fc3..HEAD`, diff contra alcance y la suite de la tarjeta.
+- **Siguiente acción:** supervisar `f001-t00-rev`; al terminar, leer `checkpoints/T00-review.md` en el worktree y verificar cada hallazgo; si aprueba, integrar con `git cherry-pick bc82fc3..feat/001-t00-foundation`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:11 CST (America/Mexico_City) — resultado T00 implementer → revisión
+- Informe de `f001-t00-impl` (t21, sesión Codex `01a222de-d3a6-74e0-8830-d6b8ad536d3a`): "bloqueado" solo por `scripts/sdd/check.sh`, que recorría `node_modules` (falsos positivos de la búsqueda de OpenCode).
+- Decisión: es infraestructura SDD del coordinador, no tarea del tablero → corregido en `feat/001-api-mvp` @ `d037c82` (`git grep --untracked`, respeta `.gitignore`). Probado: OK en la raíz y en el worktree de T00 con dependencias instaladas.
+- Verificación propia en el worktree: commits `a6c25d4`, `2a5776c`, `e47bbdc`; `diff --stat bc82fc3..HEAD` = 42 archivos, todos dentro del alcance de la tarjeta; `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0 (10:09 CST); check.sh corregido → OK. Health en `pnpm dev` :5310 = HTTP 200 según el checkpoint del worker.
+- Notas del worker a tener en cuenta: SvelteKit 2.70.4 + adapter-cloudflare 7.2.10 (las versiones mayores ya no dan `platform.env/ctx`); `compatibility_date` 2026-08-22 (tope del workerd del pool 0.23.0); `@better-auth/cli` 1.4.21 deprecado frente a better-auth 1.7.28 (T05 debe comparar con la versión runtime).
+- Cuota Codex: no visible en la barra.
+- Siguiente: `hc kill/rm f001-t00-impl`; despachar reviewer `f001-t00-rev` (encargo `dispatch/T00-reviewer.md`). T00 → `en-revision`.
 
 ### 2026-11-28 09:58 CST (America/Mexico_City) — despacho T00
 - Tarea/rol: T00 implementer · terminal `f001-t00-impl` · worktree `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T00` · rama `feat/001-t00-foundation` · base `bc82fc3`.
