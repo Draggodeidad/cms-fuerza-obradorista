@@ -143,6 +143,40 @@ describe('core HTTP conventions', () => {
     }
   });
 
+  it.each(['cookie', 'authorization'] as const)(
+    'does not log %s data from a multiline exception message posing as a stack frame',
+    async (header) => {
+      const logs = (['log', 'error', 'warn', 'info', 'debug'] as const).map(
+        (method) => vi.spyOn(console, method).mockImplementation(() => {}),
+      );
+      const marker = `TEST_ONLY_MULTILINE_${header.toUpperCase()}`;
+      const app = createApp().get('/api/multiline-failure', (c) => {
+        throw new Error(`private-detail\n    at ${c.req.header(header)}`);
+      });
+      const response = await request(
+        '/api/multiline-failure',
+        {
+          headers: {
+            [header]:
+              header === 'cookie' ? `session=${marker}` : `Bearer ${marker}`,
+          },
+        },
+        app,
+      );
+      expect(response.status).toBe(500);
+      expectHeaders(response);
+      const body = await response.text();
+      expect(body).not.toContain(marker);
+      expect(JSON.parse(body)).toEqual(createErrorEnvelope('INTERNAL_ERROR'));
+      expect(logs[0]).toHaveBeenCalledTimes(1);
+      for (const log of logs) {
+        for (const line of log.mock.calls) {
+          expect(JSON.stringify(line)).not.toContain(marker);
+        }
+      }
+    },
+  );
+
   it('validates JSON, params and query, returns details, and preserves parsed output', async () => {
     const app = exampleApp();
     const good = await request(
@@ -230,9 +264,9 @@ describe('core HTTP conventions', () => {
     expect(failureLog).toMatchObject({
       requestId: failed.headers.get('x-request-id'),
       status: 500,
-      error: { code: 'INTERNAL_ERROR', stack: expect.any(Array) },
+      error: { code: 'INTERNAL_ERROR' },
     });
-    expect(failureLog.error.stack.length).toBeGreaterThan(0);
+    expect(failureLog.error).toEqual({ code: 'INTERNAL_ERROR' });
     expect(JSON.parse(String(log.mock.calls[2]?.[0]))).toMatchObject({
       requestId: missing.headers.get('x-request-id'),
       status: 404,

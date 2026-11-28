@@ -6,13 +6,8 @@ export function logger() {
     const started = performance.now();
     await next();
     // Do not serialize requests, errors, URLs (queries), headers or bodies.
-    // Unknown failures retain stack locations, without the exception message,
-    // which may contain credentials from an upstream library.
-    const stack = c.error?.stack
-      ?.split('\n')
-      .slice(1)
-      .filter((line) => /^\s+at /.test(line))
-      .map((line) => line.replace(/\?[^\s)]*/g, ''));
+    // Error.stack can include multiline messages that look like stack frames
+    // and contain credentials. Keep only a fixed public error code.
     console.log(
       JSON.stringify({
         requestId: c.var.requestId,
@@ -23,7 +18,7 @@ export function logger() {
         userId: c.var.user?.id ?? null,
         ...(c.res.status >= 500 && c.error
           ? {
-              error: { code: 'INTERNAL_ERROR', stack },
+              error: { code: 'INTERNAL_ERROR' },
             }
           : {}),
       }),
