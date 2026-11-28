@@ -1,16 +1,25 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:51 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T22 por despachar; T16 en cambios a la espera; T18, T19 hechas; T20, T21 bloqueadas)
+- Actualizado: 2026-11-28 12:53 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T16 en cambios, T22 en curso; T00–T15, T17–T19 hechas; T20, T21 bloqueadas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos: ninguno
+- Despachos abiertos:
+  | Tarea | Rol | Terminal | Worktree | Base | Rama |
+  |-------|-----|----------|----------|------|------|
+  | T22 | implementer | `f001-t22-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T22` | `1067fcc` | `feat/001-t22-auth-allowlist` |
+  | T16 | implementer (cambios) | `f001-t16-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `1067fcc` | `feat/001-t16-hardening` |
 - Codex: disponible — ~40 % usado (ventana hasta 17:28 CST)
 - Bloqueo: T20 y T21 esperan decisión del usuario
-- **Siguiente acción:** crear y despachar T22 (lista blanca S-13).
+- **Siguiente acción:** supervisar `f001-t22-impl` y `f001-t16-impl`; revisar e integrar T22; rebasar/integrar T16; re-correr la validación completa de T16 (clon limpio + migración ×2 + smoke) y cerrar.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:53 CST (America/Mexico_City) — T22 y cambios de T16 despachados
+- T18 integrada (`292f319`, `f444215`). T22 creada (lista blanca S-13); worktree `001-T22` desde `1067fcc` verificado.
+- T16: el coordinador rebasó `feat/001-t16-hardening` de `c3e25db` a `1067fcc` (7 commits, sin conflictos; rama local no compartida). En el worktree, `pnpm --filter @fo/server test -- hardening` → **269/269** (D1 resuelto por T18). Encargo `dispatch/T16-implementer-cambios.md` (R1 + R2 + reporte).
+- En paralelo: T22 (`src/auth/**`, `test/auth/**`, `docs/api/auth.md`) / T16 (`test/hardening/**`, checkpoint). Disjuntos.
 
 ### 2026-11-28 12:51 CST (America/Mexico_City) — T18 integrada (`hecha`)
 - Revisión: `f001-t18-rev` → aprobado (informe en `checkpoints/T18-review.md`).
