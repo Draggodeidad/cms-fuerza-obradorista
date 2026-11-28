@@ -1,19 +1,25 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:44 CST (America/Mexico_City)
-- Fase: implementación · tanda 2 (T04 en revisión; T00, T01, T02, T03, T07, T17 hechas)
+- Actualizado: 2026-11-28 10:50 CST (America/Mexico_City)
+- Fase: implementación · tanda 2 (T04 en cambios; T00, T01, T02, T03, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T04 | reviewer | `f001-t04-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
+  | T04 | implementer (cambios) | `f001-t04-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
 - Codex: disponible — última lectura 34 % (10:29 CST; reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t04-rev`; al aprobar, integrar T04 y despachar T05 y T06.
+- **Siguiente acción:** supervisar `f001-t04-impl` (corrección R1); después, nueva revisión de T04, integrar y despachar T05 y T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:50 CST (America/Mexico_City) — revisión T04: cambios
+- `f001-t04-rev` (t2g) → **cambios** (informe guardado como `checkpoints/T04-review-r1.md`).
+- R1 (bloqueante) **confirmado** por el coordinador: `logger.ts:11` filtra `Error.stack` por prefijo; `node -e` con `new Error("detalle\n    at cookie=SECRETO123")` → el filtro conserva `"    at cookie=SECRETO123"`. Viola CA-5 / III.3 / ADR-0027.
+- R2 (menor) **descartado por ahora**: es cierto que `app-type.test.ts` usa un router local, pero los routers de módulo están vacíos y T16 (`permissions-matrix`, `contracts`) recorrerá todas las rutas del `AppType` real.
+- Acción: T04 → `cambios`; nuevo implementer `f001-t04-impl` en la misma rama con `dispatch/T04-implementer-cambios.md` (quitar la traza del log + regresión).
 
 ### 2026-11-28 10:44 CST (America/Mexico_City) — resultado T04 implementer → revisión
 - Informe "hecho" de `f001-t04-impl` (t2d). Verificación propia: commits `eddc5cc`, `0bad2c6` (MEDIA_BASE_URL + tipos), `b250954`; diff `5b64a7c..HEAD` = 33 archivos dentro del alcance ampliado (en `apps/web` solo `MEDIA_BASE_URL` y tipos). `pnpm install --frozen-lockfile && pnpm --filter @fo/server test -- core` (14) `&& pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0.
