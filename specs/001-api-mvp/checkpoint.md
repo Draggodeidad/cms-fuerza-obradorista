@@ -17,6 +17,12 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 10:25 CST (America/Mexico_City) — T07 integrada (`hecha`)
+- Integración: `git cherry-pick f626b8b..feat/001-t07-ci` → `3fa1985`, `58ce9d9` sin conflictos. Revisión guardada en `checkpoints/T07-review.md`.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK; YAML válido. `pnpm audit --prod --audit-level high` → exit 1 (falla conocida, asignada a T17).
+- Evidencia CA-9: `.github/workflows/ci.yml` (PR y push a main; `contents: read`; sin secretos ni despliegue; install congelado, lint, typecheck, test, build y audit) + los mismos comandos en local.
+- Limpieza: terminales `f001-t07-impl` y `f001-t07-rev` cerradas; worktree `001-T07` retirado (rama conservada).
+
 ### 2026-11-28 10:24 CST (America/Mexico_City) — resultado T02 implementer → revisión; T07 aprobada → integrando
 - T02: informe "hecho" de `f001-t02-impl` (t24). Verificación propia: commits `975272c`, `d4e4141`; diff `f626b8b..HEAD` = 12 archivos, todos en el alcance; `pnpm --filter @fo/shared test` (53 pruebas) `&& pnpm typecheck && pnpm lint` → exit 0. Se detiene el implementer y se lanza `f001-t02-rev`.
 - T07: `f001-t07-rev` (t26) → **aprobado**, sin hallazgos (la auditoría fallida queda asignada a T17). Pasa a integración.
