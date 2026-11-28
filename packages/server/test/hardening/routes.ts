@@ -1,4 +1,6 @@
 import { createApp } from '../../src/app';
+import { createAuth } from '../../src/auth/better-auth';
+import { testDeps } from '../helpers/db';
 
 // Explicit contract inventory. Allowed requests deliberately use missing IDs or
 // invalid bodies: reaching 400/404 proves the permission gate admitted the role.
@@ -65,27 +67,65 @@ export function mountedRoutes() {
     ),
   ].sort();
 }
-export const authRoutes: readonly [
-  string,
-  string,
-  Permission,
-  number,
-  number?,
-][] = [
-  ['POST', '/api/auth/sign-in/email', '—', 400],
-  ['POST', '/api/auth/two-factor/verify-totp', '—', 400],
-  ['POST', '/api/auth/two-factor/verify-backup-code', '—', 400],
-  ['POST', '/api/auth/two-factor/enable', 'session', 400],
-  ['POST', '/api/auth/two-factor/disable', 'session', 400, 403],
-  ['GET', '/api/auth/get-session', '—', 200],
-  ['POST', '/api/auth/change-password', 'session', 400],
-  ['POST', '/api/auth/revoke-other-sessions', 'session', 200],
-  ['POST', '/api/auth/sign-up/email', '—', 404],
-  ['POST', '/api/auth/admin/create-user', '—', 404],
-  ['POST', '/api/auth/request-password-reset', '—', 404],
-  // Last because it invalidates the fixture sessions.
-  ['POST', '/api/auth/sign-out', 'session', 200],
+// Independent S-13 expectation: never derive the allowed surface from production.
+export const authRoutes: readonly [string, string, Permission][] = [
+  ['POST', '/api/auth/sign-in/email', '—'],
+  ['POST', '/api/auth/sign-out', 'session'],
+  ['GET', '/api/auth/get-session', '—'],
+  ['POST', '/api/auth/two-factor/enable', 'session'],
+  ['POST', '/api/auth/two-factor/disable', 'session'],
+  ['POST', '/api/auth/two-factor/verify-totp', '—'],
+  ['POST', '/api/auth/two-factor/verify-backup-code', '—'],
+  ['POST', '/api/auth/change-password', 'session'],
+  ['POST', '/api/auth/revoke-other-sessions', 'session'],
 ];
+export const expectedAuthEndpoints = authRoutes
+  .map(([method, path]) => `${method} ${path}`)
+  .sort();
+
+// Read the effective descriptors, including plugin endpoints and multi-method
+// descriptors. A library upgrade cannot add an unchecked HTTP method or path.
+export function effectiveAuthRoutes() {
+  const verbs = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
+  return Object.entries(createAuth(testDeps()).api).flatMap(
+    ([name, endpoint]) => {
+      const { path, options } = endpoint as {
+        path?: string;
+        options: {
+          method?: string | string[];
+          metadata?: { SERVER_ONLY?: boolean };
+        };
+      };
+      // Internal server-only calls have no HTTP descriptor (e.g. setPassword).
+      // Reject an unexpected pathless endpoint rather than silently losing it.
+      if (!path && options.metadata?.SERVER_ONLY === true) return [];
+      if (typeof path !== 'string' || !path.startsWith('/'))
+        throw new Error(`Auth endpoint without a path: ${name}`);
+      const methods = Array.isArray(options.method)
+        ? options.method
+        : options.method === '*'
+          ? verbs
+          : [options.method];
+      return methods.map((method) => {
+        if (!method || !verbs.includes(method))
+          throw new Error(`Auth endpoint with unknown method: ${name}`);
+        return { name, method, path: `/api/auth${path}` };
+      });
+    },
+  );
+}
+export const delegatedAuthRoutes = effectiveAuthRoutes();
+export const closedAuthRoutes = delegatedAuthRoutes.filter(
+  ({ method, path }) => !expectedAuthEndpoints.includes(`${method} ${path}`),
+);
+
+// Bodies on closed endpoints are intentionally independent of auth internals.
+// The HTTP allowlist must reject even invalid input before invoking validation.
+export function authTarget(path: string) {
+  return path
+    .replace(/:[A-Za-z]+/g, 'TEST_ONLY_missing')
+    .replaceAll('*', 'unknown');
+}
 export function json(method: string, body: unknown = {}): RequestInit {
   return {
     method,

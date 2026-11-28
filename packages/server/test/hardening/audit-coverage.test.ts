@@ -18,7 +18,13 @@ import {
 } from '../helpers/auth';
 import { testDeps } from '../helpers/db';
 import { uploadForm } from '../media/fixtures';
-import { mountedRoutes, json } from './routes';
+import {
+  mountedRoutes,
+  json,
+  expectedAuthEndpoints,
+  closedAuthRoutes,
+  authTarget,
+} from './routes';
 
 const deps = testDeps();
 let admin: AuthFixture;
@@ -29,6 +35,7 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(() => mock.mockRestore());
 const covered = new Set<string>();
+const coveredAuth = new Set<string>();
 async function read<T>(path: string): Promise<T> {
   const response = await admin.request(path);
   expect(response.status, path).toBe(200);
@@ -365,8 +372,8 @@ it('audits every successful admin mutation with its action, entity and actor', a
 }, 120_000);
 
 describe('audit of account mutations outside /api/admin (CA-18)', () => {
-  // Each fixture is independent so a failing audit assertion cannot mask later
-  // mutations. Current auth hooks only audit login/logout; failures are defects.
+  // Each fixture is independent so a failing assertion cannot mask another
+  // account mutation or invalidate its session.
   const cases = [
     ['two-factor/enable', { password: TEST_PASSWORD }],
     [
@@ -412,6 +419,7 @@ describe('audit of account mutations outside /api/admin (CA-18)', () => {
           entityType: path === 'revoke-other-sessions' ? 'session' : 'user',
         }),
       );
+      coveredAuth.add(`POST /api/auth/${path}`);
     });
   }
 });
@@ -466,6 +474,8 @@ it('audits 2FA enrollment confirmation and disabling for an editor', async () =>
       entityId: actor.user!.id,
     }),
   );
+  coveredAuth.add('POST /api/auth/two-factor/verify-totp');
+  coveredAuth.add('POST /api/auth/two-factor/disable');
 });
 
 it('audits login, logout and second-factor login with TOTP and backup codes', async () => {
@@ -498,6 +508,7 @@ it('audits login, logout and second-factor login with TOTP and backup codes', as
       userId: actor.user!.id,
       userEmail: actor.email,
     });
+    coveredAuth.add(`POST /api/auth/${path}`);
     if (action === 'login') {
       const session = await actor.request('/api/auth/get-session');
       const data = (await session.json()) as { session: { id: string } };
@@ -551,4 +562,25 @@ it('audits login, logout and second-factor login with TOTP and backup codes', as
       userId: plain.user!.id,
     }),
   );
+  coveredAuth.add('POST /api/auth/sign-in/email');
 }, 120_000);
+
+it('covers exactly the S-13 allowed auth mutations with audited success flows', () => {
+  expect([...coveredAuth].sort()).toEqual(
+    expectedAuthEndpoints.filter((endpoint) => endpoint.startsWith('POST ')),
+  );
+});
+
+describe('non-contract auth mutations are closed without audit effects', () => {
+  for (const { name, method, path } of closedAuthRoutes.filter(
+    ({ method }) => !['GET', 'HEAD', 'OPTIONS'].includes(method),
+  )) {
+    it(`${name}: ${method} ${path} → 404 without audit effects`, async () => {
+      const actor = await asEditor();
+      const before = await deps.db.select().from(auditLog);
+      const response = await actor.request(authTarget(path), json(method));
+      expect(response.status).toBe(404);
+      expect(await deps.db.select().from(auditLog)).toEqual(before);
+    });
+  }
+});

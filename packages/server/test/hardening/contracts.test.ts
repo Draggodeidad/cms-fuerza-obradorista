@@ -1,11 +1,26 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  asEditor,
+  installTurnstileMock,
+  type AuthFixture,
+} from '../helpers/auth';
 import { errorCodes } from '@fo/shared/errors';
-import { routes, authRoutes, mountedRoutes } from './routes';
+import {
+  routes,
+  authRoutes,
+  mountedRoutes,
+  delegatedAuthRoutes,
+  expectedAuthEndpoints,
+  closedAuthRoutes,
+  authTarget,
+  json,
+} from './routes';
 
 // Vite supplies this test transform through the Workers pool. The server has
 // no direct Vite dependency; keep the raw-glob type local to the test suite.
 declare global {
   interface ImportMeta {
+    glob<T>(pattern: string, options: { eager: true }): Record<string, T>;
     glob<T>(
       pattern: string,
       options: { eager: true; query: '?raw'; import: 'default' },
@@ -25,7 +40,50 @@ const sources = import.meta.glob<string>('../../src/**/*.ts', {
   import: 'default',
 });
 
+// T22 may be integrated after this test-only commit. Compare its export when
+// present while keeping the S-13 expectation independent of production code.
+const authModules = import.meta.glob<{
+  allowedAuthEndpoints?: readonly { method: string; path: string }[];
+}>('../../src/auth/*.ts', { eager: true });
+
+let actor: AuthFixture;
+let mock: ReturnType<typeof installTurnstileMock>;
+beforeAll(async () => {
+  mock = installTurnstileMock();
+  actor = await asEditor();
+});
+afterAll(() => mock.mockRestore());
+
 describe('hardening HTTP contracts', () => {
+  it('classifies every effective auth method/path as contracted or HTTP-closed', () => {
+    expect(delegatedAuthRoutes.length).toBeGreaterThan(
+      expectedAuthEndpoints.length,
+    );
+    for (const module of Object.values(authModules)) {
+      if (module.allowedAuthEndpoints)
+        expect(
+          module.allowedAuthEndpoints
+            .map(({ method, path }) => `${method} /api/auth${path}`)
+            .sort(),
+        ).toEqual(expectedAuthEndpoints);
+    }
+    for (const endpoint of expectedAuthEndpoints)
+      expect(
+        delegatedAuthRoutes.map(({ method, path }) => `${method} ${path}`),
+      ).toContain(endpoint);
+  });
+  for (const { name, method, path } of closedAuthRoutes) {
+    it(`closes undocumented auth ${name}: ${method} ${path}`, async () => {
+      const response = await actor.request(
+        authTarget(path),
+        method === 'GET' || method === 'HEAD' ? { method } : json(method),
+      );
+      expect(response.status).toBe(404);
+      if (method !== 'HEAD')
+        expect(await response.json()).toMatchObject({ code: 'NOT_FOUND' });
+    });
+  }
+
   it('has an explicit inventory for all mounted routes', () => {
     expect(mountedRoutes()).toEqual(
       routes.map(([method, path]) => `${method} ${path}`).sort(),
