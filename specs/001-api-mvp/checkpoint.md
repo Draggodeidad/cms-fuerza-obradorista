@@ -12,6 +12,60 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 13:14 CST (America/Mexico_City) — REPORTE FINAL de la feature 001 (API del MVP)
+
+**1. Tareas**
+
+| ID | Estado | Commits integrados | Revisión |
+|----|--------|--------------------|----------|
+| T00 Foundation | hecha | `1656237` `13d4b53` `62e05ad` | aprobado |
+| T01 Esquema/migraciones | hecha | `35aeb45` `499d5f9` | aprobado (nota: NOT NULL en PK) |
+| T02 Contratos shared | hecha | `0de848d` `322d786` | aprobado |
+| T03 Contenido/embeds | hecha | `6c88b42` `3e0649b` `16ae12b` | aprobado |
+| T04 Núcleo servidor | hecha | `b711680` `ab86521` `f39908f` `1fa0e84` `f001f1d` | cambios (R1 stack en logs) → aprobado |
+| T05 Auth | hecha | `b110efa`…`78f5169` (6) | cambios (H1 2FA sin login_failed) → aprobado |
+| T06 Lectura pública | hecha | `6445733` `143f510` | aprobado |
+| T07 CI | hecha | `3fa1985` `58ce9d9` | aprobado |
+| T08 Usuarios | hecha | `a437b2c` `721a029` | aprobado (H1 menor → T19) |
+| T09 Medios | hecha | `8e7492f` `ee9d75e` `f7bb101` `802dd66` `9878f78` `0dfd857` | cambios (H1 cabeceras, H3 borrado R2) → aprobado |
+| T10 Notas CRUD | hecha | `b6322c4` `082f2cc` | aprobado (H1 menor slug → T11) |
+| T11 Notas estados | hecha | `1f31780` `2bff6a1` `6a77f2c` `769fd03` `6635095` | cambios (H1 HTML al publicar; slug 200) → aprobado |
+| T12 Galería | hecha | `7ba4b3b` `f32190a` `ff436c5` `bb25407` | cambios (slug 200) → aprobado |
+| T13 Redes | hecha | `4ad2b04` `42f4089` `0337435` `8e66def` | cambios (URL con espacios/credenciales) → aprobado |
+| T14 Datos del sitio | hecha | `aad2a12` `187431a` | aprobado |
+| T15 Bitácora | hecha | `0b1f86a` `73312d2` `d35523e` `d13799b` | cambios (metadata inválida → 500) → aprobado |
+| T16 Endurecimiento | hecha | `d11774d`…`f5e1119` (9) | cambios (R1 inventario auth, R2 matriz) → aprobado |
+| T17 fix(deps) SvelteKit 3 | hecha | `47d3f51` `74d1025` | aprobado |
+| T18 fix(auth) auditoría de cuenta | hecha | `292f319` `f444215` | aprobado |
+| T19 fix(users) carrera último admin | hecha | `94437d9` `2ebf9b5` | aprobado |
+| T20 Bitácora atómica | **bloqueada** | — | — |
+| T21 Alt vigente en HTML publicado | **bloqueada** | — | — |
+| T22 fix(auth) lista blanca | hecha | `ff94ff9` `e900e02` | aprobado (nota de redacción) |
+
+**2. Criterios de aceptación** (pruebas en `packages/*/test/**`; suite integrada en la raíz y en clon limpio, 13:12–13:13 CST)
+- CA-1: suite completa en verde desde clon limpio; `test/health.test.ts`; `/api/health` 200 por `hooks.server.ts` en `vite dev` :5316 (13:13) y :5310 (10:16, 10:35).
+- CA-2: `packages/db/test/schema.test.ts` (56); `db:generate` sin cambios; migración 0000–0002 ×2 desde cero (13:13).
+- CA-3: `packages/shared/test/contracts.test.ts` (53 de 131).
+- CA-4: `packages/shared/test/content.test.ts` + `packages/server/test/content/render.test.ts`.
+- CA-5: `packages/server/test/core/**` (16).
+- CA-6/CA-7: `test/auth/**` (`auth.test.ts`, `account-audit.test.ts`, `allowlist.test.ts`; 260); prueba manual de T05 en :5315; `db:seed-admin` + login real en el smoke (13:13).
+- CA-8: `test/public/reader.test.ts` (10).
+- CA-9: `.github/workflows/ci.yml` + los mismos comandos en local (13:12–13:13).
+- CA-10: `test/users/**` (17, incl. `last-admin-race.test.ts`).
+- CA-11: `test/media/media.test.ts` (39).
+- CA-12: `test/posts/posts.test.ts`. CA-13: `test/posts-state/posts-state.test.ts` (posts total 43).
+- CA-14: `test/albums/albums.test.ts` (21). CA-15: `test/social/social.test.ts` (28). CA-16: `test/settings/settings.test.ts` (12). CA-17: `test/audit/audit.test.ts` (25).
+- CA-18: `test/hardening/**` (509: matriz de permisos de todas las rutas e inventario de auth contra `createAuth().api`, logs, cobertura de auditoría, contratos) + clon limpio: install, lint, typecheck, test, build, migración ×2, seed-admin, `api:smoke` OK, `pnpm audit --prod` sin altas/críticas (13:13).
+
+**3. Pruebas integradas (raíz y clon limpio @ `f5e1119`)**: lint ✓ · typecheck ✓ (svelte-check 0/0) · test ✓ 131 shared + 56 db + 1008 server · build ✓ · `api:smoke` ✓ · migración desde cero ×2 ✓ · `pnpm audit --prod`: 1 moderada (esbuild ≤ 0.24.2 vía better-auth > drizzle-kit), `--audit-level high` → 0 · `scripts/sdd/check.sh` ✓.
+
+**4. Pendientes / bloqueadas**
+- T20 (bitácora atómica): bloqueo = decisión de diseño transversal. Desbloquea: el usuario elige A (`record` como sentencia + `db.batch` en cada servicio) o B (aceptar y documentar en ADR-0024).
+- T21 (alt vigente en HTML publicado): bloqueo = decisión de diseño. Desbloquea: el usuario elige A (re-render en la lectura pública), B (re-render al editar el medio; rompe ADR-0022) o C (aceptar y avisar en el panel).
+- Notas menores sin tarea: aviso moderado de esbuild (cadena de drizzle-kit); redacción de `docs/api/auth.md` sobre segmentos `..` (revisión de T22).
+
+**5. Supuestos a confirmar antes del frontend**: **S-13** (lista blanca de `/api/auth/*`: sin `update-user`, `list-sessions`, `generate-backup-codes`…; el panel de cuenta necesitará ampliarla); slug ≤ 200 (MEMORY); S-3 (categorías solo renombrar), S-4 (transiciones de álbum), S-5 (ISO/UUID v7), S-6 (admin no desactiva 2FA; Turnstile en login y cambio de contraseña), S-7 (`must_change_password`), S-8 (restaurar y restablecer como `update`), S-10 (patrones de Facebook; sin enlaces cortos), S-11 (5 MB; 5 intentos/min); SvelteKit 3 con `env`/`waitUntil` de `cloudflare:workers` (nota en ADR-0002). Fuera de alcance: despliegue a staging (requiere la cuenta de Cloudflare y los IDs de D1/R2), PR de `chore/sdd-bootstrap` antes del de `feat/001-api-mvp` (S-1), lefthook y CSP con el frontend.
+
 ### 2026-11-28 13:13 CST (America/Mexico_City) — T16 integrada (`hecha`)
 - Revisión: `f001-t16-rev` → aprobado (informe en `checkpoints/T16-review.md`).
 - Integración: cherry-pick → `d11774d`…`f5e1119` (9 commits), sin conflictos.
