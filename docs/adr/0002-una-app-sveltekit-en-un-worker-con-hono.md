@@ -35,3 +35,11 @@ simplifican la operación.
 ## Verificación
 
 CA-1 de la feature 001: `GET /api/health` responde a través de `hooks.server.ts`.
+
+## Nota de implementación (2026-11-28, coordinador)
+
+Desde SvelteKit 3 / `@sveltejs/adapter-cloudflare` ≥ 8 ya no existe `platform`: el hook obtiene
+los bindings con `env` de `cloudflare:workers` y el contexto con `waitUntil` del mismo módulo, y
+crea un objeto `ctx` nuevo en cada petición para Hono (feature 001, T17; guía oficial de migración a
+SvelteKit 3). La decisión no cambia: los bindings y el contexto de ejecución llegan a Hono **por
+petición** y sin estado de petición a nivel de módulo (constitución II.4).

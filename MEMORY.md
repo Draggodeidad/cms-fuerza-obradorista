@@ -26,3 +26,6 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - **2026-11-26** — Cada worker corre `pnpm install --frozen-lockfile` en su worktree (store de pnpm compartido). Sin servidores `dev` en paralelo salvo T00/T05/T16, cada uno con puerto propio anotado en su checkpoint.
 - **2026-11-26** — ADR iniciales ADR-0001…0031 en `docs/adr/` (índice `docs/adr/README.md`). Solo el coordinador escribe ADR; los de estado `supuesto` se aplican hasta que el usuario los confirme o reemplace (ADR-0001).
 - **2026-11-26** — El usuario confirmó ADR-0015, 0017, 0019, 0022 y 0025 (ahora `aceptada`); `PROYECTO.md` §10.1 y §10.2 actualizados para coincidir.
+- **2026-11-28** — T17: SvelteKit 3.4.1 + adapter-cloudflare 9.0.1 (la 2.x no corrige GHSA-3r8g-jcqq-3p5j). `hooks.server.ts` usa `env`/`waitUntil` de `cloudflare:workers` con `ctx` por petición (nota en ADR-0002). Queda 1 aviso moderado de esbuild vía drizzle-kit (no bloquea `--audit-level high`).
+- **2026-11-28** — `scripts/sdd/check.sh` busca la herramienta retirada con `git grep --untracked` (respeta `.gitignore`; antes recorría `node_modules`).
+- **2026-11-28** — `compatibility_date` fijado en 2026-08-22 (tope del workerd de `@cloudflare/vitest-pool-workers` 0.23.0); SvelteKit 3 / adapter 9 en `apps/web`.
