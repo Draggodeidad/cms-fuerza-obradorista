@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app';
 import {
   asAnon,
   asEditor,
@@ -24,6 +25,20 @@ beforeAll(async () => {
 afterAll(() => mock.mockRestore());
 
 it('lists every mounted endpoint, including the Better Auth delegate', () => {
+  // Hono represents middleware as ALL routes too. Freeze their multiplicity so
+  // an added catch-all endpoint cannot disappear behind the inventory filter.
+  const middleware = createApp().routes.filter(
+    (route) =>
+      route.method === 'ALL' &&
+      ['/*', '/api/*', '/api/admin/*'].includes(route.path),
+  );
+  expect(middleware.map((route) => route.path).sort()).toEqual(
+    [
+      ...Array<string>(5).fill('/*'),
+      ...Array<string>(2).fill('/api/*'),
+      ...Array<string>(2).fill('/api/admin/*'),
+    ].sort(),
+  );
   expect(mountedRoutes()).toEqual(
     routes.map(([method, path]) => `${method} ${path}`).sort(),
   );
@@ -82,6 +97,10 @@ describe('hardening normative Better Auth endpoints behind the delegate', () => 
               ? (adminStatus ?? allowed)
               : allowed,
         );
+        if (role === 'admin' && path.endsWith('/two-factor/disable'))
+          expect(await response.json()).toMatchObject({
+            code: 'TWO_FACTOR_REQUIRED',
+          });
         if (path.endsWith('/get-session')) {
           const data: unknown = await response.json();
           if (role === 'anon') expect(data).toBeNull();
