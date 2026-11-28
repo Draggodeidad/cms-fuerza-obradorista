@@ -1,16 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:26 CST (America/Mexico_City)
-- Fase: implementación · tanda 6 (T16 lista; T00–T15, T17 hechas)
+- Actualizado: 2026-11-28 12:27 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T16 en curso; T00–T15, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos: ninguno
-- Codex: disponible — ~60 % usado (ventana hasta 17:04 CST)
+- Despachos abiertos:
+  | Tarea | Rol | Terminal | Worktree | Base | Rama |
+  |-------|-----|----------|----------|------|------|
+  | T16 | implementer | `f001-t16-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `c3e25db` | `feat/001-t16-hardening` |
+- Codex: disponible — 78 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** despachar T16 (`new-worktree.sh 001-api-mvp T16 hardening`, encargo desde `T16.json`).
+- **Siguiente acción:** supervisar `f001-t16-impl`; si Codex llega al límite, conservar el worktree y retomar tras las 17:04 con `/sdd-resume 001-api-mvp`; los defectos que reporte → tareas `fix` T18+.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:27 CST (America/Mexico_City) — despacho T16
+- T06–T15 y T17 `hecha`; suite integrada en verde en `c3e25db` (131/56/262); `pnpm audit --prod --audit-level high` → 0. Sin terminales ni worktrees sobrantes.
+- Worktree `001-T16` desde `c3e25db` verificado (rama `feat/001-t16-hardening`, HEAD = punta, status vacío, tasks.md). Encargo `dispatch/T16-implementer.md`; puerto dev 5316 (en el clon).
+- Cuota Codex: 78 % usado (reinicio 17:04 CST); por encima del umbral; se pide al worker checkpoint y commits frecuentes.
 
 ### 2026-11-28 12:26 CST (America/Mexico_City) — T15 integrada (`hecha`)
 - Revisión: `f001-t15-rev` → aprobado (informe en `checkpoints/T15-review.md`).

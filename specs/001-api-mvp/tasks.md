@@ -25,7 +25,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T13 | Redes sociales | T05 | `src/modules/social/**` (excepto `public-*`), `schemas/social.ts`, `test/social/**`, `docs/api/social.md` | CA-15 | hecha | `feat/001-t13-social` | `f001-t13-rev` (Codex) |
 | T14 | Datos del sitio | T03, T05 | `src/modules/settings/**` (excepto `public-*`), `schemas/settings.ts`, `test/settings/**`, `docs/api/settings.md` | CA-16 | hecha | `feat/001-t14-settings` | `f001-t14-rev` (Codex) |
 | T15 | Bitácora: lectura para admin | T05 | `src/modules/audit/routes.ts`, consultas de lectura en `modules/audit/*`, `schemas/audit.ts`, `test/audit/**`, `docs/api/audit.md` | CA-17 | hecha | `feat/001-t15-audit-read` | `f001-t15-rev` (Codex) |
-| T16 | Endurecimiento del MVP | T06–T15, T17 | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | lista | `feat/001-t16-hardening` | |
+| T16 | Endurecimiento del MVP | T06–T15, T17 | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | en-curso | `feat/001-t16-hardening` | `f001-t16-impl` (Codex) |
 | T17 | fix(deps): SvelteKit ≥ 3.1.1 para que `pnpm audit --prod` no tenga altas | T00 | `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` (solo peers), `README.md` (sección *Desarrollo*) | CA-1, CA-9 (paso audit), CA-18 (audit) | hecha | `feat/001-t17-sveltekit-audit` | `f001-t17-rev` (Codex) |
 
 Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packages/server/test/…`;
