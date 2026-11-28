@@ -152,7 +152,7 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 - **Objetivo:** login seguro y la barrera real de permisos.
 - **Requisito:** R-03 · CA-6, CA-7 · S-2, S-6, S-7, S-8, S-11 · ADR-0010…0015, ADR-0017.
 - **Depende de:** T04 · **Empieza:** T04 `hecha`.
-- **Alcance** (ampliado por el coordinador el 2026-11-28 con `packages/server/{wrangler.test.jsonc,vitest.config.ts}` y `test/env.d.ts`, solo para bindings de prueba de auth): `packages/server/src/auth/**`, `packages/server/src/app.ts` (montar `/api/auth/*`, sesión y gates), `packages/server/scripts/seed-admin.ts`, `packages/server/test/helpers/auth.ts`, `packages/server/test/auth/**`, `docs/api/auth.md`. Solo si `@better-auth/cli generate` difiere: `packages/db/src/schema/auth.ts`, `packages/db/migrations/0002_*.sql` (nueva) y `database.sql`.
+- **Alcance** (ampliado por el coordinador el 2026-11-28 con `packages/server/{wrangler.test.jsonc,vitest.config.ts}` y `test/env.d.ts`, solo para bindings de prueba de auth; y con `packages/server/test/core/app-type.test.ts` para usar la sesión de editor tras la barrera global): `packages/server/src/auth/**`, `packages/server/src/app.ts` (montar `/api/auth/*`, sesión y gates), `packages/server/scripts/seed-admin.ts`, `packages/server/test/helpers/auth.ts`, `packages/server/test/auth/**`, `docs/api/auth.md`. Solo si `@better-auth/cli generate` difiere: `packages/db/src/schema/auth.ts`, `packages/db/migrations/0002_*.sql` (nueva) y `database.sql`.
 - **Entregable:**
   - Factory de Better Auth por petición (plan §Better Auth).
   - Middleware de sesión → `c.var.user: AuthUser | null`; `requireRole('editor'|'admin')`; gates de 2FA y de contraseña.

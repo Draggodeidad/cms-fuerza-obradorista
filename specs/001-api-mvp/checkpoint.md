@@ -16,6 +16,10 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 11:06 CST (America/Mexico_City) — T05 pide ampliar alcance
+- `f001-t05-impl` (t2k): auth 17/17, lint y typecheck en verde; la suite de server da 60/61 porque `test/core/app-type.test.ts:38` (de T04) llama a `/api/admin/users/:id` sin sesión y espera 200, y la barrera global de T05 responde 401 (comportamiento correcto, CA-7).
+- Decisión: ampliar el alcance de T05 con ese archivo (opción 1: ninguna tarea activa lo toca; T06 no). Debe usar `asEditor` y conservar la comprobación de tipos y el 200. Encargo y tarjeta actualizados.
+
 ### 2026-11-28 10:57 CST (America/Mexico_City) — despacho tanda 3 (T05, T06)
 - Worktrees desde `35b6795` verificados (rama, HEAD = punta, status vacío, tasks.md): `001-T05` (`feat/001-t05-auth`), `001-T06` (`feat/001-t06-public-read`).
 - Archivos disjuntos: T05 `src/auth/**`, `app.ts`, `scripts/seed-admin.ts`, `test/{helpers/auth.ts,auth/**}`, `docs/api/auth.md` (+ `packages/db` solo con migración 0002 si Better Auth la exige) / T06 `modules/*/public-*.ts`, `src/public/**`, `schemas/public.ts`, `test/public/**`, `docs/api/public.md`.

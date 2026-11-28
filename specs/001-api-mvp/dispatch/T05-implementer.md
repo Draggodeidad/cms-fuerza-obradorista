@@ -17,6 +17,7 @@
   - `docs/api/auth.md`
   - **Solo si** `@better-auth/cli generate` difiere del esquema: `packages/db/src/schema/auth.ts`, `packages/db/migrations/0002_*.sql` (nueva; nunca edites 0000/0001) y `database.sql`
   - **Ampliado por el coordinador:** `packages/server/wrangler.test.jsonc` y `packages/server/vitest.config.ts` solo para bindings/vars de prueba de auth (por ejemplo, una URL de `siteverify` interceptable); `packages/server/test/env.d.ts` si añades bindings de prueba
+  - **Segunda ampliación (coordinador, tras tu aviso):** `packages/server/test/core/app-type.test.ts` — solo para que la ruta ficticia de `/api/admin/users/:id` se llame con la sesión de editor (`asEditor`) y siga comprobando la inferencia de tipos y el 200; no cambies lo demás de la prueba
   - `specs/001-api-mvp/checkpoints/T05.md`
 - Criterios de aceptación: **CA-6** y **CA-7** de la spec; S-2, S-6, S-7, S-8, S-11.
 - Pruebas esperadas:
