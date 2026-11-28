@@ -2,7 +2,7 @@
 
 ## Estado actual
 - Actualizado: 2026-11-28 12:06 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T08, T13, T15 en curso; T11, T12, T14 en revisión)
+- Fase: implementación · tanda 4–5 (T08, T13, T15 en curso; T12 en cambios; T11, T14 en revisión)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -11,14 +11,18 @@
   | T08 | implementer | `f001-t08-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
   | T13 | implementer | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
   | T15 | implementer | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
+  | T12 | implementer (cambios) | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
   | T11 | reviewer | `f001-t11-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
-  | T12 | reviewer (cambios) | `f001-t12-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
   | T14 | reviewer | `f001-t14-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
 - Codex: disponible — ~7 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar los hallazgos de `checkpoints/T12-review.md` (veredicto cambios); supervisar T08, T13, T15 y los reviewers de T11 y T14.
+- **Siguiente acción:** supervisar; al llegar el veredicto de T11, pedirle además el límite de slug 200 en posts (mismos archivos).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:06 CST (America/Mexico_City) — revisión T12: cambios (límite de slug)
+- `f001-t12-rev` (t34) → **cambios** (informe en `checkpoints/T12-review-r1.md`). Hallazgo 1 **confirmado**: `schemas/albums.ts` permite slug ≤ 300 y `availableSlug` no trunca; `schemas/public.ts` (T06) exige `max(200)` → un álbum publicado con slug de 201–300 no se abre en el sitio.
+- El mismo desajuste existe en `posts`: `schemas/posts.ts` `max(300)` y `availableSlug` de T11 recorta a 300. **Decisión:** máximo único de slug = **200** (MEMORY.md). T12 → `cambios` (`dispatch/T12-implementer-cambios.md`); para `posts` se añadirá a T11 tras su veredicto (mismos archivos).
 
 ### 2026-11-28 12:06 CST (America/Mexico_City) — T14 → revisión; despacho T15; cuota
 - T14: informe "hecho" de `f001-t14-impl` (t31). Verificación propia: commits `b8ef011`, `e755de9`; diff `3281efa..HEAD` = 7 archivos en el alcance; settings 12/12, server 106/106, lint y typecheck → exit 0. Se lanza `f001-t14-rev`.
