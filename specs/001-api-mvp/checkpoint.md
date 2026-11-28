@@ -1,22 +1,28 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:10 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T12 (cambios), T13, T15 en curso; T11 en cambios en espera; T08 en revisión; T14 hecha)
+- Actualizado: 2026-11-28 12:12 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T11 (cambios), T15 en curso; T08, T12, T13 en revisión; T00–T07, T09, T10, T14, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T12 | implementer (cambios) | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
-  | T13 | implementer | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
+  | T11 | implementer (cambios) | `f001-t11-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
   | T15 | implementer | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
   | T08 | reviewer | `f001-t08-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
+  | T12 | reviewer | `f001-t12-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
+  | T13 | reviewer | `f001-t13-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
 - Codex: disponible — 17 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** al primer hueco de implementer, lanzar `f001-t11-impl` con `dispatch/T11-implementer-cambios.md`; supervisar el resto.
+- **Siguiente acción:** supervisar T11, T15 y los reviewers de T08, T12 y T13; integrar en serie al aprobarse.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:12 CST (America/Mexico_City) — T13 → revisión; T12 → re-revisión; T11 cambios lanzados
+- T13: informe "hecho" de `f001-t13-impl` (t35). Verificación propia: commits `0f11f0e`, `d2c9577`; diff `fce9a64..HEAD` = 7 archivos en el alcance; social 12/12, server 145/145, lint y typecheck → exit 0.
+- T12: `f001-t12-impl` (t38) corrigió el límite de slug (`dace247`, `f7b8cd5`). Verificación propia: diff `331bc68..HEAD` en el alcance; albums 21/21, server 115/115, lint y typecheck → exit 0. Re-revisión acotada.
+- Con T13 y T12 cerrados quedan 2 implementers (T15 y el nuevo de T11): se lanza `f001-t11-impl` con `dispatch/T11-implementer-cambios.md`. Vuelve a cumplirse el tope de 3.
 
 ### 2026-11-28 12:10 CST (America/Mexico_City) — T14 integrada (`hecha`)
 - Revisión: `f001-t14-rev` → aprobado (informe en `checkpoints/T14-review.md`).

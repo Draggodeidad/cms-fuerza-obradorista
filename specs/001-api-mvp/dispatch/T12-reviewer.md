@@ -17,19 +17,15 @@
 
 ## Tarea
 
-Revisa el diff `6597e3b..HEAD` de `feat/001-t12-albums` contra la tarjeta T12, **CA-14** (S-4, S-8; ADR-0023, ADR-0024), el plan
+Revisa el diff `6597e3b..HEAD` de `feat/001-t12-albums` contra la tarjeta T12, **CA-14** — **re-revisión acotada** del hallazgo 1 de la primera revisión (`/home/dragodeidad/Documents/fuerza-obradorista/specs/001-api-mvp/checkpoints/T12-review-r1.md`); céntrate en `git diff 331bc68..HEAD` (commits `dace247`, `f7b8cd5`), el plan
 y la constitución. No edites código ni hagas commits. Si ya hay `pnpm install` hecho, corre igualmente
 `pnpm install --frozen-lockfile` al empezar.
 
 Comprueba en particular:
-1. Rutas y roles de la spec (álbumes E+, `DELETE` A, transiciones E+, fotos E+); prueba de permisos sin sesión/editor/admin en cada ruta; `photos/order` registrada antes de `photos/:mediaId` (prueba que `PATCH .../photos/order` no cae en la ruta del pie).
-2. CRUD con slug (sufijo ≤ máximo del esquema; explícito duplicado → 409), fecha y lugar; `PATCH` con `updatedAt` → 409 `EDIT_CONFLICT` atómico.
-3. Fotos: solo medios existentes (vía `getMediaByIds`); agregar al final sin duplicados (¿qué pasa al agregar una foto que ya está?); reordenar exige exactamente el conjunto actual (faltantes, extra, duplicados → 400); pie; quitar; al quitar la portada → `null`; portada solo un medio del álbum.
-4. Transiciones como en notas; publicar exige ≥ 1 foto y alt en todas → 400 `PUBLISH_REQUIREMENTS`; `published_at` la primera vez; resto → 409 `INVALID_TRANSITION`.
-5. Bitácora en todo, restaurar = `update` con `metadata.transition = "restore"`.
-6. Coherencia con la lectura pública (T06): fotos ordenadas, solo publicados.
-7. Capas: ningún import de repositorios ajenos; lecturas de otras tablas solo de lectura.
-8. Alcance: `modules/albums/{routes,service,repository}.ts`, `schemas/albums.ts`, `test/albums/**`, `docs/api/albums.md`.
+1. Slug de álbum ≤ **200** (decisión del coordinador, igual que `publicSlugSchema`): explícito de 201 → 400; generado truncado sin guiones finales; con sufijo `-N` sigue ≤ 200 y único; un álbum publicado con slug de 200 se lee con `getAlbumBySlug`.
+2. Repite tu sonda de la primera revisión (201 caracteres; dos títulos de 300).
+3. `docs/api/albums.md` dice 200.
+4. Sin cambios fuera de `service.ts`, `schemas/albums.ts`, `test/albums/**`, `docs/api/albums.md` y el checkpoint.
 
 Revisión general obligatoria: alcance (solo archivos de la tarjeta + su checkpoint); capas
 `routes → service → repository → db` y ningún módulo importa el repository de otro; Zod en toda
