@@ -1,21 +1,27 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:17 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T13, T15 en cambios; T11 en re-revisión; T00–T10, T12, T14, T17 hechas)
+- Actualizado: 2026-11-28 12:23 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T13, T15 en re-revisión; T00–T12, T14, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T13 | implementer (cambios) | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
-  | T15 | implementer (cambios) | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
-  | T11 | reviewer | `f001-t11-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
-- Codex: disponible — 50 % usado (ventana hasta 17:04 CST)
+  | T13 | reviewer | `f001-t13-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
+  | T15 | reviewer | `f001-t15-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
+- Codex: disponible — 56 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t13-impl`, `f001-t15-impl` y `f001-t11-rev`; integrar en serie; después despachar T16 (borrador listo en el scratchpad: `T16.json`).
+- **Siguiente acción:** supervisar `f001-t13-rev` y `f001-t15-rev`; integrarlas; después despachar T16.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:23 CST (America/Mexico_City) — T11 integrada (`hecha`)
+- Revisión: `f001-t11-rev` → aprobado (informe en `checkpoints/T11-review.md`).
+- Integración: cherry-pick → `1f31780 2bff6a1 6a77f2c 769fd03 6635095 `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 209 passed (209);).
+- Evidencia: CA-13: `packages/server/test/posts-state/posts-state.test.ts` (requisitos de publicación con faltantes, `published_at` solo la primera vez, `PATCH publishedAt`, transiciones válidas/409, DELETE admin, auditoría con restore, HTML regenerado al publicar con alt corregido incl. anidadas, slug ≤ 200 legible en público) + `test/posts/**` de T10 en verde. Revisión 1: cambios (H1 HTML al publicar confirmado; + slug 200 por decisión del coordinador); re-revisión: aprobado.
+- Limpieza: terminal `f001-t11-rev` cerrada; worktree `001-T11` retirado (rama conservada).
 
 ### 2026-11-28 12:22 CST (America/Mexico_City) — T13 y T15 cambios entregados → re-revisión; T11 aprobada
 - T13: `6cd73de` + `df04a32`; verificación propia: social 28/28, server 161/161, lint/typecheck OK; sonda `tsx`: espacio inicial, espacio en ruta y credenciales → rechazados; `https://example.com/ok` → aceptada.
