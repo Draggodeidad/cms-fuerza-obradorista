@@ -32,7 +32,8 @@ terminales), `scripts/sdd/check.sh` (valida la estructura SDD).
 
 Requisitos: Node **26.2.0** (`nvm use`) y pnpm **11.4.0**. No se necesita
 una cuenta de Cloudflare para instalar, compilar ni probar: D1 y R2 se emulan
-localmente. Las versiones de dependencias están fijadas en los manifiestos y
+localmente. La app usa SvelteKit **3.4.1** y el adaptador Cloudflare **9.0.1**.
+Las versiones de dependencias están fijadas en los manifiestos y
 `pnpm-lock.yaml`.
 
 ```sh
@@ -46,8 +47,9 @@ curl -s http://localhost:5310/api/health
 ```
 
 Vite usa el puerto **5310** y el platform proxy del adaptador Cloudflare.
-`hooks.server.ts` delega `/api/*` y `/media/*` a Hono con los bindings y el
-contexto de la petición. Para detenerlo, usar Ctrl+C. `.dev.vars` se mantiene
+`hooks.server.ts` delega `/api/*` y `/media/*` a Hono con los bindings `env`
+y `waitUntil` de `cloudflare:workers`, mediante un contexto creado por petición.
+Para detenerlo, usar Ctrl+C. `.dev.vars` se mantiene
 fuera de Git; Turnstile usa únicamente claves públicas de prueba en local.
 Los IDs D1 y nombres R2 son marcadores locales; staging y producción tienen
 bindings separados y requieren su configuración real antes de desplegar.
