@@ -1,22 +1,26 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:02 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T08, T14 en curso; T11, T12 en revisión; T13, T15 lista)
+- Actualizado: 2026-11-28 12:03 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T08, T13, T14 en curso; T11, T12 en revisión; T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T08 | implementer | `f001-t08-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
+  | T13 | implementer | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
   | T14 | implementer | `f001-t14-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
   | T11 | reviewer | `f001-t11-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
   | T12 | reviewer | `f001-t12-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
 - Codex: disponible — 66 % usado (ventana hasta 16:29 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T08, T14, `f001-t11-rev` y `f001-t12-rev`; con hueco y cuota, despachar T13.
+- **Siguiente acción:** supervisar T08, T13, T14, `f001-t11-rev` y `f001-t12-rev`; integrar en serie al aprobarse; T15 cuando haya hueco.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:03 CST (America/Mexico_City) — despacho T13
+- Worktree `001-T13` desde `fce9a64` verificado (rama `feat/001-t13-social`, HEAD = punta, status vacío, tasks.md). Encargo `dispatch/T13-implementer.md`. Archivos disjuntos (`modules/social` sin `public-*`, `schemas/social.ts`).
 
 ### 2026-11-28 12:02 CST (America/Mexico_City) — T12 → revisión
 - Informe "hecho" de `f001-t12-impl` (t2z). Verificación propia: commits `5b29f66`, `331bc68`; diff `6597e3b..HEAD` = 7 archivos en el alcance; albums 16/16, server 110/110, lint y typecheck → exit 0; `photos/order` antes de `photos/:mediaId`. Cuota 66 % usado.
