@@ -12,8 +12,23 @@ const editableFields = {
     error: 'Elige una plataforma permitida.',
   }),
   url: z
-    .url({ protocol: /^https$/, error: 'Escribe una URL válida con https://.' })
-    .startsWith('https://', 'La URL debe comenzar con https://.'),
+    .string({ error: 'Escribe una URL válida con https://.' })
+    .refine((value) => {
+      // Check the original string before URL parsing can discard whitespace.
+      if (/[\s\p{Cc}]/u.test(value) || !value.startsWith('https://'))
+        return false;
+      try {
+        const url = new URL(value);
+        return (
+          url.protocol === 'https:' &&
+          url.host !== '' &&
+          url.username === '' &&
+          url.password === ''
+        );
+      } catch {
+        return false;
+      }
+    }, 'Escribe una URL válida con https://, sin espacios, caracteres de control ni credenciales.'),
   label: z.string().trim().max(200).nullable(),
   handle: z.string().trim().max(200).nullable(),
   visible: z.boolean(),

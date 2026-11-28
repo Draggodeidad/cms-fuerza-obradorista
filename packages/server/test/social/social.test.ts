@@ -246,6 +246,8 @@ it('social rejects invalid platform and URL on creation and editing without audi
       'https:example.com',
       'HTTPS://example.com',
     ].map((url) => ({ url })),
+    { url: null },
+    { url: 42 },
     { visible: 'false' },
     { label: 4 },
     { sortOrder: 3 },
@@ -288,6 +290,44 @@ it('social rejects invalid platform and URL on creation and editing without audi
   expect((await list()).items).toEqual([row]);
   expect(await socialAudits()).toHaveLength(1);
 });
+
+it.each([
+  ['leading space', ' https://example.com'],
+  ['trailing space', 'https://example.com '],
+  ['space in path', 'https://example.com/a b'],
+  ['tab in host', 'https://exa\tmple.com'],
+  ['credentials', 'https://user:pass@example.com'],
+  ['username only', 'https://user@example.com'],
+  ['password only', 'https://:pass@example.com'],
+  ['uppercase scheme', 'HTTPS://example.com'],
+  ['HTTP scheme', 'http://example.com'],
+  ['newline in path', 'https://example.com/a\nb'],
+  ['null in path', 'https://example.com/a\u0000b'],
+  ['DEL in path', 'https://example.com/a\u007fb'],
+  ['C1 control in path', 'https://example.com/a\u0085b'],
+  ['Unicode space in path', 'https://example.com/a\u00a0b'],
+  ['invalid host', 'https://[invalid]'],
+  ['empty host', 'https://'],
+])(
+  'social rejects %s in POST and PATCH without writes or audit',
+  async (_name, url) => {
+    const row = await create();
+    const rowsBefore = await deps.db.select().from(socialLink);
+    const auditsBefore = await deps.db.select().from(auditLog);
+    for (const [path, method, body] of [
+      [base, 'POST', { platform: 'website', url }],
+      [`${base}/${row.id}`, 'PATCH', { url, visible: false }],
+    ] as const) {
+      await expectCode(
+        await admin.request(path, json(method, body)),
+        400,
+        'VALIDATION_ERROR',
+      );
+      expect(await deps.db.select().from(socialLink)).toEqual(rowsBefore);
+      expect(await deps.db.select().from(auditLog)).toEqual(auditsBefore);
+    }
+  },
+);
 
 it('social order requires the exact existing list including hidden rows and no duplicates', async () => {
   const a = await create();

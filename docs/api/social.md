@@ -11,7 +11,7 @@ cambiada. Usan las [convenciones comunes](README.md) y los
 | ------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                     | UUID v7       | Generado por el servidor.                                                                                                         |
 | `platform`               | string        | `facebook`, `instagram`, `x`, `tiktok`, `youtube`, `threads`, `whatsapp`, `telegram`, `linkedin`, `website` (`@fo/shared/enums`). |
-| `url`                    | string        | URL absoluta válida que comienza con `https://`.                                                                                  |
+| `url`                    | string        | URL absoluta válida que comienza con `https://` en minúsculas, con host y sin espacios, caracteres de control ni credenciales. |
 | `label`                  | string o null | Etiqueta opcional, máximo 200 caracteres; se recortan espacios en los extremos.                                                   |
 | `handle`                 | string o null | Usuario opcional, máximo 200 caracteres; se recortan espacios en los extremos.                                                    |
 | `visible`                | boolean       | Permite mostrar u ocultar la red en el sitio público.                                                                             |
