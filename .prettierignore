@@ -1,0 +1,7 @@
+node_modules/
+.svelte-kit/
+.wrangler/
+build/
+dist/
+pnpm-lock.yaml
+apps/web/src/worker-configuration.d.ts

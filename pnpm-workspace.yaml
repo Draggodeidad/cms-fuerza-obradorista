@@ -1,0 +1,22 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Native binaries required by Vite and workerd.
+allowBuilds:
+  '@prisma/client': false
+  better-sqlite3: false
+  esbuild: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-types@5.20261128.1'
+  - eslint@10.16.0
+
+# Isolate the legacy CLI's peers from the current Better Auth runtime.
+packageExtensions:
+  '@better-auth/cli@1.4.21':
+    dependencies:
+      '@better-fetch/fetch': 1.1.21
+      better-call: 1.1.8
+      kysely: 0.28.20
