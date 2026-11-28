@@ -1,8 +1,8 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:24 CST (America/Mexico_City)
-- Fase: implementación · tanda 1 (T01, T17 en curso; T02 en revisión; T07 integrando)
+- Actualizado: 2026-11-28 10:25 CST (America/Mexico_City)
+- Fase: implementación · tanda 1 (T01, T17 en curso; T02 en revisión; T00 y T07 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -13,7 +13,7 @@
   | T02 | reviewer | `f001-t02-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T02` | `f626b8b` | `feat/001-t02-contracts` |
 - Codex: disponible (la barra no muestra `5h limit`)
 - Bloqueo: ninguno
-- **Siguiente acción:** integrar T07 (`git cherry-pick f626b8b..feat/001-t07-ci` + suite en la raíz); seguir supervisando T01, T17 y `f001-t02-rev`.
+- **Siguiente acción:** supervisar T01, T17 y `f001-t02-rev` con `hc wait --children any --timeout 600`; al aprobar T02, integrarla (`git cherry-pick f626b8b..feat/001-t02-contracts` + suite en la raíz).
 
 ## Registro (más reciente arriba)
 
