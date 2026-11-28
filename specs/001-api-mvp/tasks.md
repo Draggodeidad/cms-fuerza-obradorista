@@ -25,8 +25,12 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T13 | Redes sociales | T05 | `src/modules/social/**` (excepto `public-*`), `schemas/social.ts`, `test/social/**`, `docs/api/social.md` | CA-15 | hecha | `feat/001-t13-social` | `f001-t13-rev` (Codex) |
 | T14 | Datos del sitio | T03, T05 | `src/modules/settings/**` (excepto `public-*`), `schemas/settings.ts`, `test/settings/**`, `docs/api/settings.md` | CA-16 | hecha | `feat/001-t14-settings` | `f001-t14-rev` (Codex) |
 | T15 | Bitácora: lectura para admin | T05 | `src/modules/audit/routes.ts`, consultas de lectura en `modules/audit/*`, `schemas/audit.ts`, `test/audit/**`, `docs/api/audit.md` | CA-17 | hecha | `feat/001-t15-audit-read` | `f001-t15-rev` (Codex) |
-| T16 | Endurecimiento del MVP | T06–T15, T17 | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | en-curso | `feat/001-t16-hardening` | `f001-t16-impl` (Codex) |
+| T16 | Endurecimiento del MVP | T06–T15, T17 (y T18, T19 para cerrar) | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | en-curso | `feat/001-t16-hardening` | `f001-t16-impl` (Codex) |
 | T17 | fix(deps): SvelteKit ≥ 3.1.1 para que `pnpm audit --prod` no tenga altas | T00 | `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` (solo peers), `README.md` (sección *Desarrollo*) | CA-1, CA-9 (paso audit), CA-18 (audit) | hecha | `feat/001-t17-sveltekit-audit` | `f001-t17-rev` (Codex) |
+| T18 | fix(auth): auditar las mutaciones de cuenta (D1 de T16) | T05 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-18 (auditoría), CA-6 | lista | `feat/001-t18-auth-audit` | |
+| T19 | fix(users): la prueba de carrera de último admin aísla el guard SQL (D4 de T16) | T08 | `packages/server/test/users/**` | CA-10 | lista | `feat/001-t19-users-race` | |
+| T20 | Bitácora atómica con la mutación (D2 de T16) | T16 | transversal: `modules/audit/service.ts` + servicios de todos los módulos | ADR-0024, CA-18 | bloqueada | — | — |
+| T21 | HTML publicado con el alt vigente tras editar un medio (D3 de T16) | T16 | `modules/{posts,media,settings}` o lectura pública (según decisión) | CA-13, constitución IV.5 | bloqueada | — | — |
 
 Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packages/server/test/…`;
 `schemas/…` es `packages/shared/src/schemas/…`.
@@ -286,3 +290,30 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 - **Criterios:** `pnpm audit --prod --audit-level high` → exit 0 (los avisos bajos o moderados que queden se listan en el checkpoint). CA-1 sigue en verde, incluido el health por `hooks.server.ts` en `pnpm dev`.
 - **Verificación:** `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod --audit-level high`; `pnpm dev` (puerto propio) + `curl -s localhost:<p>/api/health` → `{"status":"ok"}`.
 - **Tamaño:** S–M · **Paralelo:** sí con T01 y T02 (no tocan estos archivos); ninguna otra tarea edita el lockfile mientras T17 esté abierta.
+
+### T18 — fix(auth): auditar las mutaciones de cuenta
+- **Origen:** T16, defecto D1 (`checkpoints/T16.md`): `POST /api/auth/two-factor/enable`, la confirmación con `two-factor/verify-totp` con sesión, `two-factor/disable`, `change-password` y `revoke-other-sessions` responden 200 sin fila en `audit_log`. Incumple CA-18 y ADR-0024.
+- **Depende de:** T05 (dueño de `src/auth/**`) · **Empieza:** ya.
+- **Alcance:** `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md`.
+- **Entregable:** una fila por acción con el actor: `update` sobre `user` (`entity_id` = el usuario) con `metadata.change` = `two_factor_enabled` (al confirmar el alta), `two_factor_enrollment_started` (al iniciar `enable`: la prueba de T16 exige una fila `update`/`user` en esa llamada), `two_factor_disabled` o `password_changed`; `update` sobre `session` con `metadata.change = "revoke_other_sessions"`. Solo en respuestas 2xx; sin secretos, códigos TOTP ni contraseñas en `metadata`.
+- **Criterios:** las pruebas de `packages/server/test/hardening/audit-coverage.test.ts` (T16) para esas rutas pasan una vez integradas; regresiones propias en `test/auth/**`.
+- **Verificación:** `pnpm --filter @fo/server test -- auth && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck`.
+- **Tamaño:** S · **Paralelo:** sí, con T19.
+
+### T19 — fix(users): carrera de último admin aislada
+- **Origen:** T16 D4 y revisión de T08 (H1 menor): `test/users/users.test.ts` (~línea 431–492) acepta `FORBIDDEN`/`UNAUTHENTICATED` además de `LAST_ADMIN` y usa un actor sin 2FA, así que no demuestra el guard SQL.
+- **Depende de:** T08 · **Empieza:** ya.
+- **Alcance:** `packages/server/test/users/**`.
+- **Entregable:** carrera con dos fixtures `asAdmin()` y peticiones HTTP sincronizadas justo antes del UPDATE protegido (por ejemplo, con un `deps`/repositorio instrumentado solo en la prueba), que exija exactamente un éxito y un 409 `LAST_ADMIN`, y que quede un admin activo. Sin cambiar código de producción.
+- **Verificación:** `pnpm --filter @fo/server test -- users`.
+- **Tamaño:** S · **Paralelo:** sí, con T18.
+
+### T20 — Bitácora atómica (bloqueada: decisión del usuario)
+- **Origen:** T16 D2 (y revisión 1 de T09, H2): si falla el INSERT en `audit_log`, la mutación ya está confirmada (500 con el cambio persistido y sin fila). ADR-0024 pide "la misma petición", no una transacción.
+- **Bloqueo:** decisión de diseño transversal. Opción A: `record` devuelve una sentencia preparada y cada servicio usa `db.batch([mutación, auditoría])` (transaccional en D1); toca todos los módulos en serie. Opción B: aceptar el riesgo y documentarlo en ADR-0024.
+- **Desbloquea:** el usuario elige A o B.
+
+### T21 — Alt vigente en HTML publicado (bloqueada: decisión del usuario)
+- **Origen:** T16 D3: al editar el alt de un medio después de publicar, `content_html` de notas (y de quiénes somos/privacidad) conserva el alt anterior hasta la siguiente edición.
+- **Bloqueo:** decisión de diseño. Opción A: la lectura pública re-renderiza `content_json` con los medios vigentes (coste de CPU por lectura; toca T06). Opción B: al editar un medio, un servicio de "re-render" invoca a `posts`/`settings` (rompe ADR-0022, que prohíbe que `media` llame a esos módulos). Opción C: aceptar y documentar (el panel avisa de que hay que volver a publicar).
+- **Desbloquea:** el usuario elige A, B o C.
