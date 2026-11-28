@@ -1,20 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:57 CST (America/Mexico_City)
-- Fase: implementación · tanda 3 (T05, T06 en curso; T00–T04, T07, T17 hechas)
+- Actualizado: 2026-11-28 11:07 CST (America/Mexico_City)
+- Fase: implementación · tanda 3 (T05 en curso; T06 en revisión; T00–T04, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T05 | implementer | `f001-t05-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
-  | T06 | implementer | `f001-t06-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T06` | `35b6795` | `feat/001-t06-public-read` |
-- Codex: disponible — última lectura 34 % (10:29 CST; reinicio 2:56 PM)
+  | T06 | reviewer | `f001-t06-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T06` | `35b6795` | `feat/001-t06-public-read` |
+- Codex: disponible — 49 % (11:1x CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T05 y T06 con `hc wait --children any --timeout 600`; con T05 hecha, despachar la tanda 4 (T10, T09, T12, T14, T08, T13, T15; máx. 3 implementers).
+- **Siguiente acción:** supervisar T05 y `f001-t06-rev`; integrar T06 al aprobarse; con T05 hecha, despachar la tanda 4.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:07 CST (America/Mexico_City) — resultado T06 implementer → revisión
+- Informe "hecho" de `f001-t06-impl` (t2m). Cuota Codex en su barra: **"5h limit: 49% left"**.
+- Verificación propia: commits `5700f3a`, `e67a1b7`; diff `35b6795..HEAD` = 16 archivos en el alcance; `pnpm --filter @fo/server test -- public` (10) `&& pnpm --filter @fo/server test` (54) `&& pnpm lint && pnpm typecheck` → exit 0; los `public-repository` solo importan `@fo/db`, `drizzle-orm` y `env`.
 
 ### 2026-11-28 11:06 CST (America/Mexico_City) — T05 pide ampliar alcance
 - `f001-t05-impl` (t2k): auth 17/17, lint y typecheck en verde; la suite de server da 60/61 porque `test/core/app-type.test.ts:38` (de T04) llama a `/api/admin/users/:id` sin sesión y espera 200, y la barrera global de T05 responde 401 (comportamiento correcto, CA-7).
