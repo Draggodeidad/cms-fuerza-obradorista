@@ -140,8 +140,14 @@ export const twoFactor = sqliteTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     secret: text('secret').notNull(),
     backupCodes: text('backup_codes').notNull(),
+    verified: integer('verified', { mode: 'boolean' }).default(true),
+    failedVerificationCount: integer('failed_verification_count').default(0),
+    lockedUntil: integer('locked_until', { mode: 'timestamp_ms' }),
   },
-  (table) => [index('idx_two_factor_user_id').on(table.userId)],
+  (table) => [
+    index('idx_two_factor_user_id').on(table.userId),
+    index('idx_two_factor_secret').on(table.secret),
+  ],
 );
 
 export const rateLimit = sqliteTable('rate_limit', {

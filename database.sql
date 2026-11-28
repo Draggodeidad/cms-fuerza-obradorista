@@ -100,9 +100,13 @@ CREATE TABLE two_factor (
     id            TEXT PRIMARY KEY NOT NULL,
     user_id       TEXT NOT NULL REFERENCES user (id) ON DELETE CASCADE,
     secret        TEXT NOT NULL,
-    backup_codes  TEXT NOT NULL
+    backup_codes  TEXT NOT NULL,
+    verified INTEGER DEFAULT 1,
+    failed_verification_count INTEGER DEFAULT 0,
+    locked_until INTEGER
 );
 CREATE INDEX idx_two_factor_user_id ON two_factor (user_id);
+CREATE INDEX idx_two_factor_secret ON two_factor (secret);
 
 -- Límite de intentos de Better Auth guardado en BD (en Workers la memoria
 -- no se comparte entre instancias, así que no sirve el almacenamiento en memoria)
