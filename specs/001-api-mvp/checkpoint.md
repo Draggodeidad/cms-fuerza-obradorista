@@ -1,8 +1,8 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:17 CST (America/Mexico_City)
-- Fase: implementación · tanda 1 (T01, T02, T07 en curso)
+- Actualizado: 2026-11-28 10:21 CST (America/Mexico_City)
+- Fase: implementación · tanda 1 (T01, T02 en curso; T07 en revisión; T17 por despachar)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -10,12 +10,19 @@
   |-------|-----|----------|----------|------|------|
   | T01 | implementer | `f001-t01-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
   | T02 | implementer | `f001-t02-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T02` | `f626b8b` | `feat/001-t02-contracts` |
-  | T07 | implementer | `f001-t07-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T07` | `f626b8b` | `feat/001-t07-ci` |
+  | T07 | reviewer | `f001-t07-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T07` | `f626b8b` | `feat/001-t07-ci` |
 - Codex: disponible (la barra no muestra `5h limit`)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar rotando `hc wait <t> --timeout 600` / `hc read <t> --lines 60` en `f001-t01-impl`, `f001-t02-impl`, `f001-t07-impl`; al recibir cada resultado, verificar checkpoint, `git log/diff --stat f626b8b..HEAD` y pruebas de su tarjeta.
+- **Siguiente acción:** crear el worktree de T17 (`new-worktree.sh 001-api-mvp T17 sveltekit-audit`), escribir y comprometer `dispatch/T17-implementer.md` y lanzar `f001-t17-impl`; seguir supervisando T01, T02 y `f001-t07-rev`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:21 CST (America/Mexico_City) — resultado T07 implementer; nueva tarea T17
+- Informe de `f001-t07-impl` (t25, sesión Codex `01a222f2-29b4-7341-80ea-c43d3129484e`): "bloqueado" por `pnpm audit --prod --audit-level high` → 1 alta GHSA-3r8g-jcqq-3p5j en `@sveltejs/kit` 2.70.4 (vía `@fo/server > better-auth`, peer opcional). Commits `287cba8` (workflow) y `63bc23d` (checkpoint).
+- Verificación propia: diff `f626b8b..HEAD` = `.github/workflows/ci.yml` + checkpoint (alcance OK); YAML válido; disparadores, permisos, pasos y `concurrency` correctos; sin `Co-authored-by`. El worker reporta install/lint/typecheck/test/build en verde (10:18–10:19 CST).
+- Investigación (registro npm): la rama 2.x termina en 2.70.4 sin parche; GHSA-3r8g (alta) y otro moderado se corrigen en ≥ 3.1.1, y dos avisos bajos de kit solo en 3.x; `latest` = 3.4.1. El runtime de kit va en el Worker desde `apps/web`, así que quitar el peer de better-auth solo ocultaría el aviso.
+- Decisión: CA-9 exige que el workflow *ejecute* la auditoría, y lo hace → T07 sigue a revisión. La vulnerabilidad pasa a la nueva **T17** (`fix` de dependencias: kit ≥ 3.1.1 manteniendo env/ctx por petición, ADR-0002). Es la única tarea que toca el lockfile (plan §Propiedad de archivos). T16 depende ahora también de T17.
+- Cuota Codex: no visible en la barra.
 
 ### 2026-11-28 10:17 CST (America/Mexico_City) — despacho tanda 1 (T01, T02, T07)
 - Worktrees creados desde `f626b8b` y verificados (rama, HEAD = punta, status vacío, tasks.md presente): `001-T01` (`feat/001-t01-db-schema`), `001-T02` (`feat/001-t02-contracts`), `001-T07` (`feat/001-t07-ci`).

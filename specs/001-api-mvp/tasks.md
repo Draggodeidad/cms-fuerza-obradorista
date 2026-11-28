@@ -16,7 +16,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T04 | Núcleo del servidor: app, errores, validación, logs, cabeceras, auditoría, lectura de medios, routers | T01, T02 | `packages/server/src/{app,env}.ts`, `src/http/**`, `src/modules/*/routes.ts`, `modules/audit/*`, `modules/media/{service,repository}.ts`, `test/{setup*,helpers/db.ts,helpers/request.ts,core/**}` | CA-5 | pendiente | `feat/001-t04-core` | |
 | T05 | Autenticación y autorización (Better Auth, Turnstile, 2FA, gates, seed-admin) | T04 | `packages/server/src/auth/**`, `src/app.ts`, `scripts/seed-admin.ts`, `test/helpers/auth.ts`, `test/auth/**`, `docs/api/auth.md` (+ `packages/db` y `database.sql` solo si Better Auth exige columnas) | CA-6, CA-7 | pendiente | `feat/001-t05-auth` | |
 | T06 | Servicios de lectura pública | T04 | `src/modules/{posts,albums,settings,social}/public-*.ts`, `src/public/**`, `packages/shared/src/schemas/public.ts`, `test/public/**`, `docs/api/public.md` | CA-8 | pendiente | `feat/001-t06-public-read` | |
-| T07 | CI básica (sin despliegue) | T00 | `.github/workflows/ci.yml` | CA-9 | en-curso | `feat/001-t07-ci` | `f001-t07-impl` (Codex) |
+| T07 | CI básica (sin despliegue) | T00 | `.github/workflows/ci.yml` | CA-9 | en-revision | `feat/001-t07-ci` | `f001-t07-rev` (Codex) |
 | T08 | Usuarios (admin) | T05 | `src/modules/users/**`, `schemas/users.ts`, `test/users/**`, `docs/api/users.md` | CA-10 | pendiente | `feat/001-t08-users` | |
 | T09 | Medios: subida, biblioteca, uso, borrado y `/media/*` | T05 | `src/modules/media/**` (excepto firma de lectura), `schemas/media.ts`, `test/media/**`, `docs/api/media.md` | CA-11 | pendiente | `feat/001-t09-media` | |
 | T10 | Notas: CRUD, slugs, redirecciones, concurrencia y categorías | T03, T05 | `src/modules/posts/{routes,service,repository}.ts` (+ `categories.*`), `schemas/posts.ts`, `test/posts/**`, `docs/api/posts.md` | CA-12 | pendiente | `feat/001-t10-posts` | |
@@ -25,7 +25,8 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T13 | Redes sociales | T05 | `src/modules/social/**` (excepto `public-*`), `schemas/social.ts`, `test/social/**`, `docs/api/social.md` | CA-15 | pendiente | `feat/001-t13-social` | |
 | T14 | Datos del sitio | T03, T05 | `src/modules/settings/**` (excepto `public-*`), `schemas/settings.ts`, `test/settings/**`, `docs/api/settings.md` | CA-16 | pendiente | `feat/001-t14-settings` | |
 | T15 | Bitácora: lectura para admin | T05 | `src/modules/audit/routes.ts`, consultas de lectura en `modules/audit/*`, `schemas/audit.ts`, `test/audit/**`, `docs/api/audit.md` | CA-17 | pendiente | `feat/001-t15-audit-read` | |
-| T16 | Endurecimiento del MVP | T06–T15 | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | pendiente | `feat/001-t16-hardening` | |
+| T16 | Endurecimiento del MVP | T06–T15, T17 | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | pendiente | `feat/001-t16-hardening` | |
+| T17 | fix(deps): SvelteKit ≥ 3.1.1 para que `pnpm audit --prod` no tenga altas | T00 | `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` (solo peers), `README.md` (sección *Desarrollo*) | CA-1, CA-9 (paso audit), CA-18 (audit) | lista | `feat/001-t17-sveltekit-audit` | |
 
 Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packages/server/test/…`;
 `schemas/…` es `packages/shared/src/schemas/…`.
@@ -42,7 +43,8 @@ Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packag
 | 3 | **T05**, T06 | T04 `hecha` | T06 no necesita auth: corre en paralelo con T05. |
 | 4 | **T10**, T09, T12, T14, T08, T13, T15 | T05 `hecha` (T10 y T14 también T03) | Cada uno en su módulo. Prioridad por camino crítico: T10 primero. |
 | 5 | **T11** | T10 `hecha` | Mismo módulo que T10: en serie. |
-| 6 | **T16** | T06–T15 `hecha` | Si encuentra defectos, el coordinador crea tareas `fix` (T17+) para el módulo dueño. |
+| fix | T17 | T00 `hecha` | Única tarea que edita `pnpm-lock.yaml`; corre en paralelo con T01/T02 (no lo tocan). |
+| 6 | **T16** | T06–T15 y T17 `hecha` | Si encuentra defectos, el coordinador crea tareas `fix` (T17+) para el módulo dueño. |
 
 **Capacidad:** como máximo **3 implementers activos** a la vez, más un reviewer por tarea
 en revisión (proceso Codex distinto). Mientras una tarea está `en-revision`, despacha la
@@ -274,3 +276,13 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 - **Criterios:** CA-18. Reporte en `checkpoints/T16.md` con: comandos y resultados, migración desde cero dos veces, `pnpm audit --prod` y lista de defectos (o "ninguno").
 - **Verificación:** `git clone <repo> -b feat/001-api-mvp /tmp/...` (o el scratchpad), luego `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm db:migrate:local && pnpm db:migrate:local && pnpm db:seed-admin`, `pnpm dev &` y `pnpm api:smoke`.
 - **Tamaño:** L · **Paralelo:** no (cierra la feature).
+
+### T17 — fix(deps): SvelteKit sin vulnerabilidades altas
+- **Origen:** T07 (`checkpoints/T07.md`): `pnpm audit --prod --audit-level high` falla por GHSA-3r8g-jcqq-3p5j (alta, DoS en form data de remote functions) en `@sveltejs/kit` 2.70.4, vía `@fo/server > better-auth` (peer opcional). Vulnerable `>=2.42.0 <=3.1.0`, corregida `>=3.1.1`; la rama 2.x termina en 2.70.4 sin parche. Además, dos avisos bajos y uno moderado de kit solo se corrigen en 3.x. El runtime de kit va en el Worker desde `apps/web`, así que ocultar el peer no basta.
+- **Requisito:** R-13 · CA-1, CA-9 (paso de auditoría), CA-18 (`pnpm audit --prod` sin altas ni críticas) · ADR-0002.
+- **Depende de:** T00 · **Empieza:** ya. Creada por el coordinador el 2026-11-28 (plan §Propiedad de archivos: cambio de lockfile con otras tareas activas → tarea `fix` serial).
+- **Alcance:** `apps/web/**` (incluido su `package.json`), `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` (solo si hace falta para los peers de Better Auth), `README.md` (sección *Desarrollo*, si cambian versiones o comandos).
+- **Entregable:** `@sveltejs/kit` ≥ 3.1.1 (preferible la última 3.x estable) con `@sveltejs/adapter-cloudflare`, `@sveltejs/vite-plugin-svelte` y `svelte-check` compatibles. `hooks.server.ts` sigue delegando `/api/*` y `/media/*` a `createApp()` con los bindings y el contexto de ejecución **por petición** (ADR-0002, constitución II.4). Si kit 3 ya no expone `platform.env`/`platform.ctx`, se usa el mecanismo oficial del adaptador o de `cloudflare:workers`, citando la fuente, sin estado global de módulo. Otras dependencias sin cambios salvo las que exija la subida.
+- **Criterios:** `pnpm audit --prod --audit-level high` → exit 0 (los avisos bajos o moderados que queden se listan en el checkpoint). CA-1 sigue en verde, incluido el health por `hooks.server.ts` en `pnpm dev`.
+- **Verificación:** `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod --audit-level high`; `pnpm dev` (puerto propio) + `curl -s localhost:<p>/api/health` → `{"status":"ok"}`.
+- **Tamaño:** S–M · **Paralelo:** sí con T01 y T02 (no tocan estos archivos); ninguna otra tarea edita el lockfile mientras T17 esté abierta.
