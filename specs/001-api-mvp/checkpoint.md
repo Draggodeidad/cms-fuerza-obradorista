@@ -1,21 +1,26 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:28 CST (America/Mexico_City)
-- Fase: implementación · tanda 1–2 (T03, T17 en curso; T01 en revisión; T00, T02, T07 hechas)
+- Actualizado: 2026-11-28 10:30 CST (America/Mexico_City)
+- Fase: implementación · tanda 1–2 (T03 en curso; T01 y T17 en revisión; T00, T02, T07 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T03 | implementer | `f001-t03-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T03` | `0cce45f` | `feat/001-t03-content` |
-  | T17 | implementer | `f001-t17-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
   | T01 | reviewer | `f001-t01-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
-- Codex: disponible (la barra no muestra `5h limit`)
+  | T17 | reviewer | `f001-t17-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
+- Codex: disponible — **34 %** de la cuota de 5 h (reinicio 2:56 PM); con < ~15 % no se abren implementers nuevos
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T03, T17 y `f001-t01-rev` con `hc wait --children any --timeout 600`; al aprobar T01, integrarla y despachar T04.
+- **Siguiente acción:** supervisar T03, `f001-t01-rev` y `f001-t17-rev`; integrar en serie T01 y T17 al aprobarse; con T01 hecha, despachar T04.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:30 CST (America/Mexico_City) — resultado T17 implementer → revisión
+- Informe "hecho" de `f001-t17-impl` (t27). Cuota Codex en su barra: **"⚠ 5h limit: 34% left · resets at 2:56 PM"**.
+- Verificación propia: commits `017011f`, `9c4be54`; diff `6334b4a..HEAD` = README, `apps/web/{package.json,app.d.ts,hooks.server.ts,tsconfig.json,wrangler.jsonc}`, lockfile y checkpoint (alcance OK). Kit 2.70.4 → 3.4.1 y adapter-cloudflare 7.2.10 → 9.0.1. Suite completa → exit 0; `pnpm audit --prod --audit-level high` → exit 0 (queda 1 moderada: esbuild vía drizzle-kit); `vite dev` :5317 → `/api/health` 200 `{"status":"ok"}`; puerto cerrado.
+- Cambio de mecanismo: el adaptador ≥ 8 eliminó `platform`; el hook usa `env` y `waitUntil` de `cloudflare:workers` (guía oficial de migración a Kit 3) y crea el `ctx` en cada petición. Respeta el fondo de ADR-0002 (bindings y contexto por petición); al integrar se anota en ADR-0002 y MEMORY.
 
 ### 2026-11-28 10:28 CST (America/Mexico_City) — despacho T03
 - Worktree `001-T03` desde `0cce45f` (verificado: rama `feat/001-t03-content`, HEAD = punta, status vacío, tasks.md presente). Encargo `dispatch/T03-implementer.md`. Sin servidor dev.
