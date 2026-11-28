@@ -4,34 +4,29 @@
 - ID: T16
 - Rol: reviewer
 - Instrucciones del rol: `.agents/skills/sdd/references/reviewer.md`
-- Commit base: `c3e25db970dfa0bdfb1c6883149a0a9b08e2d5ae`
+- Commit base: `6bf7eb4f2117702a230a3840f7f4495071527681`
 - Rama: `feat/001-t16-hardening`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16`
 - Documentos (solo lectura): `specs/001-api-mvp/spec.md`, `specs/001-api-mvp/plan.md`, `specs/001-api-mvp/tasks.md` (tarjeta **T16**), `docs/constitution.md`, `docs/adr/README.md` y los ADR que apliquen, encargo del implementer `/home/dragodeidad/Documents/fuerza-obradorista/specs/001-api-mvp/dispatch/T16-implementer.md`, checkpoint del implementer `specs/001-api-mvp/checkpoints/T16.md`
 - Alcance de edición (únicos archivos permitidos):
   - `specs/001-api-mvp/checkpoints/T16-review.md`
 - Pruebas esperadas:
-  - `pnpm install --frozen-lockfile && pnpm --filter @fo/server test -- hardening` → verde salvo las 4 de auth de D1
-  - `pnpm lint && pnpm typecheck` → verde
-  - `node scripts/api-smoke.mjs --help` o lectura del script; opcional: ejecutarlo contra `vite dev` en el puerto **5319** con un `.dev.vars` local ignorado
+  - `pnpm install --frozen-lockfile && pnpm --filter @fo/server test -- hardening` → verde (el coordinador obtuvo 509/509)
+  - `pnpm test && pnpm lint && pnpm typecheck` → verde
 - Checkpoint: `specs/001-api-mvp/checkpoints/T16-review.md` (plantilla `specs/_templates/checkpoint-worker.md` + secciones *Hallazgos* y *Veredicto*)
 - Coordinador: terminal `t1y`
 
 ## Tarea
 
-Revisa el diff `c3e25db..HEAD` de `feat/001-t16-hardening` contra la tarjeta T16, **CA-18**. **Ojo:** las 4 pruebas rojas de auditoría de auth (defecto D1) son esperadas; el coordinador abrió T18 para corregirlas. No las cuentes como hallazgo de T16; sí revisa que la prueba sea correcta, el plan
+Revisa el diff `6bf7eb4..HEAD` de `feat/001-t16-hardening` contra la tarjeta T16, **CA-18** — **re-revisión acotada** de R1 y R2 de la primera revisión (`/home/dragodeidad/Documents/fuerza-obradorista/specs/001-api-mvp/checkpoints/T16-review-r1.md`). La rama fue **rebasada** por el coordinador sobre `6bf7eb4` (incluye T18, T19 y T22); céntrate en los dos últimos commits de implementación (`test(api)` posteriores a la primera revisión) y en el checkpoint, el plan
 y la constitución. No edites código ni hagas commits. Si ya hay `pnpm install` hecho, corre igualmente
 `pnpm install --frozen-lockfile` al empezar.
 
 Comprueba en particular:
-1. `permissions-matrix.test.ts`: cubre **todas** las rutas montadas (falla si aparece una ruta nueva no listada); estados esperados correctos según la spec (`—`/`E+`/`A`), más admin sin 2FA; no hay rutas omitidas ni expectativas laxas (p. ej. aceptar 401 o 403 indistintamente).
-2. `logs.test.ts`: los secretos conocidos (contraseña, cookie, token, TOTP) se buscan en **todas** las líneas de log de los flujos sensibles.
-3. `audit-coverage.test.ts`: cada mutación admin y de cuenta exige su fila con acción y entidad; los contratos para auth son razonables.
-4. `contracts.test.ts`: rutas ↔ `docs/api/*.md` y códigos de error ↔ catálogo; sin excepciones que lo vacíen.
-5. `scripts/api-smoke.mjs`: solo `node:`; TOTP RFC 6238 correcto; no imprime credenciales ni cookies; sale ≠ 0 al primer fallo; recorre login → 2FA → notas → medios → álbum → redes → ajustes → bitácora.
-6. README sección *API: levantar y verificar* reproducible desde un clon limpio.
-7. Reporte en `checkpoints/T16.md`: migración dos veces, `pnpm audit --prod`, defectos D1–D4 con reproducción.
-8. Alcance: solo `test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) y el checkpoint.
+1. R1: el inventario enumera los endpoints efectivos de `createAuth(deps).api` y exige que cada uno esté en `allowedAuthEndpoints` (S-13, exportado por T22) con contrato/permisos/auditoría, o responda 404; una ruta nueva de Better Auth o un cambio en la lista hace fallar la prueba. `contracts`, `permissions-matrix` y `audit-coverage` usan la misma lista.
+2. R2: rutas de sesión con cuerpos válidos y 401 exacto para anónimo; fixtures independientes donde la mutación invalida la sesión.
+3. El reporte de `checkpoints/T16.md` refleja D1 → T18, D4 → T19, D2 → T20 y D3 → T21 (bloqueadas), R1/R2 atendidos.
+4. Sin cambios fuera de `test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) y el checkpoint.
 
 Revisión general obligatoria: alcance (solo archivos de la tarjeta + su checkpoint); capas
 `routes → service → repository → db` y ningún módulo importa el repository de otro; Zod en toda
@@ -46,5 +41,5 @@ Veredicto: `aprobado` | `cambios`.
 ## Reglas
 - Sigue `AGENTS.md` y la referencia de tu rol.
 - Checkpoint al iniciar y al terminar.
-- Sin subagentes, sin push, sin commits, sin editar nada salvo tu checkpoint. Solo si ejecutas el smoke: `vite dev` en el puerto 5319 y detenlo después. Deja `git status` limpio salvo tu checkpoint.
+- Sin subagentes, sin push, sin commits, sin editar nada salvo tu checkpoint. No levantes servidores dev. Deja `git status` limpio salvo tu checkpoint.
 - Al terminar: `hc send t1y "T16 reviewer <veredicto>: specs/001-api-mvp/checkpoints/T16-review.md"`.

@@ -1,16 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 13:07 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T16 por re-revisar; T22 hecha; T20, T21 bloqueadas)
+- Actualizado: 2026-11-28 13:08 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T16 en re-revisión; T00–T15, T17–T19, T22 hechas; T20, T21 bloqueadas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos: ninguno
+- Despachos abiertos:
+  | Tarea | Rol | Terminal | Worktree | Base | Rama |
+  |-------|-----|----------|----------|------|------|
+  | T16 | reviewer | `f001-t16-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `6bf7eb4` | `feat/001-t16-hardening` |
 - Codex: disponible — ~60 % usado (ventana hasta 17:28 CST)
 - Bloqueo: T20 y T21 esperan decisión del usuario
-- **Siguiente acción:** rebasar T16 sobre la punta, hardening 509/509, re-revisión acotada de T16, integrar y validación final.
+- **Siguiente acción:** al aprobar, integrar T16 y correr la validación final en un clon limpio (install, lint, typecheck, test, build, migración ×2, seed-admin, dev + api:smoke, audit).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 13:08 CST (America/Mexico_City) — T16 rebasada → re-revisión
+- T22 integrada (`ff94ff9`, `e900e02`); suite integrada 131/56/499.
+- El coordinador rebasó `feat/001-t16-hardening` de `1067fcc` a `6bf7eb4` (9 commits, sin conflictos). En el worktree: `pnpm --filter @fo/server test -- hardening` → **509/509** (13:07 CST).
+- Re-revisión acotada de R1 y R2 con `f001-t16-rev`.
 
 ### 2026-11-28 13:07 CST (America/Mexico_City) — T22 integrada (`hecha`)
 - Revisión: `f001-t22-rev` → aprobado (informe en `checkpoints/T22-review.md`).
