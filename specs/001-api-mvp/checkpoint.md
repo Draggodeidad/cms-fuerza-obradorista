@@ -19,6 +19,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 12:13 CST (America/Mexico_City) — T15 → revisión
+- Informe "hecho" de `f001-t15-impl` (t37). Verificación propia: commits `56c3b0f`, `84a7d3c`; diff `8e45514..HEAD` = 7 archivos en el alcance; `record` sin cambios; audit 24/24, server 157/157, lint y typecheck → exit 0. Se lanza `f001-t15-rev`. T08: reviewer → aprobado (por integrar).
+
 ### 2026-11-28 12:12 CST (America/Mexico_City) — T13 → revisión; T12 → re-revisión; T11 cambios lanzados
 - T13: informe "hecho" de `f001-t13-impl` (t35). Verificación propia: commits `0f11f0e`, `d2c9577`; diff `fce9a64..HEAD` = 7 archivos en el alcance; social 12/12, server 145/145, lint y typecheck → exit 0.
 - T12: `f001-t12-impl` (t38) corrigió el límite de slug (`dace247`, `f7b8cd5`). Verificación propia: diff `331bc68..HEAD` en el alcance; albums 21/21, server 115/115, lint y typecheck → exit 0. Re-revisión acotada.
