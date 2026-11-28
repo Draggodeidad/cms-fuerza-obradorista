@@ -17,6 +17,11 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 12:22 CST (America/Mexico_City) — T13 y T15 cambios entregados → re-revisión; T11 aprobada
+- T13: `6cd73de` + `df04a32`; verificación propia: social 28/28, server 161/161, lint/typecheck OK; sonda `tsx`: espacio inicial, espacio en ruta y credenciales → rechazados; `https://example.com/ok` → aceptada.
+- T15: `8945236` + `dcb0cab`; verificación propia: audit 25/25, server 158/158, lint/typecheck OK.
+- T11: re-revisión `f001-t11-rev` (t3j) → **aprobado**; se integra a continuación.
+
 ### 2026-11-28 12:17 CST (America/Mexico_City) — T13 y T15: cambios; T11 → re-revisión
 - T13: `f001-t13-rev` (t3b) → **cambios** (informe `checkpoints/T13-review-r1.md`). Hallazgo 1 **confirmado** por el coordinador con `tsx`: el esquema acepta `https://example.com/a b` y `https://user:pass@example.com`. Encargo `dispatch/T13-implementer-cambios.md`.
 - T15: `f001-t15-rev` (t3f) → **cambios** (informe `checkpoints/T15-review-r1.md`). H1 **confirmado** leyendo `audit/service.ts:56` (`JSON.parse` + `parse` sin recuperación por fila → 500 de página). Encargo `dispatch/T15-implementer-cambios.md`.

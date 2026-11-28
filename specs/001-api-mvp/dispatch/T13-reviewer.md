@@ -17,17 +17,14 @@
 
 ## Tarea
 
-Revisa el diff `fce9a64..HEAD` de `feat/001-t13-social` contra la tarjeta T13, **CA-15**, el plan
+Revisa el diff `fce9a64..HEAD` de `feat/001-t13-social` contra la tarjeta T13, **CA-15** — **re-revisión acotada** del hallazgo 1 de la primera revisión (`/home/dragodeidad/Documents/fuerza-obradorista/specs/001-api-mvp/checkpoints/T13-review-r1.md`); céntrate en `git diff d2c9577..HEAD` (commits `6cd73de`, `df04a32`), el plan
 y la constitución. No edites código ni hagas commits. Si ya hay `pnpm install` hecho, corre igualmente
 `pnpm install --frozen-lockfile` al empezar.
 
 Comprueba en particular:
-1. Rutas solo admin: `GET · POST /api/admin/social-links`, `PATCH · DELETE /:id`, `PUT /order` (registrada antes de `/:id`); prueba de permisos sin sesión/editor/admin en cada ruta.
-2. `platform` de lista cerrada igual al `CHECK` de `database.sql`; `url` solo `https://` (prueba `http://`, `javascript:`, `//x`, espacios, mayúsculas `HTTPS://`, credenciales `https://user:pass@`) → 400.
-3. `visible` (ocultar) y orden; `order` exige exactamente los ids existentes (faltantes, extra, duplicados → 400) y es atómico.
-4. Bitácora en crear, editar, ocultar, borrar y reordenar.
-5. Coherencia con la lectura pública (T06): redes visibles en orden.
-6. Alcance: `modules/social/{routes,service,repository}.ts`, `schemas/social.ts`, `test/social/**`, `docs/api/social.md`.
+1. Repite tu sonda con `tsx` en `createSocialLinkSchema` y `updateSocialLinkSchema`: espacios inicial/final, espacio en la ruta, tabulador en el host, credenciales, `HTTPS://`, `http://` → rechazados; URLs `https://` normales aceptadas.
+2. Regresiones POST y PATCH con 400 sin cambios en BD ni bitácora.
+3. Sin cambios fuera de `schemas/social.ts`, `test/social/**`, `docs/api/social.md` y el checkpoint.
 
 Revisión general obligatoria: alcance (solo archivos de la tarjeta + su checkpoint); capas
 `routes → service → repository → db` y ningún módulo importa el repository de otro; Zod en toda

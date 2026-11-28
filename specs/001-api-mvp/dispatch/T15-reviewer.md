@@ -17,18 +17,14 @@
 
 ## Tarea
 
-Revisa el diff `8e45514..HEAD` de `feat/001-t15-audit-read` contra la tarjeta T15, **CA-17** (ADR-0024), el plan
+Revisa el diff `8e45514..HEAD` de `feat/001-t15-audit-read` contra la tarjeta T15, **CA-17** — **re-revisión acotada** de H1 de la primera revisión (`/home/dragodeidad/Documents/fuerza-obradorista/specs/001-api-mvp/checkpoints/T15-review-r1.md`); céntrate en `git diff 84a7d3c..HEAD` (commits `8945236`, `dcb0cab`), el plan
 y la constitución. No edites código ni hagas commits. Si ya hay `pnpm install` hecho, corre igualmente
 `pnpm install --frozen-lockfile` al empezar.
 
 Comprueba en particular:
-1. `GET /api/admin/audit-log` solo admin; prueba de permisos sin sesión/editor/admin.
-2. Filtros `userId`, `action`, `entityType`, `entityId`, `from`, `to` validados con Zod (enums de `@fo/shared/enums`, fechas ISO, `from` ≤ `to`); paginación ≤ 50; orden más reciente primero (con desempate estable).
-3. `metadata` devuelta como objeto JSON (y si una fila tuviera JSON inválido, no rompe la respuesta).
-4. No existe ninguna ruta que modifique o borre `audit_log` (prueba con `POST`/`PATCH`/`PUT`/`DELETE`).
-5. `record` de T04 sin cambios de firma ni comportamiento.
-6. Sin datos sensibles expuestos (la respuesta no incluye secretos; IP visible solo para admin, valora si está bien).
-7. Alcance: `modules/audit/routes.ts`, lectura nueva en `audit/{service,repository}.ts`, `schemas/audit.ts`, `test/audit/**`, `docs/api/audit.md`.
+1. Repite tu sonda: página con `metadata` `"{}"`, `"{"` y `"[]"` → 200 con todas las filas; las inválidas como `null` documentado.
+2. `record` intacto.
+3. Sin cambios fuera de `audit/service.ts`, `test/audit/**`, `docs/api/audit.md` y el checkpoint.
 
 Revisión general obligatoria: alcance (solo archivos de la tarjeta + su checkpoint); capas
 `routes → service → repository → db` y ningún módulo importa el repository de otro; Zod en toda
