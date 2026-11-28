@@ -31,7 +31,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T19 | fix(users): la prueba de carrera de último admin aísla el guard SQL (D4 de T16) | T08 | `packages/server/test/users/**` | CA-10 | hecha | `feat/001-t19-users-race` | `f001-t19-rev` (Codex) |
 | T20 | Bitácora atómica con la mutación (D2 de T16) | T16 | transversal: `modules/audit/service.ts` + servicios de todos los módulos | ADR-0024, CA-18 | bloqueada | — | — |
 | T21 | HTML publicado con el alt vigente tras editar un medio (D3 de T16) | T16 | `modules/{posts,media,settings}` o lectura pública (según decisión) | CA-13, constitución IV.5 | bloqueada | — | — |
-| T22 | fix(auth): lista blanca de `/api/auth/*` (S-13; R1 de la revisión de T16) | T05, T18 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-7, CA-18 | en-revision | `feat/001-t22-auth-allowlist` | `f001-t22-rev` (Codex) |
+| T22 | fix(auth): lista blanca de `/api/auth/*` (S-13; R1 de la revisión de T16) | T05, T18 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-7, CA-18 | hecha | `feat/001-t22-auth-allowlist` | `f001-t22-rev` (Codex) |
 
 Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packages/server/test/…`;
 `schemas/…` es `packages/shared/src/schemas/…`.

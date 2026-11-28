@@ -1,19 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 13:01 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T22 en revisión; T16 con cambios entregados a la espera de T22; T20, T21 bloqueadas)
+- Actualizado: 2026-11-28 13:07 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T16 por re-revisar; T22 hecha; T20, T21 bloqueadas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos:
-  | Tarea | Rol | Terminal | Worktree | Base | Rama |
-  |-------|-----|----------|----------|------|------|
-  | T22 | reviewer | `f001-t22-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T22` | `1067fcc` | `feat/001-t22-auth-allowlist` |
-- Codex: disponible — ~55 % usado (ventana hasta 17:28 CST)
+- Despachos abiertos: ninguno
+- Codex: disponible — ~60 % usado (ventana hasta 17:28 CST)
 - Bloqueo: T20 y T21 esperan decisión del usuario
-- **Siguiente acción:** al aprobar T22, integrarla; rebasar T16 sobre la punta; correr hardening (debe dar 509/509); re-revisión acotada de T16; integrar T16; validación final.
+- **Siguiente acción:** rebasar T16 sobre la punta, hardening 509/509, re-revisión acotada de T16, integrar y validación final.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 13:07 CST (America/Mexico_City) — T22 integrada (`hecha`)
+- Revisión: `f001-t22-rev` → aprobado (informe en `checkpoints/T22-review.md`).
+- Integración: cherry-pick → `ff94ff9 e900e02 `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 499 passed (499);).
+- Evidencia: CA-7/CA-18: `packages/server/test/auth/allowlist.test.ts` (los 9 pares de S-13 permitidos; todo descriptor HTTP de `createAuth(...).api` no permitido → 404 para anónimo/editor/admin sin llegar a Better Auth ni auditar; variantes de normalización). Revisión: aprobado con nota de redacción (`Request` normaliza `..`/`%2e` antes del filtro; sin exposición adicional).
+- Limpieza: terminal `f001-t22-rev` cerrada; worktree `001-T22` retirado (rama conservada).
 
 ### 2026-11-28 13:01 CST (America/Mexico_City) — T22 → revisión; cambios de T16 entregados
 - T22: `f001-t22-impl` (t3v) `0dca392`, `e20eb38`. Verificación propia: diff `1067fcc..HEAD` en `src/auth/**`, `test/auth/allowlist.test.ts`, `docs/api/auth.md` y checkpoint; `allowedAuthEndpoints` = los 9 pares de S-13; auth 260/260, server 499/499, lint y typecheck → exit 0. Se lanza `f001-t22-rev`.
