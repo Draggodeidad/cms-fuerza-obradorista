@@ -48,6 +48,50 @@ export async function authHandler(c: Context<AppEnv>): Promise<Response> {
     }
   }
   const response = await auth.handler(c.req.raw);
+  if (c.req.method === 'POST' && response.ok && c.var.user) {
+    const changes: Record<string, { change: string; summary: string }> = {
+      '/two-factor/enable': {
+        change: 'two_factor_enrollment_started',
+        summary: 'Inició la configuración de autenticación en dos pasos',
+      },
+      '/two-factor/verify-totp': {
+        change: 'two_factor_enabled',
+        summary: 'Activó la autenticación en dos pasos',
+      },
+      '/two-factor/disable': {
+        change: 'two_factor_disabled',
+        summary: 'Desactivó la autenticación en dos pasos',
+      },
+      '/change-password': {
+        change: 'password_changed',
+        summary: 'Cambió su contraseña',
+      },
+      '/revoke-other-sessions': {
+        change: 'revoke_other_sessions',
+        summary: 'Cerró sus otras sesiones',
+      },
+    };
+    const entry = changes[path];
+    // The middleware's user is the pre-mutation snapshot. A TOTP check on
+    // an already configured account is not an enrollment confirmation.
+    if (
+      entry &&
+      (path !== '/two-factor/verify-totp' || !c.var.user.twoFactorEnabled)
+    ) {
+      await record(c.var.deps, {
+        userId: c.var.user.id,
+        userEmail: c.var.user.email,
+        action: 'update',
+        entityType: path === '/revoke-other-sessions' ? 'session' : 'user',
+        ...(path === '/revoke-other-sessions'
+          ? {}
+          : { entityId: c.var.user.id }),
+        summary: entry.summary,
+        metadata: { change: entry.change },
+        ipAddress: c.req.header('cf-connecting-ip') ?? null,
+      });
+    }
+  }
   if ((attempt || twoFactorAttempt) && !response.ok) {
     await record(c.var.deps, {
       userId: challengedUser?.id ?? null,

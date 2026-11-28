@@ -113,15 +113,6 @@ await auth.revokeSessions(); // Cierra todas, incluida la actual.
 await auth.signOut();
 ```
 
-`POST /api/auth/sign-out` registra `logout`; `login` se registra al completar la
-autenticación y `login_failed` incluye el correo intentado (también para rechazos
-de captcha o límite de intentos), sin contraseñas ni tokens.
-Los rechazos de ambos verificadores durante un login pendiente registran también
-`login_failed`, incluso un 429, con `metadata: { step: "two_factor" }`. El usuario
-y correo se resuelven desde el desafío firmado y vigente; si no se puede validar,
-quedan en null. Los códigos y cookies no se guardan. La configuración de 2FA con
-sesión activa no se considera un intento de login.
-
 Todo `/api/admin/*` exige globalmente al menos editor y aplica, en este orden:
 401 `UNAUTHENTICATED`; admin sin 2FA → 403 `TWO_FACTOR_REQUIRED`; contraseña
 temporal → 403 `PASSWORD_CHANGE_REQUIRED`. Si ambas condiciones coinciden,
@@ -137,6 +128,34 @@ Solo confía en `cf-connecting-ip`, que Cloudflare sobrescribe. Si falta esa
 cabecera, la librería usa un contador compartido por endpoint; no confía en
 `x-forwarded-for` aportado por el cliente. El plugin aplica además sus límites
 por desafío y por cuenta de 2FA. No se usa memoria de módulo para persistencia.
+
+## Auditoría
+
+`POST /api/auth/sign-out` registra `logout`; `login` se registra al completar la
+autenticación y `login_failed` incluye el correo intentado (también para rechazos
+de captcha o límite de intentos), sin contraseñas ni tokens.
+Los rechazos de ambos verificadores durante un login pendiente registran también
+`login_failed`, incluso un 429, con `metadata: { step: "two_factor" }`. El usuario
+y correo se resuelven desde el desafío firmado y vigente; si no se puede validar,
+quedan en null. Los códigos y cookies no se guardan. La configuración de 2FA con
+sesión activa no se considera un intento de login.
+
+Las siguientes mutaciones con sesión dejan exactamente una fila `update` en
+`audit_log` cuando responden 2xx. Se conserva el ID y una copia del correo del
+actor, su IP y un resumen en español. La escritura se espera en la misma petición.
+
+| POST `/api/auth/…`                            | Entidad              | `metadata.change`               |
+| --------------------------------------------- | -------------------- | ------------------------------- |
+| `two-factor/enable`                           | `user`, ID del actor | `two_factor_enrollment_started` |
+| `two-factor/verify-totp` al confirmar el alta | `user`, ID del actor | `two_factor_enabled`            |
+| `two-factor/disable`                          | `user`, ID del actor | `two_factor_disabled`           |
+| `change-password`                             | `user`, ID del actor | `password_changed`              |
+| `revoke-other-sessions`                       | `session`            | `revoke_other_sessions`         |
+
+La confirmación exige sesión previa y 2FA aún desactivado; una comprobación
+posterior de TOTP no vuelve a registrar el alta. Un intento fallido no genera
+`update`. Los metadatos solo contienen el valor fijo de `change`: nunca cuerpos
+de petición o respuesta, contraseñas, secretos, URI TOTP ni códigos de respaldo.
 
 ## Rutas cerradas y gestión de usuarios
 
