@@ -1,8 +1,8 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:32 CST (America/Mexico_City)
-- Fase: implementación · tanda 2 (T03, T04 en curso; T17 en revisión; T00, T01, T02, T07 hechas)
+- Actualizado: 2026-11-28 10:35 CST (America/Mexico_City)
+- Fase: implementación · tanda 2 (T03, T04 en curso; T00, T01, T02, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -10,12 +10,18 @@
   |-------|-----|----------|----------|------|------|
   | T03 | implementer | `f001-t03-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T03` | `0cce45f` | `feat/001-t03-content` |
   | T04 | implementer | `f001-t04-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
-  | T17 | reviewer | `f001-t17-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
 - Codex: disponible — 34 % de la cuota de 5 h (reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T03, T04 y `f001-t17-rev` con `hc wait --children any --timeout 600`; integrar T17 al aprobarse.
+- **Siguiente acción:** supervisar T03 y T04 con `hc wait --children any --timeout 600`; al terminar T04 e integrarla, despachar T05 y T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:35 CST (America/Mexico_City) — T17 integrada (`hecha`)
+- Revisión: `f001-t17-rev` → aprobado (informe en `checkpoints/T17-review.md`).
+- Integración: cherry-pick → `47d3f51`, `74d1025`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 53 passed (53);packages/db test: Tests 56 passed (56);packages/server test: Tests 3 passed (3);).
+- Evidencia: `pnpm audit --prod --audit-level high` → exit 0 en la raíz (10:35 CST; queda 1 moderada de esbuild vía drizzle-kit, no bloqueante); CA-1 sigue en verde: suite completa, `vite dev` :5310 → `/api/health` 200 a través de `hooks.server.ts` (SvelteKit 3.4.1 / adapter 9.0.1). Migración desde cero con la config nueva → 0000 y 0001 ✅, repetida sin cambios. Nota en ADR-0002 y MEMORY.md.
+- Limpieza: terminal `f001-t17-rev` cerrada; worktree `001-T17` retirado (rama conservada).
 
 ### 2026-11-28 10:32 CST (America/Mexico_City) — despacho T04
 - Worktree `001-T04` desde `5b64a7c` (verificado: rama `feat/001-t04-core`, HEAD = punta, status vacío, tasks.md presente). Encargo `dispatch/T04-implementer.md`. Sin servidor dev.
