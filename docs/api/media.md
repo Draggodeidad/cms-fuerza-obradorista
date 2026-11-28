@@ -55,13 +55,13 @@ servidor descritos al final.
 
 Rol **E+**. Cuerpo `multipart/form-data`; sin query. Campos:
 
-| Campo             | Requerido         | Valor                                             |
-| ----------------- | ----------------- | ------------------------------------------------- |
-| `image`           | sí                | Archivo principal                                 |
-| `thumbnail`       | sí                | Archivo de miniatura                              |
-| `width`, `height` | si no se detectan | Enteros positivos ≤ 4294967295                    |
-| `altText`         | no                | Texto de hasta 1000 caracteres; por defecto `""`  |
-| `credit`          | no                | Texto de hasta 500 caracteres; por defecto `null` |
+| Campo             | Requerido | Valor                                             |
+| ----------------- | --------- | ------------------------------------------------- |
+| `image`           | sí        | Archivo principal                                 |
+| `thumbnail`       | sí        | Archivo de miniatura                              |
+| `width`, `height` | no        | Enteros positivos ≤ 4294967295; se ignoran        |
+| `altText`         | no        | Texto de hasta 1000 caracteres; por defecto `""`  |
+| `credit`          | no        | Texto de hasta 500 caracteres; por defecto `null` |
 
 Cada archivo debe declarar `image/webp`, `image/jpeg`, `image/png` o
 `image/avif`, coincidir con sus magic bytes y pesar **≤ 5 × 1024 × 1024 bytes**.
@@ -69,10 +69,13 @@ Se validan ambos archivos antes de escribir. SVG y otros formatos se rechazan,
 aunque el nombre termine en una extensión permitida.
 
 Se leen hasta 64 KiB de la cabecera para comprobar firma y dimensiones
-(PNG IHDR, JPEG SOF, WebP VP8/VP8L/VP8X o AVIF ispe). Si el cliente envía
-ancho/alto válidos, prevalecen. Si faltan y no se pueden detectar, responde 400;
-el cliente puede reenviar los valores que leyó al comprimir. El servidor no
-recodifica ni decodifica la imagen completa.
+en ambos archivos: PNG con IHDR completo, JPEG con SOFn y segmentos de
+longitudes coherentes, WebP con cabecera VP8/VP8L/VP8X completa o AVIF con
+`ispe` dentro de `meta/iprp/ipco`. Si no se detectan dimensiones positivas
+dentro de esos 64 KiB, responde 415 `UNSUPPORTED_MEDIA_TYPE` antes de escribir.
+Los campos opcionales `width`/`height` siguen sujetos a validación de enteros
+positivos, pero se ignoran: las dimensiones guardadas siempre son las de la
+cabecera principal. El servidor no recodifica ni decodifica la imagen completa.
 
 El cuerpo completo tiene un límite adicional de 10 MiB + 64 KiB para el
 multipart y sus metadatos. Se rechaza un `Content-Length` excesivo antes de
@@ -99,8 +102,9 @@ Se registra `create media`. Si falla la inserción en BD, se eliminan ambos
 objetos R2; si falla la auditoría se compensa también la fila creada.
 
 Errores: 400 `VALIDATION_ERROR` por campos ausentes, duplicados, desconocidos,
-metadatos inválidos o dimensiones indeterminadas; 413 `PAYLOAD_TOO_LARGE`;
-415 `UNSUPPORTED_MEDIA_TYPE`; errores de sesión y servidor.
+metadatos inválidos; 413 `PAYLOAD_TOO_LARGE`;
+415 `UNSUPPORTED_MEDIA_TYPE` por formato, cabecera incompleta o dimensiones
+indeterminadas; errores de sesión y servidor.
 
 ## GET /api/admin/media/:id
 

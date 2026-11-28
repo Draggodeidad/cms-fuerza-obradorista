@@ -175,28 +175,63 @@ describe('media uploads and public delivery', () => {
     });
   });
 
-  it('uses client dimensions or reports missing/invalid dimensions', async () => {
+  it('rejects invalid segment/box/chunk lengths, misplaced ispe and zero dimensions', async () => {
+    const badPng = png();
+    new DataView(badPng.buffer).setUint32(8, 12);
+    const badJpegSegment = jpeg();
+    new DataView(badJpegSegment.buffer).setUint16(4, 0xffff);
+    const badJpegFrame = jpeg();
+    badJpegFrame[17] = 2; // SOF length still only has one component.
+    const badRiff = webp();
+    new DataView(badRiff.buffer).setUint32(4, 100, true);
+    const badChunk = webp('VP8L');
+    new DataView(badChunk.buffer).setUint32(16, 4, true);
+    const badBox = avif();
+    new DataView(badBox.buffer).setUint32(40, 100);
+    const outsideMeta = new Uint8Array(40);
+    outsideMeta.set(avif().subarray(0, 20));
+    outsideMeta.set(avif().subarray(48), 20); // Valid ispe, wrong location.
+    const cases = [
+      file(badPng),
+      file(png().slice(0, 32)),
+      file(png(0, 480)),
+      file(badJpegSegment, 'image/jpeg'),
+      file(badJpegFrame, 'image/jpeg'),
+      file(jpeg(640, 0), 'image/jpeg'),
+      file(jpeg().slice(0, 20), 'image/jpeg'),
+      file(badRiff, 'image/webp'),
+      file(badChunk, 'image/webp'),
+      file(webp('VP8L').slice(0, 24), 'image/webp'),
+      file(webp('VP8 ', 0), 'image/webp'),
+      file(badBox, 'image/avif'),
+      file(outsideMeta, 'image/avif'),
+      file(avif(false, 640, 0), 'image/avif'),
+    ];
+    for (const image of cases) {
+      await expect(inspectImage(image)).rejects.toMatchObject({
+        code: 'UNSUPPORTED_MEDIA_TYPE',
+      });
+    }
+    // A progressive SOF after a complete APP segment remains supported.
+    const progressive = jpeg();
+    progressive[9] = 0xc2;
+    expect(await inspectImage(file(progressive, 'image/jpeg'))).toMatchObject({
+      dimensions: { width: 640, height: 480 },
+    });
+  });
+
+  it('ignores client dimensions and validates their optional input syntax', async () => {
     const body = uploadForm();
     body.set('width', '1920');
     body.set('height', '1080');
     const response = await upload(body);
     expect(response.status).toBe(201);
     expect(await response.json()).toMatchObject({
-      width: 1920,
-      height: 1080,
+      width: 640,
+      height: 480,
       altText: '',
       credit: null,
     });
-    const minimalJpeg = file(new Uint8Array([0xff, 0xd8, 0xff]), 'image/jpeg');
-    await errorCode(
-      await upload(uploadForm(minimalJpeg)),
-      400,
-      'VALIDATION_ERROR',
-    );
-    const withDimensions = uploadForm(minimalJpeg);
-    withDimensions.set('width', '1');
-    withDimensions.set('height', '1');
-    expect((await upload(withDimensions)).status).toBe(201);
     for (const invalid of ['0', '-1', '1.5', 'x']) {
       const invalidBody = uploadForm();
       invalidBody.set('width', invalid);
@@ -205,6 +240,38 @@ describe('media uploads and public delivery', () => {
   });
 
   for (const part of ['image', 'thumbnail']) {
+    for (const [name, bytes, mime] of [
+      ['JPEG3', new Uint8Array([255, 216, 255]), 'image/jpeg'],
+      ['PNG24', png().slice(0, 24), 'image/png'],
+      ['WebP20', webp().slice(0, 20), 'image/webp'],
+      ['AVIF-ftyp', avif().slice(0, 20), 'image/avif'],
+      [
+        'JPEG-SVG',
+        new Uint8Array([255, 216, 255, ...new TextEncoder().encode('<svg/>')]),
+        'image/jpeg',
+      ],
+    ] as const) {
+      it(`rejects ${name} in ${part} even with client dimensions, without writing`, async () => {
+        const keys = (await env.MEDIA.list()).objects.map(
+          (object) => object.key,
+        );
+        const rows = await testDeps().db.select().from(media);
+        for (const withDimensions of [false, true]) {
+          const body = uploadForm();
+          body.set(part, file(bytes, mime));
+          if (withDimensions) {
+            body.set('width', '1');
+            body.set('height', '1');
+          }
+          await errorCode(await upload(body), 415, 'UNSUPPORTED_MEDIA_TYPE');
+        }
+        expect(
+          (await env.MEDIA.list()).objects.map((object) => object.key),
+        ).toEqual(keys);
+        expect(await testDeps().db.select().from(media)).toEqual(rows);
+      });
+    }
+
     it(`rejects unsupported and mismatched bytes/MIME in ${part} before writing R2`, async () => {
       const before = (await env.MEDIA.list()).objects.map((o) => o.key);
       const invalid = [

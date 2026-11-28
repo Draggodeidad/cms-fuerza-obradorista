@@ -9,6 +9,15 @@ export function png(width = 640, height = 480) {
   bytes.set(ascii('IHDR'), 12);
   view.setUint32(16, width);
   view.setUint32(20, height);
+  bytes.set([8, 2, 0, 0, 0], 24);
+  // CRC-32 of the IHDR type and payload.
+  let crc = 0xffffffff;
+  for (const byte of bytes.subarray(12, 29)) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++)
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  view.setUint32(29, (crc ^ 0xffffffff) >>> 0);
   return bytes;
 }
 export function jpeg(width = 640, height = 480) {
@@ -17,7 +26,7 @@ export function jpeg(width = 640, height = 480) {
   const view = new DataView(bytes.buffer);
   view.setUint16(13, height);
   view.setUint16(15, width);
-  bytes.set([0xff, 0xd9], 21);
+  bytes.set([1, 1, 0x11, 0, 0xff, 0xd9], 17);
   return bytes;
 }
 export function webp(
@@ -25,13 +34,14 @@ export function webp(
   width = 640,
   height = 480,
 ) {
-  const bytes = new Uint8Array(30);
+  const chunkSize = kind === 'VP8L' ? 5 : 10;
+  const bytes = new Uint8Array(20 + chunkSize + (chunkSize % 2));
   const view = new DataView(bytes.buffer);
   bytes.set(ascii('RIFF'));
-  view.setUint32(4, 22, true);
+  view.setUint32(4, bytes.length - 8, true);
   bytes.set(ascii('WEBP'), 8);
   bytes.set(ascii(kind), 12);
-  view.setUint32(16, 10, true);
+  view.setUint32(16, chunkSize, true);
   if (kind === 'VP8X') {
     const uint24 = (offset: number, value: number) => {
       bytes[offset] = value & 255;

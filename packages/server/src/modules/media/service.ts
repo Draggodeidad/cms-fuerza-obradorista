@@ -65,14 +65,8 @@ export async function uploadMedia(
   // Validate both before writing either object.
   const image = await inspectImage(input.image);
   const thumbnail = await inspectImage(input.thumbnail);
-  const width = input.width ?? image.dimensions?.width;
-  const height = input.height ?? image.dimensions?.height;
-  if (!width || !height) {
-    throw new AppError(
-      'VALIDATION_ERROR',
-      'Indica el ancho y el alto de la imagen; no pudimos leerlos de su cabecera.',
-    );
-  }
+  // Client dimensions are optional metadata; the header is authoritative.
+  const { width, height } = image.dimensions;
   const id = uuidv7();
   const now = deps.now();
   const prefix = `media/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${id}`;
