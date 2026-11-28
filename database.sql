@@ -37,7 +37,7 @@
 -- =============================================================================
 
 CREATE TABLE user (
-    id              TEXT    PRIMARY KEY,
+    id              TEXT    PRIMARY KEY NOT NULL,
     name            TEXT    NOT NULL,
     email           TEXT    NOT NULL UNIQUE COLLATE NOCASE,
     email_verified  INTEGER NOT NULL DEFAULT 0 CHECK (email_verified IN (0, 1)),
@@ -49,12 +49,13 @@ CREATE TABLE user (
     ban_expires     INTEGER,
     -- Plugin twoFactor (recomendado para cuentas admin)
     two_factor_enabled INTEGER NOT NULL DEFAULT 0 CHECK (two_factor_enabled IN (0, 1)),
+    must_change_password INTEGER NOT NULL DEFAULT 0 CHECK (must_change_password IN (0, 1)),
     created_at      INTEGER NOT NULL DEFAULT (CAST(strftime('%s', 'now') AS INTEGER) * 1000),
     updated_at      INTEGER NOT NULL DEFAULT (CAST(strftime('%s', 'now') AS INTEGER) * 1000)
 );
 
 CREATE TABLE session (
-    id               TEXT    PRIMARY KEY,
+    id               TEXT    PRIMARY KEY NOT NULL,
     user_id          TEXT    NOT NULL REFERENCES user (id) ON DELETE CASCADE,
     token            TEXT    NOT NULL UNIQUE,
     expires_at       INTEGER NOT NULL,
@@ -67,7 +68,7 @@ CREATE TABLE session (
 CREATE INDEX idx_session_user_id ON session (user_id);
 
 CREATE TABLE account (
-    id                        TEXT    PRIMARY KEY,
+    id                        TEXT    PRIMARY KEY NOT NULL,
     user_id                   TEXT    NOT NULL REFERENCES user (id) ON DELETE CASCADE,
     account_id                TEXT    NOT NULL,
     provider_id               TEXT    NOT NULL,           -- 'credential' para email+password
@@ -85,7 +86,7 @@ CREATE INDEX idx_account_user_id ON account (user_id);
 CREATE UNIQUE INDEX uq_account_provider ON account (provider_id, account_id);
 
 CREATE TABLE verification (
-    id          TEXT    PRIMARY KEY,
+    id          TEXT    PRIMARY KEY NOT NULL,
     identifier  TEXT    NOT NULL,
     value       TEXT    NOT NULL,
     expires_at  INTEGER NOT NULL,
@@ -96,7 +97,7 @@ CREATE INDEX idx_verification_identifier ON verification (identifier);
 
 -- Plugin twoFactor de Better Auth (TOTP + códigos de respaldo)
 CREATE TABLE two_factor (
-    id            TEXT PRIMARY KEY,
+    id            TEXT PRIMARY KEY NOT NULL,
     user_id       TEXT NOT NULL REFERENCES user (id) ON DELETE CASCADE,
     secret        TEXT NOT NULL,
     backup_codes  TEXT NOT NULL
@@ -106,7 +107,7 @@ CREATE INDEX idx_two_factor_user_id ON two_factor (user_id);
 -- Límite de intentos de Better Auth guardado en BD (en Workers la memoria
 -- no se comparte entre instancias, así que no sirve el almacenamiento en memoria)
 CREATE TABLE rate_limit (
-    id            TEXT    PRIMARY KEY,
+    id            TEXT    PRIMARY KEY NOT NULL,
     key           TEXT    NOT NULL UNIQUE,
     count         INTEGER NOT NULL,
     last_request  INTEGER NOT NULL
@@ -122,7 +123,7 @@ CREATE TABLE rate_limit (
 -- =============================================================================
 
 CREATE TABLE media (
-    id             TEXT    PRIMARY KEY,
+    id             TEXT    PRIMARY KEY NOT NULL,
     r2_key         TEXT    NOT NULL UNIQUE,          -- p. ej. media/2026/11/<uuid>.webp
     thumb_r2_key   TEXT    NOT NULL UNIQUE,          -- p. ej. media/2026/11/<uuid>_thumb.webp
     original_name  TEXT,                             -- nombre del archivo subido (referencia)
@@ -144,7 +145,7 @@ CREATE INDEX idx_media_created_at ON media (created_at DESC);
 -- =============================================================================
 
 CREATE TABLE category (
-    id          TEXT    PRIMARY KEY,
+    id          TEXT    PRIMARY KEY NOT NULL,
     slug        TEXT    NOT NULL UNIQUE,
     name        TEXT    NOT NULL,
     sort_order  INTEGER NOT NULL DEFAULT 0,
@@ -153,7 +154,7 @@ CREATE TABLE category (
 );
 
 CREATE TABLE post (
-    id               TEXT    PRIMARY KEY,
+    id               TEXT    PRIMARY KEY NOT NULL,
     slug             TEXT    NOT NULL UNIQUE,
     title            TEXT    NOT NULL,
     excerpt          TEXT    NOT NULL DEFAULT '',       -- resumen para tarjetas y para OG
@@ -183,7 +184,7 @@ CREATE INDEX idx_post_featured ON post (is_featured, status, published_at DESC);
 -- Redirecciones 301 cuando cambia el slug de una nota.
 -- Los enlaces ya compartidos (WhatsApp, Facebook, X) siguen funcionando.
 CREATE TABLE post_slug_redirect (
-    old_slug    TEXT    PRIMARY KEY,
+    old_slug    TEXT    PRIMARY KEY NOT NULL,
     post_id     TEXT    NOT NULL REFERENCES post (id) ON DELETE CASCADE,
     created_at  INTEGER NOT NULL DEFAULT (CAST(strftime('%s', 'now') AS INTEGER) * 1000)
 );
@@ -195,7 +196,7 @@ CREATE INDEX idx_post_slug_redirect_post ON post_slug_redirect (post_id);
 -- =============================================================================
 
 CREATE TABLE album (
-    id              TEXT    PRIMARY KEY,
+    id              TEXT    PRIMARY KEY NOT NULL,
     slug            TEXT    NOT NULL UNIQUE,
     title           TEXT    NOT NULL,
     description     TEXT    NOT NULL DEFAULT '',
@@ -230,7 +231,7 @@ CREATE INDEX idx_album_photo_media ON album_photo (media_id);
 -- =============================================================================
 
 CREATE TABLE social_link (
-    id          TEXT    PRIMARY KEY,
+    id          TEXT    PRIMARY KEY NOT NULL,
     platform    TEXT    NOT NULL CHECK (platform IN (
                     'facebook', 'instagram', 'x', 'tiktok', 'youtube',
                     'threads', 'whatsapp', 'telegram', 'linkedin', 'website'
@@ -254,7 +255,7 @@ CREATE INDEX idx_social_link_visible_order ON social_link (is_visible, sort_orde
 -- =============================================================================
 
 CREATE TABLE site_settings (
-    id                       INTEGER PRIMARY KEY CHECK (id = 1),
+    id                       INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
     -- Identidad
     site_name                TEXT    NOT NULL DEFAULT 'Fuerza Obradorista',
     tagline                  TEXT    NOT NULL DEFAULT '',
@@ -294,7 +295,7 @@ CREATE TABLE site_settings (
 -- =============================================================================
 
 CREATE TABLE audit_log (
-    id           TEXT    PRIMARY KEY,
+    id           TEXT    PRIMARY KEY NOT NULL,
     user_id      TEXT    REFERENCES user (id) ON DELETE SET NULL,
     user_email   TEXT,                -- copia del correo: el registro sobrevive si se borra el usuario
     action       TEXT    NOT NULL CHECK (action IN (
