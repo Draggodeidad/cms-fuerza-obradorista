@@ -2,15 +2,23 @@
 
 ## Estado actual
 - Actualizado: 2026-11-28 11:29 CST (America/Mexico_City)
-- Fase: implementación · tanda 4 (T08–T10, T12–T15 lista; T00–T06, T07, T17 hechas)
+- Fase: implementación · tanda 4 (T10, T09 en curso; T08, T12–T15 lista; T00–T06, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos: ninguno
+- Despachos abiertos:
+  | Tarea | Rol | Terminal | Worktree | Base | Rama |
+  |-------|-----|----------|----------|------|------|
+  | T10 | implementer | `f001-t10-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T10` | `7d4604b` | `feat/001-t10-posts` |
+  | T09 | implementer | `f001-t09-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
 - Codex: disponible — 21 % (11:28 CST; umbral ~15 %)
 - Bloqueo: ninguno
-- **Siguiente acción:** despachar T10 y T09 (cuota 21 %); volver a leer la cuota antes de abrir más.
+- **Siguiente acción:** supervisar T10 y T09; leer la cuota en su barra (`hc read <t> | grep '5h limit'`); si ≥ ~15 %, abrir T12 como tercer implementer.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:29 CST (America/Mexico_City) — despacho tanda 4 (T10, T09)
+- Worktrees desde `7d4604b` verificados (rama, HEAD = punta, status vacío, tasks.md): `001-T10` (`feat/001-t10-posts`), `001-T09` (`feat/001-t09-media`). Archivos disjuntos (`modules/posts` + `schemas/posts.ts` / `modules/media` + `schemas/media.ts`).
+- Cuota Codex 21 %: se abren solo 2 implementers; se vuelve a leer la cuota antes de abrir T12/T14/T08/T13/T15.
 
 ### 2026-11-28 11:29 CST (America/Mexico_City) — T05 integrada (`hecha`)
 - Revisión: `f001-t05-rev` → aprobado (informe en `checkpoints/T05-review.md`).
