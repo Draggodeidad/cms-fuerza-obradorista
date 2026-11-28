@@ -2,15 +2,25 @@
 
 ## Estado actual
 - Actualizado: 2026-11-28 10:17 CST (America/Mexico_City)
-- Fase: implementación · tanda 1 (T01, T02, T07 `lista`)
+- Fase: implementación · tanda 1 (T01, T02, T07 en curso)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos: ninguno
+- Despachos abiertos:
+  | Tarea | Rol | Terminal | Worktree | Base | Rama |
+  |-------|-----|----------|----------|------|------|
+  | T01 | implementer | `f001-t01-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
+  | T02 | implementer | `f001-t02-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T02` | `f626b8b` | `feat/001-t02-contracts` |
+  | T07 | implementer | `f001-t07-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T07` | `f626b8b` | `feat/001-t07-ci` |
 - Codex: disponible (la barra no muestra `5h limit`)
 - Bloqueo: ninguno
-- **Siguiente acción:** crear worktrees de T01 (db-schema), T02 (contracts) y T07 (ci) desde la punta de `feat/001-api-mvp`, escribir sus encargos y despacharlos (archivos disjuntos: `packages/db`+`database.sql` / `packages/shared`+`docs/api/README.md` / `.github`).
+- **Siguiente acción:** supervisar rotando `hc wait <t> --timeout 600` / `hc read <t> --lines 60` en `f001-t01-impl`, `f001-t02-impl`, `f001-t07-impl`; al recibir cada resultado, verificar checkpoint, `git log/diff --stat f626b8b..HEAD` y pruebas de su tarjeta.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:17 CST (America/Mexico_City) — despacho tanda 1 (T01, T02, T07)
+- Worktrees creados desde `f626b8b` y verificados (rama, HEAD = punta, status vacío, tasks.md presente): `001-T01` (`feat/001-t01-db-schema`), `001-T02` (`feat/001-t02-contracts`), `001-T07` (`feat/001-t07-ci`).
+- Archivos disjuntos: `packages/db/**`+`database.sql` / `packages/shared/src/{errors,…}.ts`+`packages/shared/test/**`+`docs/api/README.md` / `.github/workflows/ci.yml`. 3 implementers (tope).
+- Encargos: `dispatch/T01-implementer.md`, `dispatch/T02-implementer.md`, `dispatch/T07-implementer.md`. Sin servidores dev.
 
 ### 2026-11-28 10:17 CST (America/Mexico_City) — T00 integrada (`hecha`)
 - Revisión: `f001-t00-rev` (t22) → **aprobado**, sin hallazgos (informe guardado en `checkpoints/T00-review.md`). Observaciones sin acción: `@cloudflare/vitest-pool-workers` y `@better-auth/cli` deprecados pero exigidos por P-1 y funcionando.
