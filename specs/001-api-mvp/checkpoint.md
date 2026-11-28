@@ -1,19 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:53 CST (America/Mexico_City)
-- Fase: implementación · tanda 2 (T04 en re-revisión; T00, T01, T02, T03, T07, T17 hechas)
+- Actualizado: 2026-11-28 10:57 CST (America/Mexico_City)
+- Fase: implementación · tanda 3 (T05, T06 lista; T00–T04, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos:
-  | Tarea | Rol | Terminal | Worktree | Base | Rama |
-  |-------|-----|----------|----------|------|------|
-  | T04 | reviewer | `f001-t04-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
+- Despachos abiertos: ninguno
 - Codex: disponible — última lectura 34 % (10:29 CST; reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t04-rev`; al aprobar, integrar T04 y despachar T05 y T06 (borradores en el scratchpad del coordinador; regenerar con la base nueva).
+- **Siguiente acción:** despachar T05 (auth) y T06 (public-read).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:57 CST (America/Mexico_City) — T04 integrada (`hecha`)
+- Revisión: `f001-t04-rev` → aprobado (informe en `checkpoints/T04-review.md`).
+- Integración: cherry-pick → `b711680`, `ab86521`, `f39908f`, `1fa0e84`, `f001f1d`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 44 passed (44);).
+- Evidencia: CA-5: `packages/server/test/core/**` (16 pruebas: cabeceras en éxito/400/404/500, `VALIDATION_ERROR` con details, 500 sin traza, log JSON sin cookie/authorization incl. mensajes multilínea, `audit.record`, `getMediaByIds`); suite integrada 131 shared + 56 db + 44 server; en `vite dev` :5310 `GET /api/nada` → 404 envelope con `x-request-id`, `private, no-store`, `nosniff`. Revisión 1: cambios (R1 confirmado; R2 descartado, ver checkpoint); re-revisión: aprobado.
+- Limpieza: terminal `f001-t04-rev` cerrada; worktree `001-T04` retirado (rama conservada).
+- Desbloqueo: T05 T06 → `lista`.
 
 ### 2026-11-28 10:53 CST (America/Mexico_City) — T04 cambios entregados → re-revisión
 - `f001-t04-impl` (t2h): R1 corregido en `7dfe96d` (sin `Error.stack`; regresión con `cookie`/`authorization`) + `34d5eab` (checkpoint). Verificación propia: diff `b250954..HEAD` = `logger.ts`, `test/core/http.test.ts` y checkpoint; `pnpm --filter @fo/server test -- core` (16) `&& pnpm lint && pnpm typecheck` → exit 0.
