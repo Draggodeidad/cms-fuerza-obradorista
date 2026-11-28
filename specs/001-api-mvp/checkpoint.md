@@ -1,20 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:53 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T16 en cambios, T22 en curso; T00–T15, T17–T19 hechas; T20, T21 bloqueadas)
+- Actualizado: 2026-11-28 13:01 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T22 en revisión; T16 con cambios entregados a la espera de T22; T20, T21 bloqueadas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T22 | implementer | `f001-t22-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T22` | `1067fcc` | `feat/001-t22-auth-allowlist` |
-  | T16 | implementer (cambios) | `f001-t16-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `1067fcc` | `feat/001-t16-hardening` |
-- Codex: disponible — ~40 % usado (ventana hasta 17:28 CST)
+  | T22 | reviewer | `f001-t22-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T22` | `1067fcc` | `feat/001-t22-auth-allowlist` |
+- Codex: disponible — ~55 % usado (ventana hasta 17:28 CST)
 - Bloqueo: T20 y T21 esperan decisión del usuario
-- **Siguiente acción:** supervisar `f001-t22-impl` y `f001-t16-impl`; revisar e integrar T22; rebasar/integrar T16; re-correr la validación completa de T16 (clon limpio + migración ×2 + smoke) y cerrar.
+- **Siguiente acción:** al aprobar T22, integrarla; rebasar T16 sobre la punta; correr hardening (debe dar 509/509); re-revisión acotada de T16; integrar T16; validación final.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 13:01 CST (America/Mexico_City) — T22 → revisión; cambios de T16 entregados
+- T22: `f001-t22-impl` (t3v) `0dca392`, `e20eb38`. Verificación propia: diff `1067fcc..HEAD` en `src/auth/**`, `test/auth/allowlist.test.ts`, `docs/api/auth.md` y checkpoint; `allowedAuthEndpoints` = los 9 pares de S-13; auth 260/260, server 499/499, lint y typecheck → exit 0. Se lanza `f001-t22-rev`.
+- T16: `f001-t16-impl` (t3w) `c268ac1`, `21e5fb7` (R1 + R2 + reporte). Hardening 394/509; los 115 fallos son de la lista blanca pendiente de T22 (sin skip). Se re-revisará tras integrar T22 y rebasar.
 
 ### 2026-11-28 12:53 CST (America/Mexico_City) — T22 y cambios de T16 despachados
 - T18 integrada (`292f319`, `f444215`). T22 creada (lista blanca S-13); worktree `001-T22` desde `1067fcc` verificado.
