@@ -1,20 +1,25 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:27 CST (America/Mexico_City)
-- Fase: implementación · tanda 1–2 (T17 en curso; T01 en revisión; T03 lista; T00, T02, T07 hechas)
+- Actualizado: 2026-11-28 10:28 CST (America/Mexico_City)
+- Fase: implementación · tanda 1–2 (T03, T17 en curso; T01 en revisión; T00, T02, T07 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
+  | T03 | implementer | `f001-t03-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T03` | `0cce45f` | `feat/001-t03-content` |
   | T17 | implementer | `f001-t17-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
   | T01 | reviewer | `f001-t01-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
 - Codex: disponible (la barra no muestra `5h limit`)
 - Bloqueo: ninguno
-- **Siguiente acción:** despachar T03 (`new-worktree.sh 001-api-mvp T03 content`); supervisar T17 y `f001-t01-rev`; al aprobar T01, integrarla y despachar T04.
+- **Siguiente acción:** supervisar T03, T17 y `f001-t01-rev` con `hc wait --children any --timeout 600`; al aprobar T01, integrarla y despachar T04.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:28 CST (America/Mexico_City) — despacho T03
+- Worktree `001-T03` desde `0cce45f` (verificado: rama `feat/001-t03-content`, HEAD = punta, status vacío, tasks.md presente). Encargo `dispatch/T03-implementer.md`. Sin servidor dev.
+- Archivos disjuntos con T17 (`apps/web`, lockfile) y con T01 (en revisión, `packages/db`).
 
 ### 2026-11-28 10:27 CST (America/Mexico_City) — T02 integrada (`hecha`)
 - Revisión: `f001-t02-rev` → aprobado (informe en `checkpoints/T02-review.md`).
