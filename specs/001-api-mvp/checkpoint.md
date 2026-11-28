@@ -1,20 +1,26 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:31 CST (America/Mexico_City)
-- Fase: implementación · tanda 2 (T03 en curso; T17 en revisión; T04 lista; T00, T01, T02, T07 hechas)
+- Actualizado: 2026-11-28 10:32 CST (America/Mexico_City)
+- Fase: implementación · tanda 2 (T03, T04 en curso; T17 en revisión; T00, T01, T02, T07 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T03 | implementer | `f001-t03-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T03` | `0cce45f` | `feat/001-t03-content` |
+  | T04 | implementer | `f001-t04-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
   | T17 | reviewer | `f001-t17-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
 - Codex: disponible — 34 % de la cuota de 5 h (reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** despachar T04 (`new-worktree.sh 001-api-mvp T04 core`); supervisar T03 y `f001-t17-rev`.
+- **Siguiente acción:** supervisar T03, T04 y `f001-t17-rev` con `hc wait --children any --timeout 600`; integrar T17 al aprobarse.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:32 CST (America/Mexico_City) — despacho T04
+- Worktree `001-T04` desde `5b64a7c` (verificado: rama `feat/001-t04-core`, HEAD = punta, status vacío, tasks.md presente). Encargo `dispatch/T04-implementer.md`. Sin servidor dev.
+- Alcance ampliado (plan §Propiedad de archivos, opción 1, ninguna tarea activa los toca): `packages/server/{vitest.config.ts,wrangler.test.jsonc,src/index.ts}` y `test/env.d.ts`, necesarios para el setup de migraciones (commit `5b64a7c` en la tarjeta).
+- Cruce con T03 (en curso): T03 solo añade `packages/server/src/content/**` y `test/content/**`; T04 no los toca. Cruce con T17 (en revisión): T04 conserva la firma `createApp().fetch(request, env, ctx)` que usa `hooks.server.ts`.
 
 ### 2026-11-28 10:31 CST (America/Mexico_City) — T01 integrada (`hecha`)
 - Revisión: `f001-t01-rev` → aprobado (informe en `checkpoints/T01-review.md`).
