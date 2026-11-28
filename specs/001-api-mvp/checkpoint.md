@@ -1,21 +1,28 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:30 CST (America/Mexico_City)
-- Fase: implementación · tanda 1–2 (T03 en curso; T01 y T17 en revisión; T00, T02, T07 hechas)
+- Actualizado: 2026-11-28 10:31 CST (America/Mexico_City)
+- Fase: implementación · tanda 2 (T03 en curso; T17 en revisión; T04 lista; T00, T01, T02, T07 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T03 | implementer | `f001-t03-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T03` | `0cce45f` | `feat/001-t03-content` |
-  | T01 | reviewer | `f001-t01-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
   | T17 | reviewer | `f001-t17-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
-- Codex: disponible — **34 %** de la cuota de 5 h (reinicio 2:56 PM); con < ~15 % no se abren implementers nuevos
+- Codex: disponible — 34 % de la cuota de 5 h (reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T03, `f001-t01-rev` y `f001-t17-rev`; integrar en serie T01 y T17 al aprobarse; con T01 hecha, despachar T04.
+- **Siguiente acción:** despachar T04 (`new-worktree.sh 001-api-mvp T04 core`); supervisar T03 y `f001-t17-rev`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:31 CST (America/Mexico_City) — T01 integrada (`hecha`)
+- Revisión: `f001-t01-rev` → aprobado (informe en `checkpoints/T01-review.md`).
+- Integración: cherry-pick → `35aeb45`, `499d5f9`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 53 passed (53);packages/db test: Tests 56 passed (56);packages/server test: Tests 3 passed (3);).
+- Evidencia: CA-2: `packages/db/test/schema.test.ts` (56 pruebas: tablas, CHECK, FKs, datos fijos); en la raíz `rm -rf apps/web/.wrangler && pnpm db:migrate:local` → 0000 y 0001 ✅, repetido → 'No migrations to apply'; `pnpm db:generate` → 'No schema changes'. Nota aceptada: `NOT NULL` explícito en PK simples de `database.sql` (reproducido por el reviewer).
+- Limpieza: terminal `f001-t01-rev` cerrada; worktree `001-T01` retirado (rama conservada).
+- Desbloqueo: T04 → `lista`.
 
 ### 2026-11-28 10:30 CST (America/Mexico_City) — resultado T17 implementer → revisión
 - Informe "hecho" de `f001-t17-impl` (t27). Cuota Codex en su barra: **"⚠ 5h limit: 34% left · resets at 2:56 PM"**.
