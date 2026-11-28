@@ -25,12 +25,13 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T13 | Redes sociales | T05 | `src/modules/social/**` (excepto `public-*`), `schemas/social.ts`, `test/social/**`, `docs/api/social.md` | CA-15 | hecha | `feat/001-t13-social` | `f001-t13-rev` (Codex) |
 | T14 | Datos del sitio | T03, T05 | `src/modules/settings/**` (excepto `public-*`), `schemas/settings.ts`, `test/settings/**`, `docs/api/settings.md` | CA-16 | hecha | `feat/001-t14-settings` | `f001-t14-rev` (Codex) |
 | T15 | Bitácora: lectura para admin | T05 | `src/modules/audit/routes.ts`, consultas de lectura en `modules/audit/*`, `schemas/audit.ts`, `test/audit/**`, `docs/api/audit.md` | CA-17 | hecha | `feat/001-t15-audit-read` | `f001-t15-rev` (Codex) |
-| T16 | Endurecimiento del MVP | T06–T15, T17 (y T18, T19 para cerrar) | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | cambios | `feat/001-t16-hardening` | (espera T18) |
+| T16 | Endurecimiento del MVP | T06–T15, T17 (y T18, T19, T22 para cerrar) | `packages/server/test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` (sección API) | CA-18 | cambios | `feat/001-t16-hardening` | (espera T18) |
 | T17 | fix(deps): SvelteKit ≥ 3.1.1 para que `pnpm audit --prod` no tenga altas | T00 | `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` (solo peers), `README.md` (sección *Desarrollo*) | CA-1, CA-9 (paso audit), CA-18 (audit) | hecha | `feat/001-t17-sveltekit-audit` | `f001-t17-rev` (Codex) |
 | T18 | fix(auth): auditar las mutaciones de cuenta (D1 de T16) | T05 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-18 (auditoría), CA-6 | hecha | `feat/001-t18-auth-audit` | `f001-t18-rev` (Codex) |
 | T19 | fix(users): la prueba de carrera de último admin aísla el guard SQL (D4 de T16) | T08 | `packages/server/test/users/**` | CA-10 | hecha | `feat/001-t19-users-race` | `f001-t19-rev` (Codex) |
 | T20 | Bitácora atómica con la mutación (D2 de T16) | T16 | transversal: `modules/audit/service.ts` + servicios de todos los módulos | ADR-0024, CA-18 | bloqueada | — | — |
 | T21 | HTML publicado con el alt vigente tras editar un medio (D3 de T16) | T16 | `modules/{posts,media,settings}` o lectura pública (según decisión) | CA-13, constitución IV.5 | bloqueada | — | — |
+| T22 | fix(auth): lista blanca de `/api/auth/*` (S-13; R1 de la revisión de T16) | T05, T18 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-7, CA-18 | lista | `feat/001-t22-auth-allowlist` | |
 
 Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packages/server/test/…`;
 `schemas/…` es `packages/shared/src/schemas/…`.
@@ -317,3 +318,12 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 - **Origen:** T16 D3: al editar el alt de un medio después de publicar, `content_html` de notas (y de quiénes somos/privacidad) conserva el alt anterior hasta la siguiente edición.
 - **Bloqueo:** decisión de diseño. Opción A: la lectura pública re-renderiza `content_json` con los medios vigentes (coste de CPU por lectura; toca T06). Opción B: al editar un medio, un servicio de "re-render" invoca a `posts`/`settings` (rompe ADR-0022, que prohíbe que `media` llame a esos módulos). Opción C: aceptar y documentar (el panel avisa de que hay que volver a publicar).
 - **Desbloquea:** el usuario elige A, B o C.
+
+### T22 — fix(auth): lista blanca de `/api/auth/*`
+- **Origen:** revisión 1 de T16 (R1, `checkpoints/T16-review-r1.md`): la lista negra de T05 deja accesibles endpoints de Better Auth fuera del contrato (`update-user`, `revoke-sessions`, `revoke-session`, `list-sessions`, `two-factor/generate-backup-codes`, `change-email`, `delete-user`…), sin contrato ni auditoría. Decisión del coordinador S-13 (MEMORY.md).
+- **Depende de:** T05, T18 · **Empieza:** ya.
+- **Alcance:** `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md`.
+- **Entregable:** `/api/auth/*` solo deja pasar (método + ruta normalizada) `POST sign-in/email`, `POST sign-out`, `GET get-session`, `POST two-factor/{enable,disable,verify-totp,verify-backup-code}`, `POST change-password`, `POST revoke-other-sessions`; todo lo demás → 404 con el mismo formato que el bloqueo actual, sin llegar a Better Auth. Exporta la lista (p. ej. `allowedAuthEndpoints`) para que T16 la contraste con `createAuth(...).api`.
+- **Criterios:** prueba que enumera los endpoints de `createAuth(...).api` y comprueba que cada uno, salvo los permitidos, responde 404 (incluidas variantes de mayúsculas, barra final, dobles barras y `%2F`); los permitidos siguen funcionando (suite `auth` en verde).
+- **Verificación:** `pnpm --filter @fo/server test -- auth && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck`.
+- **Tamaño:** S · **Paralelo:** sí, con los cambios de T16 (archivos disjuntos).
