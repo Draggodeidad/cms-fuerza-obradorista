@@ -295,6 +295,7 @@ async function requirePublishable(deps: Deps, row: repository.PostRow) {
       'Completa los requisitos de la nota antes de publicarla.',
       { missing },
     );
+  return renderContent(doc, { resolveMedia: (id) => media.get(id) });
 }
 
 export async function transitionPost(
@@ -312,9 +313,13 @@ export async function transitionPost(
     restore: current.status === 'archived',
   };
   if (!allowed[transition]) throw new AppError('INVALID_TRANSITION');
-  if (transition === 'publish') await requirePublishable(deps, current);
+  const contentHtml =
+    transition === 'publish'
+      ? await requirePublishable(deps, current)
+      : undefined;
   const now = deps.now();
   const row = await repository.transition(deps, current, {
+    ...(contentHtml === undefined ? {} : { contentHtml }),
     status:
       transition === 'publish'
         ? 'published'

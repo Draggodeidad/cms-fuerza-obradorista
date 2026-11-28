@@ -274,7 +274,10 @@ Rol: editor o admin. `id`: UUID v7. Sin query. Cuerpo JSON: `{}` (sin campos).
 Solo pasa de `draft` a `published`. Exige título y resumen no vacíos tras
 recortar espacios, categoría existente, portada y texto alternativo no vacío
 en portada y **todas** las imágenes del cuerpo, incluidas las anidadas. El texto
-alternativo se consulta en la biblioteca de medios al publicar.
+alternativo se consulta en la biblioteca de medios al publicar. Con esos mismos
+medios se regenera `contentHtml` y se guarda junto al estado en el mismo UPDATE
+condicionado al estado y `updatedAt`; así el HTML administrativo y público
+incorpora las correcciones de texto alternativo de la biblioteca.
 
 Respuesta 200: `PostDetail` completo, como el ejemplo de creación, con
 `status: "published"`, `publishedAt` ISO UTC y nuevo `updatedAt`.

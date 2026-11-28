@@ -21,6 +21,7 @@ import {
 import { insertMedia, testDeps } from '../helpers/db';
 import * as repository from '../../src/modules/posts/repository';
 import { transitionPost } from '../../src/modules/posts/service';
+import { getPostBySlug } from '../../src/modules/posts/public-service';
 
 const deps = testDeps();
 const anon = asAnon();
@@ -222,7 +223,7 @@ describe('posts-state transitions and publication requirements', () => {
 
   it('checks whitespace alt text in the cover and ALL nested body images, deduplicated in document order', async () => {
     const blank = await insertMedia({ altText: '   ' });
-    const absent = await insertMedia();
+    const absent = await insertMedia({ altText: '' });
     const valid = await insertMedia({ altText: 'Texto correcto' });
     const contentJson: ContentDocument = {
       type: 'doc',
@@ -277,7 +278,29 @@ describe('posts-state transitions and publication requirements', () => {
       .update(media)
       .set({ altText: 'Otra imagen' })
       .where(eq(media.id, absent.id));
-    expect((await action(row.id, 'publish')).status).toBe(200);
+    const published = await action(row.id, 'publish');
+    expect(published.status).toBe(200);
+    const saved = (await published.json()) as PostDetail;
+    const detail = await editor.request(`/api/admin/posts/${row.id}`);
+    expect(detail.status).toBe(200);
+    const stored = (await detail.json()) as PostDetail;
+    const publicResult = await getPostBySlug(deps, row.slug);
+    expect(publicResult?.kind).toBe('post');
+    if (publicResult?.kind !== 'post') throw new Error('Expected public post');
+    for (const html of [
+      saved.contentHtml,
+      stored.contentHtml,
+      publicResult.post.contentHtml,
+    ]) {
+      expect(
+        [...html.matchAll(/ alt="([^"]*)"/g)].map((match) => match[1]),
+      ).toEqual([
+        'Texto corregido',
+        'Otra imagen',
+        'Texto corregido',
+        'Texto correcto',
+      ]);
+    }
   });
 
   it('preserves the first publishedAt through unpublish, archive, restore and republish with a fixed clock', async () => {
