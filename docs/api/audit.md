@@ -54,6 +54,9 @@ Ejemplo ilustrativo; las fechas usan el formato de `isoDate(0)`:
 ```
 
 `metadata` es un objeto JSON o `null`, nunca JSON serializado como string.
+Si una fila contiene JSON malformado o un valor JSON que no sea un objeto
+(por ejemplo, `[]`), su `metadata` se devuelve como `null`. La fila y el resto
+de la página se conservan; los datos almacenados no se modifican.
 `userId`, `userEmail`, `entityId`, `summary` e `ipAddress` pueden ser `null`.
 `userEmail` conserva la copia registrada al realizar la acción, incluso si el
 usuario se elimina. Los IDs de las entradas son UUID v7. `total` cuenta todas

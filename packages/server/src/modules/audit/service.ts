@@ -40,6 +40,19 @@ export async function record(deps: Deps, entry: AuditEntry): Promise<void> {
   });
 }
 
+function decodeAuditMetadata(
+  metadata: string | null,
+): AuditLogItem['metadata'] {
+  if (metadata === null) return null;
+  try {
+    const decoded: unknown = JSON.parse(metadata);
+    const result = auditMetadataSchema.safeParse(decoded);
+    return result.success ? result.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function listAuditLog(
   deps: Deps,
   actor: AuthUser,
@@ -53,9 +66,7 @@ export async function listAuditLog(
   return {
     items: rows.map((row) => ({
       ...row,
-      metadata: auditMetadataSchema.parse(
-        row.metadata === null ? null : (JSON.parse(row.metadata) as unknown),
-      ),
+      metadata: decodeAuditMetadata(row.metadata),
       createdAt: isoDate(row.createdAt),
     })),
     page: query.page,

@@ -242,6 +242,34 @@ describe('audit CA-17', () => {
     ).toContain(fixed.id);
   });
 
+  it('keeps every row in a mixed page when metadata is malformed or not an object', async () => {
+    const entityId = uuidv7();
+    const metadata = { fields: ['title'], nested: { enabled: true } };
+    const valid = await insertAudit({
+      entityId,
+      metadata: JSON.stringify(metadata),
+      createdAt: new Date(30_002),
+    });
+    const malformed = await insertAudit({
+      entityId,
+      metadata: '{',
+      createdAt: new Date(30_001),
+    });
+    const nonObject = await insertAudit({
+      entityId,
+      metadata: '[]',
+      createdAt: new Date(30_000),
+    });
+
+    const result = await page({ entityId });
+    expect(result.total).toBe(3);
+    expect(result.items.map((item) => [item.id, item.metadata])).toEqual([
+      [valid.id, metadata],
+      [malformed.id, null],
+      [nonObject.id, null],
+    ]);
+  });
+
   it('exposes the chained GET through the typed Hono client', async () => {
     const api = hc<AppType>('http://localhost', {
       fetch: (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
