@@ -17,6 +17,7 @@
   - `packages/server/test/{setup.ts,helpers/db.ts,helpers/request.ts,core/**}`
   - `packages/server/test/health.test.ts`
   - **Ampliado por el coordinador:** `packages/server/vitest.config.ts`, `packages/server/wrangler.test.jsonc`, `packages/server/src/index.ts`, `packages/server/test/env.d.ts`
+  - **Segunda ampliación (coordinador, tras tu aviso):** `apps/web/wrangler.jsonc` (solo el valor de `MEDIA_BASE_URL` en los tres entornos → raíz, sin `/media`; nada más) y `apps/web/src/worker-configuration.d.ts` (regenerado con `pnpm --filter @fo/web types` si cambia)
   - `specs/001-api-mvp/checkpoints/T04.md`
 - Criterios de aceptación: **CA-5** de la spec, más los de la tarjeta (excepción forzada sin traza; log sin la cookie enviada).
 - Pruebas esperadas:

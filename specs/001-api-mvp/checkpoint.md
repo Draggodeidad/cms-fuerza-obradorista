@@ -11,9 +11,14 @@
   | T04 | implementer | `f001-t04-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
 - Codex: disponible — última lectura 34 % (10:29 CST; reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** resolver el aviso de T04 sobre `MEDIA_BASE_URL` en `apps/web/wrangler.jsonc`; supervisar T04.
+- **Siguiente acción:** supervisar T04 (ya avisado de la ampliación por `MEDIA_BASE_URL`); al integrarla, despachar T05 y T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:41 CST (America/Mexico_City) — aviso de T04: `MEDIA_BASE_URL`
+- `f001-t04-impl` (t2d) informa avance (core 14/14, server 17/17) y un defecto fuera de su alcance: `apps/web/wrangler.jsonc` define `MEDIA_BASE_URL` con `/media` (líneas 31, 54, 77) y `mediaUrl(key, base)` (T02) recibe la clave completa `media/AAAA/MM/…` → `/media/media/…`.
+- Verificado: `packages/shared/src/media.ts` documenta "baseUrl is the serving root; key is the complete R2 key"; `GET /media/*` sirve la clave completa; ADR-0005 (`mediaUrl(key)`) y PROYECTO §19 (R2 en `media.<dominio>`) son coherentes con la raíz. **Confirmado.**
+- Decisión: ampliar el alcance de T04 (plan §Propiedad de archivos, opción 1: ninguna tarea activa toca `apps/web`) con `apps/web/wrangler.jsonc` (solo ese valor) y `apps/web/src/worker-configuration.d.ts`. Tarjeta y encargo actualizados.
 
 ### 2026-11-28 10:41 CST (America/Mexico_City) — T03 integrada (`hecha`)
 - Revisión: `f001-t03-rev` → aprobado (informe en `checkpoints/T03-review.md`).
