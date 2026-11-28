@@ -1,23 +1,29 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:12 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T11 (cambios), T15 en curso; T08, T12, T13 en revisión; T00–T07, T09, T10, T14, T17 hechas)
+- Actualizado: 2026-11-28 12:14 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T11 (cambios) en curso; T12, T13, T15 en revisión; T00–T10, T14, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T11 | implementer (cambios) | `f001-t11-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
-  | T15 | implementer | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
-  | T08 | reviewer | `f001-t08-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
   | T12 | reviewer | `f001-t12-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
   | T13 | reviewer | `f001-t13-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
+  | T15 | reviewer | `f001-t15-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
 - Codex: disponible — 17 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T11, T15 y los reviewers de T08, T12 y T13; integrar en serie al aprobarse.
+- **Siguiente acción:** supervisar T11 y los reviewers de T12, T13 y T15; integrar en serie al aprobarse; con T06–T15 y T17 hechas, despachar T16.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:14 CST (America/Mexico_City) — T08 integrada (`hecha`)
+- Revisión: `f001-t08-rev` → aprobado (informe en `checkpoints/T08-review.md`).
+- Integración: cherry-pick → `a437b2c 721a029 `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 162 passed (162);).
+- Evidencia: CA-10: `packages/server/test/users/users.test.ts` (17 pruebas: listar con filtros, crear con temporal ≥ 12 y `mustChangePassword`, rol, ban con revocación de sesiones, unban, restablecer, 409 `LAST_ADMIN` incl. guard SQL concurrente, 403 `SELF_ACTION_FORBIDDEN`, editor 403, auditoría). Revisión: aprobado con H1 **menor** (la prueba de carrera no aísla el guard SQL; sin defecto funcional) → seguimiento en T16.
+- Limpieza: terminal `f001-t08-rev` cerrada; worktree `001-T08` retirado (rama conservada).
 
 ### 2026-11-28 12:13 CST (America/Mexico_City) — T15 → revisión
 - Informe "hecho" de `f001-t15-impl` (t37). Verificación propia: commits `56c3b0f`, `84a7d3c`; diff `8e45514..HEAD` = 7 archivos en el alcance; `record` sin cambios; audit 24/24, server 157/157, lint y typecheck → exit 0. Se lanza `f001-t15-rev`. T08: reviewer → aprobado (por integrar).
