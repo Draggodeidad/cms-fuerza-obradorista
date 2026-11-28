@@ -3,15 +3,13 @@ import type { Context } from 'hono';
 import { getSignedCookie } from 'hono/cookie';
 import type { AppEnv } from '../env';
 import { record } from '../modules/audit/service';
-import { createAuth, isBlockedAuthPath } from './better-auth';
+import { createAuth } from './better-auth';
+import { getAllowedAuthPath } from './allowed-endpoints';
 
 /** Covers failures before endpoint hooks (captcha, malformed JSON, rate limit). */
 export async function authHandler(c: Context<AppEnv>): Promise<Response> {
-  const path = c.req.path
-    .slice('/api/auth'.length)
-    .replace(/\/{2,}/g, '/')
-    .replace(/\/$/, '');
-  if (isBlockedAuthPath(path))
+  const path = getAllowedAuthPath(c.req.raw);
+  if (path === null)
     return c.json({ code: 'NOT_FOUND', message: 'Not found' }, 404);
   const attempt =
     path === '/sign-in/email' && c.req.method === 'POST'

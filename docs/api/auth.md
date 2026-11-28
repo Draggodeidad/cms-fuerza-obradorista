@@ -8,6 +8,29 @@ en inglés. Los gates de `/api/admin/*` conservan `{ error: { code, message } }`
 Todas las respuestas API llevan `x-request-id`, cabeceras de seguridad y
 `Cache-Control: private, no-store`.
 
+## Endpoints disponibles por HTTP
+
+La lista blanca comprueba el método y la ruta exactos antes de invocar Better
+Auth. Estas son las únicas combinaciones disponibles bajo `/api/auth`:
+
+| Método | Ruta                             |
+| ------ | -------------------------------- |
+| POST   | `/sign-in/email`                 |
+| POST   | `/sign-out`                      |
+| GET    | `/get-session`                   |
+| POST   | `/two-factor/enable`             |
+| POST   | `/two-factor/disable`            |
+| POST   | `/two-factor/verify-totp`        |
+| POST   | `/two-factor/verify-backup-code` |
+| POST   | `/change-password`               |
+| POST   | `/revoke-other-sessions`         |
+
+Cualquier otra combinación devuelve 404
+`{ code: 'NOT_FOUND', message: 'Not found' }`, sin auditoría ni llamada a Better
+Auth. También se rechazan mayúsculas, barra final, dobles barras, segmentos
+`.`/`..` y rutas codificadas (incluidos `%2e` y `%2F`); no se normalizan para
+habilitar rutas alternativas. Los parámetros de consulta no cambian la ruta.
+
 ## Primer admin local
 
 Desde la raíz, ejecuta `pnpm db:migrate:local` y después `pnpm db:seed-admin`.
@@ -107,9 +130,7 @@ incluso si conoce su contraseña. El editor puede desactivar su 2FA con
 ## Sesiones y permisos
 
 ```ts
-await auth.listSessions();
 await auth.revokeOtherSessions();
-await auth.revokeSessions(); // Cierra todas, incluida la actual.
 await auth.signOut();
 ```
 
@@ -159,11 +180,12 @@ de petición o respuesta, contraseñas, secretos, URI TOTP ni códigos de respal
 
 ## Rutas cerradas y gestión de usuarios
 
-Por HTTP, cualquier método en `/api/auth/sign-up/*`, `/api/auth/admin/*`,
-`request-password-reset`, `reset-password`, `forget-password`,
-`send-verification-email` y `verify-email` responde 404
-`{ code: 'NOT_FOUND', message: 'Not found' }`. No hay registro público ni
-recuperación por correo. Además `disableSignUp` impide registro por API interna.
+Solo los nueve endpoints de la lista blanca están disponibles por HTTP. Esto
+excluye `sign-up/*`, `admin/*`, recuperación y verificación por correo,
+`list-sessions`, `revoke-session`, `revoke-sessions`, `update-user`, `change-email`,
+`delete-user` y `two-factor/generate-backup-codes`, entre otros endpoints internos
+de la librería: todos responden 404. No hay registro público ni recuperación por
+correo. Además `disableSignUp` impide registro por API interna.
 
 El módulo users (T08) usa la API **interna** `createAuth(deps).api.*`, disponible
 para crear cuentas, aplicar roles, bloqueo y restablecer contraseñas detrás de

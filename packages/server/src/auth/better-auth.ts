@@ -40,12 +40,6 @@ export function toAuthUser(value: {
     : null;
 }
 
-export function isBlockedAuthPath(path: string): boolean {
-  return /^(?:\/sign-up(?:\/|$)|\/admin(?:\/|$)|\/(?:request-password-reset|reset-password|forget-password|send-verification-email|verify-email)(?:\/|$))/.test(
-    path,
-  );
-}
-
 /** Request-scoped: never retain this instance, its D1 binding or deps globally. */
 export function createAuth(deps: Deps) {
   // Runs after twoFactor's hook: a password-only challenge is not a login.
@@ -141,13 +135,6 @@ export function createAuth(deps: Deps) {
     ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        // Internal auth.api calls remain available to the users service/seed.
-        if (ctx.request && isBlockedAuthPath(ctx.path)) {
-          throw new APIError('NOT_FOUND', {
-            code: 'NOT_FOUND',
-            message: 'Not found',
-          });
-        }
         if (ctx.path === '/two-factor/disable') {
           const session = await getSessionFromCtx(ctx);
           if (session?.user.role === 'admin') {
