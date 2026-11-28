@@ -17,6 +17,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-11-28 12:47 CST (America/Mexico_City) — T19 → revisión
+- `f001-t19-impl` (t3r): `823b000`, `383d837`. Verificación propia: diff `949fd47..HEAD` solo en `test/users/**` y checkpoint; users 17/17, lint y typecheck → exit 0. Cuota 26 % usado (reinicio 17:28).
+
 ### 2026-11-28 12:42 CST (America/Mexico_City) — resultado T16; defectos → T18–T21
 - `f001-t16-impl` (t3n) "bloqueado" por D1. Verificación propia: 7 commits (`f6c6552`…`a90ad72`); diff `c3e25db..HEAD` = `test/hardening/**`, `scripts/api-smoke.mjs`, `README.md` y checkpoint (alcance OK). Según su checkpoint: hardening 265 OK / 4 fallos (solo D1), smoke HTTP :5316 OK, migración ×2, seed, build, lint y typecheck OK en clon limpio.
 - Defectos: **D1** (alta) auth sin auditoría de 2FA/contraseña/sesiones → **T18** `fix(auth)` (contrato de `audit-coverage.test.ts` leído y copiado al encargo). **D4** (media) prueba de carrera de T08 → **T19**. **D2** (bitácora no atómica) → **T20 bloqueada** (decisión del usuario, opciones A/B en la tarjeta). **D3** (alt obsoleto en HTML publicado) → **T21 bloqueada** (decisión del usuario, opciones A/B/C).
