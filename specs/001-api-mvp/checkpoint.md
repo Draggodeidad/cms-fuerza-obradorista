@@ -1,21 +1,25 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:25 CST (America/Mexico_City)
-- Fase: implementación · tanda 1 (T01, T17 en curso; T02 en revisión; T00 y T07 hechas)
+- Actualizado: 2026-11-28 10:26 CST (America/Mexico_City)
+- Fase: implementación · tanda 1 (T17 en curso; T01 y T02 en revisión; T00 y T07 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T01 | implementer | `f001-t01-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
   | T17 | implementer | `f001-t17-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T17` | `6334b4a` | `feat/001-t17-sveltekit-audit` |
+  | T01 | reviewer | `f001-t01-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T01` | `f626b8b` | `feat/001-t01-db-schema` |
   | T02 | reviewer | `f001-t02-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T02` | `f626b8b` | `feat/001-t02-contracts` |
 - Codex: disponible (la barra no muestra `5h limit`)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T01, T17 y `f001-t02-rev` con `hc wait --children any --timeout 600`; al aprobar T02, integrarla (`git cherry-pick f626b8b..feat/001-t02-contracts` + suite en la raíz).
+- **Siguiente acción:** supervisar T17, `f001-t01-rev` y `f001-t02-rev`; integrar en serie T02 y T01 al aprobarse (cada una con su suite en la raíz); con T01 y T02 hechas, despachar T04 y T03.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:26 CST (America/Mexico_City) — resultado T01 implementer → revisión
+- Informe "hecho" de `f001-t01-impl` (t23). Verificación propia en el worktree: commits `3ad67b6`, `db374cc`; diff `f626b8b..HEAD` = 23 archivos en `packages/db/**` (sin `package.json`), `database.sql` y checkpoint → alcance OK. `pnpm --filter @fo/db test` → 56/56; `pnpm db:generate` → "No schema changes", `git status packages/db` vacío; `rm -rf apps/web/.wrangler && pnpm db:migrate:local` → 0000 y 0001 ✅; repetido → "No migrations to apply"; `pnpm db:seed` OK; lint y typecheck OK.
+- Nota: `database.sql` además de S-7 añade `NOT NULL` explícito en las PK simples (para igualar a Drizzle). Se pide al reviewer valorarlo.
 
 ### 2026-11-28 10:25 CST (America/Mexico_City) — T07 integrada (`hecha`)
 - Integración: `git cherry-pick f626b8b..feat/001-t07-ci` → `3fa1985`, `58ce9d9` sin conflictos. Revisión guardada en `checkpoints/T07-review.md`.
