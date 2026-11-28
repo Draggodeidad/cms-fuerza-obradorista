@@ -1,23 +1,26 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:07 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T08, T12 (cambios), T13, T15 en curso; T11 en cambios en espera; T14 en revisión)
+- Actualizado: 2026-11-28 12:09 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T12 (cambios), T13, T15 en curso; T11 en cambios en espera; T08, T14 en revisión)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T08 | implementer | `f001-t08-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
   | T12 | implementer (cambios) | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
   | T13 | implementer | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
   | T15 | implementer | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
+  | T08 | reviewer | `f001-t08-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
   | T14 | reviewer | `f001-t14-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
-- Codex: disponible — ~7 % usado (ventana hasta 17:04 CST)
+- Codex: disponible — 17 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
 - **Siguiente acción:** al primer hueco de implementer, lanzar `f001-t11-impl` con `dispatch/T11-implementer-cambios.md`; supervisar el resto.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:09 CST (America/Mexico_City) — T08 → revisión
+- Informe "hecho" de `f001-t08-impl` (t33). Verificación propia: commits `d64ca83`, `4167b19`; diff `9f073d1..HEAD` = 7 archivos en el alcance; users 17/17, server 111/111, lint y typecheck → exit 0. Implementers activos tras cerrarlo: 3 (T12, T13, T15) → T11 sigue esperando hueco. Cuota 17 % usado (reinicio 17:04).
 
 ### 2026-11-28 12:07 CST (America/Mexico_City) — revisión T11: cambios; tope de implementers excedido
 - `f001-t11-rev` (t32) → **cambios** (informe en `checkpoints/T11-review-r1.md`). H1 **confirmado** leyendo `transitionPost`: `publish` valida el alt actual pero no regenera `contentHtml` (se publica el alt viejo; IV.5). Encargo `dispatch/T11-implementer-cambios.md` = H1 + límite de slug 200 en `posts` (decisión de la revisión de T12).
