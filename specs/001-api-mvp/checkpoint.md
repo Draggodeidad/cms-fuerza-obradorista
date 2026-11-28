@@ -1,7 +1,7 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:27 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 12:33 CST (America/Mexico_City)
 - Fase: validación · tanda 6 (T16 en curso; T00–T15, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
@@ -9,11 +9,15 @@
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T16 | implementer | `f001-t16-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `c3e25db` | `feat/001-t16-hardening` |
-- Codex: disponible — 78 % usado (ventana hasta 17:04 CST)
+- Codex: disponible — 4 % usado (ventana hasta 17:28 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f001-t16-impl`; si Codex llega al límite, conservar el worktree y retomar tras las 17:04 con `/sdd-resume 001-api-mvp`; los defectos que reporte → tareas `fix` T18+.
+- **Siguiente acción:** esperar el reporte final de T16 (`checkpoints/T16.md`, sección *Defectos*); crear tareas `fix` T18+ por módulo dueño, despacharlas, integrarlas y volver a correr T16.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:33 CST (America/Mexico_City) — T16: primer defecto reportado
+- `f001-t16-impl` (t3n): `two-factor/enable`, `change-password` y `revoke-other-sessions` responden 200 sin fila en `audit_log` (CA-18; dueño: `src/auth/**`, zona de T05). Se agrupará con el resto de defectos del reporte de T16 en tareas `fix` T18+.
+- Cuota Codex: la ventana volvió a reiniciarse (4 % usado, reinicio 17:28 CST).
 
 ### 2026-11-28 12:27 CST (America/Mexico_City) — despacho T16
 - T06–T15 y T17 `hecha`; suite integrada en verde en `c3e25db` (131/56/262); `pnpm audit --prod --audit-level high` → 0. Sin terminales ni worktrees sobrantes.
