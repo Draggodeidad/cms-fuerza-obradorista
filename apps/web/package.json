@@ -1,0 +1,28 @@
+{
+  "name": "@fo/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --host 127.0.0.1 --port 5310 --strictPort",
+    "build": "vite build",
+    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "types": "wrangler types src/worker-configuration.d.ts --include-runtime=false --include-main-module=false --env-file=../../.dev.vars.example"
+  },
+  "dependencies": {
+    "@fo/server": "workspace:*"
+  },
+  "devDependencies": {
+    "@fo/config": "workspace:*",
+    "@sveltejs/kit": "3.4.1",
+    "svelte": "5.59.2",
+    "vite": "8.4.0",
+    "@sveltejs/adapter-cloudflare": "9.0.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "svelte-check": "4.7.8",
+    "typescript": "6.0.3",
+    "wrangler": "4.169.0",
+    "@cloudflare/workers-types": "5.20261128.1",
+    "@types/node": "26.6.11"
+  }
+}

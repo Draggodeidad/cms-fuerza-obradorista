@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "fuerza-obradorista-test",
+  "main": "src/app.ts",
+  "compatibility_date": "2026-08-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fuerza-obradorista-test",
+      "database_id": "00000000-0000-0000-0000-000000000004",
+      "migrations_dir": "../db/migrations",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "fuerza-obradorista-media-test",
+    },
+  ],
+  "vars": {
+    "PUBLIC_SITE_URL": "http://localhost:5310",
+    "BETTER_AUTH_URL": "http://localhost:5310",
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "MEDIA_BASE_URL": "http://localhost:5310",
+    // Deliberately fake secrets for local tests only.
+    "BETTER_AUTH_SECRET": "TEST_ONLY_NOT_A_REAL_SECRET_0123456789",
+    "TURNSTILE_SECRET_KEY": "TEST_ONLY_NOT_A_REAL_TURNSTILE_SECRET",
+  },
+}
