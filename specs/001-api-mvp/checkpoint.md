@@ -1,19 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:11 CST (America/Mexico_City)
-- Fase: implementación · tanda 3 (T05 en curso; T00–T04, T06, T07, T17 hechas)
+- Actualizado: 2026-11-28 11:13 CST (America/Mexico_City)
+- Fase: implementación · tanda 3 (T05 en revisión; T00–T04, T06, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T05 | implementer | `f001-t05-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
+  | T05 | reviewer | `f001-t05-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T05` | `35b6795` | `feat/001-t05-auth` |
 - Codex: disponible — 49 % (11:1x CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T05; al integrarla, despachar la tanda 4 (T10, T09, T12 primero; máx. 3 implementers).
+- **Siguiente acción:** supervisar `f001-t05-rev`; al aprobar, integrar T05 y despachar T10, T09, T12 (encargos ya redactados en el scratchpad: `T10.json`, `T09.json`, `T12.json`…; regenerar con la base nueva).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:13 CST (America/Mexico_City) — resultado T05 implementer → revisión
+- Informe "hecho" de `f001-t05-impl` (t2k); después su terminal salió con señal 1 (`hc` lo notificó; sin trabajo pendiente: árbol limpio, HEAD `19ad41e`). Terminal retirada.
+- Verificación propia: commits `a1d1d26`, `49d9659`, `44a3c3f`, `19ad41e`; diff `35b6795..HEAD` = 17 archivos dentro del alcance con sus tres ampliaciones; `pnpm install --frozen-lockfile && pnpm --filter @fo/server test -- auth` (18) `&& pnpm lint && pnpm typecheck && pnpm test` (131/56/62) → exit 0; `db:generate` sin cambios; `apps/web/.dev.vars` existe y está ignorado; ningún `.dev.vars` en commits. Orden en `app.ts`: sesión → `/api/auth/*` → `/api/admin/*` con `requireRole('editor')` + gates.
 
 ### 2026-11-28 11:11 CST (America/Mexico_City) — T06 integrada (`hecha`)
 - Revisión: `f001-t06-rev` → aprobado (informe en `checkpoints/T06-review.md`).
