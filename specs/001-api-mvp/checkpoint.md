@@ -1,16 +1,21 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 17:41 CST (America/Mexico_City)
-- Fase: **seguimiento** — plan del seguimiento (T20 opción A, T21 opción C con botón, T23 spike de frontend, T24 audit) tras la revisión del usuario
-- Rama de integración: `feat/001-seguimiento` (desde `main` @ `9e95e0a`) · Commit base del seguimiento: pendiente (spec @ `bf71d41`)
+- Actualizado: 2026-11-28 17:55 CST (America/Mexico_City)
+- Fase: **seguimiento · implementación** — tanda 1: T20a + T24
+- Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4` (spec+plan+tasks)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: PLAN2 planner (`f001-plan2`, raíz del repo)
-- Codex: la ventana de 5 h se reinició a las 17:28 CST (la última lectura, 68 % usado, es anterior al reinicio)
+- Despachos abiertos: T20a implementer (`f001-t20a-impl`, `../fuerza-obradorista.worktrees/001-T20a`), T24 implementer (`f001-t24-impl`, `../fuerza-obradorista.worktrees/001-T24`)
+- Codex: 12 % usado (ventana hasta 22:42 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar a `f001-plan2` (`hc wait f001-plan2 --timeout 600`), revisar la sección nueva de `plan.md` contra la constitución y los ADR, y escribir las tarjetas en `tasks.md`
+- **Siguiente acción:** `hc wait --children any --timeout 600`; al recibir un resultado, verificarlo (checkpoint, `git log 304e7a4..`, diff y pruebas) y despachar su reviewer
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 17:55 CST (America/Mexico_City) — PLAN2 aceptado; despacho de T20a y T24
+- PLAN2 (`f001-plan2`, sesión `01a22489-72ab-7913-8cdd-ac13dd612d09`) terminó en `hecho`. Agregó la sección *Seguimiento 2026-11-28* al plan, con el inventario de 23 llamadas a `record` y un spike en D1 de Miniflare (9/9 verde) que prueba `changes() > 0` adyacente y el rollback por *trigger*. Para T24 encontró un *hook* `readPackage` que deja `audit --prod` en 0: el override `"-"` no sirve en pnpm 11.4. Revisado contra la constitución y los ADR 0018/0022/0024: sin objeciones. Terminal cerrada.
+- Coordinador: ADR-0024 y `PROYECTO.md` §7.4 alineados (`d9348e1`). Plan comprometido (`42d416d`); tablero con T20a–T20f, T21, T23 y T24 (`304e7a4`, commit base).
+- Despachos (worktrees verificados: rama, HEAD `304e7a4`, limpio, `tasks.md` presente): T20a → `f001-t20a-impl` y T24 → `f001-t24-impl`, con archivos disjuntos. Encargos: `dispatch/T20a-implementer.md` y `dispatch/T24-implementer.md`.
 
 ### 2026-11-28 17:41 CST (America/Mexico_City) — revisión del usuario y despacho de PLAN2
 - El usuario eligió T20 → A (solo servicios; Better Auth es un riesgo aceptado), T21 → C con botón para actualizar el contenido, y confirmó S-13 con la regla de auditoría y pruebas. Pidió además un spike de Superforms/shadcn-svelte con SvelteKit 3 y revisar `drizzle-kit` en `pnpm audit --prod`. Rama nueva, commits atómicos y PR al final.
