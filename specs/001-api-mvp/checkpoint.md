@@ -1,21 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:42 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T16 en revisión; T18, T19 en curso; T20, T21 bloqueadas por decisión del usuario)
+- Actualizado: 2026-11-28 12:48 CST (America/Mexico_City)
+- Fase: validación · tanda 6 (T16, T18, T19 en revisión; T20, T21 bloqueadas por decisión del usuario)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T18 | implementer | `f001-t18-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T18` | `949fd47` | `feat/001-t18-auth-audit` |
-  | T19 | implementer | `f001-t19-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T19` | `949fd47` | `feat/001-t19-users-race` |
   | T16 | reviewer | `f001-t16-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `c3e25db` | `feat/001-t16-hardening` |
-- Codex: disponible — ~10 % usado (ventana hasta 17:28 CST)
+  | T18 | reviewer | `f001-t18-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T18` | `949fd47` | `feat/001-t18-auth-audit` |
+  | T19 | reviewer | `f001-t19-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T19` | `949fd47` | `feat/001-t19-users-race` |
+- Codex: disponible — 26 % usado (ventana hasta 17:28 CST)
 - Bloqueo: T20 y T21 esperan decisión del usuario (no bloquean CA-18)
-- **Siguiente acción:** supervisar `f001-t16-rev`, `f001-t18-impl`, `f001-t19-impl`; integrar T18 y T19; rebasar T16 y re-correr su validación.
+- **Siguiente acción:** supervisar los reviewers de T16, T18 y T19; integrar T18 y T19; rebasar T16, integrarla y re-correr su validación.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:48 CST (America/Mexico_City) — T18 → revisión
+- `f001-t18-impl` (t3q): `a5cfbbd`, `2fec8b3` (corrigió un hash mal transcrito en su primer aviso). Verificación propia: diff `949fd47..HEAD` = `auth/handler.ts`, `test/auth/account-audit.test.ts`, `docs/api/auth.md` y checkpoint; auth 34/34, server 273/273, lint y typecheck → exit 0; `metadata.change` con los cinco valores del contrato.
 
 ### 2026-11-28 12:47 CST (America/Mexico_City) — T19 → revisión
 - `f001-t19-impl` (t3r): `823b000`, `383d837`. Verificación propia: diff `949fd47..HEAD` solo en `test/users/**` y checkpoint; users 17/17, lint y typecheck → exit 0. Cuota 26 % usado (reinicio 17:28).
