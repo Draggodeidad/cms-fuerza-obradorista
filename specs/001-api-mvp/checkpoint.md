@@ -1,8 +1,8 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:09 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T12 (cambios), T13, T15 en curso; T11 en cambios en espera; T08, T14 en revisión)
+- Actualizado: 2026-11-28 12:10 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T12 (cambios), T13, T15 en curso; T11 en cambios en espera; T08 en revisión; T14 hecha)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -12,12 +12,18 @@
   | T13 | implementer | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
   | T15 | implementer | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
   | T08 | reviewer | `f001-t08-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
-  | T14 | reviewer | `f001-t14-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
 - Codex: disponible — 17 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
 - **Siguiente acción:** al primer hueco de implementer, lanzar `f001-t11-impl` con `dispatch/T11-implementer-cambios.md`; supervisar el resto.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:10 CST (America/Mexico_City) — T14 integrada (`hecha`)
+- Revisión: `f001-t14-rev` → aprobado (informe en `checkpoints/T14-review.md`).
+- Integración: cherry-pick → `aad2a12 187431a `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 145 passed (145);).
+- Evidencia: CA-16: `packages/server/test/settings/settings.test.ts` (12 pruebas: GET/PUT admin, contenido validado con HTML generado, medios existentes, `hero_cta_url` https o relativa, 409 con `updatedAt` viejo, editor 403, auditoría `update site_settings`, matriz de permisos).
+- Limpieza: terminal `f001-t14-rev` cerrada; worktree `001-T14` retirado (rama conservada).
 
 ### 2026-11-28 12:09 CST (America/Mexico_City) — T08 → revisión
 - Informe "hecho" de `f001-t08-impl` (t33). Verificación propia: commits `d64ca83`, `4167b19`; diff `9f073d1..HEAD` = 7 archivos en el alcance; users 17/17, server 111/111, lint y typecheck → exit 0. Implementers activos tras cerrarlo: 3 (T12, T13, T15) → T11 sigue esperando hueco. Cuota 17 % usado (reinicio 17:04).
