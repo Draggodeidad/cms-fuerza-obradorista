@@ -1,19 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 10:41 CST (America/Mexico_City)
-- Fase: implementación · tanda 2 (T04 en curso; T00, T01, T02, T03, T07, T17 hechas)
+- Actualizado: 2026-11-28 10:44 CST (America/Mexico_City)
+- Fase: implementación · tanda 2 (T04 en revisión; T00, T01, T02, T03, T07, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T04 | implementer | `f001-t04-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
+  | T04 | reviewer | `f001-t04-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T04` | `5b64a7c` | `feat/001-t04-core` |
 - Codex: disponible — última lectura 34 % (10:29 CST; reinicio 2:56 PM)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T04 (ya avisado de la ampliación por `MEDIA_BASE_URL`); al integrarla, despachar T05 y T06.
+- **Siguiente acción:** supervisar `f001-t04-rev`; al aprobar, integrar T04 y despachar T05 y T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 10:44 CST (America/Mexico_City) — resultado T04 implementer → revisión
+- Informe "hecho" de `f001-t04-impl` (t2d). Verificación propia: commits `eddc5cc`, `0bad2c6` (MEDIA_BASE_URL + tipos), `b250954`; diff `5b64a7c..HEAD` = 33 archivos dentro del alcance ampliado (en `apps/web` solo `MEDIA_BASE_URL` y tipos). `pnpm install --frozen-lockfile && pnpm --filter @fo/server test -- core` (14) `&& pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0.
+- Nota: el worktree de T04 no tiene T03 (base anterior); la suite conjunta se valida al integrar.
 
 ### 2026-11-28 10:41 CST (America/Mexico_City) — aviso de T04: `MEDIA_BASE_URL`
 - `f001-t04-impl` (t2d) informa avance (core 14/14, server 17/17) y un defecto fuera de su alcance: `apps/web/wrangler.jsonc` define `MEDIA_BASE_URL` con `/media` (líneas 31, 54, 77) y `mediaUrl(key, base)` (T02) recibe la clave completa `media/AAAA/MM/…` → `/media/media/…`.
