@@ -1,8 +1,8 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:00 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T08, T12, T14 en curso; T09, T11 en revisión; T13, T15 lista)
+- Actualizado: 2026-11-28 12:01 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T08, T14 en curso; T12 por revisar; T11 en revisión; T13, T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -11,13 +11,19 @@
   | T08 | implementer | `f001-t08-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
   | T12 | implementer | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
   | T14 | implementer | `f001-t14-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
-  | T09 | reviewer | `f001-t09-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
   | T11 | reviewer | `f001-t11-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
-- Codex: disponible — 54 % usado (ventana hasta 16:29 CST)
+- Codex: disponible — 66 % usado (ventana hasta 16:29 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T08, T12, T14, `f001-t09-rev` y `f001-t11-rev`; integrar en serie al aprobarse.
+- **Siguiente acción:** verificar T12 y lanzar su reviewer; supervisar T08, T14 y `f001-t11-rev`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:01 CST (America/Mexico_City) — T09 integrada (`hecha`)
+- Revisión: `f001-t09-rev` → aprobado (informe en `checkpoints/T09-review.md`).
+- Integración: cherry-pick → `8e7492f ee9d75e f7bb101 802dd66 9878f78 0dfd857 `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 133 passed (133);).
+- Evidencia: CA-11: `packages/server/test/media/media.test.ts` (39 pruebas: magic bytes y cabeceras completas con dimensiones detectadas; 415 MIME/SVG/bytes falsos/truncados; 413 > 5 MB; claves del servidor; limpieza R2 si falla la BD; `/media/*` immutable o 404; biblioteca paginada/búsqueda; PATCH alt/credit; usage; DELETE 409 con usos o 204 con reintento si falla R2; matriz de permisos). Revisión 1: cambios (H1, H3 confirmados; H2 descartado como transversal → MEMORY.md); re-revisión: aprobado.
+- Limpieza: terminal `f001-t09-rev` cerrada; worktree `001-T09` retirado (rama conservada).
 
 ### 2026-11-28 12:00 CST (America/Mexico_City) — despacho T08
 - Worktree `001-T08` desde `9f073d1` verificado (rama `feat/001-t08-users`, HEAD = punta, status vacío, tasks.md). Encargo `dispatch/T08-implementer.md`. Archivos disjuntos con T12 y T14 (`modules/users`, `schemas/users.ts`).
