@@ -145,8 +145,10 @@ export async function deleteMedia(deps: Deps, actor: AuthUser, id: string) {
   const row = await find(deps, id);
   const uses = await repository.usage(deps, id);
   if (uses.length) throw new AppError('MEDIA_IN_USE', undefined, uses);
-  await repository.remove(deps, id);
+  // R2 deletion is idempotent. Keep the keys in D1 until cleanup succeeds,
+  // including when a failed attempt has already removed one of the objects.
   await deps.media.delete([row.r2Key, row.thumbR2Key]);
+  await repository.remove(deps, id);
   await record(deps, {
     userId: actor.id,
     userEmail: actor.email,

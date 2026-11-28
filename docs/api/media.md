@@ -165,8 +165,10 @@ Errores: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, errores de sesión y servidor.
 ## DELETE /api/admin/media/:id
 
 Rol **A**. Params: `id` UUID v7. Sin query ni cuerpo.
-Sin usos: borra fila y ambos objetos R2, registra `delete media` y responde
-**204**, sin cuerpo. Con usos: **409**, conservando la fila y los objetos:
+Sin usos: borra primero ambos objetos R2, después la fila y registra
+`delete media`; responde **204**, sin cuerpo. Si R2 falla, responde 500
+`INTERNAL_ERROR` y conserva la fila con sus claves: un nuevo `DELETE` puede
+completar la limpieza aunque un objeto ya se haya borrado. Con usos: **409**, conservando la fila y los objetos:
 
 ```json
 {

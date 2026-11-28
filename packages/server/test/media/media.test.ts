@@ -6,7 +6,7 @@ import { uuidv7 } from '@fo/shared/ids';
 import type { PaginatedResponse } from '@fo/shared/pagination';
 import type { MediaUsage } from '@fo/shared/schemas/media';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { inspectImage } from '../../src/modules/media/images';
 import {
   asAdmin,
@@ -538,6 +538,59 @@ describe('media library and metadata', () => {
 });
 
 describe('media usage and safe deletion', () => {
+  for (const partial of [false, true]) {
+    it(`retains the row and retries DELETE after ${partial ? 'partial' : 'total'} R2 failure`, async () => {
+      const item = await uploaded();
+      const remove = env.MEDIA.delete.bind(env.MEDIA);
+      const deletion = vi
+        .spyOn(env.MEDIA, 'delete')
+        .mockImplementationOnce(async () => {
+          if (partial) await remove(item.r2Key);
+          throw new Error('TEST_ONLY_R2_failure');
+        });
+      try {
+        await errorCode(
+          await admin.request(`${base}/${item.id}`, { method: 'DELETE' }),
+          500,
+          'INTERNAL_ERROR',
+        );
+        expect(
+          await testDeps().db.select().from(media).where(eq(media.id, item.id)),
+        ).toHaveLength(1);
+        expect(await env.MEDIA.head(item.thumbR2Key)).not.toBeNull();
+        if (partial) expect(await env.MEDIA.head(item.r2Key)).toBeNull();
+        else expect(await env.MEDIA.head(item.r2Key)).not.toBeNull();
+        const audits = await testDeps()
+          .db.select()
+          .from(auditLog)
+          .where(eq(auditLog.entityId, item.id));
+        expect(audits.filter((row) => row.action === 'delete')).toHaveLength(0);
+        const retry = await admin.request(`${base}/${item.id}`, {
+          method: 'DELETE',
+        });
+        expect(retry.status).toBe(204);
+        expect(await retry.text()).toBe('');
+        expect(await env.MEDIA.head(item.r2Key)).toBeNull();
+        expect(await env.MEDIA.head(item.thumbR2Key)).toBeNull();
+        expect(
+          await testDeps().db.select().from(media).where(eq(media.id, item.id)),
+        ).toHaveLength(0);
+        const after = await testDeps()
+          .db.select()
+          .from(auditLog)
+          .where(eq(auditLog.entityId, item.id));
+        expect(after.filter((row) => row.action === 'delete')).toHaveLength(1);
+        expect(deletion).toHaveBeenCalledTimes(2);
+        expect(deletion).toHaveBeenNthCalledWith(2, [
+          item.r2Key,
+          item.thumbR2Key,
+        ]);
+      } finally {
+        deletion.mockRestore();
+      }
+    });
+  }
+
   it('lists every reference, including archived content and both site texts; blocks each individual use', async () => {
     const item = await uploaded();
     const deps = testDeps();
