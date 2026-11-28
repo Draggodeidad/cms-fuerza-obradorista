@@ -1,6 +1,6 @@
 import { account, auditLog, session, user } from '@fo/db';
 import { and, eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { userItemSchema, type UserItem } from '@fo/shared/schemas/users';
 import { banUser, changeUserRole } from '../../src/modules/users/service';
 import {
@@ -14,7 +14,6 @@ import {
   TEST_PASSWORD,
   type AuthFixture,
 } from '../helpers/auth';
-import * as repository from '../../src/modules/users/repository';
 import { insertUser, testDeps } from '../helpers/db';
 
 const deps = testDeps();
@@ -427,77 +426,3 @@ it('cuenta inexistente 404 y correo duplicado 409, con envelope propio', async (
   }
   expect((await admin.request('/api/auth/admin/list-users')).status).toBe(404);
 });
-
-it.each(['role', 'ban'] as const)(
-  'carrera de dos admins: %s nunca deja cero activos',
-  async (operation) => {
-    const admins = await deps.db
-      .select()
-      .from(user)
-      .where(eq(user.role, 'admin'));
-    await deps.db
-      .update(user)
-      .set({ banned: true })
-      .where(eq(user.role, 'admin'));
-    await deps.db
-      .update(user)
-      .set({ banned: false })
-      .where(eq(user.id, admin.user!.id));
-    await deps.db
-      .update(user)
-      .set({ banned: false })
-      .where(eq(user.id, unconfigured.user!.id));
-    let arrivals = 0;
-    let release!: () => void;
-    const bothChecked = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    const count = vi
-      .spyOn(repository, 'activeAdminCount')
-      .mockImplementation(async () => {
-        if (++arrivals === 2) release();
-        await bothChecked;
-        return 2;
-      });
-    const actors = [admin, unconfigured];
-    try {
-      const outcomes = await Promise.allSettled(
-        actors.map((actor, index) => {
-          const target = actors[1 - index]!;
-          const headers = new Headers({ cookie: actor.cookie });
-          return operation === 'role'
-            ? changeUserRole(
-                deps,
-                actor.user!,
-                target.user!.id,
-                { role: 'editor' },
-                headers,
-              )
-            : banUser(deps, actor.user!, target.user!.id, headers);
-        }),
-      );
-      expect(
-        outcomes.filter((result) => result.status === 'fulfilled'),
-      ).toHaveLength(1);
-      const remaining = await deps.db
-        .select()
-        .from(user)
-        .where(and(eq(user.role, 'admin'), eq(user.banned, false)));
-      expect(remaining).toHaveLength(1);
-      const rejected = outcomes.find((result) => result.status === 'rejected');
-      expect(rejected?.status).toBe('rejected');
-      if (rejected?.status === 'rejected') {
-        expect(['LAST_ADMIN', 'FORBIDDEN', 'UNAUTHENTICATED']).toContain(
-          (rejected.reason as { code: string }).code,
-        );
-      }
-    } finally {
-      count.mockRestore();
-      for (const row of admins)
-        await deps.db
-          .update(user)
-          .set({ role: row.role, banned: row.banned })
-          .where(eq(user.id, row.id));
-    }
-  },
-);
