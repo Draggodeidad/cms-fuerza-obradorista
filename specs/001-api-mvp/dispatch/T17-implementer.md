@@ -42,7 +42,7 @@ Nota: T01 y T02 trabajan en paralelo en `packages/db` y `packages/shared`; no lo
 
 ## Instrucciones adicionales del coordinador
 - T00 ya creó el lockfile: corre `pnpm install --frozen-lockfile` al empezar (store de pnpm compartido).
-- **No edites** `package.json` (raíz ni de paquetes), `pnpm-lock.yaml`, `pnpm-workspace.yaml` ni configs fuera de tu alcance (`tsconfig*`, `eslint.config.*`, `wrangler*.jsonc`, `apps/web/**`, `scripts/check-architecture.mjs`…). Si los necesitas, marca bloqueo en tu checkpoint y avisa; el coordinador decide.
+- **Excepción de T17:** a diferencia de otras tareas, T17 **sí** puede editar los archivos de su alcance (`apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` solo para peers, `README.md` sección *Desarrollo*). No edites ningún otro `package.json`, `tsconfig*` fuera de `apps/web`, `eslint.config.*`, `packages/server/wrangler.test.jsonc` ni `scripts/check-architecture.mjs`; si los necesitas, marca bloqueo y avisa. Al terminar, `pnpm install --frozen-lockfile` debe reproducir tu lockfile.
 - No edites `docs/adr/**`, `PROYECTO.md`, `specs/**` (salvo tu checkpoint) ni archivos de otras tareas.
 - Escribe el checkpoint **al iniciar** y después de cada avance verificable: rama, último commit, archivos sin commit, pruebas con resultado y hora (`scripts/sdd/now.sh`), bloqueo y siguiente acción concreta. Anota tu terminal (`echo $HC_TERMINAL_ID`) y el ID de sesión de Codex si lo ves.
 - Commits locales acotados a tu alcance (Conventional Commits en español), identidad Git del usuario, **sin push y sin `Co-authored-by`**.
