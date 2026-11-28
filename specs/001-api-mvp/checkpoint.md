@@ -1,22 +1,28 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:14 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T11 (cambios) en curso; T12, T13, T15 en revisión; T00–T10, T14, T17 hechas)
+- Actualizado: 2026-11-28 12:15 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T11 (cambios) en curso; T13 cambios por verificar; T15 en revisión; T00–T10, T12, T14, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T11 | implementer (cambios) | `f001-t11-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
-  | T12 | reviewer | `f001-t12-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
   | T13 | reviewer | `f001-t13-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
   | T15 | reviewer | `f001-t15-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
-- Codex: disponible — 17 % usado (ventana hasta 17:04 CST)
+- Codex: disponible — 50 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T11 y los reviewers de T12, T13 y T15; integrar en serie al aprobarse; con T06–T15 y T17 hechas, despachar T16.
+- **Siguiente acción:** verificar `checkpoints/T13-review.md` (cambios); supervisar T11 y `f001-t15-rev`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:15 CST (America/Mexico_City) — T12 integrada (`hecha`)
+- Revisión: `f001-t12-rev` → aprobado (informe en `checkpoints/T12-review.md`).
+- Integración: cherry-pick → `7ba4b3b f32190a ff436c5 bb25407 `, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 183 passed (183);).
+- Evidencia: CA-14: `packages/server/test/albums/albums.test.ts` (21 pruebas: CRUD con slug ≤ 200, fecha y lugar, 409 `EDIT_CONFLICT`, fotos existentes, orden exacto, pie, quitar con portada → null, portada del álbum, transiciones y requisitos de publicación, DELETE admin, auditoría, matriz de permisos, publicado legible por `getAlbumBySlug`). Revisión 1: cambios (límite de slug confirmado; decisión: 200); re-revisión: aprobado.
+- Limpieza: terminal `f001-t12-rev` cerrada; worktree `001-T12` retirado (rama conservada).
 
 ### 2026-11-28 12:14 CST (America/Mexico_City) — T08 integrada (`hecha`)
 - Revisión: `f001-t08-rev` → aprobado (informe en `checkpoints/T08-review.md`).
