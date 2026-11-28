@@ -11,26 +11,21 @@
 - Alcance de edición (únicos archivos permitidos):
   - `specs/001-api-mvp/checkpoints/T11-review.md`
 - Pruebas esperadas:
-  - `pnpm install --frozen-lockfile && pnpm --filter @fo/server test -- posts-state && pnpm --filter @fo/server test -- posts && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck` → verde
+  - `pnpm install --frozen-lockfile && pnpm --filter @fo/server test -- posts && pnpm --filter @fo/server test && pnpm lint && pnpm typecheck` → verde
 - Checkpoint: `specs/001-api-mvp/checkpoints/T11-review.md` (plantilla `specs/_templates/checkpoint-worker.md` + secciones *Hallazgos* y *Veredicto*)
 - Coordinador: terminal `t1y`
 
 ## Tarea
 
-Revisa el diff `6597e3b..HEAD` de `feat/001-t11-posts-state` contra la tarjeta T11, **CA-13** (S-8; ADR-0023, ADR-0024) y la corrección del H1 menor de la revisión de T10 (slug ≤ 300 con sufijo), el plan
+Revisa el diff `6597e3b..HEAD` de `feat/001-t11-posts-state` contra la tarjeta T11, **CA-13** — **re-revisión acotada** del H1 de la primera revisión (`/home/dragodeidad/Documents/fuerza-obradorista/specs/001-api-mvp/checkpoints/T11-review-r1.md`) y del límite de slug 200 pedido por el coordinador; céntrate en `git diff a089031..HEAD` (commits `40403c5`, `995151f`, `6afd671`), el plan
 y la constitución. No edites código ni hagas commits. Si ya hay `pnpm install` hecho, corre igualmente
 `pnpm install --frozen-lockfile` al empezar.
 
 Comprueba en particular:
-1. Rutas `POST /api/admin/posts/:id/{publish,unpublish,archive,restore}` (E+) y `DELETE /api/admin/posts/:id` (A); prueba de permisos sin sesión/editor/admin en cada una; las rutas de T10 siguen intactas.
-2. Transiciones: borrador→publicada, publicada→borrador, publicada/borrador→archivada, archivada→borrador; el resto → 409 `INVALID_TRANSITION`. Actualización condicionada al estado leído (sin carreras).
-3. `publish`: título, resumen, categoría, portada con alt y alt en **todas** las imágenes del cuerpo (incluidas anidadas) → 400 `PUBLISH_REQUIREMENTS` con lista de faltantes; `published_at` solo la primera vez y conservado al republicar; `PATCH publishedAt` con su regla documentada.
-4. `DELETE`: borra nota y redirecciones, no medios; auditado.
-5. Bitácora `publish`, `unpublish`, `archive`, `update` con `metadata.transition = "restore"`, `delete`.
-6. H1 de T10: `availableSlug` nunca supera 300 caracteres; prueba con título de 300 repetido.
-7. Coherencia con la lectura pública (T06): una nota despublicada o archivada deja de salir; su slug anterior no redirige a contenido no publicado.
-8. `docs/api/posts.md`: rutas nuevas, errores y diagrama de estados.
-9. Alcance: `modules/posts/{routes,service,repository}.ts`, `schemas/posts.ts`, `test/posts-state/**`, `docs/api/posts.md`.
+1. H1: al publicar se regenera `contentHtml` con los medios validados y se guarda en el mismo UPDATE condicionado; repite tu sonda (alt vacío → 400 → corregir alt → publicar → HTML admin y `getPostBySlug` con el alt nuevo), incluidas imágenes anidadas.
+2. Slug ≤ 200: explícito de 201 → 400 (POST y PATCH); generado truncado sin guiones finales y con sufijo dentro de 200; nota publicada con slug de 200 legible por `getPostBySlug`; `docs/api/posts.md` dice 200.
+3. Las pruebas de T10 (`test/posts/**`) siguen en verde sin haberse editado.
+4. Sin cambios fuera de `modules/posts/**` (rutas/servicio/repositorio), `schemas/posts.ts`, `test/posts-state/**`, `docs/api/posts.md` y el checkpoint.
 
 Revisión general obligatoria: alcance (solo archivos de la tarjeta + su checkpoint); capas
 `routes → service → repository → db` y ningún módulo importa el repository de otro; Zod en toda

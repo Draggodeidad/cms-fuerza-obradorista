@@ -1,21 +1,26 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:15 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T11 (cambios) en curso; T13 cambios por verificar; T15 en revisión; T00–T10, T12, T14, T17 hechas)
+- Actualizado: 2026-11-28 12:17 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T13, T15 en cambios; T11 en re-revisión; T00–T10, T12, T14, T17 hechas)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
-  | T11 | implementer (cambios) | `f001-t11-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
-  | T13 | reviewer | `f001-t13-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
-  | T15 | reviewer | `f001-t15-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
+  | T13 | implementer (cambios) | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
+  | T15 | implementer (cambios) | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
+  | T11 | reviewer | `f001-t11-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
 - Codex: disponible — 50 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar `checkpoints/T13-review.md` (cambios); supervisar T11 y `f001-t15-rev`.
+- **Siguiente acción:** supervisar `f001-t13-impl`, `f001-t15-impl` y `f001-t11-rev`; integrar en serie; después despachar T16 (borrador listo en el scratchpad: `T16.json`).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:17 CST (America/Mexico_City) — T13 y T15: cambios; T11 → re-revisión
+- T13: `f001-t13-rev` (t3b) → **cambios** (informe `checkpoints/T13-review-r1.md`). Hallazgo 1 **confirmado** por el coordinador con `tsx`: el esquema acepta `https://example.com/a b` y `https://user:pass@example.com`. Encargo `dispatch/T13-implementer-cambios.md`.
+- T15: `f001-t15-rev` (t3f) → **cambios** (informe `checkpoints/T15-review-r1.md`). H1 **confirmado** leyendo `audit/service.ts:56` (`JSON.parse` + `parse` sin recuperación por fila → 500 de página). Encargo `dispatch/T15-implementer-cambios.md`.
+- T11: `f001-t11-impl` (t3d) entregó H1 (`40403c5`) y slug 200 (`995151f`) + `6afd671`. Verificación propia: diff `a089031..HEAD` en el alcance; posts 43/43, server 120/120, lint y typecheck → exit 0. Re-revisión acotada.
 
 ### 2026-11-28 12:15 CST (America/Mexico_City) — T12 integrada (`hecha`)
 - Revisión: `f001-t12-rev` → aprobado (informe en `checkpoints/T12-review.md`).
