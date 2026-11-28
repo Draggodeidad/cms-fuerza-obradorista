@@ -1,8 +1,8 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 11:57 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T11, T12 en curso; T09 en re-revisión; T08, T13–T15 lista)
+- Actualizado: 2026-11-28 11:58 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T11, T12, T14 en curso; T09 en re-revisión; T08, T13, T15 lista)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
@@ -10,12 +10,16 @@
   |-------|-----|----------|----------|------|------|
   | T11 | implementer | `f001-t11-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
   | T12 | implementer | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
+  | T14 | implementer | `f001-t14-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
   | T09 | reviewer | `f001-t09-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T09` | `7d4604b` | `feat/001-t09-media` |
 - Codex: disponible — 52 % usado (ventana hasta 16:29 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T11, T12 y `f001-t09-rev`; integrar T09 al aprobarse; con hueco, despachar T14.
+- **Siguiente acción:** supervisar T11, T12, T14 y `f001-t09-rev`; integrar en serie al aprobarse.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 11:58 CST (America/Mexico_City) — despacho T14
+- Worktree `001-T14` desde `3281efa` verificado (rama `feat/001-t14-settings`, HEAD = punta, status vacío, tasks.md). Encargo `dispatch/T14-implementer.md`. Archivos disjuntos con T11 (`modules/posts`) y T12 (`modules/albums`).
 
 ### 2026-11-28 11:57 CST (America/Mexico_City) — T09 cambios entregados → re-revisión
 - `f001-t09-impl` (t2x): H1 y H3 corregidos (`b652916`, `22068a5`, `d82f886`). Verificación propia: diff `c80a987..HEAD` = `media/{images,service}.ts`, `test/media/**`, `docs/api/media.md` y checkpoint; media 39/39, server 116/116, lint y typecheck → exit 0; `deleteMedia` borra R2 antes que la fila. Cuota: 52 % usado (reinicio 16:29).
