@@ -19,8 +19,10 @@ done
 grep -q '^name: coordinator$' .claude/agents/coordinator.md || { echo "coordinator sin name"; fail=1; }
 for s in scripts/sdd/*.sh; do bash -n "$s" || { echo "sintaxis: $s"; fail=1; }; done
 for p in .opencode opencode.json opencode.jsonc; do [[ -e "$p" ]] && { echo "queda $p"; fail=1; }; done
-if grep -rniI 'opencode' --exclude-dir=.git --exclude=check.sh --exclude=MEMORY.md . >/dev/null; then
-  echo "referencias a OpenCode:"; grep -rniI 'opencode' --exclude-dir=.git --exclude=check.sh --exclude=MEMORY.md . ; fail=1
+# Solo archivos del repo (rastreados o sin ignorar): node_modules, .wrangler, builds, etc. quedan fuera.
+oc=(git grep --untracked -niI 'opencode' -- . ':!scripts/sdd/check.sh' ':!MEMORY.md')
+if "${oc[@]}" >/dev/null; then
+  echo "referencias a OpenCode:"; "${oc[@]}"; fail=1
 fi
 [[ $fail -eq 0 ]] && echo "OK: estructura SDD completa"
 exit $fail
