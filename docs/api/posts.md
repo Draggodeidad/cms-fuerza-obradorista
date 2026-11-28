@@ -76,7 +76,7 @@ Todos los campos son opcionales, también se acepta `{}`:
 | Campo            | Regla / valor por defecto                                                                   |
 | ---------------- | ------------------------------------------------------------------------------------------- |
 | `title`          | Texto de hasta 300 caracteres, sin espacios extremos; `""`                                  |
-| `slug`           | 1–300 caracteres, letras minúsculas ASCII, números y guiones internos; generado si se omite |
+| `slug`           | 1–200 caracteres, letras minúsculas ASCII, números y guiones internos; generado si se omite |
 | `excerpt`        | Texto hasta 2000 caracteres; `""`                                                           |
 | `contentJson`    | Documento validado de [contenido](./content.md); `{ "type": "doc", "content": [] }`         |
 | `coverMediaId`   | UUID v7 de medio existente o `null`; `null`                                                 |
@@ -87,7 +87,7 @@ Todos los campos son opcionales, también se acepta `{}`:
 
 Un slug generado usa `slugify(title)` sin acentos; si queda vacío usa `nota`.
 Las colisiones agregan `-2`, `-3`, etc. La base se recorta para reservar el
-sufijo, sin guiones finales: el slug completo nunca supera 300 caracteres. Un slug explícito ocupado produce 409
+sufijo, sin guiones finales: el slug completo nunca supera 200 caracteres. Un slug explícito ocupado produce 409
 `SLUG_TAKEN`. Los slugs históricos de redirección también quedan reservados.
 El cliente nunca envía HTML, estado, autor, IDs propios ni fechas de creación.
 

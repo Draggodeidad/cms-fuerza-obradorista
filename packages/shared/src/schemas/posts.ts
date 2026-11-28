@@ -35,7 +35,7 @@ const editableFields = {
   slug: z
     .string()
     .min(1)
-    .max(300)
+    .max(200)
     .regex(
       /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
       'Usa letras minúsculas sin acentos, números y guiones.',

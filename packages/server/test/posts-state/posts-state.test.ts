@@ -442,6 +442,34 @@ describe('posts-state transitions and publication requirements', () => {
 });
 
 describe('posts-state deletion, validation and T10 slug regression', () => {
+  it('rejects explicit slugs of 201 characters on POST and PATCH, and publicly reads a published slug of 200', async () => {
+    const tooLong = 's'.repeat(201);
+    await expectCode(
+      await editor.request('/api/admin/posts', json('POST', { slug: tooLong })),
+      400,
+      'VALIDATION_ERROR',
+    );
+    const row = await create({
+      title: 'Slug de longitud máxima',
+      slug: 's'.repeat(200),
+      excerpt: 'Resumen',
+      coverMediaId: coverId,
+    });
+    await expectCode(
+      await editor.request(
+        `/api/admin/posts/${row.id}`,
+        json('PATCH', { slug: tooLong, updatedAt: row.updatedAt }),
+      ),
+      400,
+      'VALIDATION_ERROR',
+    );
+    expect((await action(row.id, 'publish')).status).toBe(200);
+    expect(await getPostBySlug(deps, row.slug)).toMatchObject({
+      kind: 'post',
+      post: { slug: row.slug, title: row.title },
+    });
+  });
+
   it('permanently deletes posts and redirects, preserves audit entries, media rows and R2', async () => {
     const image = await insertMedia({ altText: 'Conservar' });
     await deps.media.put(image.r2Key, 'test image');
@@ -562,13 +590,20 @@ describe('posts-state deletion, validation and T10 slug regression', () => {
     );
   });
 
-  it('keeps generated slugs within 300 characters including suffixes, and accepts them on PATCH', async () => {
-    for (const title of ['a'.repeat(300), `${'b'.repeat(297)} c`]) {
+  it('keeps generated slugs within 200 characters including suffixes, and accepts them on PATCH', async () => {
+    for (const title of [
+      'a'.repeat(300),
+      `${'b'.repeat(197)} ${'c'.repeat(102)}`,
+      `${'d'.repeat(199)} e`,
+    ]) {
       const first = await create({ title });
       const second = await create({ title });
       const third = await create({ title });
-      expect(first.slug).toHaveLength(title.length);
-      expect(second.slug.length).toBeLessThanOrEqual(300);
+      for (const slug of [first.slug, second.slug, third.slug]) {
+        expect(slug.length).toBeLessThanOrEqual(200);
+        expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      }
+      if (title.startsWith('a')) expect(first.slug).toHaveLength(200);
       expect(second.slug.endsWith('-2')).toBe(true);
       expect(third.slug.endsWith('-3')).toBe(true);
       expect(new Set([first.slug, second.slug, third.slug]).size).toBe(3);

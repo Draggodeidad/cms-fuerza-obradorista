@@ -136,10 +136,10 @@ async function requireCategory(deps: Deps, id: string) {
     );
 }
 async function availableSlug(deps: Deps, base: string) {
-  let candidate = base.slice(0, 300).replace(/-+$/, '');
+  let candidate = base.slice(0, 200).replace(/-+$/, '');
   for (let suffix = 2; await repository.slugExists(deps, candidate); suffix++) {
     const ending = `-${suffix}`;
-    candidate = `${base.slice(0, 300 - ending.length).replace(/-+$/, '')}${ending}`;
+    candidate = `${base.slice(0, 200 - ending.length).replace(/-+$/, '')}${ending}`;
   }
   return candidate;
 }
