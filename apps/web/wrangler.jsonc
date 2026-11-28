@@ -28,7 +28,7 @@
     "PUBLIC_SITE_URL": "http://localhost:5310",
     "BETTER_AUTH_URL": "http://localhost:5310",
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
-    "MEDIA_BASE_URL": "http://localhost:5310/media",
+    "MEDIA_BASE_URL": "http://localhost:5310",
   },
   "env": {
     "staging": {
@@ -51,7 +51,7 @@
         "PUBLIC_SITE_URL": "https://staging.example.invalid",
         "BETTER_AUTH_URL": "https://staging.example.invalid",
         "TURNSTILE_SITE_KEY": "REEMPLAZAR_ANTES_DE_DESPLEGAR",
-        "MEDIA_BASE_URL": "https://staging.example.invalid/media",
+        "MEDIA_BASE_URL": "https://staging.example.invalid",
       },
     },
     "production": {
@@ -74,7 +74,7 @@
         "PUBLIC_SITE_URL": "https://production.example.invalid",
         "BETTER_AUTH_URL": "https://production.example.invalid",
         "TURNSTILE_SITE_KEY": "REEMPLAZAR_ANTES_DE_DESPLEGAR",
-        "MEDIA_BASE_URL": "https://production.example.invalid/media",
+        "MEDIA_BASE_URL": "https://production.example.invalid",
       },
     },
   },
