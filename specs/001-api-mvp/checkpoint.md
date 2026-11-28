@@ -1,24 +1,28 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 12:06 CST (America/Mexico_City)
-- Fase: implementación · tanda 4–5 (T08, T13, T15 en curso; T12 en cambios; T11, T14 en revisión)
+- Actualizado: 2026-11-28 12:07 CST (America/Mexico_City)
+- Fase: implementación · tanda 4–5 (T08, T12 (cambios), T13, T15 en curso; T11 en cambios en espera; T14 en revisión)
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
 - Despachos abiertos:
   | Tarea | Rol | Terminal | Worktree | Base | Rama |
   |-------|-----|----------|----------|------|------|
   | T08 | implementer | `f001-t08-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T08` | `9f073d1` | `feat/001-t08-users` |
+  | T12 | implementer (cambios) | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
   | T13 | implementer | `f001-t13-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T13` | `fce9a64` | `feat/001-t13-social` |
   | T15 | implementer | `f001-t15-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T15` | `8e45514` | `feat/001-t15-audit-read` |
-  | T12 | implementer (cambios) | `f001-t12-impl` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T12` | `6597e3b` | `feat/001-t12-albums` |
-  | T11 | reviewer | `f001-t11-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T11` | `6597e3b` | `feat/001-t11-posts-state` |
   | T14 | reviewer | `f001-t14-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T14` | `3281efa` | `feat/001-t14-settings` |
 - Codex: disponible — ~7 % usado (ventana hasta 17:04 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar; al llegar el veredicto de T11, pedirle además el límite de slug 200 en posts (mismos archivos).
+- **Siguiente acción:** al primer hueco de implementer, lanzar `f001-t11-impl` con `dispatch/T11-implementer-cambios.md`; supervisar el resto.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 12:07 CST (America/Mexico_City) — revisión T11: cambios; tope de implementers excedido
+- `f001-t11-rev` (t32) → **cambios** (informe en `checkpoints/T11-review-r1.md`). H1 **confirmado** leyendo `transitionPost`: `publish` valida el alt actual pero no regenera `contentHtml` (se publica el alt viejo; IV.5). Encargo `dispatch/T11-implementer-cambios.md` = H1 + límite de slug 200 en `posts` (decisión de la revisión de T12).
+- Incidencia del coordinador: al relanzar T12 (cambios) quedaron **4 implementers** activos (T08, T12, T13, T15), uno sobre el tope de 3. No se interrumpe a nadie; T11 (cambios) espera al primer hueco.
+- Nota para T16/usuario: aunque `publish` regenere el HTML, editar el alt de un medio **después** de publicar deja el HTML público desactualizado hasta la siguiente edición de la nota. Se anota como mejora pendiente (re-render al editar medios o al leer).
 
 ### 2026-11-28 12:06 CST (America/Mexico_City) — revisión T12: cambios (límite de slug)
 - `f001-t12-rev` (t34) → **cambios** (informe en `checkpoints/T12-review-r1.md`). Hallazgo 1 **confirmado**: `schemas/albums.ts` permite slug ≤ 300 y `availableSlug` no trunca; `schemas/public.ts` (T06) exige `max(200)` → un álbum publicado con slug de 201–300 no se abre en el sitio.
