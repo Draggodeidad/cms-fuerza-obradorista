@@ -1,19 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 13:08 CST (America/Mexico_City)
-- Fase: validación · tanda 6 (T16 en re-revisión; T00–T15, T17–T19, T22 hechas; T20, T21 bloqueadas)
+- Actualizado: 2026-11-28 13:13 CST (America/Mexico_City)
+- Fase: **cerrada** — T00–T19 y T22 `hecha`; T20 y T21 `bloqueadas` por decisión del usuario
 - Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
 - Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
-- Despachos abiertos:
-  | Tarea | Rol | Terminal | Worktree | Base | Rama |
-  |-------|-----|----------|----------|------|------|
-  | T16 | reviewer | `f001-t16-rev` | `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/001-T16` | `6bf7eb4` | `feat/001-t16-hardening` |
-- Codex: disponible — ~60 % usado (ventana hasta 17:28 CST)
-- Bloqueo: T20 y T21 esperan decisión del usuario
-- **Siguiente acción:** al aprobar, integrar T16 y correr la validación final en un clon limpio (install, lint, typecheck, test, build, migración ×2, seed-admin, dev + api:smoke, audit).
+- Despachos abiertos: ninguno
+- Codex: disponible — ~65 % usado (ventana hasta 17:28 CST)
+- Bloqueo: T20 y T21: decisión del usuario
+- **Siguiente acción:** esperar la decisión del usuario sobre T20 (bitácora atómica) y T21 (alt vigente en HTML publicado) y la confirmación de S-13; después, PR de `chore/sdd-bootstrap` y de `feat/001-api-mvp` cuando el usuario lo decida (sin push desde agentes).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 13:13 CST (America/Mexico_City) — T16 integrada (`hecha`)
+- Revisión: `f001-t16-rev` → aprobado (informe en `checkpoints/T16-review.md`).
+- Integración: cherry-pick → `d11774d`…`f5e1119` (9 commits), sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1008 passed (1008);).
+- Evidencia: CA-18 (validación integrada del coordinador en clon limpio de `feat/001-api-mvp` @ `f5e1119`, 13:12–13:13 CST): install congelado, lint, typecheck, test (131/56/1008), build → exit 0; `db:migrate:local` ×2 (6 filas ✅; segunda 'No migrations to apply'); `db:seed-admin` OK; `vite dev` :5316 + `pnpm api:smoke` → 'API smoke OK: login, contraseña temporal, 2FA, notas, medios, álbum, redes, ajustes y bitácora'; `pnpm audit --prod` 1 moderada (esbuild vía drizzle-kit), `--audit-level high` → 0; `check.sh` OK; logs sin correo, cookie, URI TOTP ni secreto. `test/hardening/**` (509): matriz de permisos de todas las rutas + inventario de auth contra `createAuth().api`, logs, cobertura de auditoría, contratos. Revisión 1: cambios (R1 lista blanca de auth → S-13/T22; R2 matriz); re-revisión: aprobado. Defectos: D1 → T18, D4 → T19, D2 → T20 y D3 → T21 (bloqueadas).
+- Limpieza: terminal `f001-t16-rev` cerrada; worktree `001-T16` retirado (rama conservada).
 
 ### 2026-11-28 13:08 CST (America/Mexico_City) — T16 rebasada → re-revisión
 - T22 integrada (`ff94ff9`, `e900e02`); suite integrada 131/56/499.
