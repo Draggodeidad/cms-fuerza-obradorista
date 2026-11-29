@@ -33,6 +33,8 @@ programado, smoke posterior al deploy ni `noindex`. Referencias: §2.3, §16.4,
 | U-6 | La comprobación de "una nota pública" se **pospone a la feature de frontend**, porque hoy no existe `/notas/<slug>`. |
 | U-7 | La copia de R2 con `rclone` (ADR-0029) queda **fuera** de esta feature, pendiente antes del lanzamiento. |
 | U-8 | Flujo: push a `main` → staging. Producción solo con `workflow_dispatch` y un environment protegido de GitHub. Esto reemplaza el tramo "main → producción" de ADR-0006. |
+| U-9 | (2026-11-29 01:40, hallazgo del planner) Todo login fallido escribe `login_failed` en `audit_log` (`auth/handler.ts:93`). Se acepta que el smoke deje **una fila `login_failed` por corrida**, con un correo fijo y reconocible (p. ej. `deploy-smoke@invalid`). No se cambia la auditoría de auth. |
+| U-10 | (2026-11-29 01:40, hallazgo del planner) `wrangler d1 export` exige **D1 Write**, porque bloquea la BD mientras exporta (Cloudflare, *Debug D1*). El respaldo usa su **propio secreto** `CLOUDFLARE_BACKUP_API_TOKEN`, solo con D1 Edit en la cuenta y sin Workers ni R2. Reemplaza el "token de solo lectura" de ADR-0029, y se registra en un ADR nuevo. |
 
 ## Alcance
 
@@ -54,7 +56,7 @@ programado, smoke posterior al deploy ni `noindex`. Referencias: §2.3, §16.4,
   - `GET /robots.txt` → `Disallow: /`;
   - que un login sin token de Turnstile se rechaza.
   
-  No escribe datos, no usa credenciales y termina con código distinto de 0 si algo falla.
+  No usa credenciales ni escribe datos, salvo la fila `login_failed` de U-9, y termina con código distinto de 0 si algo falla.
 - CI en `.github/workflows/`:
   - **staging:** con cada push a `main`, después de que pasen lint, typecheck, test, build y audit, aplica las migraciones de staging, despliega y corre el smoke;
   - **producción:** solo `workflow_dispatch` con el environment `production` protegido de GitHub; repite las comprobaciones y hace migraciones, deploy y smoke;
@@ -114,7 +116,7 @@ programado, smoke posterior al deploy ni `noindex`. Referencias: §2.3, §16.4,
   Verificación: pruebas del parseo de destino y de los mensajes, y una corrida del usuario contra staging que termina en "Admin creado".
 - **CA-4** — Toda respuesta del Worker (HTML, `/api/*` y `/media/*`) lleva `X-Robots-Tag: noindex`, y `GET /robots.txt` responde 200 `text/plain` con `User-agent: *` y `Disallow: /`. Verificación: prueba automatizada en `pnpm test` y el smoke de CA-6 contra cada entorno desplegado.
 - **CA-5** — Ni el código, ni los workflows, ni los docs, ni los checkpoints contienen secretos. `.dev.vars` sigue ignorado, y los workflows leen los tokens solo de `secrets.*`. Verificación: `git grep` de patrones de token o secreto en el diff de la feature sale vacío, y la revisión lo confirma.
-- **CA-6** — El smoke de solo lectura (`pnpm deploy:smoke`, con la URL por variable de entorno) hace las cuatro comprobaciones del alcance. No envía credenciales ni escribe datos, y sale con 0 o distinto de 0. Verificación: pasa contra `pnpm dev` local y contra staging desplegado; falla si se apunta a un origen sin `noindex`, comprobado con una prueba o un caso documentado.
+- **CA-6** — El smoke de solo lectura (`pnpm deploy:smoke`, con la URL por variable de entorno) hace las cuatro comprobaciones del alcance. No envía credenciales y su única escritura es la fila `login_failed` de U-9, con el correo fijo. Sale con 0 o distinto de 0. Verificación: pasa contra `pnpm dev` local y contra staging desplegado; falla si se apunta a un origen sin `noindex`, comprobado con una prueba o un caso documentado.
 - **CA-7** — Workflow de staging:
   - se dispara con `push` a `main`;
   - el job de deploy depende (`needs`) de las comprobaciones (lint, typecheck, test, build y audit);
@@ -166,6 +168,6 @@ programado, smoke posterior al deploy ni `noindex`. Referencias: §2.3, §16.4,
 ## Preguntas abiertas
 
 - (ninguna que bloquee). Supuestos para el plan:
-  - **S-1:** el respaldo usa su propio token de Cloudflare con el permiso mínimo que exija `d1 export` (ADR-0029). El planner confirma ese permiso en la documentación de Cloudflare.
+  - **S-1:** resuelto por U-10. El export bloquea la BD mientras dura, así que el `schedule` va en una hora de poco tráfico en México.
   - **S-2:** cómo crea `db:seed-admin` el admin contra la D1 remota (bindings remotos de `getPlatformProxy` o SQL generado + `wrangler d1 execute --remote`) lo decide el plan. El hash debe ser compatible con Better Auth, y el plan no depende de conocer el `BETTER_AUTH_SECRET` real.
   - **S-3:** el respaldo programado apunta a producción y no falla en ruido mientras producción no exista. El plan decide cómo, por ejemplo con una variable de repositorio que lo habilite.
