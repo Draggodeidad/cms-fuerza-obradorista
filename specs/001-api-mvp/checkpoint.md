@@ -5,12 +5,15 @@
 - Fase: **seguimiento · implementación** — tanda 2: T20b, T20c, T20d
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20b (`f001-t20b-impl`), T20c (`f001-t20c-impl`), T20d reviewer (`f001-t20d-rev`)
+- Despachos abiertos: T20b (`f001-t20b-impl`), T20c (`f001-t20c-impl`), T20e (`f001-t20e-impl`), T20d reviewer (`f001-t20d-rev`)
 - Codex: 32 % usado (ventana hasta 22:42 CST)
 - Bloqueo: ninguno
 - **Siguiente acción:** `hc wait --children any --timeout 600`; verificar cada resultado y despachar su reviewer; después, T20e y T23
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:13 CST (America/Mexico_City) — despacho de T20e
+- Worktree `001-T20e` desde `967dd27`, verificado. Alcance disjunto de T20b y T20c (`social`, `settings`). Encargo `dispatch/T20e-implementer.md` → `f001-t20e-impl`. Activos: 3 implementers (T20b, T20c, T20e) y 1 reviewer (T20d).
 
 ### 2026-11-28 18:13 CST (America/Mexico_City) — T20d implementer hecho, verificado; despacho del reviewer
 - `f001-t20d-impl` en `hecho`, commits `654349e` y `23aa88e`, worktree limpio. Diff en `media/{service,repository}.ts`, `test/audit-atomic/media.test.ts`, `docs/api/media.md` y el checkpoint (no tocó `test/media/**`).
