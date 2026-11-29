@@ -6,11 +6,17 @@
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
 - Despachos abiertos: ninguno
-- Codex: **89 % usado** (lectura de `~/.codex/sessions`, 18:28 CST); ventana hasta **22:42 CST**. Por debajo del ~15 % restante no se abren implementers (MEMORY 2026-11-26).
+- Codex: **93 % usado** (18:31 CST); ventana hasta **22:42 CST**. Con menos del ~15 % restante no se abren implementers (MEMORY 2026-11-26).
 - Bloqueo: cuota de Codex (no es un fallo del trabajo)
 - **Siguiente acción:** después de las 22:42 CST, `/sdd-resume`: leer la cuota con `quota.py`; crear el worktree de T20f (`scripts/sdd/new-worktree.sh 001-api-mvp T20f audit-coverage feat/001-seguimiento`) y despacharlo; luego T21 y, si sobra cuota, T23. Al cerrar: push de `feat/001-seguimiento` y PR a `main` (autorizado por el usuario)
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:30 CST (America/Mexico_City) — pausa de despachos por cuota de Codex
+- Lectura de cuota: **93 % usado**, ventana de 5 h hasta las 22:42 CST (`"rate_limits".primary` en `~/.codex/sessions`). Queda menos del ~15 %: no se abren implementers ni reviewers nuevos (§9, MEMORY 2026-11-26).
+- Hecho en el seguimiento: T24 y T20a–T20e (CA-22 y CA-19 en los seis módulos de servicios). Suite integrada en verde: shared 131, db 56, server 1120. `pnpm audit --prod` → 0.
+- Pendiente: T20f (`lista`; cierre transversal de CA-19 más H1 de T20a y H1 de T20b), T21 (depende de T20f) y T23 (`lista`, spike).
+- Worktrees: ninguno activo; ramas de tarea conservadas. `docs/frontend/` (del usuario, sin seguimiento) no se toca.
 
 ### 2026-11-28 18:30 CST (America/Mexico_City) — T20d integrada (`hecha`)
 - Revisión: `f001-t20d-rev` → aprobado (informe en `checkpoints/T20d-review.md`).
