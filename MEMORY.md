@@ -56,7 +56,7 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 ## 2026-11-29 00:41 CST (America/Mexico_City) — Merge del PR #4 autorizado
 - Petición explícita del usuario: "fusiona el PR #4 y actualiza main". Se fusiona con merge commit, como el #3. La rama `feat/001-t23-frontend-spike` sigue solo en local.
 
-## 2026-11-29 01:24 CST (America/Mexico_City) — Feature 002: despliegue en Cloudflare
+## 2026-11-29 01:21 CST (America/Mexico_City) — Feature 002: despliegue en Cloudflare
 - Rama `feat/002-despliegue-cloudflare` desde `main` (`9f8c39a`). El usuario autoriza: commits atómicos, push y PR al terminar, y crear los recursos de staging tras confirmar su login. **Preguntar** antes de crear algo de producción. Primer deploy a producción solo con su OK explícito, y el merge solo cuando lo pida.
 - Nombres (U-1): Workers `fuerza-obradorista-staging` / `fuerza-obradorista`; D1 iguales; R2 `fuerza-obradorista-media-staging` / `fuerza-obradorista-media`. *Location hint* `wnam`.
 - Plan gratuito de Workers por ahora (ADR-0034); D-A8 queda suspendida hasta que el usuario decida. Staging usa las claves públicas de prueba de Turnstile; producción, el widget real.

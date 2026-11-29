@@ -1,7 +1,7 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 01:24 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 01:22 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` (desde `main` `9f8c39a`) · Commit base: `docs(002): plan, tareas y ADR 0032–0034` · Último commit: ese mismo
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -12,12 +12,12 @@
 
 ## Registro (más reciente arriba)
 
-### 2026-11-29 01:27 CST — despacho
+### 2026-11-29 01:22 CST — despacho
 - Tarea/rol: T01 · implementer · `f002-t01-impl` · encargo `dispatch/T01-implementer.md`.
 - Evidencia: worktree `002-T01` verificado (rama `feat/002-t01-deploy-config`, HEAD `e46f65b`, limpio, `tasks.md` presente).
 - Decisión: un solo implementer (T02–T04 dependen del contrato de pruebas de T01).
 
-### 2026-11-29 01:24 CST — plan aprobado y tablero
+### 2026-11-29 01:21 CST — plan aprobado y tablero
 - Tarea/rol: PLAN · planner `f002-plan` → `hecho` (checkpoints/PLAN.md, unidades 1–4).
 - Evidencia: `plan.md` con T01…T09, pruebas por CA y acciones E0…E7. El planner corrió `pnpm build`, los dry-run por entorno con `CLOUDFLARE_ENV` y la prueba de auth (23 en verde); sin cuenta ni commits.
 - Hallazgos verificados por el coordinador: (1) `auth/handler.ts:93` audita todo login fallido → U-9. (2) `d1 export` requiere D1 Write (Cloudflare, *Debug D1*) → U-10. (3) El `rate_limit` de Better Auth corre antes del captcha → U-9 ampliada. Las tres preguntas las respondió el usuario o se decidieron en la spec (`df31aaf`, `47cc090`).
