@@ -1,16 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:26 CST (America/Mexico_City)
-- Fase: **seguimiento · implementación** — T24 y T20a, T20b, T20c y T20e hechas; T20d con cambios entregados
+- Actualizado: 2026-11-28 18:30 CST (America/Mexico_City)
+- Fase: **seguimiento · pausa por cuota de Codex** — T24, T20a, T20b, T20c, T20d y T20e hechas; pendientes T20f, T21 y T23
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20d re-revisión (`f001-t20d-rev`)
-- Codex: 56 % usado o más (ventana hasta 22:42 CST); T23 pospuesta por cuota
-- Bloqueo: ninguno
-- **Siguiente acción:** integrar T20d si la re-revisión aprueba; después, despachar T20f
+- Despachos abiertos: ninguno
+- Codex: **89 % usado** (lectura de `~/.codex/sessions`, 18:28 CST); ventana hasta **22:42 CST**. Por debajo del ~15 % restante no se abren implementers (MEMORY 2026-11-26).
+- Bloqueo: cuota de Codex (no es un fallo del trabajo)
+- **Siguiente acción:** después de las 22:42 CST, `/sdd-resume`: leer la cuota con `quota.py`; crear el worktree de T20f (`scripts/sdd/new-worktree.sh 001-api-mvp T20f audit-coverage feat/001-seguimiento`) y despacharlo; luego T21 y, si sobra cuota, T23. Al cerrar: push de `feat/001-seguimiento` y PR a `main` (autorizado por el usuario)
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:30 CST (America/Mexico_City) — T20d integrada (`hecha`)
+- Revisión: `f001-t20d-rev` → aprobado (informe en `checkpoints/T20d-review.md`).
+- Integración: cherry-pick → `90905d3` `1c4bd1f` `912dbe9` `7fa5c21`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1120 passed (1120);).
+- Evidencia: CA-19 (medios): `test/audit-atomic/media.test.ts` 17/17 (subida, PATCH con CAS interno y borrado concurrente, borrado con R2 primero). Revisión: H1 y H2 menores, confirmados y corregidos (`logEvent` en `http/logger.ts`, ADR-0027); re-revisión r1 aprobada (`checkpoints/T20d-review-r1.md`).
+- Limpieza: terminal `f001-t20d-rev` cerrada; worktree `001-T20d` retirado (rama conservada).
+- Desbloqueo: T20f → `lista`.
 
 ### 2026-11-28 18:26 CST (America/Mexico_City) — T20e integrada; cambios de T20d entregados; re-revisión
 - T20e integrada (`39b6da8`, `f1f09db`): suite integrada en verde (server 1103).
