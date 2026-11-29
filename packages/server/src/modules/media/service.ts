@@ -9,7 +9,7 @@ import type {
 } from '@fo/shared/schemas/media';
 import type { Deps } from '../../env';
 import { AppError } from '../../http/errors';
-import { record } from '../audit/service';
+import { auditInsert } from '../audit/service';
 import { inspectImage, imageExtension } from './images';
 import * as repository from './repository';
 
@@ -80,35 +80,49 @@ export async function uploadMedia(
     await deps.media.put(thumbR2Key, input.thumbnail, {
       httpMetadata: { contentType: thumbnail.mime },
     });
-    created = await repository.insert(deps, {
-      id,
-      r2Key,
-      thumbR2Key,
-      originalName: input.image.name,
-      mimeType: image.mime,
-      sizeBytes: input.image.size,
-      width,
-      height,
-      altText: input.altText ?? '',
-      credit: input.credit ?? null,
-      uploadedBy: actor.id,
-      createdAt: now,
-      updatedAt: now,
-    });
-    await record(deps, {
-      userId: actor.id,
-      userEmail: actor.email,
-      action: 'create',
-      entityType: 'media',
-      entityId: id,
-      summary: 'Se subió una imagen a la biblioteca.',
-    });
+    const [rows] = await deps.db.batch([
+      repository.insert(deps, {
+        id,
+        r2Key,
+        thumbR2Key,
+        originalName: input.image.name,
+        mimeType: image.mime,
+        sizeBytes: input.image.size,
+        width,
+        height,
+        altText: input.altText ?? '',
+        credit: input.credit ?? null,
+        uploadedBy: actor.id,
+        createdAt: now,
+        updatedAt: now,
+      }),
+      auditInsert(
+        deps,
+        {
+          userId: actor.id,
+          userEmail: actor.email,
+          action: 'create',
+          entityType: 'media',
+          entityId: id,
+          summary: 'Se subió una imagen a la biblioteca.',
+        },
+        { onlyIfChanged: true },
+      ),
+    ]);
+    created = rows[0]!;
   } catch (error) {
-    // Also compensate a failed audit write and a partially completed R2 upload.
+    // D1 rolls back the batch; R2 needs an awaited compensating deletion.
     try {
-      if (created) await repository.remove(deps, id);
-    } finally {
       await deps.media.delete([r2Key, thumbR2Key]);
+    } catch {
+      // Never serialize storage errors: they may contain sensitive details.
+      console.error(
+        JSON.stringify({
+          event: 'media_upload_cleanup_failed',
+          entityId: id,
+          error: { code: 'INTERNAL_ERROR' },
+        }),
+      );
     }
     throw error;
   }
@@ -121,17 +135,25 @@ export async function patchMedia(
   id: string,
   patch: MediaPatch,
 ) {
-  const row = await repository.update(deps, id, patch);
-  if (!row) throw new AppError('NOT_FOUND');
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'update',
-    entityType: 'media',
-    entityId: id,
-    summary: 'Se actualizaron los datos de una imagen.',
-    metadata: { fields: Object.keys(patch) },
-  });
+  const previous = await find(deps, id);
+  const [rows] = await deps.db.batch([
+    repository.update(deps, id, previous.updatedAt, patch),
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'update',
+        entityType: 'media',
+        entityId: id,
+        summary: 'Se actualizaron los datos de una imagen.',
+        metadata: { fields: Object.keys(patch) },
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  const row = rows[0];
+  if (!row) throw new AppError('EDIT_CONFLICT');
   return toItem(deps, row);
 }
 
@@ -148,15 +170,22 @@ export async function deleteMedia(deps: Deps, actor: AuthUser, id: string) {
   // R2 deletion is idempotent. Keep the keys in D1 until cleanup succeeds,
   // including when a failed attempt has already removed one of the objects.
   await deps.media.delete([row.r2Key, row.thumbR2Key]);
-  await repository.remove(deps, id);
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'delete',
-    entityType: 'media',
-    entityId: id,
-    summary: 'Se eliminó una imagen de la biblioteca.',
-  });
+  const [rows] = await deps.db.batch([
+    repository.remove(deps, id),
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'delete',
+        entityType: 'media',
+        entityId: id,
+        summary: 'Se eliminó una imagen de la biblioteca.',
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  if (!rows.length) throw new AppError('NOT_FOUND');
 }
 
 export async function getPublicMedia(deps: Deps, key: string) {
