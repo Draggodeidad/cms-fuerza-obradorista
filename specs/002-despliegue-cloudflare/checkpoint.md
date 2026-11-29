@@ -1,16 +1,22 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 12:02 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 12:06 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T10 (`f002-t10-impl`, worktree `002-T10`). Hechas T01–T07 y T11.
-- Codex: 82 % usado de la ventana de 5 h (reinicio a las 15:59 CST).
+- Despachos abiertos: `f002-t10-rev` (worktree `002-T10`) y `f002-t08-impl` (`002-T08`). Hechas T01–T07 y T11.
+- Codex: 84 % usado de la ventana de 5 h (reinicio a las 15:59 CST).
 - Bloqueo: entradas del usuario. T10 espera el subdominio `workers.dev`; T08, el recipient `age` (E2); T09, el OK de producción (E3). E4/E5 (GitHub, secretos, push/PR) también son suyas.
 - **Siguiente acción:** pedir al usuario el subdominio `workers.dev` (con eso, despachar T10) y el recipient público `age` (T08). Con T10 hecha y E4 lista, el push y el PR de `feat/002-despliegue-cloudflare` están autorizados (MEMORY 01:21) y el primer deploy de staging sale del merge, cuando el usuario lo pida. Nada de producción sin OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 12:06 CST — resultado T10 + reviewer; E2 recibida y despacho de T08
+- T10: commit `37ef519` `feat(deploy): configurar valores reales de staging`. Solo cambia `env.staging` (ID de la D1 y tres URLs) y los tipos regenerados. Verificación del coordinador en el worktree: `CLOUDFLARE_ENV=staging pnpm build` + `DEPLOY_ENV=staging node scripts/verify-deploy-config.mjs` → «Configuración válida: staging (fuerza-obradorista-staging).», exit 0. El dry-run de staging muestra DB, MEDIA y las URLs reales (subida de 549 KiB en gzip). `git grep` de rellenos de staging → 0. Implementer `f002-t10-impl` detenido y eliminado; reviewer `f002-t10-rev` (`dispatch/T10-reviewer.md`).
+- E2: el usuario entregó el recipient público `age1jfn22pve…sufflee`. Lo validé: formato bech32 de 58 caracteres, y cifra bien un contenido ficticio con `/usr/bin/age`. E2 → `hecha`.
+- T08: worktree `002-T08` (`feat/002-t08-backup-recipient`) creado desde `1ba722c` y verificado; encargo `dispatch/T08-implementer.md`.
+- Cuota de Codex: 84 % usado de 5 h. Tras T08 y la revisión de T10 no se abren más workers hasta el reinicio de las 15:59.
 
 ### 2026-11-29 12:02 CST — E1 completa (subdominio) y despacho de T10
 - El usuario entregó el subdominio `workers.dev` de la cuenta: `worker-menu-max`. Origen de staging: `https://fuerza-obradorista-staging.worker-menu-max.workers.dev` (dato público). Producción será `https://fuerza-obradorista.worker-menu-max.workers.dev` cuando se autorice (E3). E1 → `hecha`.
