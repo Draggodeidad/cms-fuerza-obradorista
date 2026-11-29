@@ -126,8 +126,10 @@ Rol **E+**. Params: `id` UUID v7. Sin query. JSON con al menos uno de
 
 Respuesta **200**: `MediaItem` con los metadatos y `updatedAt` actualizados.
 No exige `updatedAt` de entrada: el servidor lee la versión y la comprueba en
-el UPDATE del batch. Si otra petición la cambia antes de guardar, responde
-409 `EDIT_CONFLICT` sin auditar al perdedor. La versión aumenta al menos 1 ms.
+el UPDATE del batch. Si el medio ya no existe al leer, responde 404 `NOT_FOUND`.
+Si otra petición lo cambia o lo borra después de una lectura válida y antes de
+guardar, responde 409 `EDIT_CONFLICT` sin auditar al perdedor.
+La versión aumenta al menos 1 ms.
 Los campos omitidos se conservan; no acepta cambios de claves,
 archivo, autor ni dimensiones. Se registra `update media` con los nombres de
 los campos cambiados. La edición y su auditoría se confirman juntas en D1;

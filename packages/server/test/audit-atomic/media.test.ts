@@ -236,6 +236,38 @@ describe('media audited winners and forced races', () => {
     }
   });
 
+  it('returns 409 with only the winning DELETE event when media disappears after the PATCH read', async () => {
+    const row = await storedMedia();
+    const read = repository.getMediaByIds;
+    const barrier = vi
+      .spyOn(repository, 'getMediaByIds')
+      .mockImplementationOnce(async (...args) => {
+        const stale = await read(...args);
+        await deleteMedia(deps, admin.user!, row.id);
+        return stale;
+      });
+    try {
+      await errorCode(
+        await editor.request(
+          `${base}/${row.id}`,
+          patch({ altText: 'Perdedora' }),
+        ),
+        409,
+        'EDIT_CONFLICT',
+      );
+      expect(await deps.db.select().from(media)).toEqual([]);
+      expect((await env.MEDIA.list()).objects).toEqual([]);
+      await assertAudit(
+        admin,
+        row.id,
+        'delete',
+        'Se eliminó una imagen de la biblioteca.',
+      );
+    } finally {
+      barrier.mockRestore();
+    }
+  });
+
   it('returns 404 with no loser event when DELETE loses after usage validation', async () => {
     const row = await storedMedia();
     const usage = repository.usage;
