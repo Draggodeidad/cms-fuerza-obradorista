@@ -2,7 +2,6 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "fuerza-obradorista-local",
   "assets": {
-    "directory": ".svelte-kit/cloudflare",
     "binding": "ASSETS",
   },
   "compatibility_date": "2026-08-22",
@@ -33,6 +32,12 @@
   "env": {
     "staging": {
       "name": "fuerza-obradorista-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": {
+        "binding": "ASSETS",
+        "run_worker_first": ["/api/*", "/media/*"],
+      },
       "d1_databases": [
         {
           "binding": "DB",
@@ -50,16 +55,22 @@
       "vars": {
         "PUBLIC_SITE_URL": "https://staging.example.invalid",
         "BETTER_AUTH_URL": "https://staging.example.invalid",
-        "TURNSTILE_SITE_KEY": "REEMPLAZAR_ANTES_DE_DESPLEGAR",
+        "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
         "MEDIA_BASE_URL": "https://staging.example.invalid",
       },
     },
     "production": {
-      "name": "fuerza-obradorista-production",
+      "name": "fuerza-obradorista",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": {
+        "binding": "ASSETS",
+        "run_worker_first": ["/api/*", "/media/*"],
+      },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "fuerza-obradorista-production",
+          "database_name": "fuerza-obradorista",
           "database_id": "00000000-0000-0000-0000-000000000003",
           "migrations_dir": "../../packages/db/migrations",
         },
@@ -67,7 +78,7 @@
       "r2_buckets": [
         {
           "binding": "MEDIA",
-          "bucket_name": "fuerza-obradorista-media-production",
+          "bucket_name": "fuerza-obradorista-media",
         },
       ],
       "vars": {
