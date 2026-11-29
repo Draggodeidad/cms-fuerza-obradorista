@@ -107,17 +107,25 @@ test('TERM limpia el directorio temporal y no deja ciphertext', async () => {
   } finally { f.cleanup(); }
 });
 
-test('workflow restringe disparadores, permisos y artifact', async () => {
+test('workflow restringe disparadores, permisos y artifact', async (t) => {
   const { createRequire } = await import('node:module');
   const pnpmStore = resolve('node_modules/.pnpm');
   const yamlPackage = readdirSync(pnpmStore).find((name) => /^yaml@/.test(name));
-  assert.ok(yamlPackage, 'parser YAML instalado');
+  if (!yamlPackage) {
+    t.skip('Parser YAML transitivo no instalado');
+    return;
+  }
   const require = createRequire(import.meta.url);
   const yaml = require(join(pnpmStore, yamlPackage, 'node_modules/yaml'));
   const workflow = yaml.parse(readFileSync('.github/workflows/backup-d1.yml', 'utf8'));
   assert.equal(workflow.on.schedule[0].cron, '17 9 * * 0');
   assert.deepEqual(workflow.on.workflow_dispatch.inputs.environment.options, ['staging', 'production']);
   assert.equal(workflow.on.workflow_dispatch.inputs.environment.default, 'staging');
+  const rejection = workflow.jobs.production_not_ready;
+  assert.equal(rejection.if.trim(), "github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && vars.PRODUCTION_READY != 'true'");
+  assert.equal(rejection.environment, undefined);
+  assert.doesNotMatch(JSON.stringify(rejection), /secrets\./);
+  assert.ok(rejection.steps.some((step) => /exit 1/.test(step.run ?? '')));
   const job = workflow.jobs.backup;
   assert.match(job.if, /github\.ref == 'refs\/heads\/main'/);
   assert.match(job.if, /github\.event_name == 'schedule' && vars\.BACKUP_PRODUCTION_ENABLED == 'true'/);

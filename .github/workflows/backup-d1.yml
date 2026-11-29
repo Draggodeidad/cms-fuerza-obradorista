@@ -22,6 +22,16 @@ jobs:
     steps:
       - run: echo 'respaldo programado aún deshabilitado'
 
+  production_not_ready:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.environment == 'production' &&
+      vars.PRODUCTION_READY != 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo 'Producción no está lista: no se creó ningún respaldo. Configura PRODUCTION_READY=true cuando corresponda.'
+          exit 1
+
   backup:
     if: >-
       github.ref == 'refs/heads/main' &&
