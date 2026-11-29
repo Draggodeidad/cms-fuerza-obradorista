@@ -1,16 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 23:29 CST (America/Mexico_City)
-- Fase: **seguimiento 2 · T21**
+- Actualizado: 2026-11-28 23:35 CST (America/Mexico_City)
+- Fase: **seguimiento 2 completo · PR de `feat/001-seguimiento-2` a `main`**
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T21 reviewer (`f001-t21-rev`)
+- Despachos abiertos: ninguno
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar el aviso de T21; verificar; revisión; integrar; PR de `feat/001-seguimiento-2` a `main`
+- **Siguiente acción:** PR a `main` (autorizado al terminar; el merge necesita una petición explícita del usuario)
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 23:35 CST (America/Mexico_City) — T21 integrada (`hecha`); seguimiento completo
+- Revisión: `f001-t21-rev` → aprobado, sin hallazgos (`checkpoints/T21-review.md`). El coordinador verificó la consulta de `staleContentForMedia`: el valor va como parámetro y la búsqueda `"mediaId":"<uuid>"` incluye la comilla de cierre, así que no hay coincidencias por prefijo.
+- Integración: cherry-pick → `f72a0f0` `76a05ed`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (shared 134, db 56, server 1172).
+- Evidencia: CA-20 y S-14 en `test/rerender/**` (30): `staleContent`, ambos endpoints, carreras, rollback por trigger y mensaje de `EDIT_CONFLICT`. La matriz de permisos y `AppType` están ampliadas, y H1 de T20f está cerrado.
+- Limpieza: terminal `f001-t21-rev` cerrada; worktree `001-T21` retirado (rama conservada).
+- Estado del seguimiento: T20 (T20a–T20f), T21, T23 (spike sin integrar) y T24 → `hecha`. No quedan tareas abiertas en el tablero de 001.
 
 ### 2026-11-28 23:29 CST (America/Mexico_City) — T21 entregada; revisión
 - `f001-t21-impl` → hecho (`0d4726f`, `d7f5539`). El coordinador lo verificó: el diff se limita al alcance de la tarjeta, `media` no importa `posts` ni `settings`, y no hay `Co-authored-by`. Resultados: `rerender` 30, `media` 61, `hardening` 530 y shared 134; `lint` y `typecheck` en verde.
