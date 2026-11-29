@@ -1,16 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:21 CST (America/Mexico_City)
-- Fase: **seguimiento · implementación** — T24, T20a, T20b y T20c hechas; T20d en `cambios`; T20e implementada
+- Actualizado: 2026-11-28 18:25 CST (America/Mexico_City)
+- Fase: **seguimiento · implementación** — T24 y T20a, T20b, T20c y T20e hechas; T20d con cambios entregados
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20d cambios (`f001-t20d-impl`), T20e reviewer (`f001-t20e-rev`)
-- Codex: 56 % usado (ventana hasta 22:42 CST); T23 pospuesta por cuota
+- Despachos abiertos: T20d cambios (informe recibido)
+- Codex: 56 % usado o más (ventana hasta 22:42 CST); T23 pospuesta por cuota
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait --children any --timeout 600`; verificar los cambios de T20d y la revisión de T20e; después, T20f
+- **Siguiente acción:** verificar los cambios de T20d (H1 y H2) y pedir una re-revisión
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:25 CST (America/Mexico_City) — T20e integrada (`hecha`)
+- Revisión: `f001-t20e-rev` → aprobado (informe en `checkpoints/T20e-review.md`).
+- Integración: cherry-pick → `39b6da8` `f1f09db`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1103 passed (1103);).
+- Evidencia: CA-19 (redes y ajustes): `test/audit-atomic/social-settings.test.ts` 17/17; reorder con `UPDATE … FROM json_each(?)` (110 IDs, 2 parámetros). Revisión sin hallazgos.
+- Limpieza: terminal `f001-t20e-rev` cerrada; worktree `001-T20e` retirado (rama conservada).
 
 ### 2026-11-28 18:21 CST (America/Mexico_City) — T20c integrada; T20d en `cambios`; T20e en revisión
 - T20d, revisión (`checkpoints/T20d-review.md`, en el worktree): aprobado salvo dos hallazgos menores, ambos verificados por el coordinador.
