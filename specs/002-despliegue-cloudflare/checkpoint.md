@@ -1,16 +1,26 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 11:42 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 11:46 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: `f002-t06-impl` (R1 entregado, por verificar; worktree `002-T06`). T01–T05 y T11 **hechas**.
-- Codex: 67 % usado de la ventana de 5 h (reinicio a las 15:59 CST); 48 % semanal.
+- Despachos abiertos: ninguno. T01–T06 y T11 **hechas**. T07 lista.
+- Codex: 72 % usado de la ventana de 5 h (reinicio a las 15:59 CST); 48 % semanal o más.
 - Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
 - **Siguiente acción:** supervisar `f002-t05-impl`, `f002-t06-impl` y `f002-t11-impl` con `hc wait --children any`. Por cada resultado: verificar checkpoint, `git log 88e12b2..HEAD`, diff y pruebas, y despachar su reviewer. Integrar en serie. Con T11 integrada, repetir el smoke manual contra `pnpm dev`. Con T05 y T06, despachar T07 (guías).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:46 CST — re-revisión T06 verificada; T06 integrada y validada → hecha
+- `checkpoints/T06-review-r1.md` → el reviewer pide **cambios** por un menor: si no existe `node_modules/.pnpm`, `readdirSync` lanza ENOENT antes del `t.skip`. **Descartado:** sin `node_modules` no corre ninguna prueba de `test:deploy` (el runner necesita `--import tsx`), y el repo exige `pnpm install --frozen-lockfile` antes de probar, en local y en CI. El resto de la re-revisión confirma R1: condición, mensaje, `exit 1`, sin environment ni secretos, y `backup`/`disabled` intactos. T06 **aprobada por el coordinador**. Reviewer `f002-t06-rev` (t5c) detenido y eliminado.
+- Integración: `git cherry-pick 88e12b2..feat/002-t06-backup` sin conflictos (`854e0c5`, `06cc7e0`, `303c398`), con las dos revisiones copiadas. Validación integrada (suite + audit + `check-workflows.sh`, que ya valida `backup-d1.yml`) → exit 0 (shared 134, db 56, server 1178 + 1 omitido, deploy Node 117/117 sin omitidas, sin vulnerabilidades, actionlint OK). T06 → `hecha`; T07 → `lista`.
+
+### 2026-11-29 11:43 CST — resultado T06 R1 + re-revisión
+- Evidencia: commit `de4ac28` `fix(backup): avisar cuando producción no está lista`, con el job `production_not_ready` (sin environment ni secretos; `exit 1` con mensaje) y la prueba del YAML con `t.skip` si no hay parser. Solo toca los tres archivos del encargo.
+- Verificación del coordinador: leí el diff. `node --test scripts/backup-d1.test.mjs` → 5/5, sin omitidas. `check-workflows.sh` → actionlint OK. `pnpm lint && pnpm typecheck && pnpm test` en el worktree → exit 0.
+- Cuota de Codex: 72 % usado de 5 h.
+- Decisión: implementer `f002-t06-impl` (t5b) detenido y eliminado; re-revisión acotada en `f002-t06-rev` (`dispatch/T06-reviewer-r1.md`, salida en `checkpoints/T06-review-r1.md`).
 
 ### 2026-11-29 11:42 CST — T11 aprobada, integrada y validada → hecha; smoke manual de CA-6 en dev verde
 - `checkpoints/T11-review.md` → **aprobado**, con un menor: `process.chdir` sin restaurar en `dev-headers.test.mjs:14`. Lo acepto sin cambio, porque `node --test` aísla cada archivo en un subproceso por defecto y `test:deploy` no lo desactiva. Si algún día se desactiva el aislamiento, hay que restaurar el cwd en un `finally`. Reviewer `f002-t11-rev` (t59) detenido y eliminado.
