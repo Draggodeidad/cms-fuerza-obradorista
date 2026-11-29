@@ -105,6 +105,8 @@ describe('auditInsert builders on migrated D1 tables (CA-19)', () => {
     expect(row).toMatchObject({
       userId: actor.id,
       userEmail: actor.email,
+      action: 'update',
+      entityType: 'social_link',
       entityId: original.id,
       summary,
       metadata: JSON.stringify(metadata),
