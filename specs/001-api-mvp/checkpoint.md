@@ -1,16 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:19 CST (America/Mexico_City)
-- Fase: **seguimiento · implementación** — T24, T20a y T20b hechas; T20c y T20d aprobadas (por integrar); T20e en curso
+- Actualizado: 2026-11-28 18:20 CST (America/Mexico_City)
+- Fase: **seguimiento · implementación** — T24, T20a, T20b y T20c hechas; T20d en `cambios`; T20e implementada
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20e (`f001-t20e-impl`); reviewers T20c y T20d (informes recibidos)
+- Despachos abiertos: T20d reviewer (informe recibido)
 - Codex: 56 % usado (ventana hasta 22:42 CST); T23 pospuesta por cuota
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar los hallazgos de T20d y T20c e integrarlas en serie
+- **Siguiente acción:** verificar T20e y despachar su reviewer; despachar los cambios de T20d (H1 y H2)
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:20 CST (America/Mexico_City) — T20c integrada (`hecha`)
+- Revisión: `f001-t20c-rev` → aprobado (informe en `checkpoints/T20c-review.md`).
+- Integración: cherry-pick → `c966075` `0813b91` `8f14fad`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1086 passed (1086);).
+- Evidencia: CA-19 (álbumes): `test/audit-atomic/albums.test.ts` 38/38 (8 acciones, trigger por HTTP, carreras). Revisión sin hallazgos.
+- Limpieza: terminal `f001-t20c-rev` cerrada; worktree `001-T20c` retirado (rama conservada).
 
 ### 2026-11-28 18:19 CST (America/Mexico_City) — T20b integrada (`hecha`)
 - Revisión: `f001-t20b-rev` → aprobado (informe en `checkpoints/T20b-review.md`).
