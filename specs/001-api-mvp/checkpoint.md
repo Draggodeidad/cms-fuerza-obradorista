@@ -1,16 +1,20 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 23:35 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 23:39 CST (America/Mexico_City)
 - Fase: **seguimiento 2 completo · PR de `feat/001-seguimiento-2` a `main`**
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
 - Despachos abiertos: ninguno
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** PR a `main` (autorizado al terminar; el merge necesita una petición explícita del usuario)
+- **Siguiente acción:** esperar la decisión del usuario sobre el merge del PR #4
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 23:39 CST (America/Mexico_City) — PR #4 abierto
+- `feat/001-seguimiento-2` subida; PR #4 a `main` (https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/4), con T20f, T21 y la conclusión de T23. CI: run `46229876195` → success.
+- El merge queda pendiente de una petición explícita del usuario. La rama `feat/001-t23-frontend-spike` es solo local (no se sube sin pedirlo).
 
 ### 2026-11-28 23:35 CST (America/Mexico_City) — T21 integrada (`hecha`); seguimiento completo
 - Revisión: `f001-t21-rev` → aprobado, sin hallazgos (`checkpoints/T21-review.md`). El coordinador verificó la consulta de `staleContentForMedia`: el valor va como parámetro y la búsqueda `"mediaId":"<uuid>"` incluye la comilla de cierre, así que no hay coincidencias por prefijo.
