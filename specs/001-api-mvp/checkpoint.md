@@ -1,16 +1,21 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:32 CST (America/Mexico_City)
-- Fase: **seguimiento · PR de T20a–T20e y T24 a `main`**; pendientes T20f, T21 y T23
-- Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
+- Actualizado: 2026-11-28 22:53 CST (America/Mexico_City)
+- Fase: **seguimiento 2 · T20f y T23 en despacho**; después T21
+- Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: ninguno
-- Codex: **93 % usado** (18:31 CST); ventana hasta **22:42 CST**. Con menos del ~15 % restante no se abren implementers (MEMORY 2026-11-26).
-- Bloqueo: cuota de Codex (no es un fallo del trabajo)
-- **Siguiente acción:** después del merge y de las 22:42 CST (reinicio de Codex): `git switch -c feat/001-seguimiento-2 main`; `/sdd-resume`; despachar T20f con `new-worktree.sh 001-api-mvp T20f audit-coverage feat/001-seguimiento-2`; después, T21 y T23
+- Despachos abiertos: T20f implementer, T23 implementer (en preparación)
+- Codex: ventana reiniciada a las 22:42 CST
+- Bloqueo: ninguno
+- **Siguiente acción:** crear worktrees de T20f y T23, despachar y esperar sus checkpoints
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 22:53 CST (America/Mexico_City) — reanudación tras el reinicio de Codex; rama `feat/001-seguimiento-2`
+- `/sdd-resume`: ningún worktree ni despacho abierto; `main` @ `c6dd9f0` (PR #3 fusionado, CI verde). Ventana de Codex reiniciada a las 22:42 CST.
+- Rama nueva `feat/001-seguimiento-2` desde `main` @ `c6dd9f0` para T20f, T21 y T23 (autorización del usuario en MEMORY 2026-11-28: commits atómicos en rama nueva y PR al final).
+- Plan de despacho: T20f (implementer) y T23 (spike, rama aislada) en paralelo; alcances disjuntos (T20f: `packages/server/test/**`, `docs/api/audit.md`; T23: `apps/web/**` y lockfile de su rama, nunca se integra). T21 al integrar T20f.
 
 ### 2026-11-28 18:32 CST (America/Mexico_City) — PR y merge autorizados por el usuario
 - Petición explícita del usuario: "abre ya el PR con T20 y T24, después hazle merge a main y actualiza main". Se sube `feat/001-seguimiento`, se abre el PR a `main` con T20a–T20e y T24 y, con el CI en verde, se fusiona con merge commit.

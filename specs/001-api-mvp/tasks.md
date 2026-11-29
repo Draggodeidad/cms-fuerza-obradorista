@@ -3,6 +3,7 @@
 > Tablero del coordinador. **Solo Claude edita este archivo.**
 > Commit base de la feature: `2bd6bf8` (cada tarea usa como base la punta integrada al crear su worktree) · Rama de integración: `feat/001-api-mvp`
 > **Seguimiento (2026-11-28):** T20a–T20f, T21, T23 y T24 se integran en `feat/001-seguimiento` (desde `main` @ `9e95e0a`); worktree con `scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug> feat/001-seguimiento`. Diseño: `plan.md` §Seguimiento 2026-11-28.
+> **Seguimiento 2 (2026-11-28):** T20a–T20e y T24 ya están en `main` (PR #3, `c6dd9f0`). T20f, T21 y T23 parten de `feat/001-seguimiento-2` (desde `main` @ `c6dd9f0`): `scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug> feat/001-seguimiento-2`.
 > Cada tarea: rama `feat/001-tNN-<slug>`, worktree `../fuerza-obradorista.worktrees/001-TNN`
 > (`scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug>`), creado **después** de integrar sus dependencias.
 
