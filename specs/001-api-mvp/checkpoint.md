@@ -1,16 +1,21 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:06 CST (America/Mexico_City)
-- Fase: **seguimiento · implementación** — T24 y T20a hechas; siguiente tanda: T20b, T20c y T20d
+- Actualizado: 2026-11-28 18:07 CST (America/Mexico_City)
+- Fase: **seguimiento · implementación** — tanda 2: T20b, T20c, T20d
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: ninguno
-- Codex: ver el registro
+- Despachos abiertos: T20b (`f001-t20b-impl`), T20c (`f001-t20c-impl`), T20d (`f001-t20d-impl`)
+- Codex: 32 % usado (ventana hasta 22:42 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** crear los worktrees de T20b, T20c y T20d desde la punta de `feat/001-seguimiento` y despacharlos (archivos disjuntos por módulo)
+- **Siguiente acción:** `hc wait --children any --timeout 600`; verificar cada resultado y despachar su reviewer; después, T20e y T23
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:07 CST (America/Mexico_City) — despacho de T20b, T20c y T20d (tanda 2)
+- Worktrees desde `fdfe03a` (punta con T24 y T20a integradas), verificados: rama, HEAD, limpio y `tasks.md` presente. Archivos disjuntos por módulo (`posts`, `albums`, `media`); cada uno con su propio `test/audit-atomic/*.test.ts` y sin helper compartido.
+- Encargos: `dispatch/T20{b,c,d}-implementer.md` → `f001-t20b-impl`, `f001-t20c-impl` y `f001-t20d-impl` (3 implementers, el tope).
+- Codex: 32 % usado (ventana hasta 22:42 CST).
 
 ### 2026-11-28 18:06 CST (America/Mexico_City) — T20a integrada (`hecha`)
 - Revisión: `f001-t20a-rev` → aprobado (informe en `checkpoints/T20a-review.md`).
