@@ -1,16 +1,32 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 11:19 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 11:23 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: `f002-t03-rev` (worktree `002-T03`, rama `feat/002-t03-seed-admin`) y `f002-t04-impl` con los cambios R1 (`002-T04`, `feat/002-t04-deploy-smoke`). T02 **hecha** (`d81d38a`, `f8f7280`).
+- Despachos abiertos: ninguno. T02 **hecha** (`d81d38a`, `f8f7280`) y T03 **hecha** (`775f312`, `f6c67ad`). T04 aprobada, en integración.
 - Codex: ventana de 5 h reiniciada (la anterior vencía a las 03:54); semanal 40 % usada (último `rate_limits` de `~/.codex/sessions`, sesión de 01:33).
 - Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
 - **Siguiente acción:** supervisar con `hc wait f002-t0N-impl --timeout 600` (N = 2, 3, 4); al recibir cada resultado, verificar checkpoint, `git log f197aac..HEAD`, diff y pruebas en su worktree y despachar su reviewer (`f002-t0N-rev`). Integrar en serie T02 → T04 → T03. Después, T06 (y T07 cuando T05/T06 estén diseñadas).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:23 CST — validación integrada de T03 → hecha; T04 R1 aprobada
+- En la raíz, sobre `f6c67ad`: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod --audit-level high` → exit 0 (shared 134, db 56, server 1174 + 1 archivo omitido, deploy Node 47/47, svelte-check 0/0, sin vulnerabilidades). T03 → `hecha`.
+- T04: `checkpoints/T04-review-r1.md` → **aprobado**, con una nota menor: la prueba usa un literal de `robots.txt` y no el archivo real. La acepto sin cambio, porque el archivo real lo cubren `scripts/deploy-http.test.mjs` (T02) y el smoke manual contra `pnpm dev` tras integrar. Reviewer `f002-t04-rev` (t53) detenido y eliminado.
+
+### 2026-11-29 11:21 CST — resultado T04 R1 + re-revisión
+- Evidencia: commit `bb3d92e` `fix(deploy): comprobar todos los grupos de robots`, que solo toca `deploy-smoke{,.test}.mjs` y el checkpoint; `T04-review.md` sigue sin commit. Diff leído: `groups.some(agents incluye '*') && groups.every(Disallow: / y sin Allow no vacío)`. `node --test scripts/deploy-smoke.test.mjs` → 64/64 en mi corrida.
+- Decisión: implementer `f002-t04-impl` (t52) detenido y eliminado. Re-revisión acotada al diff `e003c39..bb3d92e` en `f002-t04-rev`, con encargo `dispatch/T04-reviewer-r1.md` y salida en `checkpoints/T04-review-r1.md`.
+
+### 2026-11-29 11:20 CST — revisión T03: hallazgos verificados; integrada (validación en curso)
+- `checkpoints/T03-review.md` → el reviewer pide **cambios**. El coordinador verificó cada hallazgo:
+  - **H1 «bloqueante», descartado.** El hallazgo: `pnpm db:seed-admin -- --email X` muestra los argumentos. Reproducido, pero es el eco del propio pnpm (`$ pnpm --filter … -- --email X` y `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL … --email X`, incluso con `--silent`). Sale **igual** con el script anterior a T03 (probado en la raíz antes de integrar, con la misma línea `undefined` de pnpm). El script no repite nada (`node --import tsx scripts/seed-admin.ts --email X` → solo el mensaje fijo, exit 1). Además, un valor en argv ya queda en el historial del shell y en `ps`, y ningún script lo puede evitar. Pasa a la guía de operación (T07): las credenciales nunca van como argumentos, solo por `ADMIN_*` o por el prompt.
+  - **H2 nota (APPDATA en Windows), aceptada sin cambio.** El entorno local y CI son Linux. Se revisa si algún día se opera desde Windows.
+  - Lo que el reviewer no pudo correr, lo verifiqué yo: creación local y duplicado en el worktree, con un secreto ficticio en el entorno (`CLOUDFLARE_INCLUDE_PROCESS_ENV=true`). Resultado: «Destino: local» → «Admin creado en D1 local…», exit 0, y en la segunda corrida «Ya existe una cuenta…», exit 1.
+- Decisión: T03 **aprobada por el coordinador**. Reviewer `f002-t03-rev` (t51) detenido y eliminado.
+- Integración: `git cherry-pick f197aac..feat/002-t03-seed-admin` sin conflictos (`775f312`, `f6c67ad`), con la revisión copiada. Validación integrada en curso.
 
 ### 2026-11-29 11:19 CST — validación integrada de T02 → hecha
 - En la raíz, sobre `f8f7280`: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod --audit-level high` → exit 0 (shared 134, db 56, server 1174, deploy Node 34/34, svelte-check 0/0, «No known vulnerabilities found»).
