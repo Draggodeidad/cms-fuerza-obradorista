@@ -47,3 +47,8 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 ## 2026-11-28 22:58 CST (America/Mexico_City) — Frontend: shadcn-svelte ya no publica Form
 - El registro actual de `shadcn-svelte@1.8.2` (estilo `nova`) no tiene el componente `form`. Se genera `field` y los envoltorios de Formsnap se copian de la documentación oficial (`/docs/forms`). Se aplica a la feature de frontend.
 - `runed@0.35.1`, transitivo de bits-ui 2.22.0, declara el *peer* Kit 2. Hay que vigilarlo hasta que bits-ui suba a runed ≥ 0.38. Resultado del spike en `checkpoints/T23.md` de la rama `feat/001-t23-frontend-spike`.
+
+## 2026-11-28 23:10 CST (America/Mexico_City) — Conclusión del spike de frontend (T23)
+- **Éxito con reservas.** Superforms 3.1.0, Formsnap 2.1.0, shadcn-svelte 1.8.2 (Field + envoltorios oficiales), bits-ui 2.22.0 y Tailwind 4.3.5 funcionan sobre Kit 3.4.1, Svelte 5.59.2 y Vite 8.4.0. La prueba HTTP del formulario pasa 5/5.
+- La feature de frontend hereda tres ajustes: `alias $lib` explícito en Kit 3, `zod4(schema, { config: { io: 'input' } })` y fijar las versiones exactas después del CLI. Para quitar el aviso de dependencia par de runed, `overrides` a `runed@0.38.0`, validado solo en parte.
+- **Pendiente:** verificación en navegador (teclado e hidratación). Detalle en ADR-0031 §Nota y en la rama `feat/001-t23-frontend-spike` (`8297fcc` base, `8f333c9` override de runed), que no se integra.

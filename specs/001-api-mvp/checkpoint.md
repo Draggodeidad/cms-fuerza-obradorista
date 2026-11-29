@@ -1,16 +1,22 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 23:07 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 23:10 CST (America/Mexico_City)
 - Fase: **seguimiento 2 · T20f y T23 en despacho**; después T21
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20f reviewer (`f001-t20f-rev`), T23 implementer (`f001-t23-impl`)
+- Despachos abiertos: T20f reviewer (`f001-t20f-rev`)
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
 - **Siguiente acción:** esperar la revisión de T20f y el cierre de T23; si T20f sale aprobada, integrarla y despachar T21
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 23:10 CST (America/Mexico_City) — T23 cerrada (`hecha`, sin integrar)
+- `f001-t23-impl` → hecho, éxito con reservas (`8297fcc`, `8f333c9`, `90068eb`). El coordinador verificó: diff limitado a `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` y su checkpoint. `pnpm --filter @fo/web test` 5/5 y `svelte-check` sin errores ni avisos, en el worktree.
+- Sin revisor: es un spike que no se integra; la evidencia está en el checkpoint. La conclusión se copió a MEMORY.md y a ADR-0031 §Nota, como pide la tarjeta.
+- No verificado: interacción en navegador (no hay navegador disponible para el worker).
+- Limpieza: terminal `f001-t23-impl` cerrada; el worktree `001-T23` se conserva como referencia hasta el PR.
 
 ### 2026-11-28 23:07 CST (America/Mexico_City) — T20f entregada; revisión
 - `f001-t20f-impl` → hecho (`8305afd`, `be9a2e8`, `7f4e08d`). El coordinador lo verificó: el diff se limita al alcance (sin `src/**`) y sin `Co-authored-by`. Resultados: `hardening` 511/511, `audit-atomic` 112/112, `lint` y `typecheck` en verde.
