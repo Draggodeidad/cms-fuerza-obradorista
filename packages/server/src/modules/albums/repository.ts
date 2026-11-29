@@ -67,29 +67,35 @@ export async function slugExists(deps: Deps, slug: string, excludeId?: string) {
     .limit(1);
   return rows.length > 0;
 }
-export async function insert(deps: Deps, values: AlbumInsert) {
-  const [row] = await deps.db.insert(album).values(values).returning();
-  return row!;
+export function insert(deps: Deps, values: AlbumInsert) {
+  return deps.db.insert(album).values(values).returning();
 }
 function version(current: AlbumRow) {
   return and(eq(album.id, current.id), eq(album.updatedAt, current.updatedAt));
 }
-export async function update(
+export function update(
   deps: Deps,
   current: AlbumRow,
   changes: AlbumChanges,
+  expectedStatus?: AlbumRow['status'],
 ) {
-  const [row] = await deps.db
+  return deps.db
     .update(album)
     .set(changes)
-    .where(version(current))
+    .where(
+      and(
+        version(current),
+        expectedStatus === undefined
+          ? undefined
+          : eq(album.status, expectedStatus),
+      ),
+    )
     .returning();
-  return row ?? null;
 }
 /** D1 batch is atomic. Every photo statement uses the same album version;
  * the version changes last, so a losing writer changes neither photos nor cover.
  */
-export async function mutatePhotos(
+export function mutatePhotos(
   deps: Deps,
   current: AlbumRow,
   changes: AlbumChanges,
@@ -161,20 +167,10 @@ export async function mutatePhotos(
         ),
     );
   }
-  const updateStatement = deps.db
-    .update(album)
-    .set(changes)
-    .where(version(current))
-    .returning();
-  if (statements.length === 0) return update(deps, current, changes);
-  const [first, ...rest] = statements;
-  const results = await deps.db.batch([first!, ...rest, updateStatement]);
-  const rows = results[results.length - 1] as AlbumRow[];
-  return rows[0] ?? null;
+  return [...statements, update(deps, current, changes)] as const;
 }
-export async function remove(deps: Deps, current: AlbumRow) {
-  const [row] = await deps.db.delete(album).where(version(current)).returning();
-  return row ?? null;
+export function remove(deps: Deps, current: AlbumRow) {
+  return deps.db.delete(album).where(version(current)).returning();
 }
 export function isSlugConstraint(error: unknown): boolean {
   return (
