@@ -1,16 +1,22 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 11:23 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 11:26 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. T02 **hecha** (`d81d38a`, `f8f7280`) y T03 **hecha** (`775f312`, `f6c67ad`). T04 aprobada, en integración.
+- Despachos abiertos: ninguno. T02, T03 y T04 **hechas**. T06 y T11 listas para despachar.
 - Codex: ventana de 5 h reiniciada (la anterior vencía a las 03:54); semanal 40 % usada (último `rate_limits` de `~/.codex/sessions`, sesión de 01:33).
 - Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
 - **Siguiente acción:** supervisar con `hc wait f002-t0N-impl --timeout 600` (N = 2, 3, 4); al recibir cada resultado, verificar checkpoint, `git log f197aac..HEAD`, diff y pruebas en su worktree y despachar su reviewer (`f002-t0N-rev`). Integrar en serie T02 → T04 → T03. Después, T06 (y T07 cuando T05/T06 estén diseñadas).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:26 CST — T04 integrada → hecha; el smoke manual en dev detecta un hueco de T02 → T11
+- Integración T04: `git cherry-pick f197aac..feat/002-t04-deploy-smoke` sin conflictos (`fd25547`, `862e2bf`, `5ad409d`, `ce19c37`, `46a4ef5`), con las dos revisiones copiadas. La validación integrada sobre `46a4ef5` → exit 0 (shared 134, db 56, server 1178 + 1 archivo omitido, deploy Node 111/111, svelte-check 0/0, sin vulnerabilidades). T04 → `hecha`.
+- Smoke manual de CA-6 contra `pnpm dev`, con `pnpm db:migrate:local` (sin pendientes) y el entorno de proceso (claves públicas de prueba de Turnstile de `.dev.vars.example` y un `BETTER_AUTH_SECRET` aleatorio, sin escribir `.dev.vars`): salud OK, HTML OK y **robots falló**, exit 1. Causa verificada con `curl -I`: en `vite dev`, `/robots.txt` (y todo `static/`) lo sirve Vite sin pasar por el hook ni por `_headers`, así que no lleva `X-Robots-Tag`. `/` sí lo lleva. El bundle está bien: lo prueba `deploy-http.test.mjs`. El plan pedía probar robots «en Vite dev y en el bundle», y T02 solo probó el bundle.
+- Caso negativo: el smoke contra un `http.server` sin noindex → exit 1, y el fallo de dev también muestra que el smoke detecta la falta de noindex.
+- Decisión: nueva tarea **T11** (`apps/web/vite.config.ts` y `scripts/dev-headers.test.mjs`), que no cambia la spec. Al integrar T11 se repite el smoke manual contra `pnpm dev`. Servidor dev detenido.
 
 ### 2026-11-29 11:23 CST — validación integrada de T03 → hecha; T04 R1 aprobada
 - En la raíz, sobre `f6c67ad`: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod --audit-level high` → exit 0 (shared 134, db 56, server 1174 + 1 archivo omitido, deploy Node 47/47, svelte-check 0/0, sin vulnerabilidades). T03 → `hecha`.
