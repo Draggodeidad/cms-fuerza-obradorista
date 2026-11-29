@@ -1,16 +1,20 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 22:58 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 23:07 CST (America/Mexico_City)
 - Fase: **seguimiento 2 · T20f y T23 en despacho**; después T21
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20f implementer (`f001-t20f-impl`), T23 implementer (`f001-t23-impl`)
+- Despachos abiertos: T20f reviewer (`f001-t20f-rev`), T23 implementer (`f001-t23-impl`)
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar los avisos de T20f y T23; verificar checkpoint, commits, diff y pruebas; después, revisión de T20f
+- **Siguiente acción:** esperar la revisión de T20f y el cierre de T23; si T20f sale aprobada, integrarla y despachar T21
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 23:07 CST (America/Mexico_City) — T20f entregada; revisión
+- `f001-t20f-impl` → hecho (`8305afd`, `be9a2e8`, `7f4e08d`). El coordinador lo verificó: el diff se limita al alcance (sin `src/**`) y sin `Co-authored-by`. Resultados: `hardening` 511/511, `audit-atomic` 112/112, `lint` y `typecheck` en verde.
+- Despacho: T20f reviewer → `f001-t20f-rev` (`dispatch/T20f-reviewer.md`), con pruebas negativas del inventario.
 
 ### 2026-11-28 22:58 CST (America/Mexico_City) — T23: bloqueo de Form resuelto por el coordinador
 - Aviso de `f001-t23-impl`, verificado en `checkpoints/T23.md` (worktree): `shadcn-svelte@1.8.2 add form` → `Registry item 'form' does not exist … styles/nova`. La documentación vigente (`/docs/forms`) pide Field más envoltorios manuales de Formsnap. Button, Input y Checkbox se generaron bien.
