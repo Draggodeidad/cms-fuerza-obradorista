@@ -1,16 +1,38 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 11:46 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 11:58 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T07 (`f002-t07-impl`, worktree `002-T07`). T01–T06 y T11 **hechas**.
-- Codex: 73 % usado de la ventana de 5 h (reinicio a las 15:59 CST) y 51 % semanal.
-- Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
-- **Siguiente acción:** supervisar `f002-t07-impl` (`hc wait --children any`); verificar el resultado y despachar su reviewer si hay ≥ ~10 % de cuota (si no, a partir de las 15:59). Después, integrar T07. Lo que queda depende del usuario: el subdominio `workers.dev` (T10), el recipient `age` (E2/T08), los environments y secretos de GitHub (E4), y push/PR (E5).
+- Despachos abiertos: ninguno. Hechas T01–T07 y T11 (punta integrada validada). Sin worktrees ni terminales `hc` de la feature.
+- Codex: 20 % libre de la ventana de 5 h (reinicio a las 15:59 CST); 51 % semanal usado o más.
+- Bloqueo: entradas del usuario. T10 espera el subdominio `workers.dev`; T08, el recipient `age` (E2); T09, el OK de producción (E3). E4/E5 (GitHub, secretos, push/PR) también son suyas.
+- **Siguiente acción:** pedir al usuario el subdominio `workers.dev` (con eso, despachar T10) y el recipient público `age` (T08). Con T10 hecha y E4 lista, el push y el PR de `feat/002-despliegue-cloudflare` están autorizados (MEMORY 01:21) y el primer deploy de staging sale del merge, cuando el usuario lo pida. Nada de producción sin OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:58 CST — T07 aprobada, integrada y validada → hecha; queda el trabajo que depende del usuario
+- `checkpoints/T07-review-r1.md` → **aprobado**, sin hallazgos. Lo contrasta con `cli.js` (búsqueda por nombre vía API, `previous_bookmark`) y con un ensayo local del `trap` con un archivo ficticio. Reviewer `f002-t07-rev` (t5h) detenido y eliminado.
+- Integración: `git cherry-pick 49780cb..feat/002-t07-guias` sin conflictos (`87e7e1b`, `c7c9601`, `e77b7d4`), con las dos revisiones copiadas. Validación integrada (suite + audit + `check-workflows.sh`) → exit 0 (shared 134, db 56, server 1178 + 1 omitido, deploy Node 117/117, sin vulnerabilidades, actionlint OK). T07 → `hecha`.
+- Estado: hechas T01–T07 y T11. Pendientes, todas bloqueadas por entradas del usuario: T10 (subdominio `workers.dev`), T08 (recipient `age`, E2) y T09 (OK de producción, E3), más E4 (environments, secretos y variables de GitHub; secretos de Worker de staging; ajustar el check requerido a `CI / checks / checks`) y E5 (push + PR). `wrangler.jsonc` todavía tiene 9 líneas de relleno (staging y producción), así que el deploy de staging fallará en `verify-deploy-config` hasta T10, como se diseñó.
+
+### 2026-11-29 11:55 CST — resultado T07 R1 + re-revisión
+- Evidencia: commit `a987768` `docs(operacion): corregir procedimientos de restauración`, que solo toca `preparacion.md`, `restauracion.md` y el checkpoint. Diff leído: `d1 info` por nombre, advertencia del binding de relleno antes de T10/T09, `previous_bookmark` devuelto con B0 como evidencia, bloque con `mktemp`/`umask 077`/`trap`, y conteos por `d1 execute --command` en lugar de `migrations list`. `pnpm lint` → 0. La barra de Codex: «20% left».
+- Decisión: implementer `f002-t07-impl` (t5g) detenido y eliminado; re-revisión acotada en `f002-t07-rev` (`dispatch/T07-reviewer-r1.md`).
+
+### 2026-11-29 11:53 CST — revisión T07: cambios (4 hallazgos verificados)
+- `checkpoints/T07-review.md` (sin commit en el worktree) → **cambios**. El coordinador verificó cada hallazgo en Wrangler 4.169.0 y en la config:
+  1. `d1 migrations list --remote` sobre una D1 que no está en la config → `UserError` (`cli.js:121584`). **Confirmado.**
+  2. `time-travel restore` imprime `result.previous_bookmark` para deshacer (`cli.js:121810`); la guía usaba B0. **Confirmado.**
+  3. `d1 info DB --env staging` resuelve el ID de relleno `…0002` (`wrangler.jsonc:45`) hasta T10. **Confirmado.**
+  4. El descifrado no tiene el `trap` de limpieza del plan §8. **Confirmado** (menor).
+- Decisión: se devuelve a la sesión Codex del implementer `01a2286a-9c63-75e0-b2c2-b9c3e0dbda1e` (`codex resume`), con encargo `dispatch/T07-implementer-r1.md`. Reviewer `f002-t07-rev` (t5f) detenido y eliminado.
+
+### 2026-11-29 11:50 CST — resultado T07 + despacho del reviewer
+- Evidencia: checkpoint T07 en `hecho`; commits `ae698e3` (cinco guías, 237 líneas) y `87a1869` (checkpoint). El diff solo toca `docs/operacion/*.md` y el checkpoint. La barra de Codex mostraba «24% left».
+- Verificación del coordinador: leí las cinco guías. Cubren CA-11, marcan el actor y el entorno, no tienen valores secretos e incluyen la regla de no pasar credenciales por argumento y la nota del check `CI / checks / checks`. Duda que pasa al reviewer: `d1 execute`/`migrations list` sobre una D1 que no está en la config.
+- Decisión: implementer `f002-t07-impl` (t5d) detenido y eliminado; despacho del reviewer `f002-t07-rev` (`dispatch/T07-reviewer.md`).
 
 ### 2026-11-29 11:46 CST — despacho de T07
 - Worktree `002-T07` (`feat/002-t07-guias`) creado desde `49780cb` y verificado (rama, HEAD, limpio y `tasks.md`). Encargo `dispatch/T07-implementer.md`: cinco guías en `docs/operacion/`, con tabla comando → evidencia (`--help` de Wrangler 4.169.0) y tabla CA-11 → sección. Incluye las decisiones de esta sesión: las credenciales nunca van por argumento (H1 de T03) y la nota del check requerido (T05).
