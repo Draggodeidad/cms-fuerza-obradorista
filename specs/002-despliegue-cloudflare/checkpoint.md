@@ -1,7 +1,7 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 12:13 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 16:02 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,11 @@
 - **Siguiente acción:** cuando el usuario confirme E4 (3a–3c), `git push -u origin feat/002-despliegue-cloudflare` y `gh pr create --base main` (autorizado). Verificar que el PR corre solo `checks` (`CI / checks / checks`) y que no despliega. Merge solo cuando el usuario lo pida; después, seguir el primer deploy de staging (E5) y E6. Producción (E3 → T09 → E7) solo con OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 16:02 CST — E4 delegada por el usuario (antes de configurar)
+- El usuario autoriza al coordinador a obtener los tokens desde Cloudflare o 1Password y a configurar GitHub Actions (MEMORY 2026-11-29 16:02).
+- Estado encontrado: tokens de cuenta `fo-deploy-staging` (D1 Write + Workers Scripts Write) y `fo-backup` (D1 Write), activos y limitados a la cuenta. Sus valores no se pueden leer por la API. 1Password: sin Environments. GitHub: repo público, sin environments; `main` sin protección de rama.
+- Plan: (1) environments `staging`, `backup` y `production` (solo protección), la variable `DEPLOY_BASE_URL` de staging y los `CLOUDFLARE_ACCOUNT_ID`; (2) secretos del Worker de staging generados en local y enviados por stdin; (3) los dos tokens, sin exponer sus valores.
 
 ### 2026-11-29 12:13 CST — T08 aprobada, integrada y validada → hecha; staging listo en código
 - `checkpoints/T08-review.md` → **aprobado**, sin hallazgos. Reviewer `f002-t08-rev` detenido y eliminado.

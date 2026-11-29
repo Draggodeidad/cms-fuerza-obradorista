@@ -70,3 +70,9 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - `pnpm test:deploy` corre todas las pruebas Node en un `node --test`, que aísla cada archivo en su propio subproceso; las pruebas pueden depender de ese aislamiento (p. ej. `process.chdir` en `dev-headers.test.mjs`). Vitest de `packages/server` también descubre `scripts/*.test.ts`: `seed-admin.test.ts` se omite allí a propósito.
 - Las acciones de GitHub se fijan por SHA completo con comentario de versión (checkout v7.0.1, pnpm/action-setup v6.1.1, setup-node v7.1.0, upload-artifact v7.0.2), y actionlint 1.7.7 con SHA256 en `scripts/check-workflows.sh`. Con T05, el check requerido pasa a llamarse `CI / checks / checks`: el usuario ajusta la protección de rama.
 - Comandos D1 remotos con el binding `DB --env <entorno>` usan el ID de `wrangler.jsonc`: antes de T10/T09 apuntan al relleno. Para consultar el recurso real, usar el nombre de la D1 sin `--env`.
+
+## 2026-11-29 16:02 CST (America/Mexico_City) — E4: el usuario delega la configuración de Cloudflare y GitHub
+- Petición explícita del usuario: el coordinador puede usar su acceso a Cloudflare (MCP) y a 1Password para obtener los API tokens, y configurar los environments, secretos y variables de GitHub Actions. Solo staging, backup y la protección de production; los secretos de producción siguen esperando el OK de producción (E3).
+- Regla: los valores de los tokens y secretos nunca se escriben en el repo, en los checkpoints ni en la salida. Pasan por stdin (`gh secret set`, `wrangler secret put`) o desde un `.env` montado por 1Password fuera del repo.
+- Tokens de cuenta que creó el usuario (los ID son públicos): `fo-deploy-staging` (`4c0e21ae…`, D1 Write + Workers Scripts Write) y `fo-backup` (`fe87b5c6…`, D1 Write), ambos solo para la cuenta `4d4a7818…` y con vencimiento el 2027-11-30.
+- `main` no tiene protección de rama (GitHub responde 404); el repo es público.
