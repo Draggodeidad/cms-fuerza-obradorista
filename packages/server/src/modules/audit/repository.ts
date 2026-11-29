@@ -1,13 +1,39 @@
 import { auditLog } from '@fo/db';
 import type { AuditQuery } from '@fo/shared/schemas/audit';
-import { and, count, desc, eq, gte, lte } from 'drizzle-orm';
+import { and, count, desc, eq, gte, lte, sql } from 'drizzle-orm';
 import type { Deps } from '../../env';
 
-export async function insert(
+export function insert(
   deps: Deps,
-  entry: typeof auditLog.$inferInsert,
-): Promise<void> {
-  await deps.db.insert(auditLog).values(entry);
+  entry: typeof auditLog.$inferSelect,
+  onlyIfChanged = false,
+) {
+  if (!onlyIfChanged) return deps.db.insert(auditLog).values(entry);
+
+  // No entity FROM: the decisive mutation may have just deleted its row.
+  // sql.param retains the column's timestamp_ms encoder for INSERT SELECT.
+  return deps.db.insert(auditLog).select(
+    deps.db
+      .select({
+        id: sql<string>`${entry.id}`.as('id'),
+        userId: sql<string | null>`${entry.userId}`.as('user_id'),
+        userEmail: sql<string | null>`${entry.userEmail}`.as('user_email'),
+        action: sql<typeof entry.action>`${entry.action}`.as('action'),
+        entityType: sql<typeof entry.entityType>`${entry.entityType}`.as(
+          'entity_type',
+        ),
+        entityId: sql<string | null>`${entry.entityId}`.as('entity_id'),
+        summary: sql<string | null>`${entry.summary}`.as('summary'),
+        metadata: sql<string | null>`${entry.metadata}`.as('metadata'),
+        ipAddress: sql<string | null>`${entry.ipAddress}`.as('ip_address'),
+        createdAt:
+          sql<Date>`${sql.param(entry.createdAt, auditLog.createdAt)}`.as(
+            'created_at',
+          ),
+      })
+      .from(sql`(SELECT 1)`)
+      .where(sql`changes() > 0`),
+  );
 }
 
 function filters(query: AuditQuery) {
