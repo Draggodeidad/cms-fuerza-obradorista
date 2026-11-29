@@ -127,11 +127,13 @@ Rol **E+**. Params: `id` UUID v7. Sin query. JSON con al menos uno de
 Respuesta **200**: `MediaItem` con los metadatos y `updatedAt` actualizados.
 No exige `updatedAt` de entrada: el servidor lee la versión y la comprueba en
 el UPDATE del batch. Si otra petición la cambia antes de guardar, responde
-409 `EDIT_CONFLICT` sin auditar al perdedor. La versión aumenta al menos 1 ms. Los campos omitidos se conservan; no acepta cambios de claves,
+409 `EDIT_CONFLICT` sin auditar al perdedor. La versión aumenta al menos 1 ms.
+Los campos omitidos se conservan; no acepta cambios de claves,
 archivo, autor ni dimensiones. Se registra `update media` con los nombres de
 los campos cambiados. La edición y su auditoría se confirman juntas en D1;
 si falla la auditoría, los metadatos y la versión permanecen intactos.
-Errores: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, errores de sesión y servidor.
+Errores: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 409 `EDIT_CONFLICT`,
+errores de sesión y servidor.
 
 ## GET /api/admin/media/:id/usage
 
@@ -171,13 +173,15 @@ Errores: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, errores de sesión y servidor.
 
 Rol **A**. Params: `id` UUID v7. Sin query ni cuerpo.
 Sin usos: borra primero ambos objetos R2, después confirma la eliminación de
-la fila y `delete media` juntas en un batch de D1; responde **204**, sin cuerpo. Si R2 falla, responde 500
+la fila y `delete media` juntas en un batch de D1; responde **204**, sin cuerpo.
+Si R2 falla, responde 500
 `INTERNAL_ERROR` y conserva la fila con sus claves: un nuevo `DELETE` puede
 completar la limpieza aunque un objeto ya se haya borrado. Si falla el batch o
 la auditoría después de borrar R2, responde 500 y conserva la fila D1 sin
 evento, pero los objetos pueden faltar hasta reintentar el `DELETE`.
 El rollback de D1 no restaura R2. La comprobación de usos tampoco impide que
-otra petición cree una referencia mientras se borran los objetos. Con usos: **409**, conservando la fila y los objetos:
+otra petición cree una referencia mientras se borran los objetos.
+Con usos: **409**, conservando la fila y los objetos:
 
 ```json
 {
