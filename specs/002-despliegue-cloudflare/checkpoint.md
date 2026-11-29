@@ -1,16 +1,23 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 01:33 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 01:40 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
-- Rama de integración: `feat/002-despliegue-cloudflare` (desde `main` `9f8c39a`) · Commit base: `docs(002): plan, tareas y ADR 0032–0034` · Último commit: ese mismo
+- Rama de integración: `feat/002-despliegue-cloudflare` (desde `main` `9f8c39a`) · Commit base: `e46f65b` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T01 · reviewer · `f002-t01-rev` · `../fuerza-obradorista.worktrees/002-T01` · despachado
-- Codex: **13 % libre** (barra del implementer, 01:31); se restablece a las 03:54 CST. Después del reviewer de T01 no se abren más despachos hasta las 03:54 (MEMORY: < 15 %).
-- Bloqueo: ninguno para T01. T10 espera el subdominio `workers.dev` de la cuenta (se lo pido al usuario).
-- **Siguiente acción:** `hc wait f002-t01-rev --timeout 600`; verificar los hallazgos e integrar T01 con `git cherry-pick e46f65b..feat/002-t01-deploy-config`, sin los commits de checkpoint de la rama de tarea si duplican, y después las pruebas integradas.
+- Despachos abiertos: ninguno (`f002-t01-impl` y `f002-t01-rev` eliminados; worktree `002-T01` retirado y rama conservada)
+- Codex: **pausado por cuota**, 13 % libre o menos (el reviewer vio el aviso «Approaching rate limits» a las 01:38). Se restablece a las 03:54 CST. No se despacha nada antes.
+- Bloqueo: cuota de Codex (hasta las 03:54). T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
+- **Siguiente acción:** a partir de las 03:54, `/sdd-resume`. Revisar la cuota en el último `rate_limits` de `~/.codex/sessions` y despachar T02, T03 y T04 en paralelo (sin archivos comunes; tope de 3) con `scripts/sdd/new-worktree.sh 002-despliegue-cloudflare T0N <slug> feat/002-despliegue-cloudflare`. Después, T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 01:40 CST — integración T01 + pausa por cuota
+- Revisión: `checkpoints/T01-review.md` → **aprobado**, con una nota: el `node -e` en línea de `test:deploy`. El coordinador la acepta sin cambio, porque CI corre en Linux; si molesta, se extrae a un script en otra tarea.
+- Integración: `git cherry-pick e46f65b..feat/002-t01-deploy-config` sin conflictos (`9d9eb72`, `22d3945`, `40d9294`).
+- Validación integrada en la raíz: `pnpm lint`, `typecheck`, `test` (shared 134, db 56, server 1172 y deploy 30), `build` y `audit --prod --audit-level high` → todo en verde.
+- T01 → `hecha`; T02, T03, T04 y T06 → `lista`. Worktree `002-T01` retirado con `--force`: solo quedaban el build ignorado y la copia de la revisión, ya integrada (verificada con `cmp`).
+- Cuota de Codex por debajo del 15 %: se pausan los despachos hasta las 03:54 CST (§9).
 
 ### 2026-11-29 01:33 CST — resultado T01 + despacho del reviewer
 - Evidencia: el checkpoint T01 está en `hecho`; commits `09df69c` (impl), `ce93b6b` y `12c2ab4` (checkpoint). El diff solo toca el alcance (`.gitignore`, `wrangler.jsonc`, `package.json`, `scripts/verify-deploy-config*.mjs` y el checkpoint); los tipos se regeneraron sin diff. El implementer reporta `pnpm test` con 1392 en verde, lint, typecheck, audit y los dry-run de ambos entornos.
