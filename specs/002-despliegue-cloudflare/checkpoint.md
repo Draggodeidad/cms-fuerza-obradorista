@@ -1,16 +1,22 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 01:22 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 01:29 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` (desde `main` `9f8c39a`) · Commit base: `docs(002): plan, tareas y ADR 0032–0034` · Último commit: ese mismo
 - Coordinador: terminal `t4r` · sesión Claude desconocida
 - Despachos abiertos: T01 · implementer · `f002-t01-impl` · `../fuerza-obradorista.worktrees/002-T01` (base `e46f65b`) · despachado
 - Codex: disponible (5 h: 22 % libre, se restablece a las 03:54 CST)
-- Bloqueo: ninguno para T01. T10 espera E1 (`wrangler login` del usuario).
+- Bloqueo: ninguno para T01. T10 espera el subdominio `workers.dev` de la cuenta (se lo pido al usuario).
 - **Siguiente acción:** `hc wait f002-t01-impl --timeout 600`; al terminar, verificar el checkpoint, `git log e46f65b..` y las pruebas en el worktree, y después despachar el reviewer `f002-t01-rev`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 01:29 CST — E1: recursos de staging creados
+- El usuario confirmó `wrangler login` (AskUserQuestion). `wrangler whoami`: una cuenta, y el OAuth incluye `d1 (write)` y `workers_scripts (write)`.
+- `wrangler d1 create fuerza-obradorista-staging --location wnam --no-update-config` → "created DB … in region WNAM". `database_id` (público): `2b8a47cd-52f8-4aed-bb99-431fce854d78`, creada el 2026-11-29T07:29:16Z, sin tablas.
+- `wrangler r2 bucket create fuerza-obradorista-media-staging --location wnam --no-update-config` → location WNAM, vacío.
+- No se creó nada de producción. Falta el subdominio `workers.dev`, que se le pide al usuario para T10.
 
 ### 2026-11-29 01:22 CST — despacho
 - Tarea/rol: T01 · implementer · `f002-t01-impl` · encargo `dispatch/T01-implementer.md`.

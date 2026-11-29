@@ -25,7 +25,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | ID | Responsable | Acción | Desbloquea | Estado |
 |----|-------------|--------|-----------|--------|
 | E0 | coordinador | ADR-0032/0033/0034, plan aprobado, tablero comprometido | T01 | hecha |
-| E1 | usuario → coordinador | El usuario confirma `wrangler login`; el coordinador crea la D1 y el R2 de staging (`--location wnam`) y anota el ID, la región y el subdominio `workers.dev` | T10 | pendiente |
+| E1 | usuario → coordinador | El usuario confirma `wrangler login`; el coordinador crea la D1 y el R2 de staging (`--location wnam`) y anota el ID, la región y el subdominio `workers.dev` | T10 | en curso: D1 `2b8a47cd-…` y R2 creados en WNAM (01:29); falta el subdominio |
 | E2 | usuario | `age-keygen` fuera del repo; entrega solo el recipient público | T08 | pendiente |
 | E4 | usuario | Environments de GitHub `staging`/`production`/`backup` (protección y ramas), secretos y variables; `wrangler secret put` de staging | primer deploy de staging | pendiente |
 | E5 | usuario/coordinador | Push + PR; merge solo cuando el usuario lo pida → primer deploy de staging desde CI | CA-7, CA-12 | pendiente |
