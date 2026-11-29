@@ -16,5 +16,18 @@ export const handle: Handle = async ({ event, resolve }) => {
     };
     return createApp().fetch(event.request, env, ctx);
   }
-  return resolve(event);
+  const response = await resolve(event);
+  try {
+    response.headers.set('X-Robots-Tag', 'noindex');
+    return response;
+  } catch {
+    // Redirects and fetched responses can have immutable headers.
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
 };
