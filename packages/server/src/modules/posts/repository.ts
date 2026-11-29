@@ -87,82 +87,53 @@ export async function slugExists(deps: Deps, slug: string, excludeId?: string) {
   ]);
   return active.length > 0 || redirects.length > 0;
 }
-export async function insert(deps: Deps, values: PostInsert) {
-  const [row] = await deps.db.insert(post).values(values).returning();
-  return row!;
+export function insert(deps: Deps, values: PostInsert) {
+  return deps.db.insert(post).values(values).returning();
 }
-export async function update(
-  deps: Deps,
-  current: PostRow,
-  changes: PostChanges,
-) {
-  const condition = and(
-    eq(post.id, current.id),
-    eq(post.updatedAt, current.updatedAt),
-  );
-  const statement = deps.db
+function versionGuard(current: PostRow) {
+  return and(eq(post.id, current.id), eq(post.updatedAt, current.updatedAt));
+}
+export function update(deps: Deps, current: PostRow, changes: PostChanges) {
+  return deps.db
     .update(post)
     .set(changes)
-    .where(condition)
+    .where(versionGuard(current))
     .returning();
-  if (
-    current.status === 'published' &&
-    changes.slug !== undefined &&
-    changes.slug !== current.slug
-  ) {
-    // D1 batch is atomic. Both statements use the same concurrency predicate;
-    // a losing writer inserts no redirect and cannot modify the post.
-    const [, rows] = await deps.db.batch([
+}
+
+/** Build before the CAS update; a losing writer must not create a redirect. */
+export function insertSlugRedirect(
+  deps: Deps,
+  current: PostRow,
+  createdAt: Date,
+) {
+  return deps.db
+    .insert(postSlugRedirect)
+    .select(
       deps.db
-        .insert(postSlugRedirect)
-        .select(
-          deps.db
-            .select({
-              oldSlug: post.slug,
-              postId: post.id,
-              createdAt: sql<number>`${changes.updatedAt!.getTime()}`.as(
-                'created_at',
-              ),
-            })
-            .from(post)
-            .where(condition),
-        )
-        .onConflictDoNothing(),
-      statement,
-    ]);
-    return rows[0] ?? null;
-  }
-  const [row] = await statement;
-  return row ?? null;
+        .select({
+          oldSlug: post.slug,
+          postId: post.id,
+          createdAt: sql<number>`${createdAt.getTime()}`.as('created_at'),
+        })
+        .from(post)
+        .where(versionGuard(current)),
+    )
+    .onConflictDoNothing();
 }
 
-export async function transition(
-  deps: Deps,
-  current: PostRow,
-  changes: PostChanges,
-) {
+export function transition(deps: Deps, current: PostRow, changes: PostChanges) {
   // Compare the state AND snapshot: publishing must not validate stale content.
-  const [row] = await deps.db
+  return deps.db
     .update(post)
     .set(changes)
-    .where(
-      and(
-        eq(post.id, current.id),
-        eq(post.status, current.status),
-        eq(post.updatedAt, current.updatedAt),
-      ),
-    )
+    .where(and(versionGuard(current), eq(post.status, current.status)))
     .returning();
-  return row ?? null;
 }
 
-export async function remove(deps: Deps, id: string) {
+export function remove(deps: Deps, id: string) {
   // FK ON DELETE CASCADE removes redirects; media rows and R2 stay untouched.
-  const [row] = await deps.db
-    .delete(post)
-    .where(eq(post.id, id))
-    .returning({ id: post.id });
-  return row ?? null;
+  return deps.db.delete(post).where(eq(post.id, id)).returning({ id: post.id });
 }
 /** Identify only the post slug constraint, preserving unrelated DB failures. */
 export function isSlugConstraint(error: unknown): boolean {

@@ -20,7 +20,7 @@ import { slugify } from '@fo/shared/slug';
 import type { Deps } from '../../env';
 import { AppError } from '../../http/errors';
 import { renderContent } from '../../content/render';
-import { record } from '../audit/service';
+import { auditInsert } from '../audit/service';
 import { getMediaByIds } from '../media/service';
 import { toCategory } from './categories.service';
 import * as repository from './repository';
@@ -163,34 +163,42 @@ export async function createPost(
     if (input.slug && (await repository.slugExists(deps, slug)))
       throw new AppError('SLUG_TAKEN');
     const now = deps.now();
+    const id = uuidv7();
     let row: repository.PostRow;
     try {
-      row = await repository.insert(deps, {
-        ...input,
-        ...content,
-        id: uuidv7(),
-        slug,
-        title: input.title ?? '',
-        categoryId,
-        status: 'draft',
-        authorId: actor.id,
-        updatedBy: actor.id,
-        createdAt: now,
-        updatedAt: now,
-      });
+      const [rows] = await deps.db.batch([
+        repository.insert(deps, {
+          ...input,
+          ...content,
+          id,
+          slug,
+          title: input.title ?? '',
+          categoryId,
+          status: 'draft',
+          authorId: actor.id,
+          updatedBy: actor.id,
+          createdAt: now,
+          updatedAt: now,
+        }),
+        auditInsert(
+          deps,
+          {
+            userId: actor.id,
+            userEmail: actor.email,
+            action: 'create',
+            entityType: 'post',
+            entityId: id,
+            summary: 'Borrador de nota creado.',
+          },
+          { onlyIfChanged: true },
+        ),
+      ]);
+      row = rows[0]!;
     } catch (error) {
       if (!repository.isSlugConstraint(error)) throw error;
       if (input.slug) throw new AppError('SLUG_TAKEN');
       continue;
     }
-    await record(deps, {
-      userId: actor.id,
-      userEmail: actor.email,
-      action: 'create',
-      entityType: 'post',
-      entityId: row.id,
-      summary: 'Borrador de nota creado.',
-    });
     return toDetail(deps, row);
   }
 }
@@ -233,33 +241,52 @@ export async function updatePost(
   );
   let row: repository.PostRow | null;
   try {
-    row = await repository.update(deps, current, {
+    const updatedAt = new Date(
+      Math.max(deps.now().getTime(), current.updatedAt.getTime() + 1),
+    );
+    const mutation = repository.update(deps, current, {
       ...fields,
       ...(publishedAt === undefined
         ? {}
         : { publishedAt: new Date(publishedAt) }),
       ...content,
       updatedBy: actor.id,
-      updatedAt: new Date(
-        Math.max(deps.now().getTime(), current.updatedAt.getTime() + 1),
-      ),
+      updatedAt,
     });
+    const audit = auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'update',
+        entityType: 'post',
+        entityId: id,
+        summary: 'Nota actualizada.',
+        metadata: {
+          fields: Object.keys(input).filter((key) => key !== 'updatedAt'),
+        },
+      },
+      { onlyIfChanged: true },
+    );
+    // changes() must observe the CAS UPDATE, including when it affects no rows.
+    const rows =
+      current.status === 'published' &&
+      fields.slug !== undefined &&
+      fields.slug !== current.slug
+        ? (
+            await deps.db.batch([
+              repository.insertSlugRedirect(deps, current, updatedAt),
+              mutation,
+              audit,
+            ])
+          )[1]
+        : (await deps.db.batch([mutation, audit]))[0];
+    row = rows[0] ?? null;
   } catch (error) {
     if (repository.isSlugConstraint(error)) throw new AppError('SLUG_TAKEN');
     throw error;
   }
   if (!row) throw new AppError('EDIT_CONFLICT');
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'update',
-    entityType: 'post',
-    entityId: id,
-    summary: 'Nota actualizada.',
-    metadata: {
-      fields: Object.keys(input).filter((key) => key !== 'updatedAt'),
-    },
-  });
   return toDetail(deps, row);
 }
 
@@ -318,43 +345,51 @@ export async function transitionPost(
       ? await requirePublishable(deps, current)
       : undefined;
   const now = deps.now();
-  const row = await repository.transition(deps, current, {
-    ...(contentHtml === undefined ? {} : { contentHtml }),
-    status:
-      transition === 'publish'
-        ? 'published'
-        : transition === 'archive'
-          ? 'archived'
-          : 'draft',
-    publishedAt:
-      transition === 'publish'
-        ? (current.publishedAt ?? now)
-        : current.publishedAt,
-    updatedBy: actor.id,
-    updatedAt: new Date(
-      Math.max(now.getTime(), current.updatedAt.getTime() + 1),
-    ),
-  });
-  if (!row)
-    throw new AppError(
-      'INVALID_TRANSITION',
-      'La nota cambió durante la operación. Recarga e inténtalo de nuevo.',
-    );
+  const status =
+    transition === 'publish'
+      ? 'published'
+      : transition === 'archive'
+        ? 'archived'
+        : 'draft';
   const summaries = {
     publish: 'Nota publicada.',
     unpublish: 'Nota devuelta a borrador.',
     archive: 'Nota archivada.',
     restore: 'Nota restaurada como borrador.',
   };
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: transition === 'restore' ? 'update' : transition,
-    entityType: 'post',
-    entityId: id,
-    summary: summaries[transition],
-    metadata: { transition, from: current.status, to: row.status },
-  });
+  const [rows] = await deps.db.batch([
+    repository.transition(deps, current, {
+      ...(contentHtml === undefined ? {} : { contentHtml }),
+      status,
+      publishedAt:
+        transition === 'publish'
+          ? (current.publishedAt ?? now)
+          : current.publishedAt,
+      updatedBy: actor.id,
+      updatedAt: new Date(
+        Math.max(now.getTime(), current.updatedAt.getTime() + 1),
+      ),
+    }),
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: transition === 'restore' ? 'update' : transition,
+        entityType: 'post',
+        entityId: id,
+        summary: summaries[transition],
+        metadata: { transition, from: current.status, to: status },
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  const row = rows[0];
+  if (!row)
+    throw new AppError(
+      'INVALID_TRANSITION',
+      'La nota cambió durante la operación. Recarga e inténtalo de nuevo.',
+    );
   return toDetail(deps, row);
 }
 
@@ -363,14 +398,20 @@ export async function deletePost(
   actor: AuthUser,
   id: string,
 ): Promise<void> {
-  if (!(await repository.remove(deps, id)))
-    throw new AppError('NOT_FOUND', 'No encontramos esta nota.');
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'delete',
-    entityType: 'post',
-    entityId: id,
-    summary: 'Nota eliminada definitivamente.',
-  });
+  const [rows] = await deps.db.batch([
+    repository.remove(deps, id),
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'delete',
+        entityType: 'post',
+        entityId: id,
+        summary: 'Nota eliminada definitivamente.',
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  if (!rows[0]) throw new AppError('NOT_FOUND', 'No encontramos esta nota.');
 }

@@ -422,7 +422,7 @@ describe('posts-state transitions and publication requirements', () => {
         status: 'published',
         publishedAt: new Date(0),
       }),
-    ).toBeNull();
+    ).toEqual([]);
     await deps.db
       .update(post)
       .set({
@@ -436,7 +436,7 @@ describe('posts-state transitions and publication requirements', () => {
         status: 'published',
         publishedAt: new Date(0),
       }),
-    ).toBeNull();
+    ).toEqual([]);
     expect((await repository.get(deps, row.id))!.status).toBe('draft');
   });
 });

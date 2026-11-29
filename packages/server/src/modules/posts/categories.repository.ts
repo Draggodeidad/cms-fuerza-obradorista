@@ -16,17 +16,16 @@ export async function get(deps: Deps, id: string) {
     .limit(1);
   return row ?? null;
 }
-export async function rename(
+export function rename(
   deps: Deps,
   id: string,
   expected: Date,
   name: string,
   updatedAt: Date,
 ) {
-  const [row] = await deps.db
+  return deps.db
     .update(category)
     .set({ name, updatedAt })
     .where(and(eq(category.id, id), eq(category.updatedAt, expected)))
     .returning();
-  return row ?? null;
 }
