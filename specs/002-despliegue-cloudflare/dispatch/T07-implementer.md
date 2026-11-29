@@ -4,7 +4,7 @@
 - ID: T07
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `__BASE__`
+- Commit base: `49780cb827a8558fe76f2aedaab3d8ee1cdb327d`
 - Rama: `feat/002-t07-guias`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/002-T07`
 - Documentos (solo lectura): `specs/002-despliegue-cloudflare/spec.md` (U-1…U-10, todo el alcance, CA-10, CA-11, CA-12, CA-13), `specs/002-despliegue-cloudflare/plan.md` (§Diseño 1–9 completos, Riesgos), `specs/002-despliegue-cloudflare/tasks.md` (fila **T07** y la tabla de acciones externas E1…E7), el `checkpoint.md` del coordinador (decisiones sobre T02, T03 y T11), `docs/adr/0032-*.md`, `0033-*.md`, `0034-*.md`, `docs/constitution.md`, `MEMORY.md`, `PROYECTO.md` §18.3, y el código integrado: `package.json`, `apps/web/wrangler.jsonc`, `.github/workflows/*.yml`, `scripts/{verify-deploy-config.mjs,deploy-smoke.mjs,backup-d1.sh,check-workflows.sh,api-smoke.mjs}`, `packages/server/scripts/seed-admin*.ts`

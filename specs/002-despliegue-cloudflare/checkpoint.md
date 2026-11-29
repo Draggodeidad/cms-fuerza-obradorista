@@ -5,12 +5,16 @@
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. T01–T06 y T11 **hechas**. T07 lista.
-- Codex: 72 % usado de la ventana de 5 h (reinicio a las 15:59 CST); 48 % semanal o más.
+- Despachos abiertos: T07 (`f002-t07-impl`, worktree `002-T07`). T01–T06 y T11 **hechas**.
+- Codex: 73 % usado de la ventana de 5 h (reinicio a las 15:59 CST) y 51 % semanal.
 - Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
-- **Siguiente acción:** supervisar `f002-t05-impl`, `f002-t06-impl` y `f002-t11-impl` con `hc wait --children any`. Por cada resultado: verificar checkpoint, `git log 88e12b2..HEAD`, diff y pruebas, y despachar su reviewer. Integrar en serie. Con T11 integrada, repetir el smoke manual contra `pnpm dev`. Con T05 y T06, despachar T07 (guías).
+- **Siguiente acción:** supervisar `f002-t07-impl` (`hc wait --children any`); verificar el resultado y despachar su reviewer si hay ≥ ~10 % de cuota (si no, a partir de las 15:59). Después, integrar T07. Lo que queda depende del usuario: el subdominio `workers.dev` (T10), el recipient `age` (E2/T08), los environments y secretos de GitHub (E4), y push/PR (E5).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:46 CST — despacho de T07
+- Worktree `002-T07` (`feat/002-t07-guias`) creado desde `49780cb` y verificado (rama, HEAD, limpio y `tasks.md`). Encargo `dispatch/T07-implementer.md`: cinco guías en `docs/operacion/`, con tabla comando → evidencia (`--help` de Wrangler 4.169.0) y tabla CA-11 → sección. Incluye las decisiones de esta sesión: las credenciales nunca van por argumento (H1 de T03) y la nota del check requerido (T05).
+- Cuota de Codex: 73 % usado de 5 h y 51 % semanal. Un solo implementer; su revisión, si la cuota lo permite, o tras el reinicio de las 15:59.
 
 ### 2026-11-29 11:46 CST — re-revisión T06 verificada; T06 integrada y validada → hecha
 - `checkpoints/T06-review-r1.md` → el reviewer pide **cambios** por un menor: si no existe `node_modules/.pnpm`, `readdirSync` lanza ENOENT antes del `t.skip`. **Descartado:** sin `node_modules` no corre ninguna prueba de `test:deploy` (el runner necesita `--import tsx`), y el repo exige `pnpm install --frozen-lockfile` antes de probar, en local y en CI. El resto de la re-revisión confirma R1: condición, mensaje, `exit 1`, sin environment ni secretos, y `backup`/`disabled` intactos. T06 **aprobada por el coordinador**. Reviewer `f002-t06-rev` (t5c) detenido y eliminado.
