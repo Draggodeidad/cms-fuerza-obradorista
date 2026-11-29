@@ -15,8 +15,10 @@ Coordinador, staging: confirmar primero que los recursos existentes no se duplic
 ```bash
 pnpm --filter @fo/web exec wrangler d1 create fuerza-obradorista-staging --location wnam --no-update-config
 pnpm --filter @fo/web exec wrangler r2 bucket create fuerza-obradorista-media-staging --location wnam --no-update-config
-pnpm --filter @fo/web exec wrangler d1 info DB --env staging
+pnpm --filter @fo/web exec wrangler d1 info fuerza-obradorista-staging
 ```
+
+La consulta por nombre, sin `--env`, busca el recurso real por API. Usar `DB --env staging` solo después de que T10 integre el ID real en el binding; antes apunta a un ID de relleno. En producción, esperar igualmente a T09 antes de usar su binding.
 
 Coordinador, producción **solo después del OK explícito del usuario**:
 
