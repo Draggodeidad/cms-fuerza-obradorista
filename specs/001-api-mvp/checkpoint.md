@@ -1,16 +1,22 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 22:53 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 22:54 CST (America/Mexico_City)
 - Fase: **seguimiento 2 · T20f y T23 en despacho**; después T21
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20f implementer, T23 implementer (en preparación)
+- Despachos abiertos: T20f implementer (`f001-t20f-impl`), T23 implementer (`f001-t23-impl`)
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** crear worktrees de T20f y T23, despachar y esperar sus checkpoints
+- **Siguiente acción:** esperar los avisos de T20f y T23; verificar checkpoint, commits, diff y pruebas; después, revisión de T20f
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 22:54 CST (America/Mexico_City) — despacho de T20f y T23
+- Worktrees creados desde `feat/001-seguimiento-2` @ `c748a4e` (verificado: rama y HEAD de cada uno):
+  - T20f → `../fuerza-obradorista.worktrees/001-T20f`, `feat/001-t20f-audit-coverage`; encargo `dispatch/T20f-implementer.md`; terminal `f001-t20f-impl`.
+  - T23 → `../fuerza-obradorista.worktrees/001-T23`, `feat/001-t23-frontend-spike`; encargo `dispatch/T23-implementer.md`; terminal `f001-t23-impl`. Rama aislada: **no se integra**.
+- Alcances disjuntos (T20f: `packages/server/test/{hardening/audit-coverage,audit-atomic/{audit,posts}}.test.ts`, `docs/api/audit.md`; T23: `apps/web/**`, lockfile de su rama).
 
 ### 2026-11-28 22:53 CST (America/Mexico_City) — reanudación tras el reinicio de Codex; rama `feat/001-seguimiento-2`
 - `/sdd-resume`: ningún worktree ni despacho abierto; `main` @ `c6dd9f0` (PR #3 fusionado, CI verde). Ventana de Codex reiniciada a las 22:42 CST.
