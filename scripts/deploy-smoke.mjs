@@ -55,10 +55,9 @@ function blocksAllRobots(body) {
       group.rules.push([name.toLowerCase(), value]);
     }
   }
-  const wildcard = groups.filter((item) => item.agents.includes('*'));
   return (
-    wildcard.length > 0 &&
-    wildcard.every(
+    groups.some((item) => item.agents.includes('*')) &&
+    groups.every(
       (item) =>
         item.rules.some(
           ([name, value]) => name === 'disallow' && value === '/',

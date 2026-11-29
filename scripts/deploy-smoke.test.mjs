@@ -140,6 +140,48 @@ for (const status of [400, 429]) {
   });
 }
 
+// This is the robots.txt introduced by T02; keep the fixture independent of
+// the separate T02 worktree until the coordinator integrates both changes.
+const repositoryRobots = 'User-agent: *\nDisallow: /\n';
+
+for (const [name, body, accepted] of [
+  [
+    'specific Allow',
+    `${repositoryRobots}User-agent: Googlebot\nAllow: /\n`,
+    false,
+  ],
+  [
+    'specific empty Disallow',
+    `${repositoryRobots}User-agent: Googlebot\nDisallow:\n`,
+    false,
+  ],
+  [
+    'several agents in a closed group',
+    'Sitemap: https://example.test/sitemap.xml\nUser-agent: *\nUser-agent: Googlebot\nDisallow: /\n',
+    true,
+  ],
+  ['repository robots policy', repositoryRobots, true],
+  [
+    'specific group without wildcard',
+    'User-agent: Googlebot\nDisallow: /\n',
+    false,
+  ],
+  [
+    'closed specific group',
+    `${repositoryRobots}User-agent: Googlebot\nDisallow: /\n`,
+    true,
+  ],
+]) {
+  test(`CA-6 R1: robots ${name}`, async (t) => {
+    const { url, requests } = await fixture(t, (response, index) => {
+      if (index === 2) response.body = body;
+    });
+    const result = await run(url);
+    assert.equal(result.code, accepted ? 0 : 1, result.output);
+    assertSequence(requests, accepted ? 4 : 3);
+  });
+}
+
 const failures = [
   [
     'health status',
