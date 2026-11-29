@@ -1,16 +1,21 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:25 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 18:26 CST (America/Mexico_City)
 - Fase: **seguimiento · implementación** — T24 y T20a, T20b, T20c y T20e hechas; T20d con cambios entregados
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20d cambios (informe recibido)
+- Despachos abiertos: T20d re-revisión (`f001-t20d-rev`)
 - Codex: 56 % usado o más (ventana hasta 22:42 CST); T23 pospuesta por cuota
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar los cambios de T20d (H1 y H2) y pedir una re-revisión
+- **Siguiente acción:** integrar T20d si la re-revisión aprueba; después, despachar T20f
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:26 CST (America/Mexico_City) — T20e integrada; cambios de T20d entregados; re-revisión
+- T20e integrada (`39b6da8`, `f1f09db`): suite integrada en verde (server 1103).
+- T20d cambios (`ad0f11b`, `5f0a542`), verificados por el coordinador. `logEvent(deps, event, fields)` en `http/logger.ts`, con campos explícitos y `requestId`; `Deps.requestId?` se rellena en `dependencies.ts`; `console.` ya solo aparece en `http/logger.ts`. Prueba nueva del borrado concurrente durante el PATCH.
+- Despacho: re-revisión acotada → `f001-t20d-rev` (`dispatch/T20d-reviewer-r1.md`).
 
 ### 2026-11-28 18:25 CST (America/Mexico_City) — T20e integrada (`hecha`)
 - Revisión: `f001-t20e-rev` → aprobado (informe en `checkpoints/T20e-review.md`).
