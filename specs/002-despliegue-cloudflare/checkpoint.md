@@ -5,12 +5,17 @@
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` (desde `main` `9f8c39a`) · Commit base: `docs(002): plan, tareas y ADR 0032–0034` · Último commit: ese mismo
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno (`f002-plan` terminado y eliminado)
+- Despachos abiertos: T01 · implementer · `f002-t01-impl` · `../fuerza-obradorista.worktrees/002-T01` (base `e46f65b`) · despachado
 - Codex: disponible (5 h: 22 % libre, se restablece a las 03:54 CST)
 - Bloqueo: ninguno para T01. T10 espera E1 (`wrangler login` del usuario).
-- **Siguiente acción:** crear el worktree de T01 y despacharlo (`scripts/sdd/new-worktree.sh 002-despliegue-cloudflare T01 deploy-config feat/002-despliegue-cloudflare`).
+- **Siguiente acción:** `hc wait f002-t01-impl --timeout 600`; al terminar, verificar el checkpoint, `git log e46f65b..` y las pruebas en el worktree, y después despachar el reviewer `f002-t01-rev`.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 01:27 CST — despacho
+- Tarea/rol: T01 · implementer · `f002-t01-impl` · encargo `dispatch/T01-implementer.md`.
+- Evidencia: worktree `002-T01` verificado (rama `feat/002-t01-deploy-config`, HEAD `e46f65b`, limpio, `tasks.md` presente).
+- Decisión: un solo implementer (T02–T04 dependen del contrato de pruebas de T01).
 
 ### 2026-11-29 01:24 CST — plan aprobado y tablero
 - Tarea/rol: PLAN · planner `f002-plan` → `hecho` (checkpoints/PLAN.md, unidades 1–4).
