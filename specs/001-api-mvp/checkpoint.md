@@ -1,16 +1,21 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:14 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 18:16 CST (America/Mexico_City)
 - Fase: **seguimiento · implementación** — tanda 2: T20b, T20c, T20d
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20c (`f001-t20c-impl`), T20e (`f001-t20e-impl`), T20d reviewer (`f001-t20d-rev`), T20b reviewer (`f001-t20b-rev`)
-- Codex: 32 % usado (ventana hasta 22:42 CST)
+- Despachos abiertos: T20e (`f001-t20e-impl`); reviewers T20b, T20c, T20d
+- Codex: 56 % usado (ventana hasta 22:42 CST); T23 pospuesta por cuota
 - Bloqueo: ninguno
 - **Siguiente acción:** `hc wait --children any --timeout 600`; verificar cada resultado y despachar su reviewer; después, T20e y T23
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:16 CST (America/Mexico_City) — T20c implementer hecho, verificado; despacho del reviewer
+- `f001-t20c-impl` en `hecho`, commits `614aa7d`, `61e0455` y `9acee8a`, árbol limpio, dentro del alcance. El cambio en `test/albums/albums.test.ts` sigue al nuevo contrato de `mutatePhotos` (devuelve sentencias).
+- Verificación del coordinador: sin `record`/`waitUntil` en `albums/*`; `audit-atomic/albums` 38/38 y `albums` 59/59.
+- Despacho: T20c reviewer → `f001-t20c-rev`. Codex: 56 % usado (lectura anterior). T23 se pospone hasta cerrar T20/T21 o hasta el reinicio de las 22:42.
 
 ### 2026-11-28 18:14 CST (America/Mexico_City) — T20b implementer hecho, verificado; despacho del reviewer
 - `f001-t20b-impl` en `hecho`, commits `ea88abe`, `cdb3a60` y `a5e35b1`, árbol limpio. Diff dentro del alcance; el único cambio en una regresión (`posts-state.test.ts`: `toBeNull` → `toEqual([])`) sigue al nuevo contrato del repositorio.
