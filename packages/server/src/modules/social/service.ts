@@ -10,7 +10,7 @@ import type {
 } from '@fo/shared/schemas/social';
 import type { Deps } from '../../env';
 import { AppError } from '../../http/errors';
-import { record } from '../audit/service';
+import { auditInsert } from '../audit/service';
 import * as repository from './repository';
 
 function toItem(row: repository.SocialLinkRow): SocialLinkItem {
@@ -47,8 +47,9 @@ export async function createSocialLink(
   input: CreateSocialLinkInput,
 ) {
   const now = deps.now();
-  const row = await repository.insert(deps, {
-    id: uuidv7(),
+  const id = uuidv7();
+  const mutation = repository.insert(deps, {
+    id,
     platform: input.platform,
     url: input.url,
     label: input.label ?? null,
@@ -58,14 +59,23 @@ export async function createSocialLink(
     createdAt: now,
     updatedAt: now,
   });
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'create',
-    entityType: 'social_link',
-    entityId: row.id,
-    summary: 'Creó una red social.',
-  });
+  const [rows] = await deps.db.batch([
+    mutation,
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'create',
+        entityType: 'social_link',
+        entityId: id,
+        summary: 'Creó una red social.',
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  const row = rows[0];
+  if (!row) throw new AppError('INTERNAL_ERROR');
   return toItem(row);
 }
 
@@ -75,7 +85,7 @@ export async function updateSocialLink(
   id: string,
   input: UpdateSocialLinkInput,
 ) {
-  const row = await repository.update(deps, id, {
+  const mutation = repository.update(deps, id, {
     ...(input.platform === undefined ? {} : { platform: input.platform }),
     ...(input.url === undefined ? {} : { url: input.url }),
     ...(input.label === undefined ? {} : { label: input.label }),
@@ -83,16 +93,24 @@ export async function updateSocialLink(
     ...(input.visible === undefined ? {} : { isVisible: input.visible }),
     updatedAt: deps.now(),
   });
+  const [rows] = await deps.db.batch([
+    mutation,
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'update',
+        entityType: 'social_link',
+        entityId: id,
+        summary: 'Actualizó una red social.',
+        metadata: { fields: Object.keys(input) },
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  const row = rows[0];
   if (!row) throw new AppError('NOT_FOUND', 'No encontramos esta red social.');
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'update',
-    entityType: 'social_link',
-    entityId: id,
-    summary: 'Actualizó una red social.',
-    metadata: { fields: Object.keys(input) },
-  });
   return toItem(row);
 }
 
@@ -101,16 +119,24 @@ export async function deleteSocialLink(
   actor: AuthUser,
   id: string,
 ) {
-  const row = await repository.remove(deps, id);
-  if (!row) throw new AppError('NOT_FOUND', 'No encontramos esta red social.');
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'delete',
-    entityType: 'social_link',
-    entityId: id,
-    summary: 'Eliminó una red social.',
-  });
+  const mutation = repository.remove(deps, id);
+  const [rows] = await deps.db.batch([
+    mutation,
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'delete',
+        entityType: 'social_link',
+        entityId: id,
+        summary: 'Eliminó una red social.',
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  if (!rows[0])
+    throw new AppError('NOT_FOUND', 'No encontramos esta red social.');
 }
 
 export async function reorderSocialLinks(
@@ -130,14 +156,22 @@ export async function reorderSocialLinks(
       'Incluye todas las redes sociales una sola vez para reordenarlas.',
     );
   }
-  await repository.reorder(deps, ids, deps.now());
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'update',
-    entityType: 'social_link',
-    summary: 'Reordenó las redes sociales.',
-    metadata: { change: 'order', ids },
-  });
+  if (ids.length === 0) return { ids };
+  const mutation = repository.reorder(deps, ids, deps.now());
+  await deps.db.batch([
+    mutation,
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'update',
+        entityType: 'social_link',
+        summary: 'Reordenó las redes sociales.',
+        metadata: { change: 'order', ids },
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
   return { ids };
 }

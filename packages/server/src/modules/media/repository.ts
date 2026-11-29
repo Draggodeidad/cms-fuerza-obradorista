@@ -4,7 +4,7 @@ import type {
   MediaPatch,
   MediaUsage,
 } from '@fo/shared/schemas/media';
-import { inArray, eq, desc, count, sql, like } from 'drizzle-orm';
+import { inArray, eq, and, desc, count, sql, like } from 'drizzle-orm';
 import type { Deps } from '../../env';
 
 export async function getMediaByIds(deps: Deps, ids: string[]) {
@@ -44,22 +44,28 @@ export async function list(deps: Deps, query: MediaQuery) {
   return { items, total: result?.total ?? 0 };
 }
 
-export async function insert(deps: Deps, row: typeof media.$inferInsert) {
-  const [created] = await deps.db.insert(media).values(row).returning();
-  return created!;
+export function insert(deps: Deps, row: typeof media.$inferInsert) {
+  return deps.db.insert(media).values(row).returning();
 }
 
-export async function update(deps: Deps, id: string, patch: MediaPatch) {
-  const [updated] = await deps.db
+export function update(
+  deps: Deps,
+  id: string,
+  previousUpdatedAt: Date,
+  patch: MediaPatch,
+) {
+  const updatedAt = new Date(
+    Math.max(deps.now().getTime(), previousUpdatedAt.getTime() + 1),
+  );
+  return deps.db
     .update(media)
-    .set({ ...patch, updatedAt: deps.now() })
-    .where(eq(media.id, id))
+    .set({ ...patch, updatedAt })
+    .where(and(eq(media.id, id), eq(media.updatedAt, previousUpdatedAt)))
     .returning();
-  return updated ?? null;
 }
 
-export async function remove(deps: Deps, id: string) {
-  await deps.db.delete(media).where(eq(media.id, id));
+export function remove(deps: Deps, id: string) {
+  return deps.db.delete(media).where(eq(media.id, id)).returning();
 }
 
 export async function usage(deps: Deps, id: string): Promise<MediaUsage[]> {

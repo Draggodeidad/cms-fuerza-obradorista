@@ -16,6 +16,7 @@ export type Env = Pick<Cloudflare.Env, 'DB' | 'MEDIA'> & {
 };
 
 export interface Deps {
+  requestId?: string;
   db: Database;
   media: R2Bucket;
   env: Env;

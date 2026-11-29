@@ -98,8 +98,11 @@ await fetch('/api/admin/media', { method: 'POST', body });
 Respuesta **201**: el objeto `MediaItem` del ejemplo. Las claves se generan con
 el año/mes UTC del servidor y un UUID v7; cada archivo usa la extensión de su
 MIME validado (`.webp`, `.jpg`, `.png`, `.avif`), la miniatura añade `_thumb`.
-Se registra `create media`. Si falla la inserción en BD, se eliminan ambos
-objetos R2; si falla la auditoría se compensa también la fila creada.
+La fila de medios y `create media` se confirman juntas en un batch de D1.
+Si falla cualquier escritura en R2 o el batch (incluida la auditoría), se espera
+el borrado compensatorio de ambas claves. Si esa limpieza falla, se registra
+el fallo y se conserva el error original; pueden quedar objetos huérfanos.
+El rollback solo cubre D1: R2 no comparte su transacción.
 
 Errores: 400 `VALIDATION_ERROR` por campos ausentes, duplicados, desconocidos,
 metadatos inválidos; 413 `PAYLOAD_TOO_LARGE`;
@@ -122,11 +125,17 @@ Rol **E+**. Params: `id` UUID v7. Sin query. JSON con al menos uno de
 ```
 
 Respuesta **200**: `MediaItem` con los metadatos y `updatedAt` actualizados.
-No exige `updatedAt` de entrada (la concurrencia de la spec se aplica a otros
-recursos). Los campos omitidos se conservan; no acepta cambios de claves,
+No exige `updatedAt` de entrada: el servidor lee la versión y la comprueba en
+el UPDATE del batch. Si el medio ya no existe al leer, responde 404 `NOT_FOUND`.
+Si otra petición lo cambia o lo borra después de una lectura válida y antes de
+guardar, responde 409 `EDIT_CONFLICT` sin auditar al perdedor.
+La versión aumenta al menos 1 ms.
+Los campos omitidos se conservan; no acepta cambios de claves,
 archivo, autor ni dimensiones. Se registra `update media` con los nombres de
-los campos cambiados.
-Errores: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, errores de sesión y servidor.
+los campos cambiados. La edición y su auditoría se confirman juntas en D1;
+si falla la auditoría, los metadatos y la versión permanecen intactos.
+Errores: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 409 `EDIT_CONFLICT`,
+errores de sesión y servidor.
 
 ## GET /api/admin/media/:id/usage
 
@@ -165,10 +174,16 @@ Errores: 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, errores de sesión y servidor.
 ## DELETE /api/admin/media/:id
 
 Rol **A**. Params: `id` UUID v7. Sin query ni cuerpo.
-Sin usos: borra primero ambos objetos R2, después la fila y registra
-`delete media`; responde **204**, sin cuerpo. Si R2 falla, responde 500
+Sin usos: borra primero ambos objetos R2, después confirma la eliminación de
+la fila y `delete media` juntas en un batch de D1; responde **204**, sin cuerpo.
+Si R2 falla, responde 500
 `INTERNAL_ERROR` y conserva la fila con sus claves: un nuevo `DELETE` puede
-completar la limpieza aunque un objeto ya se haya borrado. Con usos: **409**, conservando la fila y los objetos:
+completar la limpieza aunque un objeto ya se haya borrado. Si falla el batch o
+la auditoría después de borrar R2, responde 500 y conserva la fila D1 sin
+evento, pero los objetos pueden faltar hasta reintentar el `DELETE`.
+El rollback de D1 no restaura R2. La comprobación de usos tampoco impide que
+otra petición cree una referencia mientras se borran los objetos.
+Con usos: **409**, conservando la fila y los objetos:
 
 ```json
 {

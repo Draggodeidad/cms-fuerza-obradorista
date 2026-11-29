@@ -1,16 +1,128 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 13:13 CST (America/Mexico_City)
-- Fase: **cerrada** — T00–T19 y T22 `hecha`; T20 y T21 `bloqueadas` por decisión del usuario
-- Rama de integración: `feat/001-api-mvp` · Commit base de la feature: `2bd6bf8` · Último commit: ver `git log -1`
-- Coordinador: terminal `t1y` · sesión Claude: desconocida · Concord: tarea `001-api-mvp-coord`
+- Actualizado: 2026-11-28 18:32 CST (America/Mexico_City)
+- Fase: **seguimiento · PR de T20a–T20e y T24 a `main`**; pendientes T20f, T21 y T23
+- Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
+- Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
 - Despachos abiertos: ninguno
-- Codex: disponible — ~65 % usado (ventana hasta 17:28 CST)
-- Bloqueo: T20 y T21: decisión del usuario
-- **Siguiente acción:** esperar la decisión del usuario sobre T20 (bitácora atómica) y T21 (alt vigente en HTML publicado) y la confirmación de S-13; después, PR de `chore/sdd-bootstrap` y de `feat/001-api-mvp` cuando el usuario lo decida (sin push desde agentes).
+- Codex: **93 % usado** (18:31 CST); ventana hasta **22:42 CST**. Con menos del ~15 % restante no se abren implementers (MEMORY 2026-11-26).
+- Bloqueo: cuota de Codex (no es un fallo del trabajo)
+- **Siguiente acción:** después del merge y de las 22:42 CST (reinicio de Codex): `git switch -c feat/001-seguimiento-2 main`; `/sdd-resume`; despachar T20f con `new-worktree.sh 001-api-mvp T20f audit-coverage feat/001-seguimiento-2`; después, T21 y T23
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:32 CST (America/Mexico_City) — PR y merge autorizados por el usuario
+- Petición explícita del usuario: "abre ya el PR con T20 y T24, después hazle merge a main y actualiza main". Se sube `feat/001-seguimiento`, se abre el PR a `main` con T20a–T20e y T24 y, con el CI en verde, se fusiona con merge commit.
+- Queda fuera de este PR: T20f (`lista`), T21 (`pendiente`, depende de T20f) y T23 (`lista`).
+
+### 2026-11-28 18:30 CST (America/Mexico_City) — pausa de despachos por cuota de Codex
+- Lectura de cuota: **93 % usado**, ventana de 5 h hasta las 22:42 CST (`"rate_limits".primary` en `~/.codex/sessions`). Queda menos del ~15 %: no se abren implementers ni reviewers nuevos (§9, MEMORY 2026-11-26).
+- Hecho en el seguimiento: T24 y T20a–T20e (CA-22 y CA-19 en los seis módulos de servicios). Suite integrada en verde: shared 131, db 56, server 1120. `pnpm audit --prod` → 0.
+- Pendiente: T20f (`lista`; cierre transversal de CA-19 más H1 de T20a y H1 de T20b), T21 (depende de T20f) y T23 (`lista`, spike).
+- Worktrees: ninguno activo; ramas de tarea conservadas. `docs/frontend/` (del usuario, sin seguimiento) no se toca.
+
+### 2026-11-28 18:30 CST (America/Mexico_City) — T20d integrada (`hecha`)
+- Revisión: `f001-t20d-rev` → aprobado (informe en `checkpoints/T20d-review.md`).
+- Integración: cherry-pick → `90905d3` `1c4bd1f` `912dbe9` `7fa5c21`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1120 passed (1120);).
+- Evidencia: CA-19 (medios): `test/audit-atomic/media.test.ts` 17/17 (subida, PATCH con CAS interno y borrado concurrente, borrado con R2 primero). Revisión: H1 y H2 menores, confirmados y corregidos (`logEvent` en `http/logger.ts`, ADR-0027); re-revisión r1 aprobada (`checkpoints/T20d-review-r1.md`).
+- Limpieza: terminal `f001-t20d-rev` cerrada; worktree `001-T20d` retirado (rama conservada).
+- Desbloqueo: T20f → `lista`.
+
+### 2026-11-28 18:26 CST (America/Mexico_City) — T20e integrada; cambios de T20d entregados; re-revisión
+- T20e integrada (`39b6da8`, `f1f09db`): suite integrada en verde (server 1103).
+- T20d cambios (`ad0f11b`, `5f0a542`), verificados por el coordinador. `logEvent(deps, event, fields)` en `http/logger.ts`, con campos explícitos y `requestId`; `Deps.requestId?` se rellena en `dependencies.ts`; `console.` ya solo aparece en `http/logger.ts`. Prueba nueva del borrado concurrente durante el PATCH.
+- Despacho: re-revisión acotada → `f001-t20d-rev` (`dispatch/T20d-reviewer-r1.md`).
+
+### 2026-11-28 18:25 CST (America/Mexico_City) — T20e integrada (`hecha`)
+- Revisión: `f001-t20e-rev` → aprobado (informe en `checkpoints/T20e-review.md`).
+- Integración: cherry-pick → `39b6da8` `f1f09db`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1103 passed (1103);).
+- Evidencia: CA-19 (redes y ajustes): `test/audit-atomic/social-settings.test.ts` 17/17; reorder con `UPDATE … FROM json_each(?)` (110 IDs, 2 parámetros). Revisión sin hallazgos.
+- Limpieza: terminal `f001-t20e-rev` cerrada; worktree `001-T20e` retirado (rama conservada).
+
+### 2026-11-28 18:21 CST (America/Mexico_City) — T20c integrada; T20d en `cambios`; T20e en revisión
+- T20d, revisión (`checkpoints/T20d-review.md`, en el worktree): aprobado salvo dos hallazgos menores, ambos verificados por el coordinador.
+  - H1: no hay prueba ni documentación del `PATCH` cuando el medio se borra tras `find` (409 frente a 404). Confirmado por lectura de `service.ts`.
+  - H2: `console.error` en `media/service.ts` contradice ADR-0027 ("El logger … es el único que escribe en la consola"). Confirmado con `grep console. packages/server/src`: solo están `http/logger.ts` y ese.
+  - Se piden los cambios en la misma rama (`dispatch/T20d-implementer-cambios.md`). Se amplía el alcance a `http/logger.ts`, un campo opcional `requestId` en `Deps` (`env.ts`) y `http/dependencies.ts`.
+- T20e implementer en `hecho` (`1084610`, `cf5219e`), verificado: `audit-atomic/social-settings` 17/17, `social` 45/45 y `settings` 29/29. El reorder usa `UPDATE … FROM json_each(?)`; en la regresión, la lista vacía ya no se audita (decisión del plan).
+- Despachos: T20e reviewer → `f001-t20e-rev`; T20d cambios → `f001-t20d-impl` (Codex nuevo, misma rama; el reviewer anterior ya está cerrado).
+
+### 2026-11-28 18:20 CST (America/Mexico_City) — T20c integrada (`hecha`)
+- Revisión: `f001-t20c-rev` → aprobado (informe en `checkpoints/T20c-review.md`).
+- Integración: cherry-pick → `c966075` `0813b91` `8f14fad`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1086 passed (1086);).
+- Evidencia: CA-19 (álbumes): `test/audit-atomic/albums.test.ts` 38/38 (8 acciones, trigger por HTTP, carreras). Revisión sin hallazgos.
+- Limpieza: terminal `f001-t20c-rev` cerrada; worktree `001-T20c` retirado (rama conservada).
+
+### 2026-11-28 18:19 CST (America/Mexico_City) — T20b integrada (`hecha`)
+- Revisión: `f001-t20b-rev` → aprobado (informe en `checkpoints/T20b-review.md`).
+- Integración: cherry-pick → `22a2427` `c239011` `ff1baa4`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1048 passed (1048);).
+- Evidencia: CA-19 (notas/categorías): `test/audit-atomic/posts.test.ts` 32/32 (trigger por función vía HTTP, carreras reales, snapshot completo). H1 (menor: `$onUpdate` en el caso `state`) verificado en `packages/db/src/schema/posts.ts:63` y trasladado a T20f.
+- Limpieza: terminal `f001-t20b-rev` cerrada; worktree `001-T20b` retirado (rama conservada).
+
+### 2026-11-28 18:16 CST (America/Mexico_City) — T20c implementer hecho, verificado; despacho del reviewer
+- `f001-t20c-impl` en `hecho`, commits `614aa7d`, `61e0455` y `9acee8a`, árbol limpio, dentro del alcance. El cambio en `test/albums/albums.test.ts` sigue al nuevo contrato de `mutatePhotos` (devuelve sentencias).
+- Verificación del coordinador: sin `record`/`waitUntil` en `albums/*`; `audit-atomic/albums` 38/38 y `albums` 59/59.
+- Despacho: T20c reviewer → `f001-t20c-rev`. Codex: 56 % usado (lectura anterior). T23 se pospone hasta cerrar T20/T21 o hasta el reinicio de las 22:42.
+
+### 2026-11-28 18:14 CST (America/Mexico_City) — T20b implementer hecho, verificado; despacho del reviewer
+- `f001-t20b-impl` en `hecho`, commits `ea88abe`, `cdb3a60` y `a5e35b1`, árbol limpio. Diff dentro del alcance; el único cambio en una regresión (`posts-state.test.ts`: `toBeNull` → `toEqual([])`) sigue al nuevo contrato del repositorio.
+- Verificación del coordinador: no quedan `record` ni `waitUntil` en `posts/*`; `audit-atomic/posts` 32/32 y `posts` 75/75.
+- Despacho: T20b reviewer → `f001-t20b-rev`.
+
+### 2026-11-28 18:13 CST (America/Mexico_City) — despacho de T20e
+- Worktree `001-T20e` desde `967dd27`, verificado. Alcance disjunto de T20b y T20c (`social`, `settings`). Encargo `dispatch/T20e-implementer.md` → `f001-t20e-impl`. Activos: 3 implementers (T20b, T20c, T20e) y 1 reviewer (T20d).
+
+### 2026-11-28 18:13 CST (America/Mexico_City) — T20d implementer hecho, verificado; despacho del reviewer
+- `f001-t20d-impl` en `hecho`, commits `654349e` y `23aa88e`, worktree limpio. Diff en `media/{service,repository}.ts`, `test/audit-atomic/media.test.ts`, `docs/api/media.md` y el checkpoint (no tocó `test/media/**`).
+- Verificación del coordinador: diff de `service.ts` leído (batch en las tres funciones, compensación de R2 esperada, log de limpieza sin el error); `audit-atomic/media` 14/14 y `media` 53/53. Pregunta para el reviewer: un borrado entre `find` y el batch en `patchMedia` da 409, no 404.
+- Despacho: T20d reviewer → `f001-t20d-rev`. Activos: 2 implementers (T20b, T20c) y 1 reviewer.
+
+### 2026-11-28 18:07 CST (America/Mexico_City) — despacho de T20b, T20c y T20d (tanda 2)
+- Worktrees desde `fdfe03a` (punta con T24 y T20a integradas), verificados: rama, HEAD, limpio y `tasks.md` presente. Archivos disjuntos por módulo (`posts`, `albums`, `media`); cada uno con su propio `test/audit-atomic/*.test.ts` y sin helper compartido.
+- Encargos: `dispatch/T20{b,c,d}-implementer.md` → `f001-t20b-impl`, `f001-t20c-impl` y `f001-t20d-impl` (3 implementers, el tope).
+- Codex: 32 % usado (ventana hasta 22:42 CST).
+
+### 2026-11-28 18:06 CST (America/Mexico_City) — T20a integrada (`hecha`)
+- Revisión: `f001-t20a-rev` → aprobado (informe en `checkpoints/T20a-review.md`).
+- Integración: cherry-pick → `d8b5cbb` `ce0d5ae`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1016 passed (1016);).
+- Evidencia: CA-19 (parte T20a): `test/audit-atomic/audit.test.ts` 8/8 en D1 de Miniflare. H1 (menor, cobertura de `action`/`entityType`) verificado por el coordinador y trasladado a T20f; un intercambio lo rechazaría el `CHECK` de `audit_log`.
+- Limpieza: terminal `f001-t20a-rev` cerrada; worktree `001-T20a` retirado (rama conservada).
+- Desbloqueo: T20b T20c T20d T20e → `lista`.
+
+### 2026-11-28 18:05 CST (America/Mexico_City) — T24 integrada (`hecha`)
+- Revisión: `f001-t24-rev` → aprobado (informe en `checkpoints/T24-review.md`).
+- Integración: cherry-pick → `638583c` `4b590a6`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1008 passed (1008);).
+- Evidencia: CA-22: `pnpm audit --prod` → 0 avisos en la raíz tras integrar; `why --prod drizzle-kit` vacío; suite integrada en verde.
+- Limpieza: terminal `f001-t24-rev` cerrada; worktree `001-T24` retirado (rama conservada).
+- Desbloqueo: T23 → `lista`.
+
+### 2026-11-28 18:01 CST (America/Mexico_City) — T20a implementer hecho, verificado; despacho del reviewer
+- `f001-t20a-impl` en `hecho`, commits `5385b51` y `9d0a993`, worktree limpio. Diff solo en `audit/{service,repository}.ts`, `test/audit-atomic/audit.test.ts`, `docs/api/audit.md` y el checkpoint.
+- Verificación del coordinador: diff leído (`auditInsert` síncrona; `record` = `await auditInsert`; variante condicional `INSERT … SELECT … FROM (SELECT 1) WHERE changes() > 0`); `test -- audit-atomic` 8/8. Pido al reviewer que confirme el mapeo por posición de las columnas del `INSERT … SELECT`.
+- Despacho: T20a reviewer → `f001-t20a-rev` (`dispatch/T20a-reviewer.md`).
+
+### 2026-11-28 18:00 CST (America/Mexico_City) — T24 implementer hecho, verificado; despacho del reviewer
+- `f001-t24-impl` (sesión `01a22495-98bb-7062-814a-71c7ce55a17a`) en `hecho`, commits `d4311d5` y `53ddb68`, árbol limpio. Alcance: `.pnpmfile.cjs`, `README.md`, `pnpm-lock.yaml` y el checkpoint.
+- Verificación del coordinador en el worktree: diff del lockfile con solo la arista `better-auth → drizzle-kit` y `pnpmfileChecksum`; `pnpm install --frozen-lockfile` OK; `pnpm audit --prod` → "No known vulnerabilities found"; `why --prod drizzle-kit` vacío (queda en dev de `@fo/db` y del CLI); `pnpm lint && pnpm typecheck` OK; `test -- auth` 260/260.
+- Despacho: T24 reviewer → `f001-t24-rev` (`dispatch/T24-reviewer.md`), con el implementer detenido.
+
+### 2026-11-28 17:55 CST (America/Mexico_City) — PLAN2 aceptado; despacho de T20a y T24
+- PLAN2 (`f001-plan2`, sesión `01a22489-72ab-7913-8cdd-ac13dd612d09`) terminó en `hecho`. Agregó la sección *Seguimiento 2026-11-28* al plan, con el inventario de 23 llamadas a `record` y un spike en D1 de Miniflare (9/9 verde) que prueba `changes() > 0` adyacente y el rollback por *trigger*. Para T24 encontró un *hook* `readPackage` que deja `audit --prod` en 0: el override `"-"` no sirve en pnpm 11.4. Revisado contra la constitución y los ADR 0018/0022/0024: sin objeciones. Terminal cerrada.
+- Coordinador: ADR-0024 y `PROYECTO.md` §7.4 alineados (`d9348e1`). Plan comprometido (`42d416d`); tablero con T20a–T20f, T21, T23 y T24 (`304e7a4`, commit base).
+- Despachos (worktrees verificados: rama, HEAD `304e7a4`, limpio, `tasks.md` presente): T20a → `f001-t20a-impl` y T24 → `f001-t24-impl`, con archivos disjuntos. Encargos: `dispatch/T20a-implementer.md` y `dispatch/T24-implementer.md`.
+
+### 2026-11-28 17:41 CST (America/Mexico_City) — revisión del usuario y despacho de PLAN2
+- El usuario eligió T20 → A (solo servicios; Better Auth es un riesgo aceptado), T21 → C con botón para actualizar el contenido, y confirmó S-13 con la regla de auditoría y pruebas. Pidió además un spike de Superforms/shadcn-svelte con SvelteKit 3 y revisar `drizzle-kit` en `pnpm audit --prod`. Rama nueva, commits atómicos y PR al final.
+- Verificación del coordinador: `drizzle-kit` ya está en `devDependencies` de `@fo/db`. El aviso entra por `better-auth>drizzle-kit`, un *peer* opcional (`pnpm why esbuild --prod`). La auditoría de `users` (rol, bloqueo, contraseña) pasa por la API interna de Better Auth y después por `record`, así que no cabe en el mismo batch.
+- Commits: `0b69b82` (MEMORY), `bf71d41` (spec: CA-19…CA-22, S-13, S-14, contrato).
+- Despacho: PLAN2 planner → `f001-plan2`, cwd en la raíz del repo, rama `feat/001-seguimiento`, base `bf71d41`, encargo `dispatch/PLAN2-planner.md`. Solo puede editar `plan.md` (sección al final) y `checkpoints/PLAN2.md`.
 
 ### 2026-11-28 13:35 CST (America/Mexico_City) — PR abiertos y merge autorizado
 - PR #1 (`chore/sdd-bootstrap` → `main`) y PR #2 (`feat/001-api-mvp`, apilado) abiertos a petición del usuario; CI del #2 en verde (run 46181300148, 2m19s). El usuario pidió fusionarlos: #1 primero, luego el #2 con base `main`, ambos con merge commit.

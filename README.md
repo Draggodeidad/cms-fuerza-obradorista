@@ -36,6 +36,13 @@ localmente. La app usa SvelteKit **3.4.1** y el adaptador Cloudflare **9.0.1**.
 Las versiones de dependencias están fijadas en los manifiestos y
 `pnpm-lock.yaml`.
 
+El hook de `.pnpmfile.cjs` quita el peer opcional `drizzle-kit` de
+`better-auth@1.7.28`: pnpm 11.4.0 lo incorpora al grafo de producción aunque
+solo se necesita para generar migraciones en desarrollo. `@fo/db` conserva
+`drizzle-kit` en sus dependencias de desarrollo. Al actualizar Better Auth o
+pnpm, revalidar y retirar el hook cuando `pnpm why --prod drizzle-kit` quede
+vacío sin él y `pnpm audit --prod` siga sin avisos.
+
 ```sh
 pnpm install --frozen-lockfile
 cp .dev.vars.example apps/web/.dev.vars

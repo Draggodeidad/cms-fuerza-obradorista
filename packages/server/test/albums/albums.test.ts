@@ -527,17 +527,18 @@ describe('albums CA-14: photos and cover', () => {
         mutation.kind === 'add' || mutation.kind === 'order'
           ? { ...mutation, mediaIds: [...mutation.mediaIds] }
           : mutation;
-      expect(
-        await repository.mutatePhotos(
-          deps,
-          current,
-          {
-            coverMediaId: null,
-            updatedAt: new Date(current.updatedAt.getTime() + 10),
-          },
-          input,
-        ),
-      ).toBeNull();
+      const statements = repository.mutatePhotos(
+        deps,
+        current,
+        {
+          coverMediaId: null,
+          updatedAt: new Date(current.updatedAt.getTime() + 10),
+        },
+        input,
+      );
+      const [first, ...rest] = statements;
+      const results = await deps.db.batch([first!, ...rest]);
+      expect(results[statements.length - 1]).toEqual([]);
     }
     const saved = (await (
       await editor.request(`${base}/${row.id}`)

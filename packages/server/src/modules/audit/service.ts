@@ -24,20 +24,41 @@ export interface AuditEntry {
   ipAddress?: string | null;
 }
 
-/** Append-only; callers must exclude credentials and tokens from metadata. */
+export interface AuditInsertOptions {
+  onlyIfChanged?: boolean;
+}
+
+/**
+ * Builds an append-only insert without executing SQL. Exclude credentials and
+ * tokens from metadata. With onlyIfChanged, place immediately after the decisive
+ * mutation in the same db.batch; intervening DML changes the SQLite counter.
+ */
+export function auditInsert(
+  deps: Deps,
+  entry: AuditEntry,
+  options: AuditInsertOptions = {},
+) {
+  return repository.insert(
+    deps,
+    {
+      id: uuidv7(),
+      userId: entry.userId,
+      userEmail: entry.userEmail,
+      action: entry.action,
+      entityType: entry.entityType,
+      entityId: entry.entityId ?? null,
+      summary: entry.summary ?? null,
+      metadata: entry.metadata == null ? null : JSON.stringify(entry.metadata),
+      ipAddress: entry.ipAddress ?? null,
+      createdAt: deps.now(),
+    },
+    options.onlyIfChanged,
+  );
+}
+
+/** Standalone append for actions managed internally by Better Auth. */
 export async function record(deps: Deps, entry: AuditEntry): Promise<void> {
-  await repository.insert(deps, {
-    id: uuidv7(),
-    userId: entry.userId,
-    userEmail: entry.userEmail,
-    action: entry.action,
-    entityType: entry.entityType,
-    entityId: entry.entityId ?? null,
-    summary: entry.summary ?? null,
-    metadata: entry.metadata == null ? null : JSON.stringify(entry.metadata),
-    ipAddress: entry.ipAddress ?? null,
-    createdAt: deps.now(),
-  });
+  await auditInsert(deps, entry);
 }
 
 function decodeAuditMetadata(

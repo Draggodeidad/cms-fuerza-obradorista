@@ -13,7 +13,7 @@ import type {
 import { slugify } from '@fo/shared/slug';
 import type { Deps } from '../../env';
 import { AppError } from '../../http/errors';
-import { record } from '../audit/service';
+import { auditInsert } from '../audit/service';
 import { getMediaByIds } from '../media/service';
 import * as repository from './repository';
 
@@ -81,7 +81,7 @@ function nextVersion(deps: Deps, row: repository.AlbumRow, actor: AuthUser) {
     updatedBy: actor.id,
   };
 }
-async function audit(
+function audit(
   deps: Deps,
   actor: AuthUser,
   id: string,
@@ -89,15 +89,36 @@ async function audit(
   summary: string,
   metadata?: Record<string, unknown>,
 ) {
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    entityType: 'album',
-    entityId: id,
-    action,
-    summary,
-    ...(metadata ? { metadata } : {}),
-  });
+  return auditInsert(
+    deps,
+    {
+      userId: actor.id,
+      userEmail: actor.email,
+      entityType: 'album',
+      entityId: id,
+      action,
+      summary,
+      ...(metadata ? { metadata } : {}),
+    },
+    { onlyIfChanged: true },
+  );
+}
+/** Photos keep the old version until the final album UPDATE. Audit observes
+ * that UPDATE, and the returned album precedes audit's non-returning result. */
+async function mutatePhotos(
+  deps: Deps,
+  statements: ReturnType<typeof repository.mutatePhotos>,
+  auditStatement: ReturnType<typeof audit>,
+) {
+  const [first, ...rest] = statements;
+  if (!first) throw new Error('Missing album mutation');
+  const results = await deps.db.batch([first, ...rest, auditStatement]);
+  const rows = results[statements.length - 1];
+  // Only the album UPDATE uses RETURNING; photo and audit builders do not.
+  if (!Array.isArray(rows)) throw new Error('Missing album RETURNING result');
+  const row = rows[0];
+  if (!row) throw new AppError('EDIT_CONFLICT');
+  return row;
 }
 export async function listAlbums(
   deps: Deps,
@@ -148,26 +169,30 @@ export async function createAlbum(
     if (input.slug && (await repository.slugExists(deps, slug)))
       throw new AppError('SLUG_TAKEN');
     const now = deps.now();
+    const id = uuidv7();
     let row: repository.AlbumRow;
     try {
-      row = await repository.insert(deps, {
-        ...input,
-        id: uuidv7(),
-        slug,
-        title: input.title ?? '',
-        status: 'draft',
-        eventDate: input.eventDate ? new Date(input.eventDate) : null,
-        createdBy: actor.id,
-        updatedBy: actor.id,
-        createdAt: now,
-        updatedAt: now,
-      });
+      const [rows] = await deps.db.batch([
+        repository.insert(deps, {
+          ...input,
+          id,
+          slug,
+          title: input.title ?? '',
+          status: 'draft',
+          eventDate: input.eventDate ? new Date(input.eventDate) : null,
+          createdBy: actor.id,
+          updatedBy: actor.id,
+          createdAt: now,
+          updatedAt: now,
+        }),
+        audit(deps, actor, id, 'create', 'Borrador de álbum creado.'),
+      ]);
+      row = rows[0]!;
     } catch (error) {
       if (!repository.isSlugConstraint(error)) throw error;
       if (input.slug) throw new AppError('SLUG_TAKEN');
       continue;
     }
-    await audit(deps, actor, row.id, 'create', 'Borrador de álbum creado.');
     return toDetail(deps, row);
   }
 }
@@ -202,21 +227,24 @@ export async function updateAlbum(
   }
   let row: repository.AlbumRow | null;
   try {
-    row = await repository.update(deps, current, {
-      ...fields,
-      ...(eventDate === undefined
-        ? {}
-        : { eventDate: eventDate ? new Date(eventDate) : null }),
-      ...nextVersion(deps, current, actor),
-    });
+    const [rows] = await deps.db.batch([
+      repository.update(deps, current, {
+        ...fields,
+        ...(eventDate === undefined
+          ? {}
+          : { eventDate: eventDate ? new Date(eventDate) : null }),
+        ...nextVersion(deps, current, actor),
+      }),
+      audit(deps, actor, id, 'update', 'Álbum actualizado.', {
+        fields: Object.keys(input).filter((key) => key !== 'updatedAt'),
+      }),
+    ]);
+    row = rows[0] ?? null;
   } catch (error) {
     if (repository.isSlugConstraint(error)) throw new AppError('SLUG_TAKEN');
     throw error;
   }
   if (!row) throw new AppError('EDIT_CONFLICT');
-  await audit(deps, actor, id, 'update', 'Álbum actualizado.', {
-    fields: Object.keys(input).filter((key) => key !== 'updatedAt'),
-  });
   return toDetail(deps, row);
 }
 export async function transitionAlbum(
@@ -259,36 +287,46 @@ export async function transitionAlbum(
       : transition === 'archive'
         ? 'archived'
         : 'draft';
-  const row = await repository.update(deps, current, {
-    status,
-    publishedAt:
-      transition === 'publish'
-        ? (current.publishedAt ?? deps.now())
-        : current.publishedAt,
-    ...nextVersion(deps, current, actor),
-  });
-  if (!row) throw new AppError('EDIT_CONFLICT');
   const summaries = {
     publish: 'Álbum publicado.',
     unpublish: 'Álbum devuelto a borrador.',
     archive: 'Álbum archivado.',
     restore: 'Álbum restaurado como borrador.',
   };
-  await audit(
-    deps,
-    actor,
-    id,
-    transition === 'restore' ? 'update' : transition,
-    summaries[transition],
-    { transition },
-  );
+  const [rows] = await deps.db.batch([
+    repository.update(
+      deps,
+      current,
+      {
+        status,
+        publishedAt:
+          transition === 'publish'
+            ? (current.publishedAt ?? deps.now())
+            : current.publishedAt,
+        ...nextVersion(deps, current, actor),
+      },
+      current.status,
+    ),
+    audit(
+      deps,
+      actor,
+      id,
+      transition === 'restore' ? 'update' : transition,
+      summaries[transition],
+      { transition },
+    ),
+  ]);
+  const row = rows[0];
+  if (!row) throw new AppError('EDIT_CONFLICT');
   return toDetail(deps, row);
 }
 export async function deleteAlbum(deps: Deps, actor: AuthUser, id: string) {
   const current = await requireAlbum(deps, id);
-  if (!(await repository.remove(deps, current)))
-    throw new AppError('EDIT_CONFLICT');
-  await audit(deps, actor, id, 'delete', 'Álbum eliminado definitivamente.');
+  const [rows] = await deps.db.batch([
+    repository.remove(deps, current),
+    audit(deps, actor, id, 'delete', 'Álbum eliminado definitivamente.'),
+  ]);
+  if (!rows[0]) throw new AppError('EDIT_CONFLICT');
 }
 export async function addPhotos(
   deps: Deps,
@@ -313,22 +351,19 @@ export async function addPhotos(
       'VALIDATION_ERROR',
       'Una imagen seleccionada ya está en el álbum.',
     );
-  const row = await repository.mutatePhotos(
+  const row = await mutatePhotos(
     deps,
-    current,
-    nextVersion(deps, current, actor),
-    {
+    repository.mutatePhotos(deps, current, nextVersion(deps, current, actor), {
       kind: 'add',
       mediaIds,
       startOrder: Math.max(-1, ...photos.map((p) => p.sortOrder)) + 1,
       createdAt: deps.now(),
-    },
+    }),
+    audit(deps, actor, id, 'update', 'Fotos agregadas al álbum.', {
+      change: 'photos_add',
+      mediaIds,
+    }),
   );
-  if (!row) throw new AppError('EDIT_CONFLICT');
-  await audit(deps, actor, id, 'update', 'Fotos agregadas al álbum.', {
-    change: 'photos_add',
-    mediaIds,
-  });
   return toDetail(deps, row);
 }
 export async function orderPhotos(
@@ -349,17 +384,17 @@ export async function orderPhotos(
       'El orden debe incluir exactamente todas las fotos del álbum.',
     );
   }
-  const row = await repository.mutatePhotos(
+  const row = await mutatePhotos(
     deps,
-    current,
-    nextVersion(deps, current, actor),
-    { kind: 'order', mediaIds },
+    repository.mutatePhotos(deps, current, nextVersion(deps, current, actor), {
+      kind: 'order',
+      mediaIds,
+    }),
+    audit(deps, actor, id, 'update', 'Fotos del álbum reordenadas.', {
+      change: 'photos_order',
+      mediaIds,
+    }),
   );
-  if (!row) throw new AppError('EDIT_CONFLICT');
-  await audit(deps, actor, id, 'update', 'Fotos del álbum reordenadas.', {
-    change: 'photos_order',
-    mediaIds,
-  });
   return toDetail(deps, row);
 }
 export async function updatePhoto(
@@ -372,17 +407,18 @@ export async function updatePhoto(
   const current = await requireAlbum(deps, id);
   if (!(await repository.photos(deps, id)).some((p) => p.mediaId === mediaId))
     throw new AppError('NOT_FOUND', 'Esta foto no está en el álbum.');
-  const row = await repository.mutatePhotos(
+  const row = await mutatePhotos(
     deps,
-    current,
-    nextVersion(deps, current, actor),
-    { kind: 'caption', mediaId, caption },
+    repository.mutatePhotos(deps, current, nextVersion(deps, current, actor), {
+      kind: 'caption',
+      mediaId,
+      caption,
+    }),
+    audit(deps, actor, id, 'update', 'Pie de foto actualizado.', {
+      change: 'photo_caption',
+      mediaId,
+    }),
   );
-  if (!row) throw new AppError('EDIT_CONFLICT');
-  await audit(deps, actor, id, 'update', 'Pie de foto actualizado.', {
-    change: 'photo_caption',
-    mediaId,
-  });
   return toDetail(deps, row);
 }
 export async function removePhoto(
@@ -394,19 +430,21 @@ export async function removePhoto(
   const current = await requireAlbum(deps, id);
   if (!(await repository.photos(deps, id)).some((p) => p.mediaId === mediaId))
     throw new AppError('NOT_FOUND', 'Esta foto no está en el álbum.');
-  const row = await repository.mutatePhotos(
+  const row = await mutatePhotos(
     deps,
-    current,
-    {
-      ...nextVersion(deps, current, actor),
-      ...(current.coverMediaId === mediaId ? { coverMediaId: null } : {}),
-    },
-    { kind: 'remove', mediaId },
+    repository.mutatePhotos(
+      deps,
+      current,
+      {
+        ...nextVersion(deps, current, actor),
+        ...(current.coverMediaId === mediaId ? { coverMediaId: null } : {}),
+      },
+      { kind: 'remove', mediaId },
+    ),
+    audit(deps, actor, id, 'update', 'Foto quitada del álbum.', {
+      change: 'photo_remove',
+      mediaId,
+    }),
   );
-  if (!row) throw new AppError('EDIT_CONFLICT');
-  await audit(deps, actor, id, 'update', 'Foto quitada del álbum.', {
-    change: 'photo_remove',
-    mediaId,
-  });
   return toDetail(deps, row);
 }

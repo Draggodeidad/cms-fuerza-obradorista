@@ -1,5 +1,21 @@
 import { createMiddleware } from 'hono/factory';
-import type { AppEnv } from '../env';
+import type { AppEnv, Deps } from '../env';
+
+export function logEvent(
+  deps: Pick<Deps, 'requestId'>,
+  event: string,
+  fields: { entityId: string; error: { code: 'INTERNAL_ERROR' } },
+) {
+  // Explicit fields only: never serialize storage errors or request data.
+  console.error(
+    JSON.stringify({
+      event,
+      entityId: fields.entityId,
+      requestId: deps.requestId,
+      error: { code: fields.error.code },
+    }),
+  );
+}
 
 export function logger() {
   return createMiddleware<AppEnv>(async (c, next) => {

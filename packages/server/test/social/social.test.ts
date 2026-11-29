@@ -356,14 +356,14 @@ it('social order requires the exact existing list including hidden rows and no d
   expect(await socialAudits()).toHaveLength(2);
 });
 
-it('social order supports an empty collection and is audited', async () => {
+it('social order supports an empty collection without writes or audit', async () => {
   const response = await admin.request(
     `${base}/order`,
     json('PUT', { ids: [] }),
   );
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ ids: [] });
-  expect(await socialAudits()).toHaveLength(1);
+  expect(await socialAudits()).toHaveLength(0);
 });
 
 it('social validates params, query, pagination and malformed bodies', async () => {
