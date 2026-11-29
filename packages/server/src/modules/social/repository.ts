@@ -1,5 +1,5 @@
 import { socialLink } from '@fo/db';
-import { asc, count, eq, max } from 'drizzle-orm';
+import { asc, count, eq, max, sql } from 'drizzle-orm';
 import type { SocialQuery } from '@fo/shared/schemas/social';
 import type { Deps } from '../../env';
 
@@ -27,11 +27,11 @@ export async function nextOrder(deps: Deps) {
   return (row?.value ?? -1) + 1;
 }
 
-export async function insert(deps: Deps, row: SocialLinkInsert) {
-  return deps.db.insert(socialLink).values(row).returning().get();
+export function insert(deps: Deps, row: SocialLinkInsert) {
+  return deps.db.insert(socialLink).values(row).returning();
 }
 
-export async function update(
+export function update(
   deps: Deps,
   id: string,
   values: Partial<SocialLinkInsert>,
@@ -40,16 +40,11 @@ export async function update(
     .update(socialLink)
     .set(values)
     .where(eq(socialLink.id, id))
-    .returning()
-    .get();
+    .returning();
 }
 
-export async function remove(deps: Deps, id: string) {
-  return deps.db
-    .delete(socialLink)
-    .where(eq(socialLink.id, id))
-    .returning()
-    .get();
+export function remove(deps: Deps, id: string) {
+  return deps.db.delete(socialLink).where(eq(socialLink.id, id)).returning();
 }
 
 export async function listIds(deps: Deps) {
@@ -57,14 +52,12 @@ export async function listIds(deps: Deps) {
   return rows.map((row) => row.id);
 }
 
-export async function reorder(deps: Deps, ids: string[], updatedAt: Date) {
-  const statements = ids.map((id, sortOrder) =>
-    deps.db
-      .update(socialLink)
-      .set({ sortOrder, updatedAt })
-      .where(eq(socialLink.id, id)),
-  );
-  const [first, ...rest] = statements;
-  // D1 batch is atomic; an empty collection has no statements to execute.
-  if (first) await deps.db.batch([first, ...rest]);
+export function reorder(deps: Deps, ids: string[], updatedAt: Date) {
+  const order = sql`json_each(${JSON.stringify(ids)})`;
+  return deps.db
+    .update(socialLink)
+    .set({ sortOrder: sql`CAST(ordering.key AS INTEGER)`, updatedAt })
+    .from(sql`${order} AS ordering`)
+    .where(sql`${socialLink.id} = ordering.value`)
+    .returning({ id: socialLink.id });
 }

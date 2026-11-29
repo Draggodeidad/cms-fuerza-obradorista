@@ -14,15 +14,10 @@ export async function get(deps: Deps): Promise<SettingsRow | null> {
   return row ?? null;
 }
 
-export async function update(
-  deps: Deps,
-  expected: Date,
-  changes: SettingsChanges,
-): Promise<SettingsRow | null> {
-  const [row] = await deps.db
+export function update(deps: Deps, expected: Date, changes: SettingsChanges) {
+  return deps.db
     .update(siteSettings)
     .set(changes)
     .where(and(eq(siteSettings.id, 1), eq(siteSettings.updatedAt, expected)))
     .returning();
-  return row ?? null;
 }

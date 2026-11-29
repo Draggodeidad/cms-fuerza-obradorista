@@ -12,7 +12,7 @@ import type {
 import type { Deps } from '../../env';
 import { renderContent } from '../../content/render';
 import { AppError } from '../../http/errors';
-import { record } from '../audit/service';
+import { auditInsert } from '../audit/service';
 import { getMediaByIds } from '../media/service';
 import * as repository from './repository';
 
@@ -130,7 +130,7 @@ export async function updateSettings(
     renderContent(input.about.contentJson, options),
     renderContent(input.privacy.contentJson, options),
   ]);
-  const row = await repository.update(deps, current.updatedAt, {
+  const mutation = repository.update(deps, current.updatedAt, {
     siteName: input.siteName,
     tagline: input.tagline,
     heroTitle: input.hero.title,
@@ -156,14 +156,22 @@ export async function updateSettings(
       Math.max(deps.now().getTime(), current.updatedAt.getTime() + 1),
     ),
   });
+  const [rows] = await deps.db.batch([
+    mutation,
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'update',
+        entityType: 'site_settings',
+        entityId: '1',
+        summary: 'Datos del sitio actualizados.',
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  const row = rows[0];
   if (!row) throw new AppError('EDIT_CONFLICT');
-  await record(deps, {
-    userId: actor.id,
-    userEmail: actor.email,
-    action: 'update',
-    entityType: 'site_settings',
-    entityId: '1',
-    summary: 'Datos del sitio actualizados.',
-  });
   return toDetail(deps, row);
 }
