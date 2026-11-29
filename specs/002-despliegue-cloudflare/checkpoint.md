@@ -1,16 +1,26 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 12:10 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 12:13 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: `f002-t08-impl` (resultado por verificar; worktree `002-T08`). Hechas T01–T07, T10 y T11.
-- Codex: 84 % usado de la ventana de 5 h (reinicio a las 15:59 CST).
-- Bloqueo: entradas del usuario. T10 espera el subdominio `workers.dev`; T08, el recipient `age` (E2); T09, el OK de producción (E3). E4/E5 (GitHub, secretos, push/PR) también son suyas.
-- **Siguiente acción:** pedir al usuario el subdominio `workers.dev` (con eso, despachar T10) y el recipient público `age` (T08). Con T10 hecha y E4 lista, el push y el PR de `feat/002-despliegue-cloudflare` están autorizados (MEMORY 01:21) y el primer deploy de staging sale del merge, cuando el usuario lo pida. Nada de producción sin OK explícito.
+- Despachos abiertos: ninguno. Hechas T01–T08, T10 y T11. Sin worktrees ni terminales `hc` de la feature.
+- Codex: 88 % usado de la ventana de 5 h (reinicio a las 15:59 CST).
+- Bloqueo: E4 (usuario) para el primer deploy de staging; E3 (OK explícito) para T09 y producción.
+- **Siguiente acción:** cuando el usuario confirme E4 (3a–3c), `git push -u origin feat/002-despliegue-cloudflare` y `gh pr create --base main` (autorizado). Verificar que el PR corre solo `checks` (`CI / checks / checks`) y que no despliega. Merge solo cuando el usuario lo pida; después, seguir el primer deploy de staging (E5) y E6. Producción (E3 → T09 → E7) solo con OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 12:13 CST — T08 aprobada, integrada y validada → hecha; staging listo en código
+- `checkpoints/T08-review.md` → **aprobado**, sin hallazgos. Reviewer `f002-t08-rev` detenido y eliminado.
+- Integración: `git cherry-pick 1ba722c..feat/002-t08-backup-recipient` (`5190c6e`, `ad3754f`), con la revisión copiada. Validación integrada → exit 0: suite (shared 134, db 56, server 1178 + 1 omitido, deploy Node 117/117), audit sin vulnerabilidades, actionlint OK y verificador estricto de staging → «Configuración válida». T08 → `hecha`.
+- Estado: hechas T01–T08, T10 y T11. Solo queda T09 (producción, con OK explícito, E3). Pendiente del usuario: E4 (tokens de Cloudflare, environments, secretos y variables de GitHub, secretos de Worker de staging; el check requerido, al abrir el PR). E5: push y PR autorizados (MEMORY 01:21), cuando el usuario confirme E4; merge solo cuando lo pida. Cuota de Codex: 88 % usado de 5 h (reinicio a las 15:59); no quedan tareas de Codex que no dependan de E3.
+
+### 2026-11-29 12:11 CST — resultado T08 + reviewer
+- Evidencia: commits `9bfeecd` (`docs/operacion/backup-recipient.txt`, con 3 comentarios y el recipient exacto) y `7124e9f` (checkpoint, confirmado a petición del coordinador, porque quedó sin commit). Pruebas del worker: cifrado ficticio con `age` real correcto; `backup-d1.test.mjs` 5/5 después de instalar dependencias (antes, 4/5 por ENOENT de `node_modules/.pnpm`: es el caso del hallazgo R1 de T06, que solo ocurre sin instalar; la decisión de descartarlo se mantiene); `pnpm lint` correcto.
+- Verificación del coordinador: el script real, con un `pnpm` falso y `/usr/bin/age`, → «Respaldo cifrado creado.», exit 0; solo queda `x.sql.age`, con cabecera `age-encryption.org/v1`.
+- Decisión: implementer `f002-t08-impl` (t5n) detenido y eliminado; revisión breve en `f002-t08-rev` (`dispatch/T08-reviewer.md`).
 
 ### 2026-11-29 12:10 CST — T10 aprobada, integrada y validada → hecha
 - `checkpoints/T10-review.md` → **aprobado**, sin hallazgos. Reviewer `f002-t10-rev` detenido y eliminado.
