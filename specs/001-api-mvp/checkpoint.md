@@ -1,16 +1,19 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 23:39 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 00:41 CST (America/Mexico_City)
 - Fase: **seguimiento 2 completo · PR de `feat/001-seguimiento-2` a `main`**
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
 - Despachos abiertos: ninguno
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar la decisión del usuario sobre el merge del PR #4
+- **Siguiente acción:** fusionar el PR #4, actualizar `main` y comprobar el CI de `main`
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 00:41 CST (America/Mexico_City) — merge del PR #4 autorizado por el usuario
+- Petición explícita: "fusiona el PR #4 y actualiza main". El CI del PR está en verde. Merge con merge commit y `main` local actualizado.
 
 ### 2026-11-28 23:39 CST (America/Mexico_City) — PR #4 abierto
 - `feat/001-seguimiento-2` subida; PR #4 a `main` (https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/4), con T20f, T21 y la conclusión de T23. CI: run `46229876195` → success.
