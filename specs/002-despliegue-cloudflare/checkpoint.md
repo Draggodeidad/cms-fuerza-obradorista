@@ -1,16 +1,22 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 01:29 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 01:33 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` (desde `main` `9f8c39a`) · Commit base: `docs(002): plan, tareas y ADR 0032–0034` · Último commit: ese mismo
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T01 · implementer · `f002-t01-impl` · `../fuerza-obradorista.worktrees/002-T01` (base `e46f65b`) · despachado
-- Codex: disponible (5 h: 22 % libre, se restablece a las 03:54 CST)
+- Despachos abiertos: T01 · reviewer · `f002-t01-rev` · `../fuerza-obradorista.worktrees/002-T01` · despachado
+- Codex: **13 % libre** (barra del implementer, 01:31); se restablece a las 03:54 CST. Después del reviewer de T01 no se abren más despachos hasta las 03:54 (MEMORY: < 15 %).
 - Bloqueo: ninguno para T01. T10 espera el subdominio `workers.dev` de la cuenta (se lo pido al usuario).
-- **Siguiente acción:** `hc wait f002-t01-impl --timeout 600`; al terminar, verificar el checkpoint, `git log e46f65b..` y las pruebas en el worktree, y después despachar el reviewer `f002-t01-rev`.
+- **Siguiente acción:** `hc wait f002-t01-rev --timeout 600`; verificar los hallazgos e integrar T01 con `git cherry-pick e46f65b..feat/002-t01-deploy-config`, sin los commits de checkpoint de la rama de tarea si duplican, y después las pruebas integradas.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 01:33 CST — resultado T01 + despacho del reviewer
+- Evidencia: el checkpoint T01 está en `hecho`; commits `09df69c` (impl), `ce93b6b` y `12c2ab4` (checkpoint). El diff solo toca el alcance (`.gitignore`, `wrangler.jsonc`, `package.json`, `scripts/verify-deploy-config*.mjs` y el checkpoint); los tipos se regeneraron sin diff. El implementer reporta `pnpm test` con 1392 en verde, lint, typecheck, audit y los dry-run de ambos entornos.
+- Verificación del coordinador: leí el diff y el validador. Comprobé que los comandos D1 **no** usan la config redirigida del adapter: en wrangler 4.169 solo `deploy` y sus parientes llevan `useConfigRedirectIfAvailable`, así que `db:migrate:*` con `--env` lee el `wrangler.jsonc` fuente. `wrangler d1 migrations list DB --local --env staging` responde bien tras un build local.
+- El implementer no pudo hacer `hc send` porque el coordinador estaba en una pregunta; el aviso quedó en Concord.
+- Decisión: despachar al reviewer `f002-t01-rev` (implementer detenido y eliminado).
 
 ### 2026-11-29 01:29 CST — E1: recursos de staging creados
 - El usuario confirmó `wrangler login` (AskUserQuestion). `wrangler whoami`: una cuenta, y el OAuth incluye `d1 (write)` y `workers_scripts (write)`.
