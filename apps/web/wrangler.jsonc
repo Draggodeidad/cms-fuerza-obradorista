@@ -42,7 +42,7 @@
         {
           "binding": "DB",
           "database_name": "fuerza-obradorista-staging",
-          "database_id": "00000000-0000-0000-0000-000000000002",
+          "database_id": "2b8a47cd-52f8-4aed-bb99-431fce854d78",
           "migrations_dir": "../../packages/db/migrations",
         },
       ],
@@ -53,10 +53,10 @@
         },
       ],
       "vars": {
-        "PUBLIC_SITE_URL": "https://staging.example.invalid",
-        "BETTER_AUTH_URL": "https://staging.example.invalid",
+        "PUBLIC_SITE_URL": "https://fuerza-obradorista-staging.worker-menu-max.workers.dev",
+        "BETTER_AUTH_URL": "https://fuerza-obradorista-staging.worker-menu-max.workers.dev",
         "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
-        "MEDIA_BASE_URL": "https://staging.example.invalid",
+        "MEDIA_BASE_URL": "https://fuerza-obradorista-staging.worker-menu-max.workers.dev",
       },
     },
     "production": {
