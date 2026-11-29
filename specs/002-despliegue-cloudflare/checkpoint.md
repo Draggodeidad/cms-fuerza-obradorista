@@ -1,16 +1,42 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 10:58 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 11:19 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T02 (`f002-t02-impl`, worktree `002-T02`, rama `feat/002-t02-noindex`), T03 (`f002-t03-impl`, `002-T03`, `feat/002-t03-seed-admin`) y T04 (`f002-t04-impl`, `002-T04`, `feat/002-t04-deploy-smoke`). Encargos en `dispatch/T0{2,3,4}-implementer.md`.
+- Despachos abiertos: `f002-t03-rev` (worktree `002-T03`, rama `feat/002-t03-seed-admin`) y `f002-t04-impl` con los cambios R1 (`002-T04`, `feat/002-t04-deploy-smoke`). T02 **hecha** (`d81d38a`, `f8f7280`).
 - Codex: ventana de 5 h reiniciada (la anterior vencía a las 03:54); semanal 40 % usada (último `rate_limits` de `~/.codex/sessions`, sesión de 01:33).
 - Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
 - **Siguiente acción:** supervisar con `hc wait f002-t0N-impl --timeout 600` (N = 2, 3, 4); al recibir cada resultado, verificar checkpoint, `git log f197aac..HEAD`, diff y pruebas en su worktree y despachar su reviewer (`f002-t0N-rev`). Integrar en serie T02 → T04 → T03. Después, T06 (y T07 cuando T05/T06 estén diseñadas).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:19 CST — validación integrada de T02 → hecha
+- En la raíz, sobre `f8f7280`: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod --audit-level high` → exit 0 (shared 134, db 56, server 1174, deploy Node 34/34, svelte-check 0/0, «No known vulnerabilities found»).
+- T02 → `hecha`. El worktree `002-T02` se retira cuando esté limpio (solo queda la copia de la revisión, ya integrada).
+
+### 2026-11-29 11:17 CST — revisión T04: cambios (R1) + revisión T02 aprobada e integrada (validación en curso)
+- T04: `checkpoints/T04-review.md` (sin commit en el worktree) → **cambios**. R1 (menor): `blocksAllRobots` (`scripts/deploy-smoke.mjs:58`) solo mira los grupos `User-agent: *`, así que un grupo `Googlebot` con `Allow: /` pasa el smoke. **Verificado** leyendo el código (`groups.filter(item => item.agents.includes('*'))`). Se devuelve al implementer: todos los grupos deben cerrar el sitio. Encargo `dispatch/T04-implementer-r1.md`, en la sesión Codex `01a2283e-f1ed-7491-9bcf-5a11648edf93` (`codex resume`) y la misma rama. Reviewer `f002-t04-rev` (t50) detenido y eliminado.
+- T02: `checkpoints/T02-review.md` → **aprobado**, con una nota: el harness depende de `unstable_startWorker` y de `worker.raw.runtimes[].mf`. La acepto sin cambio, porque Wrangler está fijado en 4.169.0; al actualizarlo hay que revalidar el harness. El caso de varios `Set-Cookie` que no se probó lo cubre `new Headers(response.headers)`, que los conserva.
+- Integración T02: `git cherry-pick f197aac..feat/002-t02-noindex` sin conflictos (`d81d38a`, `f8f7280`), y revisión copiada a la raíz. Reviewer `f002-t02-rev` (t4z) detenido y eliminado. Validación integrada en curso.
+
+### 2026-11-29 11:16 CST — resultado T03 + despacho del reviewer
+- Evidencia: checkpoint T03 en `hecho`; commits `d68fc03` (impl) y `37a4477` (checkpoint). El diff solo toca `packages/server/scripts/seed-admin{,-input,-remote,.test}.ts` y el checkpoint. Cuota de su sesión: 37 % de 5 h y 45 % semanal.
+- Verificación del coordinador: leí el padre y el parser (destino con zod, vacío rechazado, hijo con IPC y entorno en lista blanca, mensajes fijos; local igual que antes salvo `environment: ''`). En el worktree, `pnpm lint && pnpm typecheck && pnpm test` → exit 0 (server 1172 + 1 archivo omitido, deploy Node 43/43).
+- Nota: Vitest de `packages/server` también descubre `scripts/*.test.ts`; el implementer lo omite allí con un guard, y el runner Node lo ejecuta entero. Se pide al reviewer que juzgue si es robusto.
+- Decisión: implementer `f002-t03-impl` (t4x) detenido y eliminado; despacho del reviewer `f002-t03-rev` (`dispatch/T03-reviewer.md`).
+
+### 2026-11-29 11:13 CST — resultado T04 + despacho del reviewer
+- Evidencia: checkpoint T04 en `hecho`; commits `4e88abf` (script y pruebas Node), `454d3b0` (efectos U-9), `6eb2281` y `e003c39` (checkpoint). El diff solo toca `scripts/deploy-smoke{,.test}.mjs`, `packages/server/test/deploy/smoke.test.ts` y el checkpoint. Cuota de su sesión: 27 % usada.
+- Verificación del coordinador: leí `deploy-smoke.mjs` (origen validado, cuatro peticiones sin reintentos ni redirects, timeout de 5 s y mensajes fijos). En el worktree, `pnpm lint && pnpm typecheck && pnpm test` → exit 0 (server 1176, deploy Node 88/88).
+- Pendiente para la integración: `DEPLOY_BASE_URL=http://127.0.0.1:5310 pnpm deploy:smoke` contra `pnpm dev` con T02 ya integrada.
+- Decisión: implementer `f002-t04-impl` (t4y) detenido y eliminado; despacho del reviewer `f002-t04-rev` (`dispatch/T04-reviewer.md`).
+
+### 2026-11-29 11:10 CST — resultado T02 + despacho del reviewer
+- Evidencia: checkpoint T02 en `hecho`; commits `fb2164d` (impl) y `7244e65` (checkpoint). El diff solo toca el alcance (`_headers`, `robots.txt`, `hooks.server.ts`, `security-headers.ts`, `http.test.ts`, `deploy-http.test.mjs` y el checkpoint). El implementer reporta server 1174 y deploy Node 34 en verde; cuota de su sesión: 17 % usada.
+- Verificación del coordinador: leí el diff de producción (try/catch para headers inmutables en el hook; noindex tras `await next()` en Hono). En el worktree corrí `pnpm lint && pnpm typecheck && pnpm test` → exit 0 (shared 134, db 56, server 1174 y deploy Node).
+- Decisión: implementer `f002-t02-impl` (t4w) detenido y eliminado; despacho del reviewer `f002-t02-rev`, con encargo `dispatch/T02-reviewer.md`. T04 también avisó `hecho` (punta `e003c39`): se verifica a continuación.
 
 ### 2026-11-29 10:58 CST — reanudación (`/sdd-resume`) y despacho de T02, T03 y T04
 - Reconciliación: `status.sh 002` → rama en `f197aac`, sin worktrees de 002 ni terminales `hc` de la feature (solo `t4r`); árbol limpio salvo `docs/frontend/` (ajeno). La tarea de Concord `F002-coord` es de la sesión anterior (archivada); esta sesión registra `002-coord-resume`.
