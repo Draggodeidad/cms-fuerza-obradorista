@@ -1,16 +1,20 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 23:14 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 23:29 CST (America/Mexico_City)
 - Fase: **seguimiento 2 · T21**
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T21 implementer (`f001-t21-impl`)
+- Despachos abiertos: T21 reviewer (`f001-t21-rev`)
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
 - **Siguiente acción:** esperar el aviso de T21; verificar; revisión; integrar; PR de `feat/001-seguimiento-2` a `main`
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 23:29 CST (America/Mexico_City) — T21 entregada; revisión
+- `f001-t21-impl` → hecho (`0d4726f`, `d7f5539`). El coordinador lo verificó: el diff se limita al alcance de la tarjeta, `media` no importa `posts` ni `settings`, y no hay `Co-authored-by`. Resultados: `rerender` 30, `media` 61, `hardening` 530 y shared 134; `lint` y `typecheck` en verde.
+- Despacho: T21 reviewer → `f001-t21-rev` (`dispatch/T21-reviewer.md`).
 
 ### 2026-11-28 23:14 CST (America/Mexico_City) — despacho de T21
 - Worktree `../fuerza-obradorista.worktrees/001-T21`, rama `feat/001-t21-rerender`, base `1071609` (verificado). Encargo `dispatch/T21-implementer.md`; terminal `f001-t21-impl`. Incluye H1 de la revisión de T20f.
