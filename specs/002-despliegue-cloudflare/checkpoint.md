@@ -1,16 +1,22 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 11:58 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 12:02 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Hechas T01–T07 y T11 (punta integrada validada). Sin worktrees ni terminales `hc` de la feature.
-- Codex: 20 % libre de la ventana de 5 h (reinicio a las 15:59 CST); 51 % semanal usado o más.
+- Despachos abiertos: T10 (`f002-t10-impl`, worktree `002-T10`). Hechas T01–T07 y T11.
+- Codex: 82 % usado de la ventana de 5 h (reinicio a las 15:59 CST).
 - Bloqueo: entradas del usuario. T10 espera el subdominio `workers.dev`; T08, el recipient `age` (E2); T09, el OK de producción (E3). E4/E5 (GitHub, secretos, push/PR) también son suyas.
 - **Siguiente acción:** pedir al usuario el subdominio `workers.dev` (con eso, despachar T10) y el recipient público `age` (T08). Con T10 hecha y E4 lista, el push y el PR de `feat/002-despliegue-cloudflare` están autorizados (MEMORY 01:21) y el primer deploy de staging sale del merge, cuando el usuario lo pida. Nada de producción sin OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 12:02 CST — E1 completa (subdominio) y despacho de T10
+- El usuario entregó el subdominio `workers.dev` de la cuenta: `worker-menu-max`. Origen de staging: `https://fuerza-obradorista-staging.worker-menu-max.workers.dev` (dato público). Producción será `https://fuerza-obradorista.worker-menu-max.workers.dev` cuando se autorice (E3). E1 → `hecha`.
+- Worktree `002-T10` (`feat/002-t10-staging-real`) creado desde `bde027f` y verificado. Encargo `dispatch/T10-implementer.md`, con el ID público de la D1 de staging (`2b8a47cd-…`) y el origen.
+- Cuota de Codex: 82 % usado de 5 h. T10 es pequeña.
+- El usuario pidió instrucciones para E2 (recipient `age`) y E4 (GitHub); se las doy en el chat.
 
 ### 2026-11-29 11:58 CST — T07 aprobada, integrada y validada → hecha; queda el trabajo que depende del usuario
 - `checkpoints/T07-review-r1.md` → **aprobado**, sin hallazgos. Lo contrasta con `cli.js` (búsqueda por nombre vía API, `previous_bookmark`) y con un ensayo local del `trap` con un archivo ficticio. Reviewer `f002-t07-rev` (t5h) detenido y eliminado.

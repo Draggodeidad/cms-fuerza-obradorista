@@ -18,7 +18,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T06 | Workflow y script de respaldo (`age`, artifact 90 días, opt-in, limpieza), con CLI falsos en las pruebas | T01 | `.github/workflows/backup-d1.yml`, `scripts/backup-d1.sh`, `scripts/backup-d1.test.mjs` | CA-9, CA-5 | hecha | `feat/002-t06-backup` | `f002-t06-rev` (Codex, R1) |
 | T07 | Guías de operación por entorno y actor, permisos de tokens, restauración y rollback | T01, T03, T04 (interfaces); diseño de T05/T06 | `docs/operacion/{README,preparacion,despliegue,respaldos,restauracion}.md` | CA-10 (procedimiento), CA-11 | hecha | `feat/002-t07-guias` | `f002-t07-rev` (Codex, R1) |
 | T08 | Recipient `age` público real y prueba de cifrado ficticio | T06, E2 | `docs/operacion/backup-recipient.txt` | CA-9 (preparación) | pendiente | | |
-| T10 | Valores reales de staging (ID de la D1, URLs `workers.dev`) y tipos | T01, E1 | `apps/web/wrangler.jsonc`, `apps/web/src/worker-configuration.d.ts` | CA-1 (staging) | pendiente | | |
+| T10 | Valores reales de staging (ID de la D1, URLs `workers.dev`) y tipos | T01, E1 | `apps/web/wrangler.jsonc`, `apps/web/src/worker-configuration.d.ts` | CA-1 (staging) | en-curso | `feat/002-t10-staging-real` | `f002-t10-impl` (Codex) |
 | T09 | Valores reales de producción (ID de la D1, URLs, site key) y tipos; cero rellenos | T10, E3 | `apps/web/wrangler.jsonc`, `apps/web/src/worker-configuration.d.ts` | CA-1 (final), CA-13 (config) | pendiente | | |
 
 ## Acciones externas (no son tareas de Codex)
@@ -26,7 +26,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | ID | Responsable | Acción | Desbloquea | Estado |
 |----|-------------|--------|-----------|--------|
 | E0 | coordinador | ADR-0032/0033/0034, plan aprobado, tablero comprometido | T01 | hecha |
-| E1 | usuario → coordinador | El usuario confirma `wrangler login`; el coordinador crea la D1 y el R2 de staging (`--location wnam`) y anota el ID, la región y el subdominio `workers.dev` | T10 | en curso: D1 `2b8a47cd-…` y R2 creados en WNAM (01:29); falta el subdominio |
+| E1 | usuario → coordinador | El usuario confirma `wrangler login`; el coordinador crea la D1 y el R2 de staging (`--location wnam`) y anota el ID, la región y el subdominio `workers.dev` | T10 | hecha: D1 `2b8a47cd-…` y R2 en WNAM (01:29); subdominio `worker-menu-max` (usuario) |
 | E2 | usuario | `age-keygen` fuera del repo; entrega solo el recipient público | T08 | pendiente |
 | E4 | usuario | Environments de GitHub `staging`/`production`/`backup` (protección y ramas), secretos y variables; `wrangler secret put` de staging | primer deploy de staging | pendiente |
 | E5 | usuario/coordinador | Push + PR; merge solo cuando el usuario lo pida → primer deploy de staging desde CI | CA-7, CA-12 | pendiente |
