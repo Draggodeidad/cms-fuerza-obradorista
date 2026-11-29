@@ -1,7 +1,7 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 01:40 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 01:59 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` (desde `main` `9f8c39a`) · Commit base: `e46f65b` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,10 @@
 - **Siguiente acción:** a partir de las 03:54, `/sdd-resume`. Revisar la cuota en el último `rate_limits` de `~/.codex/sessions` y despachar T02, T03 y T04 en paralelo (sin archivos comunes; tope de 3) con `scripts/sdd/new-worktree.sh 002-despliegue-cloudflare T0N <slug> feat/002-despliegue-cloudflare`. Después, T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 01:59 CST — interrupción: el usuario apaga la laptop
+- Lo pidió el usuario («cuando termines apágala»). Estado: sin terminales `hc` de la feature, árbol limpio salvo `docs/frontend/` (no es de esta feature), y todo comprometido en `12990fb`.
+- Al volver: `claude --agent coordinator` + `/sdd-resume`. Siguiente acción sin cambios (T02, T03 y T04 cuando haya cuota de Codex; T10 y T08 esperan el subdominio y el recipient `age`).
 
 ### 2026-11-29 01:40 CST — integración T01 + pausa por cuota
 - Revisión: `checkpoints/T01-review.md` → **aprobado**, con una nota: el `node -e` en línea de `test:deploy`. El coordinador la acepta sin cambio, porque CI corre en Linux; si molesta, se extrae a un script en otra tarea.
