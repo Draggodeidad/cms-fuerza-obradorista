@@ -338,35 +338,77 @@ describe('R2 failures and awaited upload compensation', () => {
     },
   );
 
-  it('logs a sanitized cleanup failure without replacing the original upload error', async () => {
-    const originalError = new Error('TEST_ONLY_original_failure');
+  it.each([undefined, 'media-cleanup-test'])(
+    'logs a sanitized cleanup failure preserving the upload error (requestId: %s)',
+    async (requestId) => {
+      const originalError = new Error('TEST_ONLY_original_failure');
+      const puts = vi
+        .spyOn(env.MEDIA, 'put')
+        .mockRejectedValueOnce(originalError);
+      let cleanupFinished = false;
+      const cleanup = vi
+        .spyOn(env.MEDIA, 'delete')
+        .mockImplementationOnce(async () => {
+          await Promise.resolve();
+          cleanupFinished = true;
+          throw new Error('TEST_ONLY_sensitive_cleanup_message');
+        });
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        await expect(
+          uploadMedia(testDeps(requestId ? { requestId } : {}), editor.user!, {
+            image: file(),
+            thumbnail: file(),
+          }),
+        ).rejects.toBe(originalError);
+        expect(cleanupFinished).toBe(true);
+        expect(log).toHaveBeenCalledTimes(1);
+        expect(JSON.parse(log.mock.calls[0]![0] as string)).toEqual({
+          event: 'media_upload_cleanup_failed',
+          entityId: expect.any(String),
+          ...(requestId ? { requestId } : {}),
+          error: { code: 'INTERNAL_ERROR' },
+        });
+        expect(log.mock.calls.flat().join(' ')).not.toContain(
+          'TEST_ONLY_sensitive_cleanup_message',
+        );
+        expect(await deps.db.select().from(auditLog)).toEqual([]);
+      } finally {
+        puts.mockRestore();
+        cleanup.mockRestore();
+        log.mockRestore();
+      }
+    },
+  );
+
+  it('correlates an HTTP upload cleanup failure with the response requestId', async () => {
     const puts = vi
       .spyOn(env.MEDIA, 'put')
-      .mockRejectedValueOnce(originalError);
-    let cleanupFinished = false;
+      .mockRejectedValueOnce(new Error('TEST_ONLY_private_put_error'));
     const cleanup = vi
       .spyOn(env.MEDIA, 'delete')
-      .mockImplementationOnce(async () => {
-        await Promise.resolve();
-        cleanupFinished = true;
-        throw new Error('TEST_ONLY_sensitive_cleanup_message');
-      });
+      .mockRejectedValueOnce(new Error('TEST_ONLY_private_cleanup_error'));
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const before = await snapshot();
     try {
-      await expect(
-        uploadMedia(deps, editor.user!, { image: file(), thumbnail: file() }),
-      ).rejects.toBe(originalError);
-      expect(cleanupFinished).toBe(true);
+      const response = await editor.request(base, {
+        method: 'POST',
+        headers: { 'x-request-id': 'http-media-cleanup-test' },
+        body: uploadForm(),
+      });
+      await errorCode(response, 500, 'INTERNAL_ERROR');
+      expect(response.headers.get('x-request-id')).toBe(
+        'http-media-cleanup-test',
+      );
       expect(log).toHaveBeenCalledTimes(1);
-      expect(JSON.parse(log.mock.calls[0]![0] as string)).toEqual({
+      expect(log.mock.calls[0]).toHaveLength(1);
+      expect(JSON.parse(String(log.mock.calls[0]![0]))).toEqual({
         event: 'media_upload_cleanup_failed',
         entityId: expect.any(String),
+        requestId: response.headers.get('x-request-id'),
         error: { code: 'INTERNAL_ERROR' },
       });
-      expect(log.mock.calls.flat().join(' ')).not.toContain(
-        'TEST_ONLY_sensitive_cleanup_message',
-      );
-      expect(await deps.db.select().from(auditLog)).toEqual([]);
+      expect(await snapshot()).toEqual(before);
     } finally {
       puts.mockRestore();
       cleanup.mockRestore();

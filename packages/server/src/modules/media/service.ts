@@ -9,6 +9,7 @@ import type {
 } from '@fo/shared/schemas/media';
 import type { Deps } from '../../env';
 import { AppError } from '../../http/errors';
+import { logEvent } from '../../http/logger';
 import { auditInsert } from '../audit/service';
 import { inspectImage, imageExtension } from './images';
 import * as repository from './repository';
@@ -116,13 +117,10 @@ export async function uploadMedia(
       await deps.media.delete([r2Key, thumbR2Key]);
     } catch {
       // Never serialize storage errors: they may contain sensitive details.
-      console.error(
-        JSON.stringify({
-          event: 'media_upload_cleanup_failed',
-          entityId: id,
-          error: { code: 'INTERNAL_ERROR' },
-        }),
-      );
+      logEvent(deps, 'media_upload_cleanup_failed', {
+        entityId: id,
+        error: { code: 'INTERNAL_ERROR' },
+      });
     }
     throw error;
   }

@@ -16,6 +16,7 @@ export function dependencies() {
   return createMiddleware<AppEnv>(async (c, next) => {
     c.set('user', null);
     c.set('deps', {
+      requestId: c.var.requestId,
       db: createDb(c.env.DB),
       media: c.env.MEDIA,
       env: c.env,
