@@ -1,16 +1,21 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 17:55 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 18:00 CST (America/Mexico_City)
 - Fase: **seguimiento · implementación** — tanda 1: T20a + T24
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4` (spec+plan+tasks)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20a implementer (`f001-t20a-impl`, `../fuerza-obradorista.worktrees/001-T20a`), T24 implementer (`f001-t24-impl`, `../fuerza-obradorista.worktrees/001-T24`)
+- Despachos abiertos: T20a implementer (`f001-t20a-impl`), T24 reviewer (`f001-t24-rev`, mismo worktree; implementer detenido)
 - Codex: 12 % usado (ventana hasta 22:42 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait --children any --timeout 600`; al recibir un resultado, verificarlo (checkpoint, `git log 304e7a4..`, diff y pruebas) y despachar su reviewer
+- **Siguiente acción:** `hc wait --children any --timeout 600`; verificar los hallazgos de T24 e integrar; verificar T20a al terminar
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:00 CST (America/Mexico_City) — T24 implementer hecho, verificado; despacho del reviewer
+- `f001-t24-impl` (sesión `01a22495-98bb-7062-814a-71c7ce55a17a`) en `hecho`, commits `d4311d5` y `53ddb68`, árbol limpio. Alcance: `.pnpmfile.cjs`, `README.md`, `pnpm-lock.yaml` y el checkpoint.
+- Verificación del coordinador en el worktree: diff del lockfile con solo la arista `better-auth → drizzle-kit` y `pnpmfileChecksum`; `pnpm install --frozen-lockfile` OK; `pnpm audit --prod` → "No known vulnerabilities found"; `why --prod drizzle-kit` vacío (queda en dev de `@fo/db` y del CLI); `pnpm lint && pnpm typecheck` OK; `test -- auth` 260/260.
+- Despacho: T24 reviewer → `f001-t24-rev` (`dispatch/T24-reviewer.md`), con el implementer detenido.
 
 ### 2026-11-28 17:55 CST (America/Mexico_City) — PLAN2 aceptado; despacho de T20a y T24
 - PLAN2 (`f001-plan2`, sesión `01a22489-72ab-7913-8cdd-ac13dd612d09`) terminó en `hecho`. Agregó la sección *Seguimiento 2026-11-28* al plan, con el inventario de 23 llamadas a `record` y un spike en D1 de Miniflare (9/9 verde) que prueba `changes() > 0` adyacente y el rollback por *trigger*. Para T24 encontró un *hook* `readPackage` que deja `audit --prod` en 0: el override `"-"` no sirve en pnpm 11.4. Revisado contra la constitución y los ADR 0018/0022/0024: sin objeciones. Terminal cerrada.
