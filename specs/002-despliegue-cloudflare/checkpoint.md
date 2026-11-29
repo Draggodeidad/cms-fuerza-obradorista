@@ -1,16 +1,23 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 01:59 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 10:58 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
-- Rama de integración: `feat/002-despliegue-cloudflare` (desde `main` `9f8c39a`) · Commit base: `e46f65b` · T01 integrada (`9d9eb72`…`40d9294`)
+- Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno (`f002-t01-impl` y `f002-t01-rev` eliminados; worktree `002-T01` retirado y rama conservada)
-- Codex: **pausado por cuota**, 13 % libre o menos (el reviewer vio el aviso «Approaching rate limits» a las 01:38). Se restablece a las 03:54 CST. No se despacha nada antes.
-- Bloqueo: cuota de Codex (hasta las 03:54). T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
-- **Siguiente acción:** a partir de las 03:54, `/sdd-resume`. Revisar la cuota en el último `rate_limits` de `~/.codex/sessions` y despachar T02, T03 y T04 en paralelo (sin archivos comunes; tope de 3) con `scripts/sdd/new-worktree.sh 002-despliegue-cloudflare T0N <slug> feat/002-despliegue-cloudflare`. Después, T06.
+- Despachos abiertos: T02 (`f002-t02-impl`, worktree `002-T02`, rama `feat/002-t02-noindex`), T03 (`f002-t03-impl`, `002-T03`, `feat/002-t03-seed-admin`) y T04 (`f002-t04-impl`, `002-T04`, `feat/002-t04-deploy-smoke`). Encargos en `dispatch/T0{2,3,4}-implementer.md`.
+- Codex: ventana de 5 h reiniciada (la anterior vencía a las 03:54); semanal 40 % usada (último `rate_limits` de `~/.codex/sessions`, sesión de 01:33).
+- Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
+- **Siguiente acción:** supervisar con `hc wait f002-t0N-impl --timeout 600` (N = 2, 3, 4); al recibir cada resultado, verificar checkpoint, `git log f197aac..HEAD`, diff y pruebas en su worktree y despachar su reviewer (`f002-t0N-rev`). Integrar en serie T02 → T04 → T03. Después, T06 (y T07 cuando T05/T06 estén diseñadas).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 10:58 CST — reanudación (`/sdd-resume`) y despacho de T02, T03 y T04
+- Reconciliación: `status.sh 002` → rama en `f197aac`, sin worktrees de 002 ni terminales `hc` de la feature (solo `t4r`); árbol limpio salvo `docs/frontend/` (ajeno). La tarea de Concord `F002-coord` es de la sesión anterior (archivada); esta sesión registra `002-coord-resume`.
+- Cuota: el último `rate_limits` (sesión de 01:33) daba 93 % de la ventana de 5 h con reinicio a las 03:54, ya vencido; semanal al 40 %. Se reanudan los despachos.
+- Worktrees `002-T02`, `002-T03` y `002-T04` creados con `new-worktree.sh` y verificados: rama esperada, HEAD `f197aac`, `git status` vacío y `tasks.md` presente.
+- Decisión: tres implementers en paralelo (tope de 3). Sus archivos previstos no se cruzan, y ninguno toca `package.json` ni el lockfile. T04 no exige el noindex de Hono en su prueba de integración porque llega con T02. T06 espera a que se libere un hueco.
+
 
 ### 2026-11-29 01:59 CST — interrupción: el usuario apaga la laptop
 - Lo pidió el usuario («cuando termines apágala»). Estado: sin terminales `hc` de la feature, árbol limpio salvo `docs/frontend/` (no es de esta feature), y todo comprometido en `12990fb`.
