@@ -5,12 +5,15 @@
 - Fase: **seguimiento 2 · T21**
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: ninguno
+- Despachos abiertos: T21 implementer (`f001-t21-impl`)
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** crear el worktree de T21 y despacharla
+- **Siguiente acción:** esperar el aviso de T21; verificar; revisión; integrar; PR de `feat/001-seguimiento-2` a `main`
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 23:14 CST (America/Mexico_City) — despacho de T21
+- Worktree `../fuerza-obradorista.worktrees/001-T21`, rama `feat/001-t21-rerender`, base `1071609` (verificado). Encargo `dispatch/T21-implementer.md`; terminal `f001-t21-impl`. Incluye H1 de la revisión de T20f.
 
 ### 2026-11-28 23:14 CST (America/Mexico_City) — T20f integrada (`hecha`); T20 cerrada; T21 `lista`
 - Revisión: `f001-t20f-rev` → aprobado (informe en `checkpoints/T20f-review.md`). H1 menor, verificado por el coordinador: `rollbackCases` no mira los ancestros `describe.skip`. Se traslada a T21, que tiene el archivo en su alcance.
