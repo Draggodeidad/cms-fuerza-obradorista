@@ -1,16 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:05 CST (America/Mexico_City)
-- Fase: **seguimiento · implementación** — T24 hecha; T20a en revisión aprobada (pendiente de integrar)
+- Actualizado: 2026-11-28 18:06 CST (America/Mexico_City)
+- Fase: **seguimiento · implementación** — T24 y T20a hechas; siguiente tanda: T20b, T20c y T20d
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20a reviewer (`f001-t20a-rev`, informe recibido)
-- Codex: ver la siguiente lectura de cuota
+- Despachos abiertos: ninguno
+- Codex: ver el registro
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar `checkpoints/T20a-review.md` e integrar T20a; luego despachar T20b, T20c y T20d (máx. 3) y, al liberarse un hueco, T20e y T23
+- **Siguiente acción:** crear los worktrees de T20b, T20c y T20d desde la punta de `feat/001-seguimiento` y despacharlos (archivos disjuntos por módulo)
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:06 CST (America/Mexico_City) — T20a integrada (`hecha`)
+- Revisión: `f001-t20a-rev` → aprobado (informe en `checkpoints/T20a-review.md`).
+- Integración: cherry-pick → `d8b5cbb` `ce0d5ae`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1016 passed (1016);).
+- Evidencia: CA-19 (parte T20a): `test/audit-atomic/audit.test.ts` 8/8 en D1 de Miniflare. H1 (menor, cobertura de `action`/`entityType`) verificado por el coordinador y trasladado a T20f; un intercambio lo rechazaría el `CHECK` de `audit_log`.
+- Limpieza: terminal `f001-t20a-rev` cerrada; worktree `001-T20a` retirado (rama conservada).
+- Desbloqueo: T20b T20c T20d T20e → `lista`.
 
 ### 2026-11-28 18:05 CST (America/Mexico_City) — T24 integrada (`hecha`)
 - Revisión: `f001-t24-rev` → aprobado (informe en `checkpoints/T24-review.md`).
