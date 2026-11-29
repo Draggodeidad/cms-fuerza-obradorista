@@ -1,7 +1,7 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 22:54 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 22:58 CST (America/Mexico_City)
 - Fase: **seguimiento 2 · T20f y T23 en despacho**; después T21
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
@@ -11,6 +11,11 @@
 - **Siguiente acción:** esperar los avisos de T20f y T23; verificar checkpoint, commits, diff y pruebas; después, revisión de T20f
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 22:58 CST (America/Mexico_City) — T23: bloqueo de Form resuelto por el coordinador
+- Aviso de `f001-t23-impl`, verificado en `checkpoints/T23.md` (worktree): `shadcn-svelte@1.8.2 add form` → `Registry item 'form' does not exist … styles/nova`. La documentación vigente (`/docs/forms`) pide Field más envoltorios manuales de Formsnap. Button, Input y Checkbox se generaron bien.
+- Decisión (dentro de CA-21 y de la regla del plan "alternativa compatible de la misma familia"): Field generado, más los envoltorios copiados de la documentación oficial, con su URL y fecha. Sin código propio que aparente el componente generado. No cambia la spec: la rama no se integra.
+- Aviso aparte: `runed@0.35.1` (transitivo de bits-ui/svelte-toolbelt) declara el *peer* Kit `^2.21.0`. No se silencia: verificación en tiempo de ejecución y, como experimento separado, `overrides` a `runed@0.38.0`.
 
 ### 2026-11-28 22:54 CST (America/Mexico_City) — despacho de T20f y T23
 - Worktrees creados desde `feat/001-seguimiento-2` @ `c748a4e` (verificado: rama y HEAD de cada uno):

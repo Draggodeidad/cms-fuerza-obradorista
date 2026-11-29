@@ -43,3 +43,7 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - **2026-11-28** — El aviso de esbuild en `pnpm audit --prod` no viene de `drizzle-kit` en `dependencies`, porque ya está en `devDependencies` de `@fo/db`. pnpm lo resuelve como *peer* opcional de `better-auth` (`better-auth>drizzle-kit>@esbuild-kit/…>esbuild@0.18`). Se corrige sin silenciar avisos o, si no se puede, se documenta.
 - **2026-11-28** — El usuario pidió trabajar estas decisiones en una rama nueva (`feat/001-seguimiento`, desde `main`), con commits atómicos, y abrir un PR al terminar. Se autoriza el push de esa rama y el PR; el merge sigue siendo decisión del usuario.
 - **2026-11-28** — El usuario pidió abrir ya el PR de `feat/001-seguimiento` con T20 (T20a–T20e) y T24, fusionarlo en `main` (merge commit, como #1 y #2) y actualizar `main` local. T20f, T21 y T23 siguen en una rama nueva desde `main` (`feat/001-seguimiento-2`) cuando se reinicie la cuota de Codex.
+
+## 2026-11-28 22:58 CST (America/Mexico_City) — Frontend: shadcn-svelte ya no publica Form
+- El registro actual de `shadcn-svelte@1.8.2` (estilo `nova`) no tiene el componente `form`. Se genera `field` y los envoltorios de Formsnap se copian de la documentación oficial (`/docs/forms`). Se aplica a la feature de frontend.
+- `runed@0.35.1`, transitivo de bits-ui 2.22.0, declara el *peer* Kit 2. Hay que vigilarlo hasta que bits-ui suba a runed ≥ 0.38. Resultado del spike en `checkpoints/T23.md` de la rama `feat/001-t23-frontend-spike`.
