@@ -1,16 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:20 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 18:21 CST (America/Mexico_City)
 - Fase: **seguimiento · implementación** — T24, T20a, T20b y T20c hechas; T20d en `cambios`; T20e implementada
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20d reviewer (informe recibido)
+- Despachos abiertos: T20d cambios (`f001-t20d-impl`), T20e reviewer (`f001-t20e-rev`)
 - Codex: 56 % usado (ventana hasta 22:42 CST); T23 pospuesta por cuota
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T20e y despachar su reviewer; despachar los cambios de T20d (H1 y H2)
+- **Siguiente acción:** `hc wait --children any --timeout 600`; verificar los cambios de T20d y la revisión de T20e; después, T20f
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:21 CST (America/Mexico_City) — T20c integrada; T20d en `cambios`; T20e en revisión
+- T20d, revisión (`checkpoints/T20d-review.md`, en el worktree): aprobado salvo dos hallazgos menores, ambos verificados por el coordinador.
+  - H1: no hay prueba ni documentación del `PATCH` cuando el medio se borra tras `find` (409 frente a 404). Confirmado por lectura de `service.ts`.
+  - H2: `console.error` en `media/service.ts` contradice ADR-0027 ("El logger … es el único que escribe en la consola"). Confirmado con `grep console. packages/server/src`: solo están `http/logger.ts` y ese.
+  - Se piden los cambios en la misma rama (`dispatch/T20d-implementer-cambios.md`). Se amplía el alcance a `http/logger.ts`, un campo opcional `requestId` en `Deps` (`env.ts`) y `http/dependencies.ts`.
+- T20e implementer en `hecho` (`1084610`, `cf5219e`), verificado: `audit-atomic/social-settings` 17/17, `social` 45/45 y `settings` 29/29. El reorder usa `UPDATE … FROM json_each(?)`; en la regresión, la lista vacía ya no se audita (decisión del plan).
+- Despachos: T20e reviewer → `f001-t20e-rev`; T20d cambios → `f001-t20d-impl` (Codex nuevo, misma rama; el reviewer anterior ya está cerrado).
 
 ### 2026-11-28 18:20 CST (America/Mexico_City) — T20c integrada (`hecha`)
 - Revisión: `f001-t20c-rev` → aprobado (informe en `checkpoints/T20c-review.md`).
