@@ -1,16 +1,22 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 11:26 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 11:28 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. T02, T03 y T04 **hechas**. T06 y T11 listas para despachar.
-- Codex: ventana de 5 h reiniciada (la anterior vencía a las 03:54); semanal 40 % usada (último `rate_limits` de `~/.codex/sessions`, sesión de 01:33).
+- Despachos abiertos: T05 (`f002-t05-impl`, worktree `002-T05`), T06 (`f002-t06-impl`, `002-T06`) y T11 (`f002-t11-impl`, `002-T11`), con base `88e12b2`. T01–T04 **hechas**.
+- Codex: 53 % usado de la ventana de 5 h (reinicio a las 15:59 CST) y 48 % semanal, a las 11:28.
 - Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
-- **Siguiente acción:** supervisar con `hc wait f002-t0N-impl --timeout 600` (N = 2, 3, 4); al recibir cada resultado, verificar checkpoint, `git log f197aac..HEAD`, diff y pruebas en su worktree y despachar su reviewer (`f002-t0N-rev`). Integrar en serie T02 → T04 → T03. Después, T06 (y T07 cuando T05/T06 estén diseñadas).
+- **Siguiente acción:** supervisar `f002-t05-impl`, `f002-t06-impl` y `f002-t11-impl` con `hc wait --children any`. Por cada resultado: verificar checkpoint, `git log 88e12b2..HEAD`, diff y pruebas, y despachar su reviewer. Integrar en serie. Con T11 integrada, repetir el smoke manual contra `pnpm dev`. Con T05 y T06, despachar T07 (guías).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:28 CST — despacho de T05, T06 y T11
+- Worktrees `002-T05` (`feat/002-t05-workflows`), `002-T06` (`feat/002-t06-backup`) y `002-T11` (`feat/002-t11-dev-noindex`) creados desde `88e12b2` y verificados (rama, HEAD y limpios). El worktree `002-T04` se retiró tras comprobar con `cmp` las revisiones copiadas.
+- Encargos `dispatch/T05-implementer.md`, `T06-implementer.md` y `T11-implementer.md`. Ajuste del coordinador: T05 y T06 fijan las acciones por SHA completo (lo pide el plan §6; `ci.yml` usa etiquetas), obtenido con `git ls-remote` del repo oficial; los pines se cuadran al integrar. El deploy de staging debe fallar en `verify-deploy-config` mientras haya rellenos (T10).
+- Cuota de Codex: 53 % usado de la ventana de 5 h (reinicio a las 15:59 CST) y 48 % semanal. Tres implementers; si baja de ~15 %, se pausan las revisiones nuevas.
+- Archivos disjuntos: T05 `ci.yml`/`checks.yml`/`deploy-production.yml`/`check-workflows.sh`; T06 `backup-d1.{yml,sh}`/`backup-d1.test.mjs`; T11 `vite.config.ts`/`dev-headers.test.mjs`.
 
 ### 2026-11-29 11:26 CST — T04 integrada → hecha; el smoke manual en dev detecta un hueco de T02 → T11
 - Integración T04: `git cherry-pick f197aac..feat/002-t04-deploy-smoke` sin conflictos (`fd25547`, `862e2bf`, `5ad409d`, `ce19c37`, `46a4ef5`), con las dos revisiones copiadas. La validación integrada sobre `46a4ef5` → exit 0 (shared 134, db 56, server 1178 + 1 archivo omitido, deploy Node 111/111, svelte-check 0/0, sin vulnerabilidades). T04 → `hecha`.
