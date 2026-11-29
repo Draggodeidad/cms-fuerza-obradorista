@@ -1,0 +1,64 @@
+name: Deploy production
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+  deploy:
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_BASE_URL }}
+    concurrency:
+      group: cloudflare-production
+      cancel-in-progress: false
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - name: Instalar pnpm desde packageManager
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+      - name: Configurar Node y caché de pnpm
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+      - name: Comprobar habilitación de producción
+        run: |
+          if [ "$PRODUCTION_READY" != "true" ]; then
+            echo "Producción no está habilitada: configura PRODUCTION_READY=true."
+            exit 1
+          fi
+        env:
+          PRODUCTION_READY: ${{ vars.PRODUCTION_READY }}
+      - name: Compilar production
+        run: pnpm build
+        env:
+          CLOUDFLARE_ENV: production
+      - name: Verificar configuración
+        run: node scripts/verify-deploy-config.mjs
+        env:
+          DEPLOY_ENV: production
+      - name: Aplicar migraciones
+        run: pnpm db:migrate:prod
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Desplegar Worker
+        run: pnpm --filter @fo/web exec wrangler deploy --env production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verificar despliegue
+        run: pnpm deploy:smoke
+        env:
+          DEPLOY_BASE_URL: ${{ vars.DEPLOY_BASE_URL }}
