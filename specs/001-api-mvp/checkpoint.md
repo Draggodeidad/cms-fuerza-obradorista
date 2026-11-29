@@ -1,16 +1,20 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:30 CST (America/Mexico_City)
-- Fase: **seguimiento · pausa por cuota de Codex** — T24, T20a, T20b, T20c, T20d y T20e hechas; pendientes T20f, T21 y T23
+- Actualizado: 2026-11-28 18:32 CST (America/Mexico_City)
+- Fase: **seguimiento · PR de T20a–T20e y T24 a `main`**; pendientes T20f, T21 y T23
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
 - Despachos abiertos: ninguno
 - Codex: **93 % usado** (18:31 CST); ventana hasta **22:42 CST**. Con menos del ~15 % restante no se abren implementers (MEMORY 2026-11-26).
 - Bloqueo: cuota de Codex (no es un fallo del trabajo)
-- **Siguiente acción:** después de las 22:42 CST, `/sdd-resume`: leer la cuota con `quota.py`; crear el worktree de T20f (`scripts/sdd/new-worktree.sh 001-api-mvp T20f audit-coverage feat/001-seguimiento`) y despacharlo; luego T21 y, si sobra cuota, T23. Al cerrar: push de `feat/001-seguimiento` y PR a `main` (autorizado por el usuario)
+- **Siguiente acción:** después del merge y de las 22:42 CST (reinicio de Codex): `git switch -c feat/001-seguimiento-2 main`; `/sdd-resume`; despachar T20f con `new-worktree.sh 001-api-mvp T20f audit-coverage feat/001-seguimiento-2`; después, T21 y T23
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:32 CST (America/Mexico_City) — PR y merge autorizados por el usuario
+- Petición explícita del usuario: "abre ya el PR con T20 y T24, después hazle merge a main y actualiza main". Se sube `feat/001-seguimiento`, se abre el PR a `main` con T20a–T20e y T24 y, con el CI en verde, se fusiona con merge commit.
+- Queda fuera de este PR: T20f (`lista`), T21 (`pendiente`, depende de T20f) y T23 (`lista`).
 
 ### 2026-11-28 18:30 CST (America/Mexico_City) — pausa de despachos por cuota de Codex
 - Lectura de cuota: **93 % usado**, ventana de 5 h hasta las 22:42 CST (`"rate_limits".primary` en `~/.codex/sessions`). Queda menos del ~15 %: no se abren implementers ni reviewers nuevos (§9, MEMORY 2026-11-26).
