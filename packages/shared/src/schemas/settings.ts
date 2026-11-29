@@ -97,3 +97,5 @@ export interface SiteSettingsDetail {
   updatedBy: string | null;
   updatedAt: string;
 }
+
+export const rerenderSettingsSchema = z.object({}).strict();

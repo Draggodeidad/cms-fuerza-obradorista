@@ -97,3 +97,21 @@ export interface PostDetail extends PostSummary {
   seoTitle: string | null;
   seoDescription: string | null;
 }
+
+export const rerenderPostsSchema = z
+  .object({
+    ids: z
+      .array(uuidSchema)
+      .min(1)
+      .max(50)
+      .refine(
+        (ids) => new Set(ids).size === ids.length,
+        'No repitas las notas que deseas actualizar.',
+      ),
+  })
+  .strict();
+export type RerenderPostsInput = z.infer<typeof rerenderPostsSchema>;
+export interface RerenderPostsResult {
+  updated: { id: string; updatedAt: string }[];
+  skipped: string[];
+}

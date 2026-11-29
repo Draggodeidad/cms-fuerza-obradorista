@@ -1,16 +1,71 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:32 CST (America/Mexico_City)
-- Fase: **seguimiento · PR de T20a–T20e y T24 a `main`**; pendientes T20f, T21 y T23
-- Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
+- Actualizado: 2026-11-29 00:41 CST (America/Mexico_City)
+- Fase: **seguimiento 2 completo · PR de `feat/001-seguimiento-2` a `main`**
+- Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
 - Despachos abiertos: ninguno
-- Codex: **93 % usado** (18:31 CST); ventana hasta **22:42 CST**. Con menos del ~15 % restante no se abren implementers (MEMORY 2026-11-26).
-- Bloqueo: cuota de Codex (no es un fallo del trabajo)
-- **Siguiente acción:** después del merge y de las 22:42 CST (reinicio de Codex): `git switch -c feat/001-seguimiento-2 main`; `/sdd-resume`; despachar T20f con `new-worktree.sh 001-api-mvp T20f audit-coverage feat/001-seguimiento-2`; después, T21 y T23
+- Codex: ventana reiniciada a las 22:42 CST
+- Bloqueo: ninguno
+- **Siguiente acción:** fusionar el PR #4, actualizar `main` y comprobar el CI de `main`
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 00:41 CST (America/Mexico_City) — merge del PR #4 autorizado por el usuario
+- Petición explícita: "fusiona el PR #4 y actualiza main". El CI del PR está en verde. Merge con merge commit y `main` local actualizado.
+
+### 2026-11-28 23:39 CST (America/Mexico_City) — PR #4 abierto
+- `feat/001-seguimiento-2` subida; PR #4 a `main` (https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/4), con T20f, T21 y la conclusión de T23. CI: run `46229876195` → success.
+- El merge queda pendiente de una petición explícita del usuario. La rama `feat/001-t23-frontend-spike` es solo local (no se sube sin pedirlo).
+
+### 2026-11-28 23:35 CST (America/Mexico_City) — T21 integrada (`hecha`); seguimiento completo
+- Revisión: `f001-t21-rev` → aprobado, sin hallazgos (`checkpoints/T21-review.md`). El coordinador verificó la consulta de `staleContentForMedia`: el valor va como parámetro y la búsqueda `"mediaId":"<uuid>"` incluye la comilla de cierre, así que no hay coincidencias por prefijo.
+- Integración: cherry-pick → `f72a0f0` `76a05ed`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (shared 134, db 56, server 1172).
+- Evidencia: CA-20 y S-14 en `test/rerender/**` (30): `staleContent`, ambos endpoints, carreras, rollback por trigger y mensaje de `EDIT_CONFLICT`. La matriz de permisos y `AppType` están ampliadas, y H1 de T20f está cerrado.
+- Limpieza: terminal `f001-t21-rev` cerrada; worktree `001-T21` retirado (rama conservada).
+- Estado del seguimiento: T20 (T20a–T20f), T21, T23 (spike sin integrar) y T24 → `hecha`. No quedan tareas abiertas en el tablero de 001.
+
+### 2026-11-28 23:29 CST (America/Mexico_City) — T21 entregada; revisión
+- `f001-t21-impl` → hecho (`0d4726f`, `d7f5539`). El coordinador lo verificó: el diff se limita al alcance de la tarjeta, `media` no importa `posts` ni `settings`, y no hay `Co-authored-by`. Resultados: `rerender` 30, `media` 61, `hardening` 530 y shared 134; `lint` y `typecheck` en verde.
+- Despacho: T21 reviewer → `f001-t21-rev` (`dispatch/T21-reviewer.md`).
+
+### 2026-11-28 23:14 CST (America/Mexico_City) — despacho de T21
+- Worktree `../fuerza-obradorista.worktrees/001-T21`, rama `feat/001-t21-rerender`, base `1071609` (verificado). Encargo `dispatch/T21-implementer.md`; terminal `f001-t21-impl`. Incluye H1 de la revisión de T20f.
+
+### 2026-11-28 23:14 CST (America/Mexico_City) — T20f integrada (`hecha`); T20 cerrada; T21 `lista`
+- Revisión: `f001-t20f-rev` → aprobado (informe en `checkpoints/T20f-review.md`). H1 menor, verificado por el coordinador: `rollbackCases` no mira los ancestros `describe.skip`. Se traslada a T21, que tiene el archivo en su alcance.
+- Integración: cherry-pick → `0f26e9c` `69586a0` `6706db7`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (shared 131, db 56, server 1122).
+- Evidencia: CA-19 cerrado de forma transversal (inventario en `test/hardening/audit-coverage.test.ts`, auth/users con `record`, `docs/api/audit.md`). T20 → `hecha` (T20a–T20f).
+- Limpieza: terminal `f001-t20f-rev` cerrada; worktree `001-T20f` retirado (rama conservada).
+
+### 2026-11-28 23:10 CST (America/Mexico_City) — T23 cerrada (`hecha`, sin integrar)
+- `f001-t23-impl` → hecho, éxito con reservas (`8297fcc`, `8f333c9`, `90068eb`). El coordinador verificó: diff limitado a `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` y su checkpoint. `pnpm --filter @fo/web test` 5/5 y `svelte-check` sin errores ni avisos, en el worktree.
+- Sin revisor: es un spike que no se integra; la evidencia está en el checkpoint. La conclusión se copió a MEMORY.md y a ADR-0031 §Nota, como pide la tarjeta.
+- No verificado: interacción en navegador (no hay navegador disponible para el worker).
+- Limpieza: terminal `f001-t23-impl` cerrada; el worktree `001-T23` se conserva como referencia hasta el PR.
+
+### 2026-11-28 23:07 CST (America/Mexico_City) — T20f entregada; revisión
+- `f001-t20f-impl` → hecho (`8305afd`, `be9a2e8`, `7f4e08d`). El coordinador lo verificó: el diff se limita al alcance (sin `src/**`) y sin `Co-authored-by`. Resultados: `hardening` 511/511, `audit-atomic` 112/112, `lint` y `typecheck` en verde.
+- Despacho: T20f reviewer → `f001-t20f-rev` (`dispatch/T20f-reviewer.md`), con pruebas negativas del inventario.
+
+### 2026-11-28 22:58 CST (America/Mexico_City) — T23: bloqueo de Form resuelto por el coordinador
+- Aviso de `f001-t23-impl`, verificado en `checkpoints/T23.md` (worktree): `shadcn-svelte@1.8.2 add form` → `Registry item 'form' does not exist … styles/nova`. La documentación vigente (`/docs/forms`) pide Field más envoltorios manuales de Formsnap. Button, Input y Checkbox se generaron bien.
+- Decisión (dentro de CA-21 y de la regla del plan "alternativa compatible de la misma familia"): Field generado, más los envoltorios copiados de la documentación oficial, con su URL y fecha. Sin código propio que aparente el componente generado. No cambia la spec: la rama no se integra.
+- Aviso aparte: `runed@0.35.1` (transitivo de bits-ui/svelte-toolbelt) declara el *peer* Kit `^2.21.0`. No se silencia: verificación en tiempo de ejecución y, como experimento separado, `overrides` a `runed@0.38.0`.
+
+### 2026-11-28 22:54 CST (America/Mexico_City) — despacho de T20f y T23
+- Worktrees creados desde `feat/001-seguimiento-2` @ `c748a4e` (verificado: rama y HEAD de cada uno):
+  - T20f → `../fuerza-obradorista.worktrees/001-T20f`, `feat/001-t20f-audit-coverage`; encargo `dispatch/T20f-implementer.md`; terminal `f001-t20f-impl`.
+  - T23 → `../fuerza-obradorista.worktrees/001-T23`, `feat/001-t23-frontend-spike`; encargo `dispatch/T23-implementer.md`; terminal `f001-t23-impl`. Rama aislada: **no se integra**.
+- Alcances disjuntos (T20f: `packages/server/test/{hardening/audit-coverage,audit-atomic/{audit,posts}}.test.ts`, `docs/api/audit.md`; T23: `apps/web/**`, lockfile de su rama).
+
+### 2026-11-28 22:53 CST (America/Mexico_City) — reanudación tras el reinicio de Codex; rama `feat/001-seguimiento-2`
+- `/sdd-resume`: ningún worktree ni despacho abierto; `main` @ `c6dd9f0` (PR #3 fusionado, CI verde). Ventana de Codex reiniciada a las 22:42 CST.
+- Rama nueva `feat/001-seguimiento-2` desde `main` @ `c6dd9f0` para T20f, T21 y T23 (autorización del usuario en MEMORY 2026-11-28: commits atómicos en rama nueva y PR al final).
+- Plan de despacho: T20f (implementer) y T23 (spike, rama aislada) en paralelo; alcances disjuntos (T20f: `packages/server/test/**`, `docs/api/audit.md`; T23: `apps/web/**` y lockfile de su rama, nunca se integra). T21 al integrar T20f.
 
 ### 2026-11-28 18:32 CST (America/Mexico_City) — PR y merge autorizados por el usuario
 - Petición explícita del usuario: "abre ya el PR con T20 y T24, después hazle merge a main y actualiza main". Se sube `feat/001-seguimiento`, se abre el PR a `main` con T20a–T20e y T24 y, con el CI en verde, se fusiona con merge commit.

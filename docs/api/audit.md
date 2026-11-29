@@ -97,10 +97,28 @@ const [changed] = await deps.db.batch([
 ]);
 ```
 
-Esta es la composición requerida para los servicios propios de notas,
-categorías, álbumes, medios, redes y ajustes (CA-19). La API de builders se
-introduce en T20a; la migración de los servicios se realiza en T20b–T20e.
-No se delega la bitácora a `ctx.waitUntil`.
+Los servicios propios ya componen la mutación y su auditoría en el mismo
+batch (CA-19). No se delega la bitácora a `ctx.waitUntil`:
+
+| Servicio / acciones | Evento auditado | Pruebas de rollback por trigger |
+| --- | --- | --- |
+| Notas: crear, editar (incluido redirect al cambiar slug publicado), publicar, despublicar, archivar, restaurar y borrar | `create`, `update`, `publish`, `unpublish`, `archive`, `update` con transición `restore`, `delete` sobre `post` | [`posts.test.ts`](../../packages/server/test/audit-atomic/posts.test.ts), casos `audit failure returns 500 and rolls back all domain rows` |
+| Categorías: renombrar | `update category` | Mismo archivo, caso `rename` |
+| Álbumes: crear, editar, transiciones y borrar; agregar, ordenar, editar pie y quitar fotos | `create`, `update`, `publish`, `unpublish`, `archive`, `delete` sobre `album`; restaurar y cambios de fotos usan `update` con metadata de transición/cambio | [`albums.test.ts`](../../packages/server/test/audit-atomic/albums.test.ts), casos `audit failure returns 500 and rolls back the whole mutation` |
+| Medios: subir, editar texto alternativo/crédito y borrar | `create`, `update`, `delete` sobre `media` | [`media.test.ts`](../../packages/server/test/audit-atomic/media.test.ts), casos `HTTP audit failure rolls back D1 and emits no event (CA-19)` |
+| Redes: crear, editar/ocultar, borrar y reordenar | `create`, `update`, `delete`, `update` con `metadata.change = "order"` sobre `social_link` | [`social-settings.test.ts`](../../packages/server/test/audit-atomic/social-settings.test.ts), casos `audit failure returns 500 and rolls back every D1 change` |
+| Ajustes: actualizar los datos del sitio y su HTML | `update site_settings` | Mismo archivo, caso `settings` |
+
+El reordenamiento de redes con lista vacía no escribe ni audita. La ordenación
+de fotos de un álbum vacío sí actualiza la versión del álbum y la audita.
+Los snapshots de esas pruebas comparan las filas completas, incluidos HTML,
+estado, versiones, redirects, fotos, portada y auditoría. Las carreras forzadas
+después de validar comprueban que el intento que pierde no agrega un evento.
+[`audit-coverage.test.ts`](../../packages/server/test/hardening/audit-coverage.test.ts)
+contrasta todos los exports de los servicios con el inventario de mutaciones y
+lecturas, enlaza cada mutación con los casos de rollback registrados y restringe
+los llamadores de `record` a auth/users. Los builders y la adyacencia se prueban
+en [`audit.test.ts`](../../packages/server/test/audit-atomic/audit.test.ts).
 
 [D1 ejecuta el batch secuencialmente como una transacción](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch):
 un error SQL revierte todas sus escrituras. Si falla la auditoría, tampoco
@@ -131,13 +149,43 @@ ejecuta y espera esa variante mediante `await auditInsert(deps, entry)`.
 En ambas variantes, el llamador debe excluir contraseñas, tokens y otros
 secretos de los metadatos.
 
+## Orden y recuperación con R2
+
+El batch garantiza la atomicidad de **D1**, sin incluir los objetos de R2:
+
+- **Subida:** validar ambos archivos → `R2.put` del original → `R2.put` de la
+  miniatura → batch con `INSERT media` y auditoría. Si falla un put o el batch,
+  el servicio espera la eliminación compensatoria de ambas claves. Un fallo de
+  limpieza se registra sin secretos y se conserva el error original; pueden
+  quedar objetos huérfanos si la compensación también falla.
+- **Borrado:** validar los usos → `R2.delete` de ambas claves → batch con
+  `DELETE media` y auditoría. Si falla R2, se conserva la fila D1 con sus claves y
+  no se intenta auditar. Si falla el batch después de borrar R2, D1 conserva la
+  fila y no agrega evento, pero los objetos pueden estar ausentes. No se
+  restauran blobs; reintentar el borrado puede completar la operación gracias a
+  la eliminación idempotente de R2.
+
+Estos caminos, el fallo parcial de R2, la compensación esperada y el reintento
+se verifican en [`media.test.ts`](../../packages/server/test/audit-atomic/media.test.ts).
+La consulta de usos y las escrituras concurrentes de contenido no tienen
+exclusión transaccional con R2; se conserva ese límite existente.
+
 ## Límite con Better Auth y usuarios
 
-Las acciones internas de Better Auth —login, `login_failed`, cierre de sesión,
-2FA y cambio de contraseña— y las llamadas del módulo `users` a su API interna
-—crear, cambiar rol, bloquear, desbloquear y restablecer contraseña— conservan
-`record`. Se escribe en la misma petición después de la acción; Better Auth
-no participa en el batch de los servicios propios.
+Estas acciones conservan `record`, esperado en la misma petición después de la
+acción, fuera del batch de los servicios propios:
+
+| Llamador | Acciones fuera del batch |
+| --- | --- |
+| `auth/better-auth.ts` | `login session` después de autenticar con contraseña o segundo factor |
+| `auth/handler.ts` | `login_failed session`, `logout session`; `update user` al iniciar/confirmar/desactivar 2FA o cambiar contraseña; `update session` al revocar otras sesiones |
+| `modules/users/service.ts` | `create user`, `role_change user`, `ban user`, `unban user` y `update user` con cambio `password_reset` |
+
+El inventario de hardening conserva las nueve llamadas de estos tres archivos.
+Los flujos exitosos se verifican en
+[`audit-coverage.test.ts`](../../packages/server/test/hardening/audit-coverage.test.ts),
+[`account-audit.test.ts`](../../packages/server/test/auth/account-audit.test.ts) y
+[`users.test.ts`](../../packages/server/test/users/users.test.ts).
 
 Si esa escritura falla, la acción interna ya pudo haberse confirmado sin fila
 de auditoría. Es el **riesgo aceptado** de ADR-0024; queda el log JSON de la

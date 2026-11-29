@@ -2,11 +2,12 @@ import { Hono } from 'hono';
 import {
   emptySettingsQuerySchema,
   updateSettingsSchema,
+  rerenderSettingsSchema,
 } from '@fo/shared/schemas/settings';
 import { requireRole } from '../../auth/require-role';
 import type { AppEnv } from '../../env';
 import { validator } from '../../http/validator';
-import { getSettings, updateSettings } from './service';
+import { getSettings, rerenderSettings, updateSettings } from './service';
 
 // Chain endpoint declarations in the return expression to preserve RPC types.
 export function createSettingsRoutes() {
@@ -16,6 +17,13 @@ export function createSettingsRoutes() {
       requireRole('admin'),
       validator('query', emptySettingsQuerySchema),
       async (c) => c.json(await getSettings(c.var.deps, c.var.user!)),
+    )
+    .post(
+      '/rerender',
+      requireRole('admin'),
+      validator('query', emptySettingsQuerySchema),
+      validator('json', rerenderSettingsSchema),
+      async (c) => c.json(await rerenderSettings(c.var.deps, c.var.user!)),
     )
     .put(
       '/',

@@ -446,7 +446,7 @@ describe('posts/categories forced races immediately before D1 batch', () => {
           .update(post)
           .set(
             field === 'state'
-              ? { status: 'archived' }
+              ? { status: 'archived', updatedAt: row.updatedAt }
               : { title: '', updatedAt: new Date(row.updatedAt.getTime() + 1) },
           )
           .where(eq(post.id, row.id));
@@ -462,6 +462,14 @@ describe('posts/categories forced races immediately before D1 batch', () => {
           'INVALID_TRANSITION',
         );
         expect(barrier).toHaveBeenCalledTimes(1);
+        if (field === 'state') {
+          expect(
+            changed!.posts.find((item) => item.id === row.id),
+          ).toMatchObject({
+            status: 'archived',
+            updatedAt: row.updatedAt,
+          });
+        }
         expect(changed!.audit).toEqual(before.audit);
         expect(await snapshot()).toEqual(changed);
       } finally {

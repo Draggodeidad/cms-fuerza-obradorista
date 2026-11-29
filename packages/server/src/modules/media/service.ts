@@ -4,6 +4,7 @@ import { uuidv7 } from '@fo/shared/ids';
 import { mediaUrl } from '@fo/shared/media';
 import type {
   MediaPatch,
+  MediaPatchResult,
   MediaQuery,
   MediaUpload,
 } from '@fo/shared/schemas/media';
@@ -132,7 +133,7 @@ export async function patchMedia(
   actor: AuthUser,
   id: string,
   patch: MediaPatch,
-) {
+): Promise<MediaPatchResult> {
   const previous = await find(deps, id);
   const [rows] = await deps.db.batch([
     repository.update(deps, id, previous.updatedAt, patch),
@@ -152,7 +153,11 @@ export async function patchMedia(
   ]);
   const row = rows[0];
   if (!row) throw new AppError('EDIT_CONFLICT');
-  return toItem(deps, row);
+  const staleContent =
+    patch.altText !== undefined && patch.altText !== previous.altText
+      ? await repository.staleContentForMedia(deps, id)
+      : [];
+  return { ...toItem(deps, row), staleContent };
 }
 
 export async function getMediaUsage(deps: Deps, _actor: AuthUser, id: string) {

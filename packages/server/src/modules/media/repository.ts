@@ -3,6 +3,7 @@ import type {
   MediaQuery,
   MediaPatch,
   MediaUsage,
+  StaleContent,
 } from '@fo/shared/schemas/media';
 import { inArray, eq, and, desc, count, sql, like } from 'drizzle-orm';
 import type { Deps } from '../../env';
@@ -110,6 +111,50 @@ export async function usage(deps: Deps, id: string): Promise<MediaUsage[]> {
     if (row.privacyContentJson.includes(`"mediaId":"${id}"`))
       add('settings_privacy_content', 'Aviso de privacidad');
   }
+  return uses.sort(
+    (a, b) => a.type.localeCompare(b.type) || a.id.localeCompare(b.id),
+  );
+}
+
+/** Informational only: body HTML embeds alt text; covers and albums do not. */
+export async function staleContentForMedia(
+  deps: Deps,
+  mediaId: string,
+): Promise<StaleContent[]> {
+  const needle = `"mediaId":"${mediaId}"`;
+  const bodies = await deps.db
+    .select({ id: post.id, title: post.title })
+    .from(post)
+    .where(
+      and(
+        eq(post.status, 'published'),
+        sql`instr(${post.contentJson}, ${needle}) > 0`,
+      ),
+    );
+  const [settings] = await deps.db
+    .select({
+      aboutTitle: siteSettings.aboutTitle,
+      aboutMatches: sql<number>`instr(${siteSettings.aboutContentJson}, ${needle})`,
+      privacyMatches: sql<number>`instr(${siteSettings.privacyContentJson}, ${needle})`,
+    })
+    .from(siteSettings)
+    .where(eq(siteSettings.id, 1));
+  const uses: StaleContent[] = bodies.map((row) => ({
+    ...row,
+    type: 'post_content',
+  }));
+  if (settings && settings.aboutMatches > 0)
+    uses.push({
+      type: 'settings_about_content',
+      id: '1',
+      title: settings.aboutTitle,
+    });
+  if (settings && settings.privacyMatches > 0)
+    uses.push({
+      type: 'settings_privacy_content',
+      id: '1',
+      title: 'Aviso de privacidad',
+    });
   return uses.sort(
     (a, b) => a.type.localeCompare(b.type) || a.id.localeCompare(b.id),
   );

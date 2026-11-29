@@ -175,3 +175,56 @@ export async function updateSettings(
   if (!row) throw new AppError('EDIT_CONFLICT');
   return toDetail(deps, row);
 }
+
+export async function rerenderSettings(
+  deps: Deps,
+  actor: AuthUser,
+): Promise<SiteSettingsDetail> {
+  const current = await requireSettings(deps);
+  const about = readContent(current.aboutContentJson);
+  const privacy = readContent(current.privacyContentJson);
+  const ids = [
+    ...new Set([...collectMediaIds(about), ...collectMediaIds(privacy)]),
+  ];
+  const media = new Map(
+    (await getMediaByIds(deps, ids)).map((item) => [item.id, item]),
+  );
+  const missing = ids.filter((id) => !media.has(id));
+  if (missing.length)
+    throw new AppError(
+      'VALIDATION_ERROR',
+      'Algunas imágenes ya no están disponibles. Selecciónalas de nuevo.',
+      { mediaIds: missing },
+    );
+  const options = { resolveMedia: (id: string) => media.get(id) };
+  const [aboutContentHtml, privacyContentHtml] = await Promise.all([
+    renderContent(about, options),
+    renderContent(privacy, options),
+  ]);
+  const [rows] = await deps.db.batch([
+    repository.update(deps, current.updatedAt, {
+      aboutContentHtml,
+      privacyContentHtml,
+      updatedBy: actor.id,
+      updatedAt: new Date(
+        Math.max(deps.now().getTime(), current.updatedAt.getTime() + 1),
+      ),
+    }),
+    auditInsert(
+      deps,
+      {
+        userId: actor.id,
+        userEmail: actor.email,
+        action: 'update',
+        entityType: 'site_settings',
+        entityId: '1',
+        summary: 'HTML de los datos del sitio actualizado.',
+        metadata: { change: 'content_rerendered' },
+      },
+      { onlyIfChanged: true },
+    ),
+  ]);
+  const row = rows[0];
+  if (!row) throw new AppError('EDIT_CONFLICT');
+  return toDetail(deps, row);
+}

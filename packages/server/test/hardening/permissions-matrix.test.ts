@@ -228,3 +228,29 @@ describe('auth input validation is independent from session permissions', () => 
     });
   }
 });
+
+describe('rerender permissions with valid bodies', () => {
+  for (const endpoint of ['posts', 'settings'] as const) {
+    for (const role of ['anon', 'editor', 'admin', 'without2FA'] as const) {
+      it(`${endpoint} rerender admits the contracted roles with valid JSON: ${role}`, async () => {
+        const response = await actors[role].request(
+          `/api/admin/${endpoint}/rerender`,
+          json('POST', endpoint === 'posts' ? { ids: [missing] } : {}),
+        );
+        const status =
+          role === 'anon'
+            ? 401
+            : role === 'without2FA' ||
+                (endpoint === 'settings' && role === 'editor')
+              ? 403
+              : 200;
+        expect(response.status).toBe(status);
+        if (endpoint === 'posts' && status === 200)
+          expect(await response.json()).toEqual({
+            updated: [],
+            skipped: [missing],
+          });
+      });
+    }
+  }
+});

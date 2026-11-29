@@ -3,6 +3,7 @@
 > Tablero del coordinador. **Solo Claude edita este archivo.**
 > Commit base de la feature: `2bd6bf8` (cada tarea usa como base la punta integrada al crear su worktree) · Rama de integración: `feat/001-api-mvp`
 > **Seguimiento (2026-11-28):** T20a–T20f, T21, T23 y T24 se integran en `feat/001-seguimiento` (desde `main` @ `9e95e0a`); worktree con `scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug> feat/001-seguimiento`. Diseño: `plan.md` §Seguimiento 2026-11-28.
+> **Seguimiento 2 (2026-11-28):** T20a–T20e y T24 ya están en `main` (PR #3, `c6dd9f0`). T20f, T21 y T23 parten de `feat/001-seguimiento-2` (desde `main` @ `c6dd9f0`): `scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug> feat/001-seguimiento-2`.
 > Cada tarea: rama `feat/001-tNN-<slug>`, worktree `../fuerza-obradorista.worktrees/001-TNN`
 > (`scripts/sdd/new-worktree.sh 001-api-mvp TNN <slug>`), creado **después** de integrar sus dependencias.
 
@@ -30,16 +31,16 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T17 | fix(deps): SvelteKit ≥ 3.1.1 para que `pnpm audit --prod` no tenga altas | T00 | `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/server/package.json` (solo peers), `README.md` (sección *Desarrollo*) | CA-1, CA-9 (paso audit), CA-18 (audit) | hecha | `feat/001-t17-sveltekit-audit` | `f001-t17-rev` (Codex) |
 | T18 | fix(auth): auditar las mutaciones de cuenta (D1 de T16) | T05 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-18 (auditoría), CA-6 | hecha | `feat/001-t18-auth-audit` | `f001-t18-rev` (Codex) |
 | T19 | fix(users): la prueba de carrera de último admin aísla el guard SQL (D4 de T16) | T08 | `packages/server/test/users/**` | CA-10 | hecha | `feat/001-t19-users-race` | `f001-t19-rev` (Codex) |
-| T20 | Bitácora atómica con la mutación (D2 de T16): **opción A, solo servicios** (decisión del usuario) | T16 | dividida en T20a–T20f | CA-19 | en-curso (por subtareas) | — | — |
+| T20 | Bitácora atómica con la mutación (D2 de T16): **opción A, solo servicios** (decisión del usuario) | T16 | dividida en T20a–T20f | CA-19 | hecha (T20a–T20f) | — | — |
 | T20a | Builders de auditoría (`auditInsert`, variante condicional) + pruebas permanentes del batch | ADR-0024 alineado | `src/modules/audit/{service,repository}.ts`, `test/audit-atomic/audit.test.ts`, `test/core/services.test.ts` (si cambia), `docs/api/audit.md` | CA-19 | hecha | `feat/001-t20a-audit-builders` | `f001-t20a-rev` (Codex) |
 | T20b | Notas y categorías en batch auditado (slug/redirect, transiciones, borrado) | T20a | `src/modules/posts/{service,repository,categories.service,categories.repository}.ts`, `test/audit-atomic/posts.test.ts`, `test/{posts,posts-state}/**` | CA-19 | hecha | `feat/001-t20b-posts-audit` | `f001-t20b-rev` (Codex) |
 | T20c | Álbumes (8 acciones, fotos y portada) en batch auditado | T20a | `src/modules/albums/{service,repository}.ts`, `test/audit-atomic/albums.test.ts`, `test/albums/**` | CA-19 | hecha | `feat/001-t20c-albums-audit` | `f001-t20c-rev` (Codex) |
 | T20d | Medios en batch auditado (CAS interno; R2 en el orden actual) | T20a | `src/modules/media/{service,repository}.ts`, `test/audit-atomic/media.test.ts`, `test/media/**`, `docs/api/media.md` | CA-19 | hecha | `feat/001-t20d-media-audit` | `f001-t20d-rev` (Codex) |
 | T20e | Redes y ajustes en batch auditado (reorder con `json_each`, CAS) | T20a | `src/modules/{social,settings}/{service,repository}.ts`, `test/audit-atomic/social-settings.test.ts`, `test/{social,settings}/**` | CA-19 | hecha | `feat/001-t20e-social-settings-audit` | `f001-t20e-rev` (Codex) |
-| T20f | Cobertura transversal y cierre de CA-19 | T20b–T20e | `test/hardening/audit-coverage.test.ts`, `docs/api/audit.md` | CA-19 | lista | — | — |
-| T21 | Aviso `staleContent` en `PATCH` de medios + `POST /api/admin/{posts,settings}/rerender` (**opción C con botón**) | T20f | `src/modules/{media,posts,settings}/{service,repository,routes}.ts`, `packages/shared/src/{schemas/media,schemas/posts,schemas/settings,errors}.ts`, `packages/shared/test/**`, `test/rerender/**`, `test/media/media.test.ts`, `test/hardening/{routes.ts,permissions-matrix,audit-coverage,contracts}.test.ts`, `test/core/app-type.test.ts`, `docs/api/{media,posts,settings,content,README}.md` | CA-20, S-14 | pendiente | — | — |
+| T20f | Cobertura transversal y cierre de CA-19 | T20b–T20e | `test/hardening/audit-coverage.test.ts`, `docs/api/audit.md` | CA-19 | hecha | `feat/001-t20f-audit-coverage` | `f001-t20f-rev` (Codex) |
+| T21 | Aviso `staleContent` en `PATCH` de medios + `POST /api/admin/{posts,settings}/rerender` (**opción C con botón**) | T20f | `src/modules/{media,posts,settings}/{service,repository,routes}.ts`, `packages/shared/src/{schemas/media,schemas/posts,schemas/settings,errors}.ts`, `packages/shared/test/**`, `test/rerender/**`, `test/media/media.test.ts`, `test/hardening/{routes.ts,permissions-matrix,audit-coverage,contracts}.test.ts`, `test/core/app-type.test.ts`, `docs/api/{media,posts,settings,content,README}.md` | CA-20, S-14 | hecha | `feat/001-t21-rerender` | `f001-t21-rev` (Codex) |
 | T22 | fix(auth): lista blanca de `/api/auth/*` (S-13; R1 de la revisión de T16) | T05, T18 | `packages/server/src/auth/**`, `packages/server/test/auth/**`, `docs/api/auth.md` | CA-7, CA-18 | hecha | `feat/001-t22-auth-allowlist` | `f001-t22-rev` (Codex) |
-| T23 | Spike de frontend: Tailwind v4 + shadcn-svelte + Superforms/Formsnap en SvelteKit 3 (**no se integra**) | T24 | solo en su rama: `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` (si hace falta), `checkpoints/T23.md` | CA-21 | lista | — | — |
+| T23 | Spike de frontend: Tailwind v4 + shadcn-svelte + Superforms/Formsnap en SvelteKit 3 (**no se integra**) | T24 | solo en su rama: `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` (si hace falta), `checkpoints/T23.md` | CA-21 | hecha (spike, no se integra; éxito con reservas) | `feat/001-t23-frontend-spike` | `f001-t23-impl` (Codex) |
 | T24 | fix(deps): quitar el *peer* opcional `drizzle-kit` de `better-auth` del grafo de producción | — | `.pnpmfile.cjs`, `pnpm-lock.yaml`, `README.md` (nota), `pnpm-workspace.yaml` (solo si se justifica) | CA-22 | hecha | `feat/001-t24-prod-deps` | `f001-t24-rev` (Codex) |
 
 Rutas abreviadas: `src/…` y `test/…` son `packages/server/src/…` y `packages/server/test/…`;
@@ -356,6 +357,7 @@ los workers). Implementer y reviewer las respetan igual que la constitución.
 
 ### T21 — Re-render explícito tras cambiar el alt (opción C con botón, decidida el 2026-11-28)
 - **Depende de:** T20f · **Alcance:** ver tablero. No edita `content/render.ts` ni `public-*`.
+- **Arrastra:** H1 (menor) de la revisión de T20f (`checkpoints/T20f-review.md`): `rollbackCases` en `test/hardening/audit-coverage.test.ts:186` cuenta como cobertura casos dentro de un `describe.skip`/`.only`/`.todo`/`skipIf`. Hay que rechazar ancestros omitidos o condicionales en `test/audit-atomic/**` y agregar una contraprueba permanente.
 - **Entregable:** el diseño de `plan.md` §Seguimiento (T21):
   - `staleContentForMedia` en `media/repository.ts`: solo lectura, notas publicadas más about/privacy por coincidencia canónica de `"mediaId":"<id>"`.
   - El `PATCH` de medios responde con el `MediaItem` más `staleContent` siempre presente, que solo se llena si el alt cambió de verdad.

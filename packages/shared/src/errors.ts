@@ -58,7 +58,7 @@ export const ERROR_MESSAGES = {
   CONFLICT: 'Los datos entran en conflicto con un registro existente.',
   SLUG_TAKEN: 'Esta dirección ya está en uso. Elige otra.',
   EDIT_CONFLICT:
-    'Otra persona modificó este contenido. Recarga antes de guardar.',
+    'Este contenido cambió por otra persona o por una actualización automática. Recarga antes de guardar.',
   INVALID_TRANSITION: 'No puedes cambiar al estado solicitado.',
   MEDIA_IN_USE: 'Esta imagen está en uso y no se puede borrar.',
   LAST_ADMIN: 'Debe quedar al menos una cuenta administradora activa.',

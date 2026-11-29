@@ -26,6 +26,7 @@ export const routes: readonly [string, string, Permission, number][] = [
   ['PATCH', '/api/admin/categories/:id', 'A', 400],
   ['GET', '/api/admin/posts', 'E+', 200],
   ['POST', '/api/admin/posts', 'E+', 201],
+  ['POST', '/api/admin/posts/rerender', 'E+', 400],
   ['GET', '/api/admin/posts/:id', 'E+', 404],
   ['PATCH', '/api/admin/posts/:id', 'E+', 404],
   ['POST', '/api/admin/posts/:id/publish', 'E+', 404],
@@ -53,6 +54,7 @@ export const routes: readonly [string, string, Permission, number][] = [
   ['DELETE', '/api/admin/social-links/:id', 'A', 404],
   ['GET', '/api/admin/settings', 'A', 200],
   ['PUT', '/api/admin/settings', 'A', 400],
+  ['POST', '/api/admin/settings/rerender', 'A', 200],
   ['GET', '/api/admin/audit-log', 'A', 200],
 ];
 export function mountedRoutes() {
