@@ -1,16 +1,36 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 11:28 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 11:38 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T05 (`f002-t05-impl`, worktree `002-T05`), T06 (`f002-t06-impl`, `002-T06`) y T11 (`f002-t11-impl`, `002-T11`), con base `88e12b2`. T01–T04 **hechas**.
-- Codex: 53 % usado de la ventana de 5 h (reinicio a las 15:59 CST) y 48 % semanal, a las 11:28.
+- Despachos abiertos: revisores `f002-t06-rev` (worktree `002-T06`) y `f002-t11-rev` (`002-T11`). T01–T05 **hechas**.
+- Codex: 67 % usado de la ventana de 5 h (reinicio a las 15:59 CST); 48 % semanal.
 - Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
 - **Siguiente acción:** supervisar `f002-t05-impl`, `f002-t06-impl` y `f002-t11-impl` con `hc wait --children any`. Por cada resultado: verificar checkpoint, `git log 88e12b2..HEAD`, diff y pruebas, y despachar su reviewer. Integrar en serie. Con T11 integrada, repetir el smoke manual contra `pnpm dev`. Con T05 y T06, despachar T07 (guías).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:38 CST — validación integrada de T05 → hecha
+- En la raíz, sobre `7f37add`: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod --audit-level high && bash scripts/check-workflows.sh` → exit 0 (shared 134, db 56, server 1178 + 1 omitido, deploy Node 111/111, sin vulnerabilidades, SHA256 de actionlint OK y workflows sin errores). T05 → `hecha`. Encargo de T07 preparado (`dispatch/T07-implementer.md`), a la espera de integrar T06.
+
+### 2026-11-29 11:37 CST — T05 aprobada e integrada (validación en curso); resultado T11 + reviewer
+- T05: `checkpoints/T05-review.md` → **aprobado**, con una nota: el check requerido pasa a llamarse `CI / checks / checks` (el job ahora se llama desde un workflow reutilizable). El usuario ajusta la protección de rama en E4/E5, sin desactivarla. Reviewer `f002-t05-rev` (t57) detenido y eliminado. `git cherry-pick 88e12b2..feat/002-t05-workflows` sin conflictos (`194c1b2`, `7f37add`), con la revisión copiada. Validación integrada (suite + `check-workflows.sh`) en curso.
+- T11: checkpoint en `hecho`; commits `b907265` (plugin `devNoindex` en `configureServer`/`configurePreviewServer`) y `2b27cff` (checkpoint). El diff solo toca `vite.config.ts`, `dev-headers.test.mjs` y el checkpoint. Verificación del coordinador: leí el diff; `node --import tsx --test scripts/dev-headers.test.mjs` → 1/1 y `pnpm typecheck` → 0. La prueba hace `process.chdir` sin restaurar; no hay fuga, porque `node --test` aísla cada archivo en un subproceso, pero se pide al reviewer que lo valore.
+- Cuota de Codex: 67 % usado de 5 h (último `rate_limits`).
+- Decisión: implementer `f002-t11-impl` (t56) detenido y eliminado; despacho del reviewer `f002-t11-rev` (`dispatch/T11-reviewer.md`).
+
+### 2026-11-29 11:36 CST — resultado T06 + despacho del reviewer
+- Evidencia: checkpoint T06 en `hecho`; commits `d2e9d05` (impl) y `9d055f9` (checkpoint). El diff solo toca `backup-d1.yml`, `backup-d1.sh`, `backup-d1.test.mjs` y el checkpoint.
+- Verificación del coordinador: leí el workflow y el script. actionlint (script de T05 ejecutado sobre este worktree) → OK. El pin de `upload-artifact` v7.0.2 (`cf430e0`) coincide con `git ls-remote`. `node --test scripts/backup-d1.test.mjs` → 5/5. `pnpm lint && pnpm typecheck && pnpm test` → exit 0 (server 1178 + 1 omitido, deploy Node 116/116).
+- Dudas que pasan al reviewer: si solo 5 pruebas cubren los casos del encargo, y que un manual de producción sin `PRODUCTION_READY` se omite sin mensaje.
+- Decisión: implementer `f002-t06-impl` (t55) detenido y eliminado; despacho del reviewer `f002-t06-rev` (`dispatch/T06-reviewer.md`).
+
+### 2026-11-29 11:33 CST — resultado T05 + despacho del reviewer
+- Evidencia: checkpoint T05 en `hecho`; commits `e17990b` (workflows) y `6da56d8` (checkpoint). El diff solo toca `ci.yml`, `checks.yml`, `deploy-production.yml`, `check-workflows.sh` y el checkpoint. La barra de Codex mostraba «5h limit: 38% left · resets at 3:59 PM».
+- Verificación del coordinador: leí los tres workflows (reusable sin secretos; build seleccionado → `verify-deploy-config` → migración → deploy → smoke; grupos fijos sin cancelación; preflight de `PRODUCTION_READY`). Comprobé los SHA con `git ls-remote`: checkout v7.0.1 `3d3c42e`, setup-node v7.1.0 `949feb2` y pnpm/action-setup v6.1.1, etiqueta anotada → commit `73e4699`. `bash scripts/check-workflows.sh` → «OK» del SHA256 y actionlint sin errores; `pnpm lint` → exit 0.
+- Decisión: implementer `f002-t05-impl` (t54) detenido y eliminado; despacho del reviewer `f002-t05-rev` (`dispatch/T05-reviewer.md`).
 
 ### 2026-11-29 11:28 CST — despacho de T05, T06 y T11
 - Worktrees `002-T05` (`feat/002-t05-workflows`), `002-T06` (`feat/002-t06-backup`) y `002-T11` (`feat/002-t11-dev-noindex`) creados desde `88e12b2` y verificados (rama, HEAD y limpios). El worktree `002-T04` se retiró tras comprobar con `cmp` las revisiones copiadas.
