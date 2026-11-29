@@ -1,16 +1,24 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:01 CST (America/Mexico_City)
-- Fase: **seguimiento · implementación** — tanda 1: T20a + T24
-- Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4` (spec+plan+tasks)
+- Actualizado: 2026-11-28 18:05 CST (America/Mexico_City)
+- Fase: **seguimiento · implementación** — T24 hecha; T20a en revisión aprobada (pendiente de integrar)
+- Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T24 reviewer (`f001-t24-rev`), T20a reviewer (`f001-t20a-rev`)
-- Codex: 12 % usado (ventana hasta 22:42 CST)
+- Despachos abiertos: T20a reviewer (`f001-t20a-rev`, informe recibido)
+- Codex: ver la siguiente lectura de cuota
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait --children any --timeout 600`; verificar los hallazgos de T24 e integrar; verificar T20a al terminar
+- **Siguiente acción:** verificar `checkpoints/T20a-review.md` e integrar T20a; luego despachar T20b, T20c y T20d (máx. 3) y, al liberarse un hueco, T20e y T23
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:05 CST (America/Mexico_City) — T24 integrada (`hecha`)
+- Revisión: `f001-t24-rev` → aprobado (informe en `checkpoints/T24-review.md`).
+- Integración: cherry-pick → `638583c` `4b590a6`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1008 passed (1008);).
+- Evidencia: CA-22: `pnpm audit --prod` → 0 avisos en la raíz tras integrar; `why --prod drizzle-kit` vacío; suite integrada en verde.
+- Limpieza: terminal `f001-t24-rev` cerrada; worktree `001-T24` retirado (rama conservada).
+- Desbloqueo: T23 → `lista`.
 
 ### 2026-11-28 18:01 CST (America/Mexico_City) — T20a implementer hecho, verificado; despacho del reviewer
 - `f001-t20a-impl` en `hecho`, commits `5385b51` y `9d0a993`, worktree limpio. Diff solo en `audit/{service,repository}.ts`, `test/audit-atomic/audit.test.ts`, `docs/api/audit.md` y el checkpoint.
