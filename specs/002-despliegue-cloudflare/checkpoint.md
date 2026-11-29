@@ -1,16 +1,28 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 16:02 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 16:10 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
 - Despachos abiertos: ninguno. Hechas T01–T08, T10 y T11. Sin worktrees ni terminales `hc` de la feature.
 - Codex: 88 % usado de la ventana de 5 h (reinicio a las 15:59 CST).
-- Bloqueo: E4 (usuario) para el primer deploy de staging; E3 (OK explícito) para T09 y producción.
+- Bloqueo: E3 (OK explícito para crear los recursos de producción) para T09. Staging, sin bloqueo: listo para push y PR (E5).
 - **Siguiente acción:** cuando el usuario confirme E4 (3a–3c), `git push -u origin feat/002-despliegue-cloudflare` y `gh pr create --base main` (autorizado). Verificar que el PR corre solo `checks` (`CI / checks / checks`) y que no despliega. Merge solo cuando el usuario lo pida; después, seguir el primer deploy de staging (E5) y E6. Producción (E3 → T09 → E7) solo con OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 16:10 CST — E4 configurada (GitHub + secretos del Worker de staging); token de producción creado
+- El usuario pidió generar también los tokens de producción («tienes full access»). Tokens (los ID son públicos; ningún valor en el repo ni en checkpoints): `fo-deploy-staging` (`4c0e21ae…`) y `fo-backup` (`fe87b5c6…`) **rotados** por la API, porque sus valores no se podían leer, y `fo-deploy-production` (`7d19e41c…`) **creado** con D1 Write + Workers Scripts Write, solo para la cuenta y con vencimiento el 2027-11-30. `tokens/verify` → `active` en los tres. Los valores pasaron una vez por la sesión del coordinador (respuesta de la API) y se guardaron en el Environment `fuerza-obradorista-ci` de 1Password (`zk6fqi7r…`).
+- El `.env` montado de 1Password (FIFO en el scratchpad) no entregó contenido: 3 lecturas vacías. Los secretos se cargaron con `printf` interno por stdin a `gh secret set`, sin imprimirse. Un primer intento leyó vacío y se detuvo **antes** de cargar nada (comprobado con `gh secret list`).
+- GitHub (repo público): environments `staging`, `backup` y `production`, todos solo desde `main`; `production` con revisor obligatorio (el usuario) y sin `prevent_self_review`.
+  - `staging`: secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`; variable `DEPLOY_BASE_URL=https://fuerza-obradorista-staging.worker-menu-max.workers.dev`.
+  - `backup`: secretos `CLOUDFLARE_BACKUP_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
+  - `production`: secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`; variable `DEPLOY_BASE_URL=https://fuerza-obradorista.worker-menu-max.workers.dev`.
+  - Variables de repo `PRODUCTION_READY`/`BACKUP_PRODUCTION_ENABLED`: **sin crear**.
+- Worker de staging: `BETTER_AUTH_SECRET` (aleatorio, `openssl rand -base64 48` por stdin, nunca impreso) y `TURNSTILE_SECRET_KEY` (clave pública de prueba de `.dev.vars.example`). `wrangler secret put` creó el Worker vacío `fuerza-obradorista-staging`; el primer deploy lo reemplaza. `secret list` → los dos nombres.
+- `main` sin protección de rama: el paso 3d no aplica. Se sugiere al usuario protegerla con el check `CI / checks / checks` después del primer PR.
+- E4 → `hecha` para staging y backup. Para producción falta lo que depende de crear sus recursos: secretos del Worker, widget real de Turnstile y T09 (E3).
 
 ### 2026-11-29 16:02 CST — E4 delegada por el usuario (antes de configurar)
 - El usuario autoriza al coordinador a obtener los tokens desde Cloudflare o 1Password y a configurar GitHub Actions (MEMORY 2026-11-29 16:02).
