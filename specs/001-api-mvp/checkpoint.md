@@ -1,16 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:16 CST (America/Mexico_City)
-- Fase: **seguimiento · implementación** — tanda 2: T20b, T20c, T20d
+- Actualizado: 2026-11-28 18:19 CST (America/Mexico_City)
+- Fase: **seguimiento · implementación** — T24, T20a y T20b hechas; T20c y T20d aprobadas (por integrar); T20e en curso
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4`
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20e (`f001-t20e-impl`); reviewers T20b, T20c, T20d
+- Despachos abiertos: T20e (`f001-t20e-impl`); reviewers T20c y T20d (informes recibidos)
 - Codex: 56 % usado (ventana hasta 22:42 CST); T23 pospuesta por cuota
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait --children any --timeout 600`; verificar cada resultado y despachar su reviewer; después, T20e y T23
+- **Siguiente acción:** verificar los hallazgos de T20d y T20c e integrarlas en serie
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:19 CST (America/Mexico_City) — T20b integrada (`hecha`)
+- Revisión: `f001-t20b-rev` → aprobado (informe en `checkpoints/T20b-review.md`).
+- Integración: cherry-pick → `22a2427` `c239011` `ff1baa4`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (packages/shared test: Tests 131 passed (131);packages/db test: Tests 56 passed (56);packages/server test: Tests 1048 passed (1048);).
+- Evidencia: CA-19 (notas/categorías): `test/audit-atomic/posts.test.ts` 32/32 (trigger por función vía HTTP, carreras reales, snapshot completo). H1 (menor: `$onUpdate` en el caso `state`) verificado en `packages/db/src/schema/posts.ts:63` y trasladado a T20f.
+- Limpieza: terminal `f001-t20b-rev` cerrada; worktree `001-T20b` retirado (rama conservada).
 
 ### 2026-11-28 18:16 CST (America/Mexico_City) — T20c implementer hecho, verificado; despacho del reviewer
 - `f001-t20c-impl` en `hecho`, commits `614aa7d`, `61e0455` y `9acee8a`, árbol limpio, dentro del alcance. El cambio en `test/albums/albums.test.ts` sigue al nuevo contrato de `mutatePhotos` (devuelve sentencias).
