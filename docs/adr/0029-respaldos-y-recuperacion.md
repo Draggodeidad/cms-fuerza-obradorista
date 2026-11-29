@@ -1,6 +1,6 @@
 # ADR-0029 — Respaldos y recuperación
 
-- Estado: aceptada
+- Estado: aceptada · el token de solo lectura y el almacenamiento quedan reemplazados por ADR-0033
 - Fecha: 2026-11-26
 - Decidida por: usuario (`PROYECTO.md` §18.2)
 - Fuentes: `PROYECTO.md` §18.2, §21 · ADR-0004

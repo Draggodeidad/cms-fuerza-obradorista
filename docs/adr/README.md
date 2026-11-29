@@ -14,9 +14,9 @@ plantilla: [`_plantilla.md`](./_plantilla.md).
 | [0001](./0001-registrar-decisiones-con-adr.md) | Registrar las decisiones de arquitectura con ADR | aceptada | constitución V.5 |
 | [0002](./0002-una-app-sveltekit-en-un-worker-con-hono.md) | Una app SvelteKit en un Worker, con Hono en `/api` | aceptada | D-1 |
 | [0003](./0003-monorepo-pnpm-y-monolito-modular.md) | Monorepo pnpm y monolito modular por capas | aceptada | D-1, §7.3, §8 |
-| [0004](./0004-cloudflare-como-plataforma-unica.md) | Cloudflare como plataforma única; Workers Paid en producción | aceptada | D-A8, §6, §19 |
+| [0004](./0004-cloudflare-como-plataforma-unica.md) | Cloudflare como plataforma única; Workers Paid en producción | aceptada · Paid suspendido por ADR-0034 | D-A8, §6, §19 |
 | [0005](./0005-mvp-en-workers-dev.md) | MVP en `workers.dev` hasta tener dominio | aceptada | D-7 |
-| [0006](./0006-entornos-separados-y-despliegue-desde-ci.md) | Entornos separados y despliegue desde CI | aceptada | §16.4, §18.1 |
+| [0006](./0006-entornos-separados-y-despliegue-desde-ci.md) | Entornos separados y despliegue desde CI | aceptada · flujo reemplazado en parte por ADR-0032 | §16.4, §18.1 |
 | [0007](./0007-drizzle-fuente-de-verdad-y-migraciones.md) | Drizzle como fuente de verdad; migraciones con drizzle-kit | aceptada | §9.4 |
 | [0008](./0008-convenciones-del-modelo-de-datos.md) | Convenciones del modelo de datos | aceptada | §9.3 |
 | [0009](./0009-sin-kv-ni-cache-de-edge-en-el-mvp.md) | Sin KV ni caché de edge en el MVP | aceptada | D-A2, §13 |
@@ -39,9 +39,12 @@ plantilla: [`_plantilla.md`](./_plantilla.md).
 | [0026](./0026-csp-y-cabeceras-de-seguridad.md) | CSP estricta y cabeceras de seguridad | aceptada | §14 |
 | [0027](./0027-observabilidad-con-logs-json.md) | Observabilidad con logs JSON estructurados | aceptada | §16.5 |
 | [0028](./0028-estrategia-de-pruebas.md) | Estrategia de pruebas | aceptada | §16.2 |
-| [0029](./0029-respaldos-y-recuperacion.md) | Respaldos y recuperación | aceptada | §18.2 |
+| [0029](./0029-respaldos-y-recuperacion.md) | Respaldos y recuperación | aceptada · token y almacenamiento en ADR-0033 | §18.2 |
 | [0030](./0030-solo-espanol-sin-i18n.md) | Solo español (México), sin i18n | aceptada | D-9 |
 | [0031](./0031-interfaz-tailwind-v4-y-shadcn-svelte.md) | Svelte 5, Tailwind v4 y shadcn-svelte con tokens de marca | aceptada | §6, D-8 |
+| [0032](./0032-staging-automatico-y-produccion-manual.md) | Staging automático desde `main`; producción con disparo manual | aceptada | spec 002 U-8 |
+| [0033](./0033-respaldo-d1-cifrado-con-age-en-artifacts.md) | Respaldo D1 cifrado con `age` en artifacts y token propio | aceptada | spec 002 U-3, U-10 |
+| [0034](./0034-plan-gratuito-temporal-de-workers.md) | Plan gratuito de Workers por ahora | aceptada | spec 002 U-2 |
 
 ## Trazabilidad con `PROYECTO.md` §17
 
@@ -85,5 +88,7 @@ plantilla: [`_plantilla.md`](./_plantilla.md).
 
 ## Pendientes de decisión (no bloquean la API)
 
-- Almacenamiento externo y clave de cifrado de los respaldos (ADR-0029).
+- ~~Almacenamiento externo y clave de cifrado de los respaldos (ADR-0029)~~ → ADR-0033.
+- Copia de R2 con `rclone` (ADR-0029, ADR-0033).
+- Paso a Workers Paid (ADR-0034).
 - WebAuthn / passkeys después del MVP (ADR-0012).

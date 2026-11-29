@@ -1,6 +1,6 @@
 # ADR-0006 — Entornos separados y despliegue desde CI
 
-- Estado: aceptada
+- Estado: aceptada · el flujo de CI (`main` → producción y preview en PR) queda reemplazado por ADR-0032
 - Fecha: 2026-11-26
 - Decidida por: usuario (`PROYECTO.md` §2.3, §16.4, §18.1)
 - Fuentes: `PROYECTO.md` §14 (secretos, dependencias, mínimo privilegio), §16.3, §16.4, §18.1 · constitución III.3, V.3, V.4
