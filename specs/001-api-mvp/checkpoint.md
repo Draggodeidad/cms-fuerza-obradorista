@@ -1,16 +1,21 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 18:00 CST (America/Mexico_City)
+- Actualizado: 2026-11-28 18:01 CST (America/Mexico_City)
 - Fase: **seguimiento · implementación** — tanda 1: T20a + T24
 - Rama de integración: `feat/001-seguimiento` · Commit base del seguimiento: `304e7a4` (spec+plan+tasks)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20a implementer (`f001-t20a-impl`), T24 reviewer (`f001-t24-rev`, mismo worktree; implementer detenido)
+- Despachos abiertos: T24 reviewer (`f001-t24-rev`), T20a reviewer (`f001-t20a-rev`)
 - Codex: 12 % usado (ventana hasta 22:42 CST)
 - Bloqueo: ninguno
 - **Siguiente acción:** `hc wait --children any --timeout 600`; verificar los hallazgos de T24 e integrar; verificar T20a al terminar
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 18:01 CST (America/Mexico_City) — T20a implementer hecho, verificado; despacho del reviewer
+- `f001-t20a-impl` en `hecho`, commits `5385b51` y `9d0a993`, worktree limpio. Diff solo en `audit/{service,repository}.ts`, `test/audit-atomic/audit.test.ts`, `docs/api/audit.md` y el checkpoint.
+- Verificación del coordinador: diff leído (`auditInsert` síncrona; `record` = `await auditInsert`; variante condicional `INSERT … SELECT … FROM (SELECT 1) WHERE changes() > 0`); `test -- audit-atomic` 8/8. Pido al reviewer que confirme el mapeo por posición de las columnas del `INSERT … SELECT`.
+- Despacho: T20a reviewer → `f001-t20a-rev` (`dispatch/T20a-reviewer.md`).
 
 ### 2026-11-28 18:00 CST (America/Mexico_City) — T24 implementer hecho, verificado; despacho del reviewer
 - `f001-t24-impl` (sesión `01a22495-98bb-7062-814a-71c7ce55a17a`) en `hecho`, commits `d4311d5` y `53ddb68`, árbol limpio. Alcance: `.pnpmfile.cjs`, `README.md`, `pnpm-lock.yaml` y el checkpoint.
