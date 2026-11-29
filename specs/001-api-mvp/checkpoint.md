@@ -1,16 +1,23 @@
 # 001 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-28 23:10 CST (America/Mexico_City)
-- Fase: **seguimiento 2 · T20f y T23 en despacho**; después T21
+- Actualizado: 2026-11-28 23:14 CST (America/Mexico_City)
+- Fase: **seguimiento 2 · T21**
 - Rama de integración: `feat/001-seguimiento-2` · Commit base: `c6dd9f0` (`main`)
 - Coordinador: terminal `t1y` · Concord: tarea `001-followup-T20-T21`
-- Despachos abiertos: T20f reviewer (`f001-t20f-rev`)
+- Despachos abiertos: ninguno
 - Codex: ventana reiniciada a las 22:42 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar la revisión de T20f y el cierre de T23; si T20f sale aprobada, integrarla y despachar T21
+- **Siguiente acción:** crear el worktree de T21 y despacharla
 
 ## Registro (más reciente arriba)
+
+### 2026-11-28 23:14 CST (America/Mexico_City) — T20f integrada (`hecha`); T20 cerrada; T21 `lista`
+- Revisión: `f001-t20f-rev` → aprobado (informe en `checkpoints/T20f-review.md`). H1 menor, verificado por el coordinador: `rollbackCases` no mira los ancestros `describe.skip`. Se traslada a T21, que tiene el archivo en su alcance.
+- Integración: cherry-pick → `0f26e9c` `69586a0` `6706db7`, sin conflictos.
+- Suite integrada en la raíz: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` → exit 0; `scripts/sdd/check.sh` → OK (shared 131, db 56, server 1122).
+- Evidencia: CA-19 cerrado de forma transversal (inventario en `test/hardening/audit-coverage.test.ts`, auth/users con `record`, `docs/api/audit.md`). T20 → `hecha` (T20a–T20f).
+- Limpieza: terminal `f001-t20f-rev` cerrada; worktree `001-T20f` retirado (rama conservada).
 
 ### 2026-11-28 23:10 CST (America/Mexico_City) — T23 cerrada (`hecha`, sin integrar)
 - `f001-t23-impl` → hecho, éxito con reservas (`8297fcc`, `8f333c9`, `90068eb`). El coordinador verificó: diff limitado a `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` y su checkpoint. `pnpm --filter @fo/web test` 5/5 y `svelte-check` sin errores ni avisos, en el worktree.
