@@ -1,16 +1,26 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 11:38 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 11:42 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: revisores `f002-t06-rev` (worktree `002-T06`) y `f002-t11-rev` (`002-T11`). T01–T05 **hechas**.
+- Despachos abiertos: `f002-t06-impl` (R1 entregado, por verificar; worktree `002-T06`). T01–T05 y T11 **hechas**.
 - Codex: 67 % usado de la ventana de 5 h (reinicio a las 15:59 CST); 48 % semanal.
 - Bloqueo: ninguno para T02–T04. T10 espera el subdominio `workers.dev` (usuario); T08, el recipient `age` (E2).
 - **Siguiente acción:** supervisar `f002-t05-impl`, `f002-t06-impl` y `f002-t11-impl` con `hc wait --children any`. Por cada resultado: verificar checkpoint, `git log 88e12b2..HEAD`, diff y pruebas, y despachar su reviewer. Integrar en serie. Con T11 integrada, repetir el smoke manual contra `pnpm dev`. Con T05 y T06, despachar T07 (guías).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 11:42 CST — T11 aprobada, integrada y validada → hecha; smoke manual de CA-6 en dev verde
+- `checkpoints/T11-review.md` → **aprobado**, con un menor: `process.chdir` sin restaurar en `dev-headers.test.mjs:14`. Lo acepto sin cambio, porque `node --test` aísla cada archivo en un subproceso por defecto y `test:deploy` no lo desactiva. Si algún día se desactiva el aislamiento, hay que restaurar el cwd en un `finally`. Reviewer `f002-t11-rev` (t59) detenido y eliminado.
+- Integración: `git cherry-pick 88e12b2..feat/002-t11-dev-noindex` sin conflictos (`37e60d0`, `6307fbe`). Validación integrada (suite + audit + `check-workflows.sh`) → exit 0 (shared 134, db 56, server 1178 + 1 omitido, deploy Node 112/112, sin vulnerabilidades, actionlint OK). T11 → `hecha`.
+- Smoke manual de CA-6 contra `pnpm dev`, con el mismo entorno ficticio que antes: «salud: OK», «HTML: OK», «robots: OK», «captcha: rechazado por CAPTCHA», exit 0. `curl -I /robots.txt` → `X-Robots-Tag: noindex`. Dev detenido (lo maté por PID, porque `pkill -f` cortó mi propio shell). Falta CA-6 contra staging (E5) y producción (E7).
+
+### 2026-11-29 11:39 CST — revisión T06: cambios (R1) + observación del coordinador
+- `checkpoints/T06-review.md` (sin commit en el worktree) → **cambios**. R1 (menor): un dispatch manual de `production` sin `PRODUCTION_READY` omite `backup` y `disabled`, y el run sale verde sin respaldo. **Verificado** evaluando las condiciones de los dos jobs en `backup-d1.yml:19` y `:26`.
+- Observación del coordinador: la prueba del YAML carga `yaml` de `node_modules/.pnpm/yaml@*` (transitiva, 1.10.3) y falla si desaparece. Se pide que se omita con motivo y que compruebe el job nuevo.
+- Decisión: se devuelve a la sesión Codex del implementer `01a2285a-25a6-7ee2-bc75-8263d1ad3497` (`codex resume`), con encargo `dispatch/T06-implementer-r1.md` en la misma rama. Reviewer `f002-t06-rev` (t58) detenido y eliminado.
 
 ### 2026-11-29 11:38 CST — validación integrada de T05 → hecha
 - En la raíz, sobre `7f37add`: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm audit --prod --audit-level high && bash scripts/check-workflows.sh` → exit 0 (shared 134, db 56, server 1178 + 1 omitido, deploy Node 111/111, sin vulnerabilidades, SHA256 de actionlint OK y workflows sin errores). T05 → `hecha`. Encargo de T07 preparado (`dispatch/T07-implementer.md`), a la espera de integrar T06.
