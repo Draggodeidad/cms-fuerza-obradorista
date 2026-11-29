@@ -18,7 +18,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | T06 | Workflow y script de respaldo (`age`, artifact 90 días, opt-in, limpieza), con CLI falsos en las pruebas | T01 | `.github/workflows/backup-d1.yml`, `scripts/backup-d1.sh`, `scripts/backup-d1.test.mjs` | CA-9, CA-5 | hecha | `feat/002-t06-backup` | `f002-t06-rev` (Codex, R1) |
 | T07 | Guías de operación por entorno y actor, permisos de tokens, restauración y rollback | T01, T03, T04 (interfaces); diseño de T05/T06 | `docs/operacion/{README,preparacion,despliegue,respaldos,restauracion}.md` | CA-10 (procedimiento), CA-11 | hecha | `feat/002-t07-guias` | `f002-t07-rev` (Codex, R1) |
 | T08 | Recipient `age` público real y prueba de cifrado ficticio | T06, E2 | `docs/operacion/backup-recipient.txt` | CA-9 (preparación) | en-curso | `feat/002-t08-backup-recipient` | `f002-t08-impl` (Codex) |
-| T10 | Valores reales de staging (ID de la D1, URLs `workers.dev`) y tipos | T01, E1 | `apps/web/wrangler.jsonc`, `apps/web/src/worker-configuration.d.ts` | CA-1 (staging) | en-revision | `feat/002-t10-staging-real` | `f002-t10-rev` (Codex) |
+| T10 | Valores reales de staging (ID de la D1, URLs `workers.dev`) y tipos | T01, E1 | `apps/web/wrangler.jsonc`, `apps/web/src/worker-configuration.d.ts` | CA-1 (staging) | hecha | `feat/002-t10-staging-real` | `f002-t10-rev` (Codex) |
 | T09 | Valores reales de producción (ID de la D1, URLs, site key) y tipos; cero rellenos | T10, E3 | `apps/web/wrangler.jsonc`, `apps/web/src/worker-configuration.d.ts` | CA-1 (final), CA-13 (config) | pendiente | | |
 
 ## Acciones externas (no son tareas de Codex)

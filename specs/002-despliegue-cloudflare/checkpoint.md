@@ -1,16 +1,20 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 12:06 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 12:10 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: `f002-t10-rev` (worktree `002-T10`) y `f002-t08-impl` (`002-T08`). Hechas T01–T07 y T11.
+- Despachos abiertos: `f002-t08-impl` (resultado por verificar; worktree `002-T08`). Hechas T01–T07, T10 y T11.
 - Codex: 84 % usado de la ventana de 5 h (reinicio a las 15:59 CST).
 - Bloqueo: entradas del usuario. T10 espera el subdominio `workers.dev`; T08, el recipient `age` (E2); T09, el OK de producción (E3). E4/E5 (GitHub, secretos, push/PR) también son suyas.
 - **Siguiente acción:** pedir al usuario el subdominio `workers.dev` (con eso, despachar T10) y el recipient público `age` (T08). Con T10 hecha y E4 lista, el push y el PR de `feat/002-despliegue-cloudflare` están autorizados (MEMORY 01:21) y el primer deploy de staging sale del merge, cuando el usuario lo pida. Nada de producción sin OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 12:10 CST — T10 aprobada, integrada y validada → hecha
+- `checkpoints/T10-review.md` → **aprobado**, sin hallazgos. Reviewer `f002-t10-rev` detenido y eliminado.
+- Integración: `git cherry-pick bde027f..feat/002-t10-staging-real` (`240ff3a`), con la revisión copiada. Validación integrada → exit 0: suite (shared 134, db 56, server 1178 + 1 omitido, deploy Node 117/117), audit sin vulnerabilidades, actionlint OK y `CLOUDFLARE_ENV=staging pnpm build` + `verify-deploy-config` estricto → «Configuración válida: staging». Termina con el build local. T10 → `hecha`.
 
 ### 2026-11-29 12:06 CST — resultado T10 + reviewer; E2 recibida y despacho de T08
 - T10: commit `37ef519` `feat(deploy): configurar valores reales de staging`. Solo cambia `env.staging` (ID de la D1 y tres URLs) y los tipos regenerados. Verificación del coordinador en el worktree: `CLOUDFLARE_ENV=staging pnpm build` + `DEPLOY_ENV=staging node scripts/verify-deploy-config.mjs` → «Configuración válida: staging (fuerza-obradorista-staging).», exit 0. El dry-run de staging muestra DB, MEDIA y las URLs reales (subida de 549 KiB en gzip). `git grep` de rellenos de staging → 0. Implementer `f002-t10-impl` detenido y eliminado; reviewer `f002-t10-rev` (`dispatch/T10-reviewer.md`).
