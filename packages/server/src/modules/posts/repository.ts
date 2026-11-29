@@ -145,3 +145,15 @@ export function isSlugConstraint(error: unknown): boolean {
       isSlugConstraint(error.cause))
   );
 }
+
+export function rerender(
+  deps: Deps,
+  current: PostRow,
+  changes: Pick<PostRow, 'contentHtml' | 'updatedBy' | 'updatedAt'>,
+) {
+  return deps.db
+    .update(post)
+    .set(changes)
+    .where(and(versionGuard(current), eq(post.status, 'published')))
+    .returning();
+}

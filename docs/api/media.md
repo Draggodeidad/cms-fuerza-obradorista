@@ -7,7 +7,8 @@ sesión. Las fechas son ISO UTC y los IDs son UUID v7.
 
 ## Objeto de medio
 
-Los endpoints de creación, lectura y edición devuelven un `MediaItem`:
+Los endpoints de creación y lectura devuelven un `MediaItem`; el PATCH añade
+`staleContent` en la misma raíz (`MediaPatchResult`):
 
 ```json
 {
@@ -124,7 +125,32 @@ Rol **E+**. Params: `id` UUID v7. Sin query. JSON con al menos uno de
 { "altText": "Participantes en la asamblea", "credit": "Equipo local" }
 ```
 
-Respuesta **200**: `MediaItem` con los metadatos y `updatedAt` actualizados.
+Respuesta **200**: `MediaPatchResult`, con todos los campos de `MediaItem` en
+la raíz, metadatos y `updatedAt` actualizados, y `staleContent` siempre presente.
+Ejemplo de los campos relevantes (se conservan los demás campos de `MediaItem`):
+
+```json
+{
+  "id": "01900000-0000-7000-8000-000000000001",
+  "altText": "Participantes en la asamblea",
+  "staleContent": [
+    { "type": "post_content", "id": "01900000-0000-7000-8000-000000000003", "title": "Asamblea local" },
+    { "type": "settings_about_content", "id": "1", "title": "Quiénes somos" },
+    { "type": "settings_privacy_content", "id": "1", "title": "Aviso de privacidad" }
+  ]
+}
+```
+
+Solo se llena cuando `altText` viene y difiere del valor que reemplazó el CAS.
+Crédito solo, alt idéntico o sin usos de cuerpo devuelve `staleContent: []`.
+La lista incluye una entrada por nota **publicada** y por documento de ajustes,
+ordenada por tipo/ID. Busca el UUID completo en JSON canónico compacto; excluye
+portadas, álbumes, hero, imagen de about y OG. Para about usa `aboutTitle`.
+La consulta de solo lectura sucede después del batch exitoso: el aviso es
+informativo y alguien puede editar los documentos después. El PATCH no cambia
+HTML. Un editor también ve los documentos de ajustes para avisar al admin.
+El panel puede ofrecer `POST /api/admin/posts/rerender` para las notas (E+) y
+`POST /api/admin/settings/rerender` para ambos textos del sitio (A).
 No exige `updatedAt` de entrada: el servidor lee la versión y la comprueba en
 el UPDATE del batch. Si el medio ya no existe al leer, responde 404 `NOT_FOUND`.
 Si otra petición lo cambia o lo borra después de una lectura válida y antes de

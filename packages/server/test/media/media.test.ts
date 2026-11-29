@@ -483,12 +483,17 @@ describe('media library and metadata', () => {
       altText: 'Plaza llena',
       credit: 'Comité',
       r2Key: item.r2Key,
+      staleContent: [],
     });
     const cleared = await editor.request(
       `${base}/${item.id}`,
       patch({ credit: null }),
     );
     expect(cleared.status).toBe(200);
+    expect(await cleared.json()).toMatchObject({
+      staleContent: [],
+      credit: null,
+    });
     const read = await editor.request(`${base}/${item.id}`);
     expect(await read.json()).toMatchObject({
       altText: 'Plaza llena',

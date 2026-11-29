@@ -356,3 +356,40 @@ Respuesta de ejemplo: HTTP **204**, sin cuerpo. Se audita `delete` sobre `post`
 con el ID eliminado, autor y copia de su correo.
 Errores: los comunes (editor: 403 `FORBIDDEN`), 404 `NOT_FOUND` si no existe o
 ya se borró. No se exige `updatedAt` para el borrado definitivo.
+
+
+## POST /api/admin/posts/rerender
+
+Rol: editor o admin. Sin query. Cuerpo JSON estricto `{ "ids": ["<uuid>"] }`:
+entre 1 y 50 UUID válidos, sin duplicados. No acepta HTML, contenido JSON ni
+versiones del cliente. Responde **200** con `RerenderPostsResult`:
+
+```json
+{ "updated": [{ "id": "01900000-0000-7000-8000-000000000003", "updatedAt": "1970-01-01T00:00:00.001Z" }], "skipped": [] }
+```
+
+Cada array conserva el orden de entrada. `skipped` contiene solo notas ausentes
+o que ya no están publicadas (borrador/archivada). No las publica ni restaura.
+Valida el JSON guardado y resuelve sus imágenes actuales con el servicio de
+medios; usa el render existente para escapar alt, URL y dimensiones vigentes.
+Solo modifica `contentHtml`, `updatedBy` y `updatedAt` (al menos +1 ms, incluso
+con reloj fijo). Conserva JSON, slug, fechas de publicación y demás campos.
+
+Cada nota compara ID, versión leída y estado publicado en SQL y confirma un
+batch junto a `update post`, `metadata.change = "content_rerendered"`. Si pierde
+el CAS, relee para omitir ausentes/no publicadas o reintenta una vez desde el
+JSON vigente; una segunda pérdida aún publicada devuelve 409 `EDIT_CONFLICT`
+sin evento del intento perdedor. No audita los `skipped`.
+
+La atomicidad es **por nota**, no por la lista. Un fallo posterior puede dejar
+notas anteriores ya actualizadas y auditadas. Se puede repetir la lista completa:
+no duplica entidades ni publica contenido, aunque cada éxito crea otra versión
+y otro evento. Un fallo de auditoría responde 500 `INTERNAL_ERROR` y revierte el
+HTML y versión de esa nota. Una imagen de cuerpo desaparecida causa 400
+`VALIDATION_ERROR`, nunca `skipped`. También aplican los errores de sesión,
+permisos, cuerpo/query inválidos y servidor descritos al inicio.
+
+Una edición abierta antes del re-render obtiene 409 `EDIT_CONFLICT` al intentar
+PATCH con su versión vieja: «Este contenido cambió por otra persona o por una
+actualización automática. Recarga antes de guardar.» El sitio público conserva
+el HTML anterior hasta guardar el contenido o ejecutar esta acción explícita.

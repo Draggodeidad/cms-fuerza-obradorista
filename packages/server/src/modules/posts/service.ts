@@ -9,6 +9,8 @@ import { uuidv7 } from '@fo/shared/ids';
 import type { PaginatedResponse } from '@fo/shared/pagination';
 import type {
   CreatePostInput,
+  RerenderPostsInput,
+  RerenderPostsResult,
   UpdatePostInput,
   PostsQuery,
   PostDetail,
@@ -414,4 +416,57 @@ export async function deletePost(
     ),
   ]);
   if (!rows[0]) throw new AppError('NOT_FOUND', 'No encontramos esta nota.');
+}
+
+/** Each post commits independently; an error can follow earlier committed IDs. */
+export async function rerenderPosts(
+  deps: Deps,
+  actor: AuthUser,
+  input: RerenderPostsInput,
+): Promise<RerenderPostsResult> {
+  const result: RerenderPostsResult = { updated: [], skipped: [] };
+  for (const id of input.ids) {
+    let current = await repository.get(deps, id);
+    for (let attempt = 0; ; attempt++) {
+      if (!current || current.status !== 'published') {
+        result.skipped.push(id);
+        break;
+      }
+      const doc = contentDocumentSchema.parse(
+        JSON.parse(current.contentJson) as unknown,
+      );
+      const { contentHtml } = await prepareContent(deps, doc, null);
+      const [rows] = await deps.db.batch([
+        repository.rerender(deps, current, {
+          contentHtml,
+          updatedBy: actor.id,
+          updatedAt: new Date(
+            Math.max(deps.now().getTime(), current.updatedAt.getTime() + 1),
+          ),
+        }),
+        auditInsert(
+          deps,
+          {
+            userId: actor.id,
+            userEmail: actor.email,
+            action: 'update',
+            entityType: 'post',
+            entityId: id,
+            summary: 'HTML de la nota actualizado.',
+            metadata: { change: 'content_rerendered' },
+          },
+          { onlyIfChanged: true },
+        ),
+      ]);
+      const row = rows[0];
+      if (row) {
+        result.updated.push({ id: row.id, updatedAt: isoDate(row.updatedAt) });
+        break;
+      }
+      current = await repository.get(deps, id);
+      if (current?.status === 'published' && attempt >= 1)
+        throw new AppError('EDIT_CONFLICT');
+    }
+  }
+  return result;
 }

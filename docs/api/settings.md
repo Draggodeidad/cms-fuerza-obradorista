@@ -178,3 +178,29 @@ contenido o medios), 401 `UNAUTHENTICATED`, 403 `FORBIDDEN` (editor),
 [envelope común](./README.md).
 
 Verificación: `pnpm --filter @fo/server test -- settings`.
+
+
+## POST /api/admin/settings/rerender
+
+Solo admin con 2FA. Sin query; cuerpo JSON **`{}` estricto**, sin `updatedAt`,
+HTML ni JSON de contenido del cliente. Responde **200** con `SiteSettingsDetail`
+completo, la misma forma del GET/PUT y su nueva versión.
+
+Carga el singleton `id=1`, normaliza los `{}` iniciales como documentos vacíos,
+valida about/privacy y resuelve sus medios actuales. Regenera ambos HTML con el
+render existente. Solo modifica ambos HTML, `updatedBy` y `updatedAt` monótono
+(al menos +1 ms); conserva JSON y demás campos. Un único batch con CAS de la
+versión leída confirma los dos HTML y `update site_settings`, `entityId: "1"`,
+`metadata.change = "content_rerendered"`. La auditoría usa el actor de la sesión.
+
+Sin fila: 404 `NOT_FOUND`; CAS perdido: 409 `EDIT_CONFLICT` sin evento del
+perdedor; imagen faltante o cuerpo/query extra: 400 `VALIDATION_ERROR`; fallo de
+auditoría: 500 `INTERNAL_ERROR`, sin persistir ninguno de los HTML ni su versión.
+Sin sesión: 401; editor: 403 `FORBIDDEN`; admin sin 2FA: 403
+`TWO_FACTOR_REQUIRED`; también aplican los gates comunes de contraseña.
+
+Un PUT preparado antes del re-render conserva una versión vieja y se rechaza
+con 409: «Este contenido cambió por otra persona o por una actualización
+automática. Recarga antes de guardar.» El editor ve el aviso de medios, pero
+esta acción requiere un admin. Las lecturas públicas siguen usando el HTML
+persistido: editar el alt por sí solo no cambia about ni privacidad.

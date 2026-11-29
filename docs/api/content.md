@@ -245,3 +245,20 @@ antes de que el visitante active el contenido real.
 
 Verificación: `pnpm --filter @fo/shared test && pnpm --filter @fo/server test -- content`.
 Las primeras pruebas usan Node; las segundas el pool de Workers configurado.
+
+
+## HTML persistido y actualización explícita del alt
+
+El sitio público entrega el HTML guardado; sus lecturas no ejecutan el render.
+Al cambiar `altText`, `PATCH /api/admin/media/:id` devuelve `staleContent` con los
+cuerpos de notas publicadas y los textos about/privacy que usan ese medio.
+El aviso no modifica esos HTML. El panel ofrece la acción explícita de
+`POST /api/admin/posts/rerender` (editor/admin, `{ ids }`, 1–50 únicos) y
+`POST /api/admin/settings/rerender` (admin, `{}`). Cada servicio dueño valida
+su JSON almacenado y usa el mismo render y servicio de medios con el alt vigente.
+
+No hay re-render en lecturas ni en segundo plano. Cada nota confirma su HTML y
+auditoría en un batch independiente; ajustes confirma ambos documentos juntos.
+Los endpoints avanzan la versión y una edición abierta antes debe recargar tras
+`EDIT_CONFLICT`. Consulta los contratos de [notas](posts.md),
+[ajustes](settings.md) y [medios](media.md) para carreras y errores.

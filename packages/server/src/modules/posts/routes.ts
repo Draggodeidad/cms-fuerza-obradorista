@@ -7,6 +7,7 @@ import {
   postTransitionBodySchema,
   postsQuerySchema,
   renameCategorySchema,
+  rerenderPostsSchema,
   updatePostSchema,
 } from '@fo/shared/schemas/posts';
 import { requireRole } from '../../auth/require-role';
@@ -18,6 +19,7 @@ import {
   deletePost,
   getPost,
   listPosts,
+  rerenderPosts,
   transitionPost,
   updatePost,
 } from './service';
@@ -40,6 +42,16 @@ export function createPostsRoutes() {
         c.json(
           await createPost(c.var.deps, c.var.user!, c.req.valid('json')),
           201,
+        ),
+    )
+    .post(
+      '/rerender',
+      requireRole('editor'),
+      validator('query', emptyPostsQuerySchema),
+      validator('json', rerenderPostsSchema),
+      async (c) =>
+        c.json(
+          await rerenderPosts(c.var.deps, c.var.user!, c.req.valid('json')),
         ),
     )
     .get(

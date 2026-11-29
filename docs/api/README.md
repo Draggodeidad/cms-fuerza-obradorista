@@ -104,7 +104,7 @@ El servidor compara el valor con la BD. Si ya cambió, responde **409**:
 {
   "error": {
     "code": "EDIT_CONFLICT",
-    "message": "Otra persona modificó este contenido. Recarga antes de guardar."
+    "message": "Este contenido cambió por otra persona o por una actualización automática. Recarga antes de guardar."
   }
 }
 ```
@@ -195,3 +195,16 @@ contraseña como `update` sobre `user` con `metadata.change = "password_reset"`.
 convierte ñ a n y agrupa separadores. Una entrada vacía o sin letras latinas ni
 dígitos produce `''`; el servicio valida o asigna una alternativa y resuelve
 las colisiones del slug.
+
+
+## Actualizar HTML tras editar un medio
+
+El PATCH de medios devuelve `MediaPatchResult`: todos los campos de `MediaItem`
+en la raíz más `staleContent` siempre presente. El panel muestra esos documentos
+pendientes y ofrece una acción explícita: `POST /api/admin/posts/rerender`
+(editor/admin, `{ ids }`) o `POST /api/admin/settings/rerender` (admin, `{}`).
+Los contratos viven en `@fo/shared/schemas/{media,posts,settings}`.
+Cambiar el alt solo informa; el HTML público persistido cambia al guardar el
+contenido o al invocar estos endpoints. No hay re-render de fondo ni en lecturas.
+Un re-render avanza `updatedAt` y deja obsoleta cualquier edición abierta antes
+con su versión anterior; el panel debe manejar `EDIT_CONFLICT` y recargar.

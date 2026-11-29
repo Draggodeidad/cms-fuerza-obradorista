@@ -37,12 +37,21 @@ const sourceFiles = import.meta.glob<string>('../../src/**/*.ts', {
   query: '?raw',
   import: 'default',
 });
-const atomicFiles = import.meta.glob<string>('../audit-atomic/*.test.ts', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-});
+const atomicFiles = {
+  ...import.meta.glob<string>('../audit-atomic/*.test.ts', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }),
+  ...import.meta.glob<string>('../rerender/*.test.ts', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }),
+};
 const rollbackSuites = {
+  'rerender/posts': '%s: audit failure rolls back post rerender',
+  'rerender/settings': '%s: audit failure rolls back settings rerender',
   posts: '%s: audit failure returns 500 and rolls back all domain rows',
   albums: '%s: audit failure returns 500 and rolls back the whole mutation',
   media: '%s: HTTP audit failure rolls back D1 and emits no event (CA-19)',
@@ -51,6 +60,13 @@ const rollbackSuites = {
 } as const;
 // function -> test file -> parameterized rollback case(s).
 const atomicCoverage = [
+  ['posts/service.ts', 'rerenderPosts', 'rerender/posts', ['rerender-posts']],
+  [
+    'settings/service.ts',
+    'rerenderSettings',
+    'rerender/settings',
+    ['rerender-settings'],
+  ],
   [
     'posts/service.ts',
     'createPost',
@@ -183,9 +199,41 @@ function caseLabels(table: string[], input: string[]): string[] {
   }
   return labels;
 }
+// Conservatively exclude modified test registrations and their complete callback
+// ranges. Conditional registrations never prove an unconditional rollback case.
+function inactiveRegistrations(input: string[]): [number, number][] {
+  const ranges: [number, number][] = [];
+  for (let start = 0; start < input.length; start++) {
+    if (!['describe', 'it', 'test', 'suite'].includes(input[start]!)) continue;
+    let cursor = start + 1;
+    let inactive = false;
+    while (cursor < input.length) {
+      if (input[cursor] === '.') {
+        inactive ||= ['skip', 'only', 'todo', 'skipIf', 'runIf'].includes(
+          input[cursor + 1]!,
+        );
+        cursor += 2;
+      } else if (input[cursor] === '(') {
+        let depth = 1;
+        cursor++;
+        while (cursor < input.length && depth) {
+          if (input[cursor] === '(') depth++;
+          if (input[cursor] === ')') depth--;
+          cursor++;
+        }
+      } else break;
+    }
+    if (inactive) ranges.push([start, cursor]);
+  }
+  return ranges;
+}
 function rollbackCases(source: string, title: string): string[] {
   const input = tokens(source);
+  const inactive = inactiveRegistrations(input);
+  const active = (index: number) =>
+    !inactive.some(([start, end]) => index >= start && index < end);
   for (let index = 0; index < input.length; index++) {
+    if (!active(index)) continue;
     if (
       input.slice(index, index + 4).join('') === 'it.each(' &&
       input[index + 5] === ')' &&
@@ -209,7 +257,8 @@ function rollbackCases(source: string, title: string): string[] {
         input
           .slice(bodyStart, bodyStart + 10)
           .join('')
-          .includes(`it(${template},`)
+          .includes(`it(${template},`) &&
+        active(bodyStart + 1)
       )
         return caseLabels(table, input);
     }
@@ -261,7 +310,9 @@ describe('CA-19 service and rollback inventory', () => {
       expect(calls(source, 'waitUntil'), path).toEqual([]);
     }
     for (const [path, name, suite, cases] of atomicCoverage) {
-      const testPath = `../audit-atomic/${suite}.test.ts`;
+      const testPath = suite.startsWith('rerender/')
+        ? `../${suite}.test.ts`
+        : `../audit-atomic/${suite}.test.ts`;
       const source = atomicFiles[testPath];
       expect(source, `${path}:${name} -> ${testPath}`).toBeDefined();
       const registered = rollbackCases(source!, rollbackSuites[suite]);
@@ -271,6 +322,57 @@ describe('CA-19 service and rollback inventory', () => {
         );
       expect(source).toContain("RAISE(ABORT,'TEST_ONLY_audit_failure')");
     }
+  });
+
+  it('rejects skipped, exclusive and conditional rollback registrations including ancestors (T20f H1)', () => {
+    const title = 'rollback %s';
+    const table = "const cases = ['mutation'];";
+    const registration = "it.each(cases)('rollback %s', async () => {});";
+    const active =
+      table +
+      "describe('outer', () => { describe('inner', () => {" +
+      registration +
+      '}); });';
+    expect(rollbackCases(active, title)).toEqual(['mutation']);
+    for (const modifier of [
+      'skip',
+      'only',
+      'todo',
+      'skipIf(true)',
+      'runIf(false)',
+    ]) {
+      for (const source of [
+        table +
+          `describe.${modifier}('outer', () => { describe('inner', () => { ${registration} }); });`,
+        table +
+          `describe('outer', () => { describe.${modifier}('inner', () => { ${registration} }); });`,
+        table + registration.replace('it.each', `it.${modifier}.each`),
+      ])
+        expect(() => rollbackCases(source, title), modifier).toThrow(
+          'Missing rollback test registration',
+        );
+      const loop =
+        "for (const operation of ['mutation']) { it(`" +
+        '${operation}: rollback' +
+        '`, async () => {}); }';
+      expect(rollbackCases(loop, '%s: rollback')).toEqual(['mutation']);
+      expect(() =>
+        rollbackCases(
+          `describe.${modifier}('outer', () => { ${loop} });`,
+          '%s: rollback',
+        ),
+      ).toThrow();
+      expect(() =>
+        rollbackCases(loop.replace('it(', `it.${modifier}(`), '%s: rollback'),
+      ).toThrow();
+    }
+    // An unrelated skipped sibling must not hide a later active registration.
+    expect(
+      rollbackCases(
+        table + "describe.skip('sibling', () => {});" + registration,
+        title,
+      ),
+    ).toEqual(['mutation']);
   });
 
   it('retains all nine record calls exclusively in the accepted auth/users flows', () => {
@@ -444,6 +546,15 @@ it('audits every successful admin mutation with its action, entity and actor', a
       'post',
       post.id,
     );
+    if (transition === 'publish')
+      await mutation(
+        'POST',
+        `${base}/posts/rerender`,
+        { ids: [post.id] },
+        'update',
+        'post',
+        post.id,
+      );
   }
   await mutation(
     'DELETE',
@@ -561,6 +672,14 @@ it('audits every successful admin mutation with its action, entity and actor', a
     'delete',
     'social_link',
     social.id,
+  );
+  await mutation(
+    'POST',
+    `${base}/settings/rerender`,
+    {},
+    'update',
+    'site_settings',
+    '1',
   );
   const settings = await read<SiteSettingsDetail>(`${base}/settings`);
   const { siteName, tagline, hero, about, contact, privacy, seo, updatedAt } =

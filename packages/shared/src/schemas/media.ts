@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { MediaItem } from '../dto';
 import { uuidSchema } from '../ids';
 import { paginationQuerySchema } from '../pagination';
 
@@ -65,3 +66,15 @@ export type MediaQuery = z.infer<typeof mediaQuerySchema>;
 export type MediaUpload = z.infer<typeof mediaUploadSchema>;
 export type MediaPatch = z.infer<typeof mediaPatchSchema>;
 export type MediaUsage = z.infer<typeof mediaUsageSchema>;
+
+export const staleContentSchema = mediaUsageSchema.extend({
+  type: z.enum([
+    'post_content',
+    'settings_about_content',
+    'settings_privacy_content',
+  ]),
+});
+export type StaleContent = z.infer<typeof staleContentSchema>;
+export interface MediaPatchResult extends MediaItem {
+  staleContent: StaleContent[];
+}
