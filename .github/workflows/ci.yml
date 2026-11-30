@@ -61,6 +61,7 @@ jobs:
           deadline=$((SECONDS + 60))
           while (( SECONDS < deadline )); do
             remaining=$((deadline - SECONDS))
+            if (( remaining <= 0 )); then break; fi
             timeout=5
             if (( remaining < timeout )); then timeout=$remaining; fi
             status=$(curl --fail --silent --show-error --max-time "$timeout" -o /dev/null -w '%{http_code}' "$DEPLOY_BASE_URL/api/health" 2>/dev/null) || status=''
