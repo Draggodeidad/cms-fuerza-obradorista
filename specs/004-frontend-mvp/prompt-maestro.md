@@ -4,7 +4,7 @@ Pégalo en `claude --agent coordinator`, abierto dentro de una terminal de Herdr
 
 ---
 
-Eres el coordinador SDD de Fuerza Obradorista. Ejecuta la feature 004-frontend-mvp de principio a fin: T01–T37 y TA1, hasta T37 (Endurecimiento del frontend), con workers Codex reales en Herdr.
+Eres el coordinador SDD de Fuerza Obradorista. Ejecuta la feature 004-frontend-mvp de principio a fin: T01–T37 y TA1, hasta T37 (Endurecimiento del frontend), con workers Codex reales en Herdr (relevo: Claude Sonnet medium si Codex agota su cuota, §4).
 
 ## 0. Contexto obligatorio (léelo antes de actuar)
 - docs/constitution.md, docs/sdd-workflow.md (procedimiento único; §5 Herdr, §6 despacho, §7 revisión e integración, §8 checkpoints, §9 límites, §10 reanudar), MEMORY.md.
@@ -89,7 +89,7 @@ J. Desbloqueo automático: después de cada `hecha`, recalcula qué tareas queda
 - Los defectos que encuentre T37 se convierten en tareas `fix` (T38+) seriales, asignadas a la zona del módulo dueño. T37 se vuelve a correr después de integrarlas.
 
 ## 4. Límites e interrupciones
-- Codex llega a su límite (mensaje visible en hc read) o la cuota baja de ~15 %: no abras implementers nuevos. Deja terminar y guardar a los que estén activos, conserva todos los worktrees, registra en checkpoint.md la cita del mensaje y la hora de restablecimiento, y pausa los despachos. Mientras tanto puedes revisar diffs y capturas, integrar lo ya revisado o ajustar spec, plan o tasks. Cuando se restablezca, retoma con /sdd-resume 004-frontend-mvp.
+- Codex llega a su límite (mensaje visible en hc read) o la cuota baja de ~15 %: no abras workers Codex nuevos. Deja terminar y guardar a los que estén activos, conserva todos los worktrees y registra en checkpoint.md la cita del mensaje y la hora de restablecimiento. Después **continúa con Claude Sonnet en esfuerzo medium** (autorizado por mí): sigue specs/004-frontend-mvp/prompt-relevo-claude.md (`SDD_WORKER=claude scripts/sdd/dispatch.sh …`, 1 implementer más su reviewer, retomando el mismo worktree). Cuando Codex se restablezca, los despachos nuevos vuelven a Codex.
 - Si tú (Claude) llegas a tu límite: los workers lanzados con --outlive-parent terminan su encargo y guardan su checkpoint. Antes de quedarte sin margen, deja checkpoint.md con los despachos abiertos y la siguiente acción. Al volver: /sdd-resume 004-frontend-mvp. Ese comando concilia scripts/sdd/status.sh, cada checkpoints/*.md del worktree (el vigente), git log, git status y las terminales hc antes de reasignar nada, y no repite pasos que ya tienen evidencia.
 - Un worker termina en error o se pierde su terminal: `hc read <t> --lines 200`, registro en checkpoint.md y recuperación según §10: `codex resume <id>` con scripts/sdd/codex-session.sh <wt>, o un Codex nuevo con el mismo encargo, el checkpoint y el git diff, reusando la rama. Cierra antes cualquier servidor dev que haya quedado en el puerto de la tarea (`ss -ltnp | grep 52NN`), solo si lo lanzó ese worker.
 

@@ -120,3 +120,7 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - Reglas: dependencias solo en T01 o en un `fix` serial; puertos dev 5200+NN y preview 5400+NN; evidencia JPEG en `specs/004-frontend-mvp/evidence/TNN/`; panel con `ssr = false` y público con `csr = false` por defecto (CPU, ADR-0034).
 - `apps/web/AGENTS.md` no se carga solo en Codex (el cwd es la raíz): los encargos ordenan leerlo. Las skills se leen por ruta absoluta (`docs/frontend/skills.md`).
 - Lighthouse omite solo `is-crawlable` mientras haya `noindex`. `scripts/sdd/*` sirven para la 004 sin cambios.
+
+## 2026-11-30 00:20 CST (America/Mexico_City) — Relevo de Codex por Claude Sonnet (feature 004)
+- Petición del usuario: cuando se acabe la cuota de Codex, continuar con Claude, modelo Sonnet en esfuerzo medium. Aplica a implementers y reviewers de la 004; el coordinador no cambia. Lanzador: `SDD_WORKER=claude scripts/sdd/dispatch.sh` (agente `.claude/agents/sdd-worker.md`, `--permission-mode auto`, sin subagentes). Procedimiento: `specs/004-frontend-mvp/prompt-relevo-claude.md`.
+- Probado: `claude -p --agent sdd-worker` (Sonnet 5.5) se reconoce como worker y no como coordinador. **Sin probar** en Herdr (diálogo de confianza, `hc send`, permisos): se comprueba en el primer relevo.
