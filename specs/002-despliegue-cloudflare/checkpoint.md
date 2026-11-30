@@ -1,16 +1,24 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 18:48 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 18:57 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Hechas T01–T11; PR #5 fusionado (`b7ec49f`); staging desplegado (versión `c8ed4c29…`).
+- Despachos abiertos: ninguno. Staging (`c8ed4c29…`) y producción (`d844adba…`) desplegados con smoke en verde. `PRODUCTION_READY=true`; `BACKUP_PRODUCTION_ENABLED` sin crear.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
-- Bloqueo: E6 necesita al usuario (primer admin con prompt, `api:smoke` con sus credenciales, descifrado con su clave). E7, su OK.
-- **Siguiente acción:** E6. El usuario corre `DB_SEED_TARGET=staging pnpm db:seed-admin` (prompt) y `API_BASE_URL=<staging> pnpm api:smoke`; el coordinador dispara el respaldo manual de staging (`gh workflow run backup-d1.yml -f environment=staging` desde `main`), el usuario descifra el artifact, y el coordinador ensaya Time Travel según `docs/operacion/restauracion.md`. E7 solo con su OK.
+- Bloqueo: acciones del usuario (primer admin de staging y producción, `api:smoke`, descifrado del respaldo).
+- **Siguiente acción:** el usuario crea los primeros admins (`DB_SEED_TARGET=staging|production pnpm db:seed-admin`), corre `api:smoke` en staging y descifra `d1-staging-46331260152-1`. El coordinador ensaya Time Travel en staging (`docs/operacion/restauracion.md`) y, con OK, lanza el respaldo manual de producción. Proponer la tarea de seguimiento de espera de salud antes del smoke.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 18:57 CST — E6 (respaldo de staging) y E7 (primer deploy de producción) verdes
+- **Respaldo de staging** (CA-9, parte de CI): `gh workflow run backup-d1.yml --ref main -f environment=staging` → run https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46331260152. `backup` success; `production_not_ready` y `disabled` omitidos, como corresponde. Log: «Respaldo cifrado creado.», artifact `d1-staging-46331260152-1` (15 155 bytes, `retention-days: 90`, vence el 2027-02-28). Falta que el usuario lo descargue y descifre.
+- **Producción** (E7, OK explícito del usuario): variable de repo `PRODUCTION_READY=true`. `gh workflow run deploy-production.yml --ref main` → run https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46331263154. `checks` success → `deploy` esperó el environment `production` → aprobado por el coordinador con la sesión `gh` del usuario, según su OK.
+  - **Intento 1:** preflight, «Configuración válida: production», migraciones `0000`/`0001`/`0002` aplicadas, deploy (versión `965fdfee…`)… y smoke **falló en salud**, 0.5 s después del primer deploy (00:54:20Z → 00:54:21Z). Causa verificada: el hostname `workers.dev` de un Worker nuevo aún no respondía. Segundos después, `curl` → `/api/health` 200 `{"status":"ok"}` con `x-request-id` y noindex; `/` 200 HTML y `/robots.txt` 200 text/plain, ambos con noindex. Smoke local → exit 0. `migrations list --remote --env production` → «No migrations to apply!»; 16 tablas, WNAM.
+  - **Intento 2** (`gh run rerun --failed`, misma aprobación): `checks` y `deploy` success. «No migrations to apply!», versión `d844adba-85da-49de-973f-7594f0df9c08`, y el smoke pasa los cuatro pasos. **CA-13 → deploy y smoke de CI en verde.**
+- Seguimiento propuesto (sin abrir): esperar a que `/api/health` responda (con tope) antes del smoke en `ci.yml`/`deploy-production.yml`, para el primer deploy de un Worker nuevo. El smoke en sí sigue sin reintentos (U-9).
+- Pendiente: primer admin de staging y `api:smoke` completo (CA-12, usuario); descifrado del respaldo de staging (usuario); ensayo de Time Travel (CA-10, coordinador); primer admin de producción (usuario); respaldo manual de producción + verificación → `BACKUP_PRODUCTION_ENABLED=true`.
 
 ### 2026-11-29 18:48 CST — E5: PR #5 fusionado y primer deploy de staging verde (CA-7, CA-6 staging y CA-2 staging)
 - `gh pr merge 5 --merge` → MERGED, merge commit `b7ec49f`. `main` local actualizado.
