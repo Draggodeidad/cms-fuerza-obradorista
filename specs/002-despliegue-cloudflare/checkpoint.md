@@ -1,16 +1,20 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 18:57 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 18:58 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Staging (`c8ed4c29…`) y producción (`d844adba…`) desplegados con smoke en verde. `PRODUCTION_READY=true`; `BACKUP_PRODUCTION_ENABLED` sin crear.
+- Despachos abiertos: T12 (`f002-t12-impl`, worktree `002-T12`) y el run del respaldo de producción 46332031607. Staging (`c8ed4c29…`) y producción (`d844adba…`) desplegados.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
 - Bloqueo: acciones del usuario (primer admin de staging y producción, `api:smoke`, descifrado del respaldo).
 - **Siguiente acción:** el usuario crea los primeros admins (`DB_SEED_TARGET=staging|production pnpm db:seed-admin`), corre `api:smoke` en staging y descifra `d1-staging-46331260152-1`. El coordinador ensaya Time Travel en staging (`docs/operacion/restauracion.md`) y, con OK, lanza el respaldo manual de producción. Proponer la tarea de seguimiento de espera de salud antes del smoke.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 18:58 CST — respaldo manual de producción despachado; T12 abierta y despachada
+- El usuario autoriza el respaldo manual de producción y T12 (MEMORY 2026-11-29 18:58). `gh workflow run backup-d1.yml --ref main -f environment=production` → run https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46332031607.
+- T12 (nueva, decidida por el coordinador como seguimiento sin cambiar la spec): paso «Esperar a que el Worker responda» (GET `/api/health`, tope de ~60 s) antes del smoke en los dos jobs de deploy. Worktree `002-T12` (`feat/002-t12-health-wait`) creado desde `6e50789` y verificado; encargo `dispatch/T12-implementer.md`. `feat/002-despliegue-cloudflare` sigue como rama de integración tras el merge del PR #5; lo que se integre llega a `main` en un PR nuevo.
 
 ### 2026-11-29 18:57 CST — E6 (respaldo de staging) y E7 (primer deploy de producción) verdes
 - **Respaldo de staging** (CA-9, parte de CI): `gh workflow run backup-d1.yml --ref main -f environment=staging` → run https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46331260152. `backup` success; `production_not_ready` y `disabled` omitidos, como corresponde. Log: «Respaldo cifrado creado.», artifact `d1-staging-46331260152-1` (15 155 bytes, `retention-days: 90`, vence el 2027-02-28). Falta que el usuario lo descargue y descifre.
