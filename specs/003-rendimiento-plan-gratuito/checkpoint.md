@@ -1,16 +1,20 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:29 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:32 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T01 · implementer · `f003-t01-impl` · worktree `003-T01`
+- Despachos abiertos: T01 · reviewer · `f003-t01-rev` · worktree `003-T01`
 - Codex: disponible
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:32 CST — T01 con el fix de `removalAuth` + despacho del reviewer
+- Commit `4490f8d` `fix: aislar el adaptador protegido de usuarios`: `removalAuth` → `createAuth(deps)` propio y comentario corregido. Prueba nueva (rol y bloqueo): la instancia compartida conserva su `adapter.update`, la aislada es distinta y `createAuth` se llama 2 veces. Verificación del coordinador: `pnpm --filter @fo/server test && pnpm lint && pnpm typecheck` → exit 0.
+- Implementer `f003-t01-impl` detenido y eliminado; despacho del reviewer `f003-t01-rev` (`dispatch/T01-reviewer.md`).
 
 ### 2026-11-29 22:29 CST — resultado T01 + cambio pedido por el coordinador antes de la revisión
 - Evidencia: commits `ab8430b` (`createDeps` con `let auth` por objeto y `getAuth()` en `Deps`; session, handler, users, `testDeps` y `seed-admin` local) y `eef162b` (checkpoint). El diff solo toca el alcance. Suite en el worktree: `pnpm lint && pnpm typecheck && pnpm test` → exit 0 (server 1182 + 1 omitido, deploy Node 117).
