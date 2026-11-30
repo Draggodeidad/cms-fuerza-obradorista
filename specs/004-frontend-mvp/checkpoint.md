@@ -1,18 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 11:19 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 11:22 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
 - Despachos abiertos:
   - T01 implementer · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
-  - TA1 implementer (cambios) · `f004-ta1-impl` · worktree `004-TA1` · base `9236c91`
-- Codex: disponible (codex-cli 0.169.0). 2026-11-30 11:09: 5 h 5 % usado (se restablece 16:06 CST), semanal 61 % usado (se restablece 2026-12-05 12:28).
+- Codex: disponible. 2026-11-30 11:19: 5 h 19 % usado (se restablece 16:06 CST), semanal 64 % usado (se restablece 2026-12-05 12:28).
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait --children any --timeout 600`; verificar revisión de TA1 e integrarla.
+- **Siguiente acción:** `hc wait f004-t01-impl`; verificar T01 y lanzar su reviewer.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 11:22 CST (America/Mexico_City) — TA1 hecha
+- `cherry-pick 9236c91..feat/004-ta1-list-categories` → `b56c80b..61ace76`. Suite integrada verde 11:22 CST (shared 134, db 56, server 1197 + 1 omitida preexistente, deploy 117, build, `check.sh`). CA-42 cumplido. Revisión: aprobada sin hallazgos; el delta posterior (una línea de inventario) lo verificó el coordinador leyéndolo.
 
 ### 2026-11-30 11:15 CST (America/Mexico_City) — TA1: la suite integrada pide registrar la lectura nueva
 - Revisión aprobada, sin hallazgos. Al integrar, `pnpm test` falló en `packages/server/test/hardening/audit-coverage.test.ts` (inventario de exportaciones de servicios). Integración deshecha en local (los commits siguen en su rama). Alcance de TA1 ampliado a ese archivo (plan §Propiedad, opción 1: ninguna tarea activa lo toca). → `cambios`.
