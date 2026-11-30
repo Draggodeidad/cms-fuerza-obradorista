@@ -1,7 +1,7 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:32 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,10 @@
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:37 CST — T01 aprobada, integrada y validada → hecha
+- `checkpoints/T01-review.md` (2169 bytes) → **aprobado**, sin hallazgos. Reviewer `f003-t01-rev` detenido y eliminado.
+- Integración: `git cherry-pick 2a76ee2..feat/003-t01-auth-por-peticion` (`d76ecc6`, `75e7604`, `21f35e3`), con la revisión copiada. Validación integrada → exit 0 (shared 134, db 56, server 1184 + 1 omitido, deploy Node 117; audit y actionlint OK). T01 → `hecha`; T02 → `lista`.
 
 ### 2026-11-29 22:32 CST — T01 con el fix de `removalAuth` + despacho del reviewer
 - Commit `4490f8d` `fix: aislar el adaptador protegido de usuarios`: `removalAuth` → `createAuth(deps)` propio y comentario corregido. Prueba nueva (rol y bloqueo): la instancia compartida conserva su `adapter.update`, la aislada es distinta y `createAuth` se llama 2 veces. Verificación del coordinador: `pnpm --filter @fo/server test && pnpm lint && pnpm typecheck` → exit 0.
