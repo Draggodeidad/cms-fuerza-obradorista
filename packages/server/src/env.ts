@@ -1,6 +1,7 @@
 import type { Database } from '@fo/db';
 import type { AuthUser } from '@fo/shared/auth';
 import type { ExecutionContext } from 'hono';
+import type { createAuth } from './auth/better-auth';
 
 // Reuse generated binding types; widen environment-specific string literals so
 // the same application can receive local, staging, production and test vars.
@@ -16,6 +17,7 @@ export type Env = Pick<Cloudflare.Env, 'DB' | 'MEDIA'> & {
 };
 
 export interface Deps {
+  getAuth: () => ReturnType<typeof createAuth>;
   requestId?: string;
   db: Database;
   media: R2Bucket;

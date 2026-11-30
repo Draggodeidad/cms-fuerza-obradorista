@@ -9,7 +9,6 @@ import type {
   UsersQuery,
 } from '@fo/shared/schemas/users';
 import { APIError } from 'better-auth/api';
-import { createAuth } from '../../auth/better-auth';
 import type { Deps } from '../../env';
 import { AppError } from '../../http/errors';
 import { record } from '../audit/service';
@@ -92,7 +91,7 @@ export async function createUser(
 ): Promise<UserItem> {
   requireAdmin(actor);
   const created = await callAuth(() =>
-    createAuth(deps).api.createUser({
+    deps.getAuth().api.createUser({
       headers,
       body: {
         ...input,
@@ -120,7 +119,7 @@ async function removalAuth(
   id: string,
   changes: Parameters<typeof repository.guardedRemoval>[2],
 ) {
-  const auth = createAuth(deps);
+  const auth = deps.getAuth();
   const context = await auth.$context;
   const update = context.adapter.update.bind(context.adapter);
   context.adapter.update = async <T>(
@@ -147,7 +146,7 @@ export async function changeUserRole(
   if (input.role !== 'admin') await protectActiveAdmin(deps, current);
   const auth =
     input.role === 'admin'
-      ? createAuth(deps)
+      ? deps.getAuth()
       : await removalAuth(deps, id, {
           role: input.role,
           updatedAt: deps.now(),
@@ -209,7 +208,7 @@ export async function unbanUser(
   requireAdmin(actor);
   await requireUser(deps, id);
   await callAuth(() =>
-    createAuth(deps).api.unbanUser({ headers, body: { userId: id } }),
+    deps.getAuth().api.unbanUser({ headers, body: { userId: id } }),
   );
   await record(deps, {
     userId: actor.id,
@@ -230,7 +229,7 @@ export async function resetUserPassword(
 ): Promise<UserItem> {
   requireAdmin(actor);
   await requireUser(deps, id);
-  const auth = createAuth(deps);
+  const auth = deps.getAuth();
   // Mark the gate before changing credentials: a partial failure stays closed.
   await callAuth(() =>
     auth.api.adminUpdateUser({

@@ -1,6 +1,6 @@
 import { createMiddleware } from 'hono/factory';
 import type { AppEnv } from '../env';
-import { createAuth, toAuthUser } from './better-auth';
+import { toAuthUser } from './better-auth';
 import { getAllowedAuthPath } from './allowed-endpoints';
 
 export function sessionMiddleware() {
@@ -15,13 +15,13 @@ export function sessionMiddleware() {
       await next();
       return;
     }
-    const { response: session, headers } = await createAuth(
-      c.var.deps,
-    ).api.getSession({
-      headers: c.req.raw.headers,
-      returnHeaders: true,
-      query: { disableRefresh: isAuth },
-    });
+    const { response: session, headers } = await c.var.deps
+      .getAuth()
+      .api.getSession({
+        headers: c.req.raw.headers,
+        returnHeaders: true,
+        query: { disableRefresh: isAuth },
+      });
     c.set(
       'user',
       session && !session.user.banned ? toAuthUser(session.user) : null,
