@@ -1,16 +1,20 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 19:14 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 20:19 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Hechas T01–T12. Staging (`c8ed4c29…`) y producción (`d844adba…`) desplegados; respaldos de los dos entornos en verde. T12 está en la rama, pendiente de PR a `main`.
+- Despachos abiertos: ninguno. Hechas T01–T12, todas en `main` (PR #5 `b7ec49f`, PR #6 `ab668cd`). Staging `c8845da0…` y producción `d844adba…` desplegados; respaldos de los dos entornos en verde.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
 - Bloqueo: acciones del usuario (primer admin de staging y producción, `api:smoke`, descifrado del respaldo).
-- **Siguiente acción:** el usuario descifra los dos respaldos (`d1-staging-46331260152-1`, `d1-production-46332031607-1`) → `BACKUP_PRODUCTION_ENABLED=true`; crea los primeros admins y corre `api:smoke` en staging. El coordinador ensaya Time Travel en staging cuando el usuario lo autorice y abre el PR de T12 cuando lo pida.
+- **Siguiente acción:** el usuario descifra los dos respaldos → `BACKUP_PRODUCTION_ENABLED=true`; crea los primeros admins y corre `api:smoke` en staging (CA-12). El coordinador ensaya Time Travel en staging (CA-10) cuando el usuario lo autorice. Con eso, la feature se cierra.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 20:19 CST — PR #6 (T12) fusionado; redeploy de staging verde con la espera de salud
+- PR #6 https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/6: `checks / checks` pass (2 min 41 s), MERGEABLE CLEAN → `gh pr merge 6 --merge` → merge commit `ab668cd`. `main` local actualizado.
+- Run de `main` https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46339662247: `checks` success → `deploy-staging` success. «No migrations to apply!», versión `c8845da0-4ddf-4bf6-ae2e-75fdf483efcf`, paso «Esperar a que el Worker responda» OK, y el smoke pasa los cuatro pasos.
 
 ### 2026-11-29 19:14 CST — T12 aprobada, integrada y validada → hecha
 - `checkpoints/T12-review-r1.md` → **aprobado**, sin hallazgos. El reviewer avisó «aprobado» con el archivo vacío (0 bytes), así que no se tomó como evidencia: se le pidió reescribirlo, quedó en 1795 bytes con Hallazgos y Veredicto, y entonces se aceptó. Reviewer detenido y eliminado.
