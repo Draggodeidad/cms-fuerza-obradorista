@@ -19,7 +19,7 @@
   {...label === undefined ? {} : { label }}
   data-slot="select-item"
   class={cn(
-    "focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground gap-sm rounded-md py-xs pr-xl pl-sm text-body-sm [&_svg:not([class*='size-'])]:size-md *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-sm relative flex w-full cursor-default items-center select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    "focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground gap-sm rounded-md py-xs pr-xl pl-sm text-body-sm [&_svg:not([class*='size-'])]:size-md *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-sm relative flex w-full cursor-default items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
     className,
   )}

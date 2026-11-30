@@ -4,11 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite dev --host 127.0.0.1 --port 5201 --strictPort",
+    "dev": "vite dev --host 127.0.0.1 --port 5310 --strictPort",
     "build": "vite build",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "types": "wrangler types src/worker-configuration.d.ts --include-runtime=false --include-main-module=false --env-file=../../.dev.vars.example",
-    "preview": "vite preview --host 127.0.0.1 --port 5401 --strictPort",
+    "preview": "vite preview --host 127.0.0.1 --port 5400 --strictPort",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "lint": "eslint src && prettier --check src",
     "test": "vitest run",

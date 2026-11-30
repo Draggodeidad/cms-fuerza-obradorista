@@ -12,6 +12,6 @@
 <DrawerPrimitive.Overlay
   bind:ref
   data-slot="drawer-overlay"
-  class={cn('bg-overlay  fixed inset-0 z-50    ', className)}
+  class={cn('motion-fade bg-overlay fixed inset-0 z-50 ', className)}
   {...restProps}
 />

@@ -13,7 +13,7 @@
   bind:ref
   data-slot="alert-dialog-overlay"
   class={cn(
-    '    bg-overlay duration-(--duration-state-change)  fixed inset-0 z-50',
+    ' motion-fade bg-overlay duration-(--duration-state-change) fixed inset-0 z-50',
     className,
   )}
   {...restProps}

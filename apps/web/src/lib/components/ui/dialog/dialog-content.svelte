@@ -29,7 +29,7 @@
     bind:ref
     data-slot="dialog-content"
     class={cn(
-      'bg-popover text-popover-foreground       ring-foreground/10 grid gap-md rounded-lg p-md text-body-sm ring-1 duration-(--duration-state-change) sm:max-w-sm fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2',
+      'motion-pop bg-popover text-popover-foreground grid gap-lg rounded-lg p-lg text-body-sm shadow-float duration-(--duration-state-change) sm:max-w-dialog-max fixed top-1/2 left-1/2 z-50 dialog-frame -translate-x-1/2 -translate-y-1/2',
       className,
     )}
     {...restProps}

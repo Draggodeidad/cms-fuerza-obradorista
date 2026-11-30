@@ -17,7 +17,7 @@
   {closeOnSelect}
   data-slot="dropdown-menu-radio-item"
   class={cn(
-    "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground gap-sm rounded-md py-xs pr-xl pl-sm text-body-sm data-inset:pl-xl [&_svg:not([class*='size-'])]:size-md relative flex cursor-default items-center select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    "focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground gap-sm rounded-md py-xs pr-xl pl-sm text-body-sm data-inset:pl-xl [&_svg:not([class*='size-'])]:size-md relative flex cursor-default items-center select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     className,
   )}
   {...restProps}

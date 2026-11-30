@@ -7,16 +7,17 @@
   } from 'svelte/elements';
 
   export const buttonVariants = tv({
-    base: 'inline-flex min-h-touch-target items-center justify-center gap-sm rounded-md border px-md text-label-md transition-colors disabled:pointer-events-none disabled:opacity-50',
+    base: 'inline-flex min-h-touch-target items-center justify-center gap-sm rounded-md border px-control-padding press-feedback text-label-md transition-colors disabled:cursor-not-allowed disabled:opacity-50',
     variants: {
       variant: {
         default:
-          'border-primary bg-primary text-on-primary hover:bg-primary-deep',
+          'border-primary bg-primary text-on-primary hover:bg-primary-deep focus-on-dark',
         outline: 'border-subtle bg-surface text-ink hover:bg-surface-sunken',
         secondary: 'border-subtle bg-surface text-ink hover:bg-surface-sunken',
         ghost:
           'border-transparent bg-transparent text-ink hover:bg-surface-sunken',
-        destructive: 'border-error bg-error text-on-primary',
+        destructive:
+          'border-error bg-error text-on-primary hover:bg-primary-deep focus-on-dark',
         link: 'border-transparent text-primary underline',
       },
       size: {

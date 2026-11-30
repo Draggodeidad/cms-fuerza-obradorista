@@ -5,6 +5,9 @@
     base: 'h-lg gap-xs rounded-full border border-transparent px-sm py-xs text-label-sm font-medium transition-colors has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm [&>svg]:size-md! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none',
     variants: {
       variant: {
+        draft: 'bg-surface-sunken text-muted',
+        published: 'bg-success-soft text-success',
+        archived: 'bg-warning-soft text-warning',
         default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
         secondary:
           'bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
@@ -27,6 +30,7 @@
 <script lang="ts">
   import { cn, type WithElementRef } from '$lib/utils.js';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
+  import type { Snippet } from 'svelte';
 
   let {
     ref = $bindable(null),
@@ -37,6 +41,7 @@
     ...restProps
   }: WithElementRef<HTMLAnchorAttributes> & {
     variant?: BadgeVariant;
+    children: Snippet;
   } = $props();
 </script>
 
@@ -48,5 +53,5 @@
   class={cn(badgeVariants({ variant }), className)}
   {...restProps}
 >
-  {@render children?.()}
+  {@render children()}
 </svelte:element>

@@ -18,7 +18,7 @@
   data-slot="field-legend"
   data-variant={variant}
   class={cn(
-    'mb-sm font-medium data-[variant=label]:text-body-sm data-[variant=legend]:text-base',
+    'mb-sm font-medium data-[variant=label]:text-body-sm data-[variant=legend]:text-body-md',
     className,
   )}
   {...restProps}

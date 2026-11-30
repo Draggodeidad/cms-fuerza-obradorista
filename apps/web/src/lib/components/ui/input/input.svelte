@@ -31,7 +31,7 @@
     bind:this={ref}
     data-slot={dataSlot}
     class={cn(
-      'min-h-touch-target w-full min-w-0 rounded-md border border-subtle bg-surface px-md text-body-md text-ink placeholder:text-subtle disabled:opacity-50',
+      'min-h-touch-target w-full min-w-0 rounded-md border border-subtle bg-surface px-control-padding text-body-md text-ink placeholder:text-subtle disabled:opacity-50',
       className,
     )}
     type="file"
@@ -44,7 +44,7 @@
     bind:this={ref}
     data-slot={dataSlot}
     class={cn(
-      'min-h-touch-target w-full min-w-0 rounded-md border border-subtle bg-surface px-md text-body-md text-ink placeholder:text-subtle disabled:opacity-50',
+      'min-h-touch-target w-full min-w-0 rounded-md border border-subtle bg-surface px-control-padding text-body-md text-ink placeholder:text-subtle disabled:opacity-50',
       className,
     )}
     {type}
