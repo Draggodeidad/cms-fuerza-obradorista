@@ -1,16 +1,21 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:20 CST (America/Mexico_City)
-- Fase: plan
+- Actualizado: 2026-11-29 22:22 CST (America/Mexico_City)
+- Fase: tasks
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` (desde la punta de `feat/002-despliegue-cloudflare`, `70a15dc`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: PLAN · planner · `f003-plan` · raíz del repo
+- Despachos abiertos: ninguno
 - Codex: disponible
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar a `f003-plan` (`hc wait f003-plan --timeout 600`), revisar `plan.md` contra la spec y la constitución, y convertir el desglose en `tasks.md`.
+- **Siguiente acción:** crear el worktree de T01 y despacharlo; en paralelo, M0 (línea base por ruta en staging).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:22 CST — plan aprobado y tablero
+- PLAN: planner `f003-plan` → `hecho` (`checkpoints/PLAN.md`), sin preguntas abiertas. Revisión del coordinador contra la spec y la constitución (II.3, II.4 enmendada, III.2, IV.2): aprobado. Desglose T01 → T02 → T03 en serie, porque comparten archivos.
+- Añadido por el coordinador: M0 (línea base por ruta antes del cambio), porque la del 002 es agregada (observación del planner), y M1 (medición después, smoke y CI).
+- Planner detenido y eliminado.
 
 ### 2026-11-29 22:20 CST — planner bloqueado → preguntas resueltas
 - `checkpoints/PLAN.md` en `bloqueado`, con dos preguntas: (1) U-3 contradice la constitución II.4 y el ADR-0003 aceptado; un ADR `supuesto` no basta. (2) Quitar la sesión de `/api/health` y de las `/api/*` desconocidas elimina la renovación de cookies y choca con CA-4. Las dos son **válidas**.
