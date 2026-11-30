@@ -55,3 +55,31 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 00:41 CST (America/Mexico_City) — Merge del PR #4 autorizado
 - Petición explícita del usuario: "fusiona el PR #4 y actualiza main". Se fusiona con merge commit, como el #3. La rama `feat/001-t23-frontend-spike` sigue solo en local.
+
+## 2026-11-29 01:21 CST (America/Mexico_City) — Feature 002: despliegue en Cloudflare
+- Rama `feat/002-despliegue-cloudflare` desde `main` (`9f8c39a`). El usuario autoriza: commits atómicos, push y PR al terminar, y crear los recursos de staging tras confirmar su login. **Preguntar** antes de crear algo de producción. Primer deploy a producción solo con su OK explícito, y el merge solo cuando lo pida.
+- Nombres (U-1): Workers `fuerza-obradorista-staging` / `fuerza-obradorista`; D1 iguales; R2 `fuerza-obradorista-media-staging` / `fuerza-obradorista-media`. *Location hint* `wnam`.
+- Plan gratuito de Workers por ahora (ADR-0034); D-A8 queda suspendida hasta que el usuario decida. Staging usa las claves públicas de prueba de Turnstile; producción, el widget real.
+- Flujo: PR solo comprueba; `main` → staging; producción con `workflow_dispatch` y environment protegido (ADR-0032). Respaldo con `age` en artifacts de 90 días, token propio con solo D1 Edit y environment `backup` (ADR-0033). R2/rclone pendiente.
+- El smoke de deploy deja una fila `login_failed` (correo `deploy-smoke@invalid`) y un contador de `rate_limit` por corrida (U-9). El `api:smoke` completo se corre solo a mano contra staging.
+- Los builds para deploy van siempre con `CLOUDFLARE_ENV=<entorno>`: `wrangler deploy --env` no corrige un build hecho para otro entorno (el adapter 9 aplana la config).
+
+## 2026-11-29 11:58 CST (America/Mexico_City) — Feature 002: decisiones de la implementación
+- `pnpm <script> -- <args>` repite los argumentos en su salida (`$ …` y `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL`), incluso con `--silent`. Ningún script puede evitarlo: las credenciales van solo por variables de entorno o por prompt, nunca como argumento (documentado en `docs/operacion/despliegue.md`).
+- En `vite dev`, los archivos de `apps/web/static/` no pasan por el hook ni por `_headers`. El noindex de desarrollo lo pone el plugin `devNoindex` de `vite.config.ts` (T11). Para `pnpm dev` con secretos ficticios sin escribir `.dev.vars`: `CLOUDFLARE_INCLUDE_PROCESS_ENV=true` y las variables en el entorno del proceso.
+- `pnpm test:deploy` corre todas las pruebas Node en un `node --test`, que aísla cada archivo en su propio subproceso; las pruebas pueden depender de ese aislamiento (p. ej. `process.chdir` en `dev-headers.test.mjs`). Vitest de `packages/server` también descubre `scripts/*.test.ts`: `seed-admin.test.ts` se omite allí a propósito.
+- Las acciones de GitHub se fijan por SHA completo con comentario de versión (checkout v7.0.1, pnpm/action-setup v6.1.1, setup-node v7.1.0, upload-artifact v7.0.2), y actionlint 1.7.7 con SHA256 en `scripts/check-workflows.sh`. Con T05, el check requerido pasa a llamarse `CI / checks / checks`: el usuario ajusta la protección de rama.
+- Comandos D1 remotos con el binding `DB --env <entorno>` usan el ID de `wrangler.jsonc`: antes de T10/T09 apuntan al relleno. Para consultar el recurso real, usar el nombre de la D1 sin `--env`.
+
+## 2026-11-29 16:02 CST (America/Mexico_City) — E4: el usuario delega la configuración de Cloudflare y GitHub
+- Petición explícita del usuario: el coordinador puede usar su acceso a Cloudflare (MCP) y a 1Password para obtener los API tokens, y configurar los environments, secretos y variables de GitHub Actions. Solo staging, backup y la protección de production; los secretos de producción siguen esperando el OK de producción (E3).
+- Regla: los valores de los tokens y secretos nunca se escriben en el repo, en los checkpoints ni en la salida. Pasan por stdin (`gh secret set`, `wrangler secret put`) o desde un `.env` montado por 1Password fuera del repo.
+- Tokens de cuenta que creó el usuario (los ID son públicos): `fo-deploy-staging` (`4c0e21ae…`, D1 Write + Workers Scripts Write) y `fo-backup` (`fe87b5c6…`, D1 Write), ambos solo para la cuenta `4d4a7818…` y con vencimiento el 2027-11-30.
+- `main` no tiene protección de rama (GitHub responde 404); el repo es público.
+
+## 2026-11-29 18:25 CST (America/Mexico_City) — E3: OK explícito para crear los recursos de producción
+- El usuario eligió «Sí, crea y despacha T09» (AskUserQuestion): D1 `fuerza-obradorista` y R2 `fuerza-obradorista-media` en WNAM, widget real de Turnstile para `fuerza-obradorista.worker-menu-max.workers.dev`, secretos del Worker de producción y T09. **No** autoriza todavía `PRODUCTION_READY` ni el primer deploy de producción: siguen esperando su OK aparte.
+- PR #5 (`feat/002-despliegue-cloudflare` → `main`) abierto por el coordinador, según la autorización de push y PR. El merge, solo cuando el usuario lo pida.
+
+## 2026-11-29 18:40 CST (America/Mexico_City) — Merge del PR #5 autorizado
+- Petición explícita del usuario: «haz el merge del PR #5 y sigue el deploy». Merge commit (sin squash), como #1–#4. El merge dispara el primer deploy de staging por CI. Producción sigue sin `PRODUCTION_READY`.

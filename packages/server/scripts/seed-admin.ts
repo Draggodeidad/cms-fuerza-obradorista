@@ -1,64 +1,116 @@
+import { fork } from 'node:child_process';
+import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
-import { stdin, stdout } from 'node:process';
-import { Writable } from 'node:stream';
-import { createInterface } from 'node:readline/promises';
-import { createDb, user } from '@fo/db';
-import { MIN_PASSWORD_LENGTH } from '@fo/shared/limits';
-import { eq } from 'drizzle-orm';
-import { getPlatformProxy } from 'wrangler';
-import { z } from 'zod';
-import type { Env } from '../src/env';
-import { createAuth } from '../src/auth/better-auth';
+import {
+  createdMessage,
+  credentials,
+  failureMessage,
+  messages,
+  parseTarget,
+  type Credentials,
+  type RemoteTarget,
+  type SeedStatus,
+  type SeedTarget,
+} from './seed-admin-input';
 
-async function credentials() {
-  if (process.argv.length > 2)
-    throw new Error(
-      'Usa ADMIN_EMAIL/ADMIN_PASSWORD o el prompt; no se aceptan argumentos.',
-    );
-  let email = process.env.ADMIN_EMAIL;
-  let password = process.env.ADMIN_PASSWORD;
-  if (!email || !password) {
-    if (!stdin.isTTY)
-      throw new Error(
-        'Define ADMIN_EMAIL y ADMIN_PASSWORD o ejecuta el script en una terminal interactiva.',
-      );
-    let hidden = false;
-    const output = new Writable({
-      write(chunk, _encoding, callback) {
-        if (!hidden) stdout.write(chunk);
-        callback();
-      },
-    });
-    const prompt = createInterface({ input: stdin, output, terminal: true });
-    try {
-      if (!email) email = await prompt.question('Correo del primer admin: ');
-      if (!password) {
-        stdout.write('Contraseña temporal (mínimo 12 caracteres, oculta): ');
-        hidden = true;
-        password = await prompt.question('');
-        stdout.write('\n');
-      }
-    } finally {
-      prompt.close();
-    }
+export function childEnvironment(
+  env: Record<string, string | undefined>,
+): Record<string, string | undefined> {
+  const clean: Record<string, string | undefined> = {};
+  // Wrangler's login lives under HOME/XDG_CONFIG_HOME. Never inherit arbitrary
+  // application variables, Node preload/debug options, or local secret files.
+  for (const key of [
+    'HOME',
+    'USERPROFILE',
+    'XDG_CONFIG_HOME',
+    'PATH',
+    'SystemRoot',
+    'CLOUDFLARE_API_TOKEN',
+    'CLOUDFLARE_API_KEY',
+    'CLOUDFLARE_EMAIL',
+    'CLOUDFLARE_ACCOUNT_ID',
+  ]) {
+    if (env[key] !== undefined) clean[key] = env[key];
   }
-  const parsed = z
-    .object({
-      email: z.email().transform((value) => value.toLowerCase()),
-      password: z.string().min(MIN_PASSWORD_LENGTH).max(128),
-    })
-    .safeParse({ email, password });
-  if (!parsed.success)
-    throw new Error(
-      'Correo inválido o contraseña fuera del rango de 12 a 128 caracteres.',
-    );
-  return parsed.data;
+  return {
+    ...clean,
+    WRANGLER_WRITE_LOGS: 'false',
+    WRANGLER_SEND_METRICS: 'false',
+    WRANGLER_SEND_ERROR_REPORTS: 'false',
+    CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false',
+    CLOUDFLARE_SEND_METRICS: 'false',
+    CI: 'true',
+  };
 }
 
-async function main() {
-  const input = await credentials();
+export function runRemoteChild(
+  target: RemoteTarget,
+  input: Credentials,
+  options: { entry?: URL; env?: Record<string, string | undefined> } = {},
+): Promise<SeedStatus> {
+  return new Promise((done) => {
+    const child = fork(
+      options.entry ?? new URL('./seed-admin-remote.ts', import.meta.url),
+      [],
+      {
+        execArgv: ['--import', 'tsx'],
+        // Generated web types augment ProcessEnv with application secrets.
+        // This isolated process deliberately receives only the allowlist.
+        env: childEnvironment(options.env ?? process.env) as NodeJS.ProcessEnv,
+        stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+      },
+    );
+    child.stdout?.resume();
+    child.stderr?.resume();
+    let status: SeedStatus = 'failed';
+    let received = false;
+    const stop = (signal: NodeJS.Signals) => {
+      child.kill(signal);
+    };
+    const interrupt = () => stop('SIGINT');
+    const terminate = () => stop('SIGTERM');
+    process.once('SIGINT', interrupt);
+    process.once('SIGTERM', terminate);
+    child.on('message', (message: unknown) => {
+      if (
+        !received &&
+        (message === 'created' ||
+          message === 'existing' ||
+          message === 'failed')
+      ) {
+        status = message;
+      } else {
+        status = 'failed';
+      }
+      received = true;
+    });
+    child.once('error', () => {
+      status = 'failed';
+    });
+    child.once('close', (code) => {
+      process.off('SIGINT', interrupt);
+      process.off('SIGTERM', terminate);
+      done(code === 0 ? status : 'failed');
+    });
+    child.send({ target, ...input }, (error) => {
+      if (error) {
+        status = 'failed';
+        child.kill();
+      }
+    });
+  });
+}
+
+export async function seedLocal(input: Credentials): Promise<SeedStatus> {
+  const [{ createDb, user }, { eq }, { getPlatformProxy }, { createAuth }] =
+    await Promise.all([
+      import('@fo/db'),
+      import('drizzle-orm'),
+      import('wrangler'),
+      import('../src/auth/better-auth'),
+    ]);
   // Explicit local config/persistence; no remote bindings or environment switch.
-  const proxy = await getPlatformProxy<Env>({
+  const proxy = await getPlatformProxy<import('../src/env').Env>({
     configPath: fileURLToPath(
       new URL('../../../apps/web/wrangler.jsonc', import.meta.url),
     ),
@@ -67,6 +119,7 @@ async function main() {
         new URL('../../../apps/web/.wrangler/state/v3', import.meta.url),
       ),
     },
+    environment: '', // Ignore CLOUDFLARE_ENV; the default target is always local.
     remoteBindings: false,
     envFiles: [],
   });
@@ -85,10 +138,7 @@ async function main() {
       .from(user)
       .where(eq(user.email, input.email))
       .limit(1);
-    if (existing)
-      throw new Error(
-        'Ya existe una cuenta con ese correo; no se modificó su rol ni su contraseña.',
-      );
+    if (existing) return 'existing';
     await createAuth({
       db,
       media: proxy.env.MEDIA,
@@ -104,28 +154,55 @@ async function main() {
         data: { mustChangePassword: true },
       },
     });
-    console.log(
-      'Admin creado en D1 local. En el primer ingreso debe cambiar su contraseña y activar 2FA.',
-    );
+    return 'created';
   } finally {
     await proxy.dispose();
   }
 }
 
-main().catch((error: unknown) => {
-  // Only our fixed operational errors are safe to show; never serialize BA/D1
-  // exceptions, which may carry SQL parameters or submitted credentials.
-  const safeMessages = [
-    'Usa ADMIN_EMAIL/ADMIN_PASSWORD o el prompt; no se aceptan argumentos.',
-    'Define ADMIN_EMAIL y ADMIN_PASSWORD o ejecuta el script en una terminal interactiva.',
-    'Correo inválido o contraseña fuera del rango de 12 a 128 caracteres.',
-    'Configura BETTER_AUTH_SECRET (mínimo 32 caracteres) en apps/web/.dev.vars antes de sembrar.',
-    'Ya existe una cuenta con ese correo; no se modificó su rol ni su contraseña.',
-  ];
-  console.error(
-    error instanceof Error && safeMessages.includes(error.message)
-      ? error.message
-      : 'No se pudo crear el admin local. Verifica las migraciones y la configuración local.',
-  );
-  process.exitCode = 1;
-});
+export async function main(
+  options: {
+    args?: string[];
+    env?: Record<string, string | undefined>;
+    readCredentials?: typeof credentials;
+    local?: typeof seedLocal;
+    remote?: typeof runRemoteChild;
+    log?: (message: string) => void;
+    error?: (message: string) => void;
+  } = {},
+): Promise<number> {
+  let target: SeedTarget = 'local';
+  const log = options.log ?? console.log;
+  const error = options.error ?? console.error;
+  try {
+    const env = options.env ?? process.env;
+    target = parseTarget(options.args ?? process.argv.slice(2), env);
+    log(`Destino: ${target}`);
+    const input = await (options.readCredentials ?? credentials)(env);
+    const status =
+      target === 'local'
+        ? await (options.local ?? seedLocal)(input)
+        : await (options.remote ?? runRemoteChild)(target, input);
+    if (status === 'created') {
+      log(createdMessage(target));
+      return 0;
+    }
+    error(status === 'existing' ? messages.existing : failureMessage(target));
+  } catch (cause: unknown) {
+    // Only fixed operational errors from our entry point are printable.
+    const safe = Object.values(messages) as readonly string[];
+    error(
+      cause instanceof Error && safe.includes(cause.message)
+        ? cause.message
+        : failureMessage(target),
+    );
+  }
+  return 1;
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  process.exitCode = await main();
+}

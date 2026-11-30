@@ -12,6 +12,10 @@ import { createApp } from '../../src/app';
 import { AppError } from '../../src/http/errors';
 import { validator } from '../../src/http/validator';
 import { request } from '../helpers/request';
+import { asEditor, installTurnstileMock } from '../helpers/auth';
+import { requireRole } from '../../src/auth/require-role';
+import { Hono } from 'hono';
+import { securityHeaders } from '../../src/http/security-headers';
 
 function exampleApp() {
   return createApp()
@@ -45,6 +49,7 @@ function exampleApp() {
 }
 
 function expectHeaders(response: Response) {
+  expect(response.headers.get('x-robots-tag')).toBe('noindex');
   expect(response.headers.get('x-request-id')).toBeTruthy();
   expect(response.headers.get('cache-control')).toBe('private, no-store');
   expect(response.headers.get('x-content-type-options')).toBe('nosniff');
@@ -282,9 +287,76 @@ describe('core HTTP conventions', () => {
     });
     const response = await request('/media/example.webp', {}, createApp());
     expect(response.status).toBe(200);
+    expect(response.headers.get('x-robots-tag')).toBe('noindex');
     expect(response.headers.get('cache-control')).toBe(
       'public, max-age=31536000, immutable',
     );
+  });
+
+  it('applies noindex to media 304 and 404 without changing status or body', async () => {
+    // The current public media service always returns 200 for existing objects.
+    // Exercise a downstream 304 directly through the same security middleware.
+    const media = new Hono()
+      .use('*', securityHeaders())
+      .get('/media/not-modified.webp', (c) => c.body(null, 304));
+    for (const [path, status] of [
+      ['/media/not-modified.webp', 304],
+      ['/media/__noindex_missing__.webp', 404],
+    ] as const) {
+      const response =
+        status === 304 ? await media.request(path) : await request(path);
+      expect(response.status).toBe(status);
+      expect(response.headers.get('x-robots-tag')).toBe('noindex');
+      if (status === 304) expect(await response.text()).toBe('');
+      else
+        expect(await response.json()).toEqual(createErrorEnvelope('NOT_FOUND'));
+    }
+  });
+
+  it('preserves Better Auth responses and role failures with noindex', async () => {
+    installTurnstileMock();
+    const editor = await asEditor();
+    const app = createApp().get(
+      '/api/admin/noindex-admin',
+      requireRole('admin'),
+      (c) => c.json({ ok: true }),
+    );
+    const anonymous = await request('/api/admin/noindex-admin', {}, app);
+    expect(anonymous.status).toBe(401);
+    expectHeaders(anonymous);
+    expect(await anonymous.json()).toEqual(
+      createErrorEnvelope('UNAUTHENTICATED'),
+    );
+    const forbidden = await editor.request('/api/admin/noindex-admin', {}, app);
+    expect(forbidden.status).toBe(403);
+    expectHeaders(forbidden);
+    expect(await forbidden.json()).toEqual(createErrorEnvelope('FORBIDDEN'));
+
+    const session = await editor.request('/api/auth/get-session');
+    expect(session.status).toBe(200);
+    expectHeaders(session);
+    expect(await session.json()).toMatchObject({ user: { role: 'editor' } });
+    const rejected = await request('/api/auth/sign-in/email', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: env.BETTER_AUTH_URL,
+      },
+      body: JSON.stringify({ email: 'noindex-test@example.test' }),
+    });
+    expect(rejected.status).toBe(400);
+    expectHeaders(rejected);
+    expect(await rejected.json()).toEqual({
+      code: 'MISSING_RESPONSE',
+      message: 'Missing CAPTCHA response',
+    });
+    const closed = await request('/api/auth/__noindex_closed__');
+    expect(closed.status).toBe(404);
+    expectHeaders(closed);
+    expect(await closed.json()).toEqual({
+      code: 'NOT_FOUND',
+      message: 'Not found',
+    });
   });
 
   it('builds dependencies and anonymous user per request, including context-less app.request', async () => {

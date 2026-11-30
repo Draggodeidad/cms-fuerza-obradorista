@@ -1,0 +1,4 @@
+# Recipient público de age para cifrar respaldos D1.
+# La identidad privada la custodia el usuario fuera del repositorio.
+# Registrado: 2026-11-29 12:07 CST (America/Mexico_City)
+age1jfn22pve2mck4crj2uk505kc98e0f6tymyds2l2l2u5rjyn3efzsufflee

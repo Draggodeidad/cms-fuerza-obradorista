@@ -1,6 +1,6 @@
 # ADR-0004 — Cloudflare como plataforma única; Workers Paid en producción
 
-- Estado: aceptada
+- Estado: aceptada · "Workers Paid en producción" suspendido por ADR-0034
 - Fecha: 2026-11-26
 - Decidida por: usuario (`PROYECTO.md` §17 D-A8; principio de costo §1)
 - Fuentes: `PROYECTO.md` §6, §18.1, §19 · constitución I.5
