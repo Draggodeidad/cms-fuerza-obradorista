@@ -1,4 +1,4 @@
-import { createApp } from '@fo/server';
+import { getApp } from '@fo/server';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { env, waitUntil } from 'cloudflare:workers';
 
@@ -14,7 +14,7 @@ export const handle: Handle = async ({ event, resolve }) => {
         throw new Error('La API no permite delegar errores a un origen');
       },
     };
-    return createApp().fetch(event.request, env, ctx);
+    return getApp().fetch(event.request, env, ctx);
   }
   const response = await resolve(event);
   try {

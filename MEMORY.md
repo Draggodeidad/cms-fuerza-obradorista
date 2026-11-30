@@ -93,3 +93,20 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 20:11 CST (America/Mexico_City) — PR y merge de T12 autorizados
 - Petición explícita del usuario: «abre el PR de T12 y haz el merge». PR desde `feat/002-despliegue-cloudflare` (T12 y los registros posteriores al PR #5) hacia `main`, con merge commit. El merge vuelve a desplegar staging por CI.
+
+## 2026-11-29 21:42 CST (America/Mexico_City) — E6: admins de staging y api:smoke (por petición del usuario)
+- El usuario pidió que el coordinador cree el admin de staging y corra `api:smoke`. `api:smoke` cambia la contraseña y activa 2FA con un TOTP que no guarda, así que la cuenta usada queda inutilizable. Decisión: dos admins en staging. (1) El del usuario, con su correo y una contraseña temporal aleatoria (`must_change_password`; el smoke no la toca). (2) `api-smoke@fuerza-obradorista.invalid`, desechable, solo para `api:smoke`. Las credenciales se generan en local y van a `~/.config/fuerza-obradorista/staging-admins.env` (0600, fuera del repo), sin imprimirse.
+
+## 2026-11-29 21:46 CST (America/Mexico_City) — E6/E7: el usuario delega el descifrado de respaldos y el ensayo de Time Travel
+- Petición del usuario: «haz el ensayo de Time Travel en staging, también crea el widget de turnstile, también descifra los respaldos». El coordinador descifra en un temporal privado (`umask 077`, `trap`), imprime solo conteos de sentencias (ningún dato) y borra el SQL. Con los dos respaldos verificados, activa `BACKUP_PRODUCTION_ENABLED=true`, como se acordó. El ensayo de Time Travel usa una tabla sintética `_ensayo_time_travel` en staging, sin tocar datos de la app, siguiendo `docs/operacion/restauracion.md`.
+
+## 2026-11-29 22:13 CST (America/Mexico_City) — Plan gratuito: optimizar en lugar de pagar (feature 003)
+- El usuario: «empieza midiendo la CPU y después haz lo que veas más viable… todo es para no pagar… la usará una sola persona, un solo admin». Se queda en Workers Free; scrypt no se toca. La feature 003 baja el CPU de las rutas frecuentes. Workers Paid queda como plan B si aparece 1102 en los logs.
+- La rama `feat/003-rendimiento-plan-gratuito` sale de la punta de `feat/002-despliegue-cloudflare` (los registros posteriores al PR #6 todavía no están en `main`); su PR los lleva.
+
+## 2026-11-29 22:20 CST (America/Mexico_City) — Enmienda de la constitución II.4 (decisión del usuario)
+- El usuario eligió «Sí, aclara II.4» (AskUserQuestion, feature 003). II.4 pasa a decir «sin estado de petición en el módulo»: el router de Hono, sin `env` ni datos de petición, puede reutilizarse por isolate. `env`, Drizzle, Better Auth, el usuario y los datos de cada petición se siguen creando por petición. ADR-0035 (aceptada), con aclaraciones en ADR-0003 y `PROYECTO.md` §7.4. Motivo: medición de CPU del plan gratuito (ADR-0034, actualizada).
+- Spec 003, pregunta 2 del planner (decisión del coordinador): `/api/health` y las rutas `/api/*` que no son admin ni auth dejan de resolver la sesión, así que ya no renuevan la cookie de sesión. La renovación sigue en `/api/admin/*`, que es lo que usa el panel. CA-4 se aclara en consecuencia.
+
+## 2026-11-29 23:10 CST (America/Mexico_City) — Push, PR y merge de la feature 003 autorizados
+- Petición explícita del usuario: «sí, haz el push, el PR y el merge». PR desde `feat/003-rendimiento-plan-gratuito` hacia `main`, con merge commit como #1–#6. Lleva también los registros de la 002 posteriores al PR #6. El merge despliega staging (M1).

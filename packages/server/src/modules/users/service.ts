@@ -92,7 +92,7 @@ export async function createUser(
 ): Promise<UserItem> {
   requireAdmin(actor);
   const created = await callAuth(() =>
-    createAuth(deps).api.createUser({
+    deps.getAuth().api.createUser({
       headers,
       body: {
         ...input,
@@ -111,7 +111,8 @@ export async function createUser(
   return toItem(await requireUser(deps, created.user.id));
 }
 /**
- * Request-local adapter guard used only for role/ban operations. Better Auth
+ * Isolated adapter guard used only for role/ban operations; the shared auth
+ * instance stays unchanged. Better Auth
  * still checks the actor, runs its user hooks and revokes sessions. Its final
  * user UPDATE is delegated to our repository to enforce the invariant in SQL.
  */
@@ -147,7 +148,7 @@ export async function changeUserRole(
   if (input.role !== 'admin') await protectActiveAdmin(deps, current);
   const auth =
     input.role === 'admin'
-      ? createAuth(deps)
+      ? deps.getAuth()
       : await removalAuth(deps, id, {
           role: input.role,
           updatedAt: deps.now(),
@@ -209,7 +210,7 @@ export async function unbanUser(
   requireAdmin(actor);
   await requireUser(deps, id);
   await callAuth(() =>
-    createAuth(deps).api.unbanUser({ headers, body: { userId: id } }),
+    deps.getAuth().api.unbanUser({ headers, body: { userId: id } }),
   );
   await record(deps, {
     userId: actor.id,
@@ -230,7 +231,7 @@ export async function resetUserPassword(
 ): Promise<UserItem> {
   requireAdmin(actor);
   await requireUser(deps, id);
-  const auth = createAuth(deps);
+  const auth = deps.getAuth();
   // Mark the gate before changing credentials: a partial failure stays closed.
   await callAuth(() =>
     auth.api.adminUpdateUser({

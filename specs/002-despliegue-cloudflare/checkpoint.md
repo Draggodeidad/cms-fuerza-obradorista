@@ -1,16 +1,46 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 19:14 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:13 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Hechas T01–T12. Staging (`c8ed4c29…`) y producción (`d844adba…`) desplegados; respaldos de los dos entornos en verde. T12 está en la rama, pendiente de PR a `main`.
+- Despachos abiertos: ninguno. Hechas T01–T12. Staging y producción desplegados; respaldos verificados y respaldo semanal de producción activo.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
-- Bloqueo: acciones del usuario (primer admin de staging y producción, `api:smoke`, descifrado del respaldo).
-- **Siguiente acción:** el usuario descifra los dos respaldos (`d1-staging-46331260152-1`, `d1-production-46332031607-1`) → `BACKUP_PRODUCTION_ENABLED=true`; crea los primeros admins y corre `api:smoke` en staging. El coordinador ensaya Time Travel en staging cuando el usuario lo autorice y abre el PR de T12 cuando lo pida.
+- Bloqueo: ninguno técnico. Decisiones del usuario: Workers Paid (ADR-0034, riesgo de CPU medido) y su admin de producción (prompt).
+- **Siguiente acción:** proponer al usuario (a) la decisión sobre Workers Paid, (b) su admin de producción (`DB_SEED_TARGET=production pnpm db:seed-admin`), (c) la advertencia de restauración no interactiva en la guía (tarea pequeña) y (d) el PR de cierre de la feature con los registros posteriores al PR #6.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:13 CST — medición de CPU por ruta en staging (Workers Logs) → abre la feature 003
+- Fuente: `POST /accounts/…/workers/observability/telemetry/query` (`view: events`), con `$metadata.service=fuerza-obradorista-staging` y `$workers.cpuTimeMs` por evento. Se leyeron solo método, ruta, estado y CPU. Las cookies salen `REDACTED` en los logs; `x-captcha-response` no (token ficticio en staging; de un solo uso en producción).
+- 12 h, 61 invocaciones (smoke completo, deploy-smoke, ensayo): `change-password` 346 ms (2 scrypt); `two-factor/enable` 125; `sign-in/email` mediana 36 y máx. 162; `two-factor/verify-totp` 52–54; `/api/health` mediana 33 y máx. 91; `/api/admin/*` 10–30; `GET /` (SSR) mediana 7 y máx. 15; `favicon` 1.
+- Tráfico de imágenes generado a las 22:11–22:12: `/media/<existe>` 200 y `/media/<no existe>` 404 → CPU entre 1 y 23 ms, mediana ~6–10. `Cache-Control: public, max-age=31536000, immutable`.
+- Causa del costo base (código): `createApp()` reconstruye todo el árbol de Hono en cada petición (`hooks.server.ts:17`, `app.ts`), y `sessionMiddleware` corre en todo `/api/*`, incluido `/api/health`, con `createAuth(...)` y `getSession` contra D1.
+- Docs de Cloudflare (límites, 2026-11-25): Free tiene 10 ms de CPU por petición HTTP, con «*built-in flexibility*» si se excede de forma «*infrequently*»; si es constante, 1102.
+- Decisión del coordinador (el usuario: «haz lo que veas lo más viable… todo es para no pagar… un solo admin»): seguir en Free. Lo raro y caro (scrypt, un solo admin) se queda. Lo frecuente (páginas, imágenes, API) se optimiza en la **feature 003**, que sale de la punta de `feat/002-despliegue-cloudflare` para incluir estos registros y `MEMORY.md`.
+
+### 2026-11-29 21:49 CST — respaldos descifrados (CA-9), `BACKUP_PRODUCTION_ENABLED=true` y ensayo de Time Travel en staging (CA-10)
+- **Descifrado** (delegado por el usuario): clave `~/.config/fuerza-obradorista/backup-age.key` (0600; su recipient coincide con `docs/operacion/backup-recipient.txt`). Se hizo en un subshell con `umask 077`, `mktemp -d` y `trap`; solo se imprimieron conteos. `d1-staging-46331260152-1`: 14 972 B cifrados → 14 772 B de SQL. `d1-production-46332031607-1`: 14 970 → 14 770. Los dos con 16 `CREATE TABLE`, 12 `INSERT` y 3 filas de `d1_migrations`; empiezan con `PRAGMA defer_foreign_keys=TRUE`. Temporales borrados (0 restos). **CA-9 cumplido** → variable de repo `BACKUP_PRODUCTION_ENABLED=true`; el schedule semanal queda activo.
+- **Ensayo de Time Travel** (staging, sin tráfico; D1 `2b8a47cd-…`; Worker `c8845da0-4ddf-4bf6-ae2e-75fdf483efcf`; `main` `ab668cd`, 3 migraciones):
+  1. 21:47 (`2026-11-29T21:47:23-06:00`): conteos de 16 tablas (account 2, album 1, album_photo 1, audit_log 21, category 3, d1_migrations 3, media 1, post 1, post_slug_redirect 0, rate_limit 6, session 0, site_settings 1, social_link 1, two_factor 1, user 2, verification 0). **B1** = `00000005-00000000-00005133-4c2ba964…`.
+  2. Registro sintético: tabla `_ensayo_time_travel` con la fila `ensayo-1796010481` → presente. **B0** = `00000005-00000002-00005133-65f7ab55…`.
+  3. `time-travel restore DB --env staging --bookmark B1` → «Database DB restored back to bookmark …4c2ba964…». Bookmark para deshacer devuelto: `00000005-ffffffff-00005133-77a4516c…`, **distinto de B0** (confirma el R1 de T07).
+  4. Después: la tabla sintética no está; los 16 conteos son **idénticos** a los de B1; «No migrations to apply!»; health 200; `deploy:smoke` exit 0.
+  5. Deshacer: estado limpio **C** = `00000006-00000006-00005133-334d85de…` → restaurar al bookmark de deshacer → la tabla sintética **vuelve** → restaurar C → no está; conteos iguales a C; smoke exit 0 (21:49). Staging queda en C.
+  - **CA-10 cumplido** (procedimiento + ensayo real).
+  - Observación para la guía: sin TTY, Wrangler responde el prompt destructivo con «Using fallback value in non-interactive context: yes». Es decir, en un script la restauración **no pide confirmación**. Hay que añadirlo como advertencia en `docs/operacion/restauracion.md` (seguimiento pequeño de documentación).
+- **Turnstile:** el usuario pidió crear el widget. Ya existe el de producción («fuerza-obradorista produccion (login panel)», `0x4AAAAAAGY8W2HSRWKVLcDG`, managed, creado el 2026-11-30T00:26Z), configurado en `env.production` y en el Worker. No se crea uno para staging: U-5 fija las claves de prueba, y `api:smoke` depende de ellas (token ficticio).
+
+### 2026-11-29 21:44 CST — E6: admins de staging (CA-3 remoto) y `api:smoke` completo verde (CA-12); riesgo de CPU del plan gratuito
+- A petición del usuario. Credenciales generadas en local con `openssl rand` y guardadas en `~/.config/fuerza-obradorista/staging-admins.env` (0600, fuera del repo), sin imprimirse. Decisión en MEMORY 2026-11-29 21:44: dos admins, porque `api:smoke` deja la cuenta con un TOTP que nadie conserva.
+- `DB_SEED_TARGET=staging pnpm db:seed-admin` (credenciales por entorno) → «Destino: staging» + «Admin creado en D1 staging…» dos veces: el admin del usuario, con su correo y una temporal con `must_change_password`, y `api-smoke@fuerza-obradorista.invalid`. Repetir con otra contraseña → «Ya existe una cuenta con ese correo; no se modificó…», exit 1. **CA-3 cumplido en remoto.**
+- `API_BASE_URL=https://fuerza-obradorista-staging.worker-menu-max.workers.dev pnpm api:smoke` con el admin del smoke → «API smoke OK: login, contraseña temporal, 2FA, notas, medios, álbum, redes, ajustes y bitácora.», exit 0, en 11.7 s. **CA-12 cumplido** (el deploy de CI ya estaba en verde). El smoke dejó datos de prueba en staging (notas, medios, álbum, redes, ajustes) y su cuenta queda con 2FA sin secreto conservado: es desechable.
+- **Riesgo (Workers Free, ADR-0034):** métricas `workersInvocationsAdaptive` de `fuerza-obradorista-staging` en los últimos 90 min: 12 peticiones muestreadas, 0 errores; CPU p50 17.3 ms, p99 y máx. 346 ms (el límite del plan es 10 ms). No hubo 1102 porque el límite no se aplica de forma estricta en cada petición, pero el login y el cambio de contraseña (scrypt) lo rebasan de sobra. Recomendación al usuario: decidir Workers Paid antes de uso real. No se rebaja el hash (plan, Riesgos).
+
+### 2026-11-29 20:19 CST — PR #6 (T12) fusionado; redeploy de staging verde con la espera de salud
+- PR #6 https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/6: `checks / checks` pass (2 min 41 s), MERGEABLE CLEAN → `gh pr merge 6 --merge` → merge commit `ab668cd`. `main` local actualizado.
+- Run de `main` https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46339662247: `checks` success → `deploy-staging` success. «No migrations to apply!», versión `c8845da0-4ddf-4bf6-ae2e-75fdf483efcf`, paso «Esperar a que el Worker responda» OK, y el smoke pasa los cuatro pasos.
 
 ### 2026-11-29 19:14 CST — T12 aprobada, integrada y validada → hecha
 - `checkpoints/T12-review-r1.md` → **aprobado**, sin hallazgos. El reviewer avisó «aprobado» con el archivo vacío (0 bytes), así que no se tomó como evidencia: se le pidió reescribirlo, quedó en 1795 bytes con Hallazgos y Veredicto, y entonces se aceptó. Reviewer detenido y eliminado.

@@ -2,16 +2,17 @@ import { env } from 'cloudflare:workers';
 import { createDb, user, media } from '@fo/db';
 import { uuidv7 } from '@fo/shared/ids';
 import type { Deps } from '../../src/env';
+import { createDeps } from '../../src/http/dependencies';
 
 export function testDeps(overrides: Partial<Deps> = {}): Deps {
-  return {
+  return createDeps({
     db: createDb(env.DB),
     media: env.MEDIA,
     env,
     now: () => new Date(),
     ctx: undefined,
     ...overrides,
-  };
+  });
 }
 
 export async function insertUser(

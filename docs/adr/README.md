@@ -45,6 +45,7 @@ plantilla: [`_plantilla.md`](./_plantilla.md).
 | [0032](./0032-staging-automatico-y-produccion-manual.md) | Staging automático desde `main`; producción con disparo manual | aceptada | spec 002 U-8 |
 | [0033](./0033-respaldo-d1-cifrado-con-age-en-artifacts.md) | Respaldo D1 cifrado con `age` en artifacts y token propio | aceptada | spec 002 U-3, U-10 |
 | [0034](./0034-plan-gratuito-temporal-de-workers.md) | Plan gratuito de Workers por ahora | aceptada | spec 002 U-2 |
+| [0035](./0035-router-hono-por-isolate.md) | Router de Hono reutilizado por isolate; estado de petición, por petición | aceptada | spec 003 U-3 |
 
 ## Trazabilidad con `PROYECTO.md` §17
 

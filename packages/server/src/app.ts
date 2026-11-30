@@ -31,7 +31,8 @@ export function createApp() {
   app.use('*', requestId(), logger(), securityHeaders());
   app.use('/api/*', noStore());
   app.use('*', errorBoundary(), dependencies());
-  app.use('/api/*', sessionMiddleware());
+  app.use('/api/admin/*', sessionMiddleware());
+  app.use('/api/auth/*', sessionMiddleware());
   app.all('/api/auth/*', authHandler);
   app.use('/api/admin/*', requireRole('editor'), accountGates());
   return app
@@ -49,8 +50,14 @@ export function createApp() {
 
 export type AppType = ReturnType<typeof createApp>;
 
+let app: AppType | undefined;
+
+export function getApp(): AppType {
+  return (app ??= createApp());
+}
+
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext) {
-    return createApp().fetch(request, env, ctx);
+    return getApp().fetch(request, env, ctx);
   },
 } satisfies ExportedHandler<Env>;

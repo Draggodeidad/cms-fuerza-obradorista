@@ -3,7 +3,6 @@ import type { Context } from 'hono';
 import { getSignedCookie } from 'hono/cookie';
 import type { AppEnv } from '../env';
 import { record } from '../modules/audit/service';
-import { createAuth } from './better-auth';
 import { getAllowedAuthPath } from './allowed-endpoints';
 
 /** Covers failures before endpoint hooks (captcha, malformed JSON, rate limit). */
@@ -20,7 +19,7 @@ export async function authHandler(c: Context<AppEnv>): Promise<Response> {
             .catch(() => null),
         )
       : null;
-  const auth = createAuth(c.var.deps);
+  const auth = c.var.deps.getAuth();
   const twoFactorAttempt =
     c.req.method === 'POST' &&
     !c.var.user &&

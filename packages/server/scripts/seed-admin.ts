@@ -139,13 +139,16 @@ export async function seedLocal(input: Credentials): Promise<SeedStatus> {
       .where(eq(user.email, input.email))
       .limit(1);
     if (existing) return 'existing';
-    await createAuth({
-      db,
-      media: proxy.env.MEDIA,
-      env: proxy.env,
-      now: () => new Date(),
-      ctx: undefined,
-    }).api.createUser({
+    const { createDeps } = await import('../src/http/dependencies');
+    await createAuth(
+      createDeps({
+        db,
+        media: proxy.env.MEDIA,
+        env: proxy.env,
+        now: () => new Date(),
+        ctx: undefined,
+      }),
+    ).api.createUser({
       body: {
         email: input.email,
         password: input.password,
