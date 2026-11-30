@@ -29,7 +29,7 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | E1 | usuario → coordinador | El usuario confirma `wrangler login`; el coordinador crea la D1 y el R2 de staging (`--location wnam`) y anota el ID, la región y el subdominio `workers.dev` | T10 | hecha: D1 `2b8a47cd-…` y R2 en WNAM (01:29); subdominio `worker-menu-max` (usuario) |
 | E2 | usuario | `age-keygen` fuera del repo; entrega solo el recipient público | T08 | hecha: recipient público entregado y validado |
 | E4 | usuario | Environments de GitHub `staging`/`production`/`backup` (protección y ramas), secretos y variables; `wrangler secret put` de staging | primer deploy de staging | hecha (staging y backup; production con token, protección y URL, sin secretos de Worker hasta E3) |
-| E5 | usuario/coordinador | Push + PR; merge solo cuando el usuario lo pida → primer deploy de staging desde CI | CA-7, CA-12 | pendiente |
+| E5 | usuario/coordinador | Push + PR; merge solo cuando el usuario lo pida → primer deploy de staging desde CI | CA-7, CA-12 | hecha: PR #5 fusionado (`b7ec49f`), run 46330611614 verde, staging desplegado |
 | E6 | usuario/coordinador | Primer admin de staging, `api:smoke` completo, respaldo manual y descifrado, ensayo de Time Travel | CA-3, CA-9, CA-10, CA-12 | pendiente |
 | E3 | usuario → coordinador | **OK explícito** para crear producción; site key real; secretos de producción | T09 | hecha: OK del usuario; D1 `94873919-…` y R2 en WNAM, widget de Turnstile y secretos del Worker |
 | E7 | usuario/coordinador | `PRODUCTION_READY`; primer deploy de producción **con OK explícito**; primer admin; respaldo de producción; `BACKUP_PRODUCTION_ENABLED` | CA-8, CA-13 | pendiente |

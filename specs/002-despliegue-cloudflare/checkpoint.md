@@ -1,16 +1,22 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 18:40 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 18:48 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Hechas T01–T11. Sin worktrees ni terminales `hc` de la feature. PR #5 abierto.
+- Despachos abiertos: ninguno. Hechas T01–T11; PR #5 fusionado (`b7ec49f`); staging desplegado (versión `c8ed4c29…`).
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
-- Bloqueo: decisiones del usuario. Merge del PR #5 (E5); `PRODUCTION_READY` y el primer deploy de producción (E7).
-- **Siguiente acción:** cuando el usuario pida el merge del PR #5 (merge commit, como #1–#4), seguir el run de `main` (`gh run watch`): `deploy-staging` → migración, deploy y smoke. Después, E6 con el usuario (`DB_SEED_TARGET=staging pnpm db:seed-admin` con prompt, `api:smoke`, respaldo manual de staging y descifrado, ensayo de Time Travel). Producción (E7) solo con su OK.
+- Bloqueo: E6 necesita al usuario (primer admin con prompt, `api:smoke` con sus credenciales, descifrado con su clave). E7, su OK.
+- **Siguiente acción:** E6. El usuario corre `DB_SEED_TARGET=staging pnpm db:seed-admin` (prompt) y `API_BASE_URL=<staging> pnpm api:smoke`; el coordinador dispara el respaldo manual de staging (`gh workflow run backup-d1.yml -f environment=staging` desde `main`), el usuario descifra el artifact, y el coordinador ensaya Time Travel según `docs/operacion/restauracion.md`. E7 solo con su OK.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 18:48 CST — E5: PR #5 fusionado y primer deploy de staging verde (CA-7, CA-6 staging y CA-2 staging)
+- `gh pr merge 5 --merge` → MERGED, merge commit `b7ec49f`. `main` local actualizado.
+- Run de CI en `main`: https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46330611614 → `checks / checks` success y `deploy-staging` success, en orden. Log de `deploy-staging`: «Configuración válida: staging» → migraciones `0000_tense_dakota_north`, `0001_datos_base` y `0002_auth_two_factor` ✅ → «Uploaded fuerza-obradorista-staging», versión `c8ed4c29-6ae9-4647-8bf2-55df9e2dda98`, en `https://fuerza-obradorista-staging.worker-menu-max.workers.dev` → smoke: salud, HTML y robots OK; captcha «rechazado por CAPTCHA».
+- Verificación independiente del coordinador: `DEPLOY_BASE_URL=<staging> pnpm deploy:smoke` → exit 0 (segunda fila `login_failed` de U-9). `wrangler d1 migrations list DB --remote --env staging` → «No migrations to apply!», idempotente. `d1 info` → 16 tablas, WNAM. `curl -I`: `/` 200 text/html, `/robots.txt` 200 text/plain, `/api/health` 200 json y `/api/no-existe` 404 json, todos con `x-robots-tag: noindex`. Sin 1102.
+- E5 → `hecha`. Sigue E6 (usuario + coordinador) y E7 (producción, con OK).
 
 ### 2026-11-29 18:40 CST — E5: merge del PR #5 autorizado
 - El usuario pide el merge del PR #5 y seguir el deploy (MEMORY 2026-11-29 18:40). Antes del merge: checks del PR en verde (`checks / checks` pass, 3 min 13 s).
