@@ -12,10 +12,6 @@
 
 ## Registro (más reciente arriba)
 
-### 2026-11-30 00:20 CST (America/Mexico_City) — relevo con Claude autorizado
-- Petición del usuario: sin cuota de Codex, seguir con Claude Sonnet medium. `prompt-relevo-claude.md`, `.claude/agents/sdd-worker.md`, `SDD_WORKER=claude` en `dispatch.sh`, `docs/sdd-workflow.md` §9 y prompt maestro §4.
-- Prueba en Herdr no hecha en esta sesión (permisos): primer paso del relevo.
-
 ### 2026-11-30 00:15 CST (America/Mexico_City) — planeación
 - **Base:** la API (001), el despliegue (002) y el rendimiento (003) están en `main`; `main` = `origin/main` = `f8b2bf7`. Árbol limpio salvo `DESIGN.md` y `apps/web/AGENTS.md`, los archivos de diseño sin rastrear, que entran en el commit de planeación porque los worktrees los necesitan.
 - **Número:** el encargo decía 002, ya ocupado. Decisión del usuario: `004-frontend-mvp`.

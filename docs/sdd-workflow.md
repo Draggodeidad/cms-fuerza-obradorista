@@ -204,7 +204,7 @@ worktree (no se descarta ni se hace `stash` sin anotarlo en el checkpoint).
 
 | Situación | Qué hace el coordinador |
 |-----------|-------------------------|
-| **Se agota Codex** (mensaje de límite visible en `hc read`; la barra de Codex muestra antes `⚠ 5h limit: N% left`, anótalo en el checkpoint al recibir cada resultado) | Conserva el worktree. Registra el límite en `checkpoint.md` con la cita del mensaje y la hora de restablecimiento si aparece. Deja la siguiente acción escrita. **Pausa** nuevos despachos a Codex. Puede seguir con spec, plan o tasks. Si el usuario lo autorizó para la feature (004: sí, MEMORY), releva con Claude Sonnet medium: `SDD_WORKER=claude scripts/sdd/dispatch.sh …` (agente `sdd-worker`), en el mismo worktree y con las mismas puertas. |
+| **Se agota Codex** (mensaje de límite visible en `hc read`; la barra de Codex muestra antes `⚠ 5h limit: N% left`, anótalo en el checkpoint al recibir cada resultado) | Conserva el worktree. Registra el límite en `checkpoint.md` con la cita del mensaje y la hora de restablecimiento si aparece. Deja la siguiente acción escrita. **Pausa** nuevos despachos a Codex. Puede seguir con spec, plan o tasks. |
 | **Se agota Claude** | Los workers (lanzados con `--outlive-parent`) terminan su encargo y guardan su checkpoint. No se asignan tareas nuevas ni se integra hasta que vuelva el coordinador (`/sdd-resume`). |
 | **Timeout de espera** | `hc get N`: si sigue `working`, vuelve a esperar. No reenvíes la tarea. Solo registra *límite de cuenta* si hay un mensaje que lo confirme. |
 | **Worker `error`/terminado** | `hc read N --lines 200`, registra en `checkpoint.md`, revisa `git status` del worktree, y retoma (§10). |
