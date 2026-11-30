@@ -1,7 +1,7 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 18:34 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 18:40 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,9 @@
 - **Siguiente acción:** cuando el usuario pida el merge del PR #5 (merge commit, como #1–#4), seguir el run de `main` (`gh run watch`): `deploy-staging` → migración, deploy y smoke. Después, E6 con el usuario (`DB_SEED_TARGET=staging pnpm db:seed-admin` con prompt, `api:smoke`, respaldo manual de staging y descifrado, ensayo de Time Travel). Producción (E7) solo con su OK.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 18:40 CST — E5: merge del PR #5 autorizado
+- El usuario pide el merge del PR #5 y seguir el deploy (MEMORY 2026-11-29 18:40). Antes del merge: checks del PR en verde (`checks / checks` pass, 3 min 13 s).
 
 ### 2026-11-29 18:34 CST — T09 aprobada, integrada y validada → hecha; todas las tareas de código terminadas
 - `checkpoints/T09-review.md` → **aprobado**, sin hallazgos. Reviewer `f002-t09-rev` detenido y eliminado.

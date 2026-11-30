@@ -80,3 +80,6 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 ## 2026-11-29 18:25 CST (America/Mexico_City) — E3: OK explícito para crear los recursos de producción
 - El usuario eligió «Sí, crea y despacha T09» (AskUserQuestion): D1 `fuerza-obradorista` y R2 `fuerza-obradorista-media` en WNAM, widget real de Turnstile para `fuerza-obradorista.worker-menu-max.workers.dev`, secretos del Worker de producción y T09. **No** autoriza todavía `PRODUCTION_READY` ni el primer deploy de producción: siguen esperando su OK aparte.
 - PR #5 (`feat/002-despliegue-cloudflare` → `main`) abierto por el coordinador, según la autorización de push y PR. El merge, solo cuando el usuario lo pida.
+
+## 2026-11-29 18:40 CST (America/Mexico_City) — Merge del PR #5 autorizado
+- Petición explícita del usuario: «haz el merge del PR #5 y sigue el deploy». Merge commit (sin squash), como #1–#4. El merge dispara el primer deploy de staging por CI. Producción sigue sin `PRODUCTION_READY`.
