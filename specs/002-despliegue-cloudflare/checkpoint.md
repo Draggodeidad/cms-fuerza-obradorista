@@ -1,16 +1,49 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 18:40 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 19:14 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Hechas T01–T11. Sin worktrees ni terminales `hc` de la feature. PR #5 abierto.
+- Despachos abiertos: ninguno. Hechas T01–T12. Staging (`c8ed4c29…`) y producción (`d844adba…`) desplegados; respaldos de los dos entornos en verde. T12 está en la rama, pendiente de PR a `main`.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
-- Bloqueo: decisiones del usuario. Merge del PR #5 (E5); `PRODUCTION_READY` y el primer deploy de producción (E7).
-- **Siguiente acción:** cuando el usuario pida el merge del PR #5 (merge commit, como #1–#4), seguir el run de `main` (`gh run watch`): `deploy-staging` → migración, deploy y smoke. Después, E6 con el usuario (`DB_SEED_TARGET=staging pnpm db:seed-admin` con prompt, `api:smoke`, respaldo manual de staging y descifrado, ensayo de Time Travel). Producción (E7) solo con su OK.
+- Bloqueo: acciones del usuario (primer admin de staging y producción, `api:smoke`, descifrado del respaldo).
+- **Siguiente acción:** el usuario descifra los dos respaldos (`d1-staging-46331260152-1`, `d1-production-46332031607-1`) → `BACKUP_PRODUCTION_ENABLED=true`; crea los primeros admins y corre `api:smoke` en staging. El coordinador ensaya Time Travel en staging cuando el usuario lo autorice y abre el PR de T12 cuando lo pida.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 19:14 CST — T12 aprobada, integrada y validada → hecha
+- `checkpoints/T12-review-r1.md` → **aprobado**, sin hallazgos. El reviewer avisó «aprobado» con el archivo vacío (0 bytes), así que no se tomó como evidencia: se le pidió reescribirlo, quedó en 1795 bytes con Hallazgos y Veredicto, y entonces se aceptó. Reviewer detenido y eliminado.
+- Integración: `git cherry-pick 6e50789..feat/002-t12-health-wait` (`1c7d958`, `a55960d`, `c3e3b0d`), con las dos revisiones copiadas. Validación integrada → exit 0: suite (shared 134, db 56, server 1178 + 1 omitido, deploy Node 117), audit sin vulnerabilidades y actionlint OK. T12 → `hecha`.
+- Push de `feat/002-despliegue-cloudflare`: no despliega (solo `main` lo hace). T12 y los registros posteriores al merge llegan a `main` en un PR nuevo cuando el usuario lo pida.
+
+### 2026-11-29 19:09 CST — resultado T12 R1 + re-revisión
+- Commit `8debc12` `ci(deploy): evitar espera ilimitada al vencer el plazo`: `if (( remaining <= 0 )); then break; fi` justo después de calcular `remaining`, idéntico en los dos workflows (`diff` de los bloques → igual). actionlint OK; bloque extraído contra staging → exit 0. Implementer detenido y eliminado; re-revisión en `f002-t12-rev` (`dispatch/T12-reviewer-r1.md`).
+
+### 2026-11-29 19:06 CST — revisión T12: cambios (R1 verificado)
+- `checkpoints/T12-review.md` → **cambios**. `SECONDS` puede cruzar el deadline entre la condición y el cálculo de `remaining`, y deja `--max-time 0`, que en curl/libcurl significa sin límite. **Confirmado** leyendo el bloque. Se devuelve a la sesión `01a229f6-0cce-7e70-abfb-e9236df8fed7` (`codex resume`) con `dispatch/T12-implementer-r1.md`: `break` si `remaining <= 0` antes de llamar a curl. Reviewer `f002-t12-rev` detenido y eliminado.
+
+### 2026-11-29 19:04 CST — respaldo de producción verde; resultado T12 + reviewer
+- Respaldo de producción (run 46332031607): `backup` success; `disabled` y `production_not_ready` omitidos. Artifact `d1-production-46332031607-1` (15 159 bytes, vence el 2027-02-28). Falta que el usuario lo descifre; después, `BACKUP_PRODUCTION_ENABLED=true`.
+- T12: commits `f8fd645` (el mismo paso en `ci.yml` y `deploy-production.yml`) y `22988ef` (checkpoint). Verificación del coordinador: actionlint OK. El bloque extraído contra producción → exit 0 en 0.55 s; contra `127.0.0.1:9` → exit 1 con el mensaje fijo en 59.3 s. Implementer `f002-t12-impl` detenido y eliminado; revisión breve en `f002-t12-rev` (`dispatch/T12-reviewer.md`).
+
+### 2026-11-29 18:58 CST — respaldo manual de producción despachado; T12 abierta y despachada
+- El usuario autoriza el respaldo manual de producción y T12 (MEMORY 2026-11-29 18:58). `gh workflow run backup-d1.yml --ref main -f environment=production` → run https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46332031607.
+- T12 (nueva, decidida por el coordinador como seguimiento sin cambiar la spec): paso «Esperar a que el Worker responda» (GET `/api/health`, tope de ~60 s) antes del smoke en los dos jobs de deploy. Worktree `002-T12` (`feat/002-t12-health-wait`) creado desde `6e50789` y verificado; encargo `dispatch/T12-implementer.md`. `feat/002-despliegue-cloudflare` sigue como rama de integración tras el merge del PR #5; lo que se integre llega a `main` en un PR nuevo.
+
+### 2026-11-29 18:57 CST — E6 (respaldo de staging) y E7 (primer deploy de producción) verdes
+- **Respaldo de staging** (CA-9, parte de CI): `gh workflow run backup-d1.yml --ref main -f environment=staging` → run https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46331260152. `backup` success; `production_not_ready` y `disabled` omitidos, como corresponde. Log: «Respaldo cifrado creado.», artifact `d1-staging-46331260152-1` (15 155 bytes, `retention-days: 90`, vence el 2027-02-28). Falta que el usuario lo descargue y descifre.
+- **Producción** (E7, OK explícito del usuario): variable de repo `PRODUCTION_READY=true`. `gh workflow run deploy-production.yml --ref main` → run https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46331263154. `checks` success → `deploy` esperó el environment `production` → aprobado por el coordinador con la sesión `gh` del usuario, según su OK.
+  - **Intento 1:** preflight, «Configuración válida: production», migraciones `0000`/`0001`/`0002` aplicadas, deploy (versión `965fdfee…`)… y smoke **falló en salud**, 0.5 s después del primer deploy (00:54:20Z → 00:54:21Z). Causa verificada: el hostname `workers.dev` de un Worker nuevo aún no respondía. Segundos después, `curl` → `/api/health` 200 `{"status":"ok"}` con `x-request-id` y noindex; `/` 200 HTML y `/robots.txt` 200 text/plain, ambos con noindex. Smoke local → exit 0. `migrations list --remote --env production` → «No migrations to apply!»; 16 tablas, WNAM.
+  - **Intento 2** (`gh run rerun --failed`, misma aprobación): `checks` y `deploy` success. «No migrations to apply!», versión `d844adba-85da-49de-973f-7594f0df9c08`, y el smoke pasa los cuatro pasos. **CA-13 → deploy y smoke de CI en verde.**
+- Seguimiento propuesto (sin abrir): esperar a que `/api/health` responda (con tope) antes del smoke en `ci.yml`/`deploy-production.yml`, para el primer deploy de un Worker nuevo. El smoke en sí sigue sin reintentos (U-9).
+- Pendiente: primer admin de staging y `api:smoke` completo (CA-12, usuario); descifrado del respaldo de staging (usuario); ensayo de Time Travel (CA-10, coordinador); primer admin de producción (usuario); respaldo manual de producción + verificación → `BACKUP_PRODUCTION_ENABLED=true`.
+
+### 2026-11-29 18:48 CST — E5: PR #5 fusionado y primer deploy de staging verde (CA-7, CA-6 staging y CA-2 staging)
+- `gh pr merge 5 --merge` → MERGED, merge commit `b7ec49f`. `main` local actualizado.
+- Run de CI en `main`: https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46330611614 → `checks / checks` success y `deploy-staging` success, en orden. Log de `deploy-staging`: «Configuración válida: staging» → migraciones `0000_tense_dakota_north`, `0001_datos_base` y `0002_auth_two_factor` ✅ → «Uploaded fuerza-obradorista-staging», versión `c8ed4c29-6ae9-4647-8bf2-55df9e2dda98`, en `https://fuerza-obradorista-staging.worker-menu-max.workers.dev` → smoke: salud, HTML y robots OK; captcha «rechazado por CAPTCHA».
+- Verificación independiente del coordinador: `DEPLOY_BASE_URL=<staging> pnpm deploy:smoke` → exit 0 (segunda fila `login_failed` de U-9). `wrangler d1 migrations list DB --remote --env staging` → «No migrations to apply!», idempotente. `d1 info` → 16 tablas, WNAM. `curl -I`: `/` 200 text/html, `/robots.txt` 200 text/plain, `/api/health` 200 json y `/api/no-existe` 404 json, todos con `x-robots-tag: noindex`. Sin 1102.
+- E5 → `hecha`. Sigue E6 (usuario + coordinador) y E7 (producción, con OK).
 
 ### 2026-11-29 18:40 CST — E5: merge del PR #5 autorizado
 - El usuario pide el merge del PR #5 y seguir el deploy (MEMORY 2026-11-29 18:40). Antes del merge: checks del PR en verde (`checks / checks` pass, 3 min 13 s).
