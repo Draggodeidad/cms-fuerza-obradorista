@@ -76,3 +76,7 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - Regla: los valores de los tokens y secretos nunca se escriben en el repo, en los checkpoints ni en la salida. Pasan por stdin (`gh secret set`, `wrangler secret put`) o desde un `.env` montado por 1Password fuera del repo.
 - Tokens de cuenta que creó el usuario (los ID son públicos): `fo-deploy-staging` (`4c0e21ae…`, D1 Write + Workers Scripts Write) y `fo-backup` (`fe87b5c6…`, D1 Write), ambos solo para la cuenta `4d4a7818…` y con vencimiento el 2027-11-30.
 - `main` no tiene protección de rama (GitHub responde 404); el repo es público.
+
+## 2026-11-29 18:25 CST (America/Mexico_City) — E3: OK explícito para crear los recursos de producción
+- El usuario eligió «Sí, crea y despacha T09» (AskUserQuestion): D1 `fuerza-obradorista` y R2 `fuerza-obradorista-media` en WNAM, widget real de Turnstile para `fuerza-obradorista.worker-menu-max.workers.dev`, secretos del Worker de producción y T09. **No** autoriza todavía `PRODUCTION_READY` ni el primer deploy de producción: siguen esperando su OK aparte.
+- PR #5 (`feat/002-despliegue-cloudflare` → `main`) abierto por el coordinador, según la autorización de push y PR. El merge, solo cuando el usuario lo pida.

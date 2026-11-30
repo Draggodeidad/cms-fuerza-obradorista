@@ -1,7 +1,7 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 16:10 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 18:25 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,11 @@
 - **Siguiente acción:** cuando el usuario confirme E4 (3a–3c), `git push -u origin feat/002-despliegue-cloudflare` y `gh pr create --base main` (autorizado). Verificar que el PR corre solo `checks` (`CI / checks / checks`) y que no despliega. Merge solo cuando el usuario lo pida; después, seguir el primer deploy de staging (E5) y E6. Producción (E3 → T09 → E7) solo con OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 18:25 CST — PR #5 abierto; OK de E3 (crear producción)
+- Push de `feat/002-despliegue-cloudflare` y PR #5 hacia `main` (https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/5). Los checks están corriendo.
+- El usuario autoriza crear los recursos de producción y despachar T09 (AskUserQuestion; MEMORY 2026-11-29 18:25). `PRODUCTION_READY` y el primer deploy de producción siguen esperando su OK.
+- Plan: `wrangler d1 create` y `r2 bucket create` con `--location wnam --no-update-config`; `BETTER_AUTH_SECRET` aleatorio por stdin, que crea el Worker; widget de Turnstile por la API, con su secreto guardado **dentro** de la misma llamada como secreto del Worker (la secret key nunca sale de la API); T09 con el ID, las URLs y la site key públicas.
 
 ### 2026-11-29 16:10 CST — E4 configurada (GitHub + secretos del Worker de staging); token de producción creado
 - El usuario pidió generar también los tokens de producción («tienes full access»). Tokens (los ID son públicos; ningún valor en el repo ni en checkpoints): `fo-deploy-staging` (`4c0e21ae…`) y `fo-backup` (`fe87b5c6…`) **rotados** por la API, porque sus valores no se podían leer, y `fo-deploy-production` (`7d19e41c…`) **creado** con D1 Write + Workers Scripts Write, solo para la cuenta y con vencimiento el 2027-11-30. `tokens/verify` → `active` en los tres. Los valores pasaron una vez por la sesión del coordinador (respuesta de la API) y se guardaron en el Environment `fuerza-obradorista-ci` de 1Password (`zk6fqi7r…`).
