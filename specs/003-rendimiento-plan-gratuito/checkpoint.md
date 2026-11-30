@@ -1,16 +1,20 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:50 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:56 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T03 · implementer · `f003-t03-impl` · worktree `003-T03`
+- Despachos abiertos: T03 · reviewer · `f003-t03-rev` · worktree `003-T03`
 - Codex: disponible
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:56 CST — resultado T03 + reviewer
+- Commits `4094475` (`getApp()` con `app ??= createApp()` en `app.ts`; export en `index.ts`; el hook usa `getApp()` con `ctx` por petición; el `fetch` por defecto también) y `ced8ff6` (checkpoint). `app-isolation.test.ts`: misma instancia, router compilado una vez, secuencial admin → anónimo con 401, concurrente anónimo/editor/admin y 5 `deps` distintos con su `env` y su `db`. Verificación del coordinador: suite completa → exit 0 (server 1195 + 1 omitido, deploy Node 117).
+- Implementer detenido y eliminado; reviewer `f003-t03-rev`, con auditoría de closures sobre el código integrado.
 
 ### 2026-11-29 22:50 CST — despacho de T03
 - Worktree `003-T03` (`feat/003-t03-app-por-isolate`) creado desde `0d2e4a7` y verificado; encargo `dispatch/T03-implementer.md`.
