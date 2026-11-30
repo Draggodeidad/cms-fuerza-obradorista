@@ -20,7 +20,7 @@ solo existen dentro de cada petición.
   - `service`: reglas de negocio y auditoría;
   - `repository`: único lugar con consultas.
 - Las dependencias van en un solo sentido. Un módulo **no importa el repository de otro**: llama a su service.
-- Los servicios reciben sus dependencias (db, R2, actor, env) por parámetro. No hay estado de módulo: el cliente de Drizzle y Better Auth se crean por petición.
+- Los servicios reciben sus dependencias (db, R2, actor, env) por parámetro. No hay estado de petición en el módulo: el cliente de Drizzle y Better Auth se crean por petición. (Aclaración del 2026-11-29, ADR-0035: el router de Hono, sin `env` ni datos de petición, puede reutilizarse por isolate.)
 - Sin Turborepo en el MVP: `pnpm -r` y `--filter` bastan.
 
 ## Alternativas descartadas

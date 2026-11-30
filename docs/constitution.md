@@ -4,7 +4,7 @@ Principios que toda spec, plan, tarea y revisión deben respetar. Resume las
 decisiones confirmadas de `PROYECTO.md` (§17); si hay duda, manda `PROYECTO.md`.
 Solo se cambia con decisión explícita del usuario, registrada en `MEMORY.md`.
 
-Vigente desde: 2026-11-26 (America/Mexico_City).
+Vigente desde: 2026-11-26 (America/Mexico_City). Enmienda II.4: 2026-11-29, decisión del usuario (`MEMORY.md`, feature 003).
 
 ## I. Producto
 
@@ -20,7 +20,7 @@ Vigente desde: 2026-11-26 (America/Mexico_City).
 1. Una app SvelteKit (público + `/admin`) en un Worker; Hono en `/api/*` (D-1).
 2. Monorepo pnpm: `apps/web`, `packages/{db,shared,server,config}` (§8).
 3. Capas `routes → service → repository → db`, nunca al revés. Un módulo no importa el repository de otro (§7.3).
-4. Dependencias por parámetro (env por petición); sin estado global de módulo (§7.4).
+4. Dependencias por parámetro (env por petición); sin estado de petición en el módulo (§7.4). `env`, Drizzle, Better Auth, el usuario y todo dato de una petición se crean en cada petición. Solo puede vivir a nivel de módulo, una vez por isolate, una estructura sin `env` ni datos de petición, como el router de Hono con sus middlewares y validadores (ADR-0035).
 5. Las páginas públicas llaman a servicios directo; el panel usa la API con `hc` tipado (§7.2).
 6. Esquema Drizzle = fuente de verdad; `database.sql` debe mantenerse equivalente. Nunca se edita una migración aplicada (§9.4).
 

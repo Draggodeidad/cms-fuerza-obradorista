@@ -298,7 +298,7 @@ modulo/
 En Workers, `env` (D1, R2 y los secretos) solo está disponible **dentro de cada petición**. Por eso:
 
 - El cliente de Drizzle y la instancia de Better Auth se **crean por petición** con una *factory* que recibe `env`.
-- No se guarda estado en variables de módulo, porque cada instancia del Worker es efímera y no se comparte con las demás.
+- No se guarda estado de petición ni `env` en variables de módulo, porque cada instancia del Worker es efímera y no se comparte con las demás. La excepción es el router de Hono (rutas, middlewares y validadores, sin `env` ni datos de petición): se crea una vez por isolate y se reutiliza (ADR-0035).
 - Las tareas que no deben bloquear la respuesta y cuyo fallo no compromete datos ni trazabilidad (por ejemplo, limpiezas) se lanzan con `ctx.waitUntil()`. La bitácora **no** es una de ellas: cada servicio guarda el cambio y su fila de `audit_log` en un mismo `db.batch` (ADR-0024).
 
 ---

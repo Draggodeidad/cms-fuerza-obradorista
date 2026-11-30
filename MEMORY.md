@@ -103,3 +103,7 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 ## 2026-11-29 22:13 CST (America/Mexico_City) — Plan gratuito: optimizar en lugar de pagar (feature 003)
 - El usuario: «empieza midiendo la CPU y después haz lo que veas más viable… todo es para no pagar… la usará una sola persona, un solo admin». Se queda en Workers Free; scrypt no se toca. La feature 003 baja el CPU de las rutas frecuentes. Workers Paid queda como plan B si aparece 1102 en los logs.
 - La rama `feat/003-rendimiento-plan-gratuito` sale de la punta de `feat/002-despliegue-cloudflare` (los registros posteriores al PR #6 todavía no están en `main`); su PR los lleva.
+
+## 2026-11-29 22:20 CST (America/Mexico_City) — Enmienda de la constitución II.4 (decisión del usuario)
+- El usuario eligió «Sí, aclara II.4» (AskUserQuestion, feature 003). II.4 pasa a decir «sin estado de petición en el módulo»: el router de Hono, sin `env` ni datos de petición, puede reutilizarse por isolate. `env`, Drizzle, Better Auth, el usuario y los datos de cada petición se siguen creando por petición. ADR-0035 (aceptada), con aclaraciones en ADR-0003 y `PROYECTO.md` §7.4. Motivo: medición de CPU del plan gratuito (ADR-0034, actualizada).
+- Spec 003, pregunta 2 del planner (decisión del coordinador): `/api/health` y las rutas `/api/*` que no son admin ni auth dejan de resolver la sesión, así que ya no renuevan la cookie de sesión. La renovación sigue en `/api/admin/*`, que es lo que usa el panel. CA-4 se aclara en consecuencia.
