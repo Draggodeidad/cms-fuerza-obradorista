@@ -1,17 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 11:29 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 11:46 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
 - Despachos abiertos:
   - T01 implementer · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
-- Codex: disponible. 2026-11-30 11:28: 5 h 31 % usado (se restablece 16:06 CST), semanal 65 % usado.
+- Codex: disponible. 2026-11-30 11:46: 5 h 58 % usado (se restablece 16:06 CST), semanal 70 % usado (se restablece 2026-12-05 12:28).
 - Bloqueo: ninguno
 - **Siguiente acción:** `hc wait f004-t01-impl`; verificar T01 y lanzar su reviewer.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 11:46 CST (America/Mexico_City) — T01: `+layout.ts` pasa a T03
+- Con `csr = false` en el layout raíz y ninguna ruta CSR, Kit no genera `client/.vite/manifest.json` y falla `deploy-http.test.mjs`. Lo crea T03 junto con `admin/+layout.ts` (`csr = true`). Correcciones de la primera verificación en `5f55680`, `b54c854`, `aa47b5f`. Cuota: 5 h 58 %, semanal 70 %.
 
 ### 2026-11-30 11:29 CST (America/Mexico_City) — T01: cambios tras la verificación del coordinador
 - `0b2718a` compila y pasa pruebas según su checkpoint, pero al leer `app.css` y `ui/**`: escala de anchos rota (`max-w-sm` = 8px), tema por defecto abierto, movimiento y estados de control perdidos, falta `+layout.ts`, puerto de `dev` cambiado, respaldo métrico ficticio y autorrevisión superficial. Encargo `dispatch/T01-implementer-cambios.md` al mismo worker, antes de la revisión.
