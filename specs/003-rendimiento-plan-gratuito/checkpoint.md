@@ -1,16 +1,22 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:56 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 23:01 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T03 · reviewer · `f003-t03-rev` · worktree `003-T03`
+- Despachos abiertos: T03 · implementer R1 · `f003-t03-impl` · worktree `003-T03`
 - Codex: disponible
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 23:01 CST — revisión T03: dos «bloqueantes» verificados → reclasificados; cambio menor R1
+- `checkpoints/T03-review.md` (4286 bytes) → **cambios**, con 2 bloqueantes.
+- **H1 (el `TrieRouter` retiene parámetros en los nodos) → nota, no es una fuga.** Leí `hono/dist/router/trie-router/node.js` (Hono 4.13.23): `search()` es síncrona y `#pushHandlerSets` asigna `handlerSet.params = createNullObject()` nuevo en cada match y devuelve esa referencia. Pruebas del coordinador (scratchpad): (a) app real, match A → B → C: los params de A siguen intactos (`{"key":"a/uno.webp"}`); (b) `TrieRouter` forzado, 300 peticiones concurrentes `/media/:key{.+}` y `/api/admin/users/:id` con `await` aleatorio: **0 cruces**. Se aclara en ADR-0035 (estado interno del router) y se pide una prueba de regresión sobre el router real (R1).
+- **H2 (el aislamiento no se prueba por el camino del hook) → aceptado sin cambio.** El hook es un paso directo a `getApp().fetch(request, env, ctxNuevo)`; `deploy-http.test.mjs` comprueba que usa `getApp()` con un `ctx` nuevo por petición, y `app-isolation.test.ts` prueba el aislamiento sobre esa misma instancia. ADR-0035 §Verificación ajustada.
+- R1 → implementer (sesión `codex resume`), con la prueba de regresión en `app-isolation.test.ts`. Reviewer detenido y eliminado.
 
 ### 2026-11-29 22:56 CST — resultado T03 + reviewer
 - Commits `4094475` (`getApp()` con `app ??= createApp()` en `app.ts`; export en `index.ts`; el hook usa `getApp()` con `ctx` por petición; el `fetch` por defecto también) y `ced8ff6` (checkpoint). `app-isolation.test.ts`: misma instancia, router compilado una vez, secuencial admin → anónimo con 401, concurrente anónimo/editor/admin y 5 `deps` distintos con su `env` y su `db`. Verificación del coordinador: suite completa → exit 0 (server 1195 + 1 omitido, deploy Node 117).

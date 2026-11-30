@@ -12,6 +12,7 @@ El sitio corre en Workers Free (10 ms de CPU por petición, ADR-0034). `apps/web
 - La app de Hono (rutas, middlewares, validadores) se crea **una vez por isolate**, de forma perezosa, y se reutiliza en cada `fetch`. No captura `env`, bindings, `deps`, usuario, `requestId` ni nada de una petición.
 - Siguen **por petición**: `env`, el cliente de Drizzle, Better Auth (como mucho una instancia por petición, nunca compartida entre peticiones), `deps`, `ctx` y el usuario.
 - Ninguna ruta ni middleware guarda en su closure datos de una petición. No se registran rutas después del primer `fetch`. La mutación interna de Hono al compilar su router es configuración, no datos de petición.
+- (Aclaración del 2026-11-29, revisión de T03.) El `TrieRouter` de Hono 4.13.23 deja en sus nodos (`#params`, `handlerSet.params`) los parámetros del **último** match. Es estado interno del router. No se considera dato de petición compartido porque `search()` es síncrona y entrega a cada match un objeto de parámetros **nuevo**, que los matches posteriores no modifican: comprobado con 300 peticiones concurrentes, sin cruces. Una prueba de regresión sobre el router real lo vigila al actualizar Hono.
 
 ## Alternativas descartadas
 - **Crear la app en cada petición:** paga la compilación del router en cada imagen y en cada llamada a la API.
@@ -23,4 +24,4 @@ El sitio corre en Workers Free (10 ms de CPU por petición, ADR-0034). `apps/web
 - Al actualizar Hono, se revalida que `app.fetch` no comparta datos de petición entre llamadas.
 
 ## Verificación
-CA-1 de la spec 003: prueba automatizada de aislamiento entre peticiones sobre la misma instancia, por el camino real del hook. CA-5: medición de CPU antes y después en staging.
+CA-1 de la spec 003: prueba automatizada de aislamiento entre peticiones (secuencial y concurrente) sobre la instancia que devuelve `getApp()`, la misma que usa el hook. `deploy-http.test.mjs` comprueba que el hook usa `getApp()` con un `ctx` nuevo en cada petición. Prueba de regresión: los parámetros que devuelve un match del router real no cambian con matches posteriores. CA-5: medición de CPU antes y después en staging.
