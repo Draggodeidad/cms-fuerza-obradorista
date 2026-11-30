@@ -1,7 +1,7 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:46 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:50 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,10 @@
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:50 CST — T02 aprobada, integrada y validada → hecha
+- `checkpoints/T02-review.md` (2313 bytes) → **aprobado**, sin hallazgos. El reviewer probó las variantes en una app mínima; el coordinador confirmó que `session-scope.test.ts` las prueba sobre la app real (`/api/admin` y `/api/admin/` → 401 sin sesión; `/api/adminx` y `/api/Admin/users` → 404; matriz 401/403/404).
+- Integración: `git cherry-pick 2de4e65..feat/003-t02-sesion-acotada` (`baec495`, `d4985a4`), con la revisión copiada. Validación integrada → exit 0 (server 1194 + 1 omitido, deploy Node 117; audit y actionlint OK). T02 → `hecha`; T03 → `lista`.
 
 ### 2026-11-29 22:46 CST — resultado T02 + reviewer
 - Commits `a10382c` (`app.ts`: `sessionMiddleware` en `/api/admin/*` y `/api/auth/*`, mismo orden; `session-scope.test.ts`; inventario de `permissions-matrix` reforzado, distinguiendo el middleware del delegado `authHandler`) y `5419764` (checkpoint). Verificación del coordinador: diff leído y `pnpm lint && pnpm typecheck && pnpm test` → exit 0 (server 1194 + 1 omitido, deploy Node 117).
