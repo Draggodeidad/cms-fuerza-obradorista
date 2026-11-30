@@ -1,18 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 11:13 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 11:15 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
 - Despachos abiertos:
   - T01 implementer · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
-  - TA1 reviewer · `f004-ta1-rev` · worktree `004-TA1` · base `9236c91`
+  - TA1 implementer (cambios) · `f004-ta1-impl` · worktree `004-TA1` · base `9236c91`
 - Codex: disponible (codex-cli 0.169.0). 2026-11-30 11:09: 5 h 5 % usado (se restablece 16:06 CST), semanal 61 % usado (se restablece 2026-12-05 12:28).
 - Bloqueo: ninguno
 - **Siguiente acción:** `hc wait --children any --timeout 600`; verificar revisión de TA1 e integrarla.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 11:15 CST (America/Mexico_City) — TA1: la suite integrada pide registrar la lectura nueva
+- Revisión aprobada, sin hallazgos. Al integrar, `pnpm test` falló en `packages/server/test/hardening/audit-coverage.test.ts` (inventario de exportaciones de servicios). Integración deshecha en local (los commits siguen en su rama). Alcance de TA1 ampliado a ese archivo (plan §Propiedad, opción 1: ninguna tarea activa lo toca). → `cambios`.
+- T01 se declaró bloqueada por tipos (Drizzle duplicado por peers de `lighthouse` y `exactOptionalPropertyTypes`): está en su alcance. El coordinador reprodujo el error y envió indicaciones; `mode-watcher` fuera (S-53), `vaul-svelte` aceptado (lo exige `drawer`), `date-picker` se compone con popover + calendar.
 
 ### 2026-11-30 11:10 CST (America/Mexico_City) — TA1 entregada y verificada; a revisión
 - Diff solo en el alcance; `@fo/server -- public` 11/11, `@fo/shared` 134/134, lint y typecheck verdes (corridos por el coordinador). Cuota Codex: 5 h 5 % usado (se restablece 16:06 CST), semanal 61 %.
