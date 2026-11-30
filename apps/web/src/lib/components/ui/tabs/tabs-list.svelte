@@ -2,7 +2,7 @@
   import { tv, type VariantProps } from 'tailwind-variants';
 
   export const tabsListVariants = tv({
-    base: 'rounded-lg group-data-horizontal/tabs:h-xl data-[variant=line]:rounded-none group/tabs-list inline-flex w-fit items-center justify-center text-muted group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col',
+    base: 'rounded-lg group-data-horizontal/tabs:min-h-touch-target data-[variant=line]:rounded-none group/tabs-list inline-flex w-fit items-center justify-center text-muted group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col',
     variants: {
       variant: {
         default: 'bg-surface-sunken',

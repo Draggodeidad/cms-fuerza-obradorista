@@ -7,7 +7,7 @@
   } from 'svelte/elements';
 
   export const buttonVariants = tv({
-    base: 'inline-flex min-h-touch-target items-center justify-center gap-sm rounded-md border px-control-padding press-feedback text-label-md transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+    base: 'inline-flex min-h-touch-target items-center justify-center gap-sm rounded-md border px-control-padding py-control-padding press-feedback text-label-md transition-colors disabled:cursor-not-allowed disabled:opacity-50',
     variants: {
       variant: {
         default:

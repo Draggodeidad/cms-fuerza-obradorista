@@ -10,8 +10,8 @@
       },
       size: {
         default:
-          'h-xl min-w-touch-target px-md has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm',
-        sm: "h-xl min-w-touch-target px-md has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm [&_svg:not([class*='size-'])]:size-md",
+          'min-h-touch-target min-w-touch-target px-md has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm',
+        sm: "min-h-touch-target min-w-touch-target px-md has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm [&_svg:not([class*='size-'])]:size-md",
         lg: 'h-2xl min-w-touch-target px-md has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm',
       },
     },

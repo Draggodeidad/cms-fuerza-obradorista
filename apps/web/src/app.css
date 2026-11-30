@@ -72,9 +72,11 @@
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-inherit: inherit;
-  /* Anchura para diálogos y menús, derivada del máximo de lectura. */
+  /* Diálogo: cinco espacios 4xl; menú: dos espacios 4xl. */
   --spacing-dialog-max: 480px;
   --spacing-menu-min: 192px;
+  /* Siete objetivos táctiles más relleno del calendario. */
+  --spacing-calendar-max: 340px;
   --spacing-control-padding: 12px;
   --color-primary: #7a1e2b;
   --color-on-primary: #ffffff;
@@ -476,8 +478,7 @@
   *::before,
   *::after {
     animation: none !important;
-    transition-property:
-      opacity, color, background-color, border-color, box-shadow !important;
+    transition-property: opacity !important;
     transition-duration: var(--duration-state-change) !important;
     scroll-behavior: auto !important;
   }

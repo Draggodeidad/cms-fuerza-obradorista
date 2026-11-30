@@ -18,7 +18,7 @@
       </Button>
     {/snippet}
   </Popover.Trigger>
-  <Popover.Content>
+  <Popover.Content class="w-calendar-max">
     <Calendar.Calendar
       type="single"
       {...value === undefined ? {} : { value }}

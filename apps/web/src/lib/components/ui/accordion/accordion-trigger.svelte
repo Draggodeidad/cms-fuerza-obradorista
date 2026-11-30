@@ -20,6 +20,7 @@
     data-slot="accordion-trigger"
     bind:ref
     class={cn(
+      'min-h-touch-target',
       'focus-visible:ring-ring/50 focus-visible:border-ring focus-visible:after:border-ring **:data-[slot=accordion-trigger-icon]:text-muted rounded-lg py-md text-left text-body-sm font-medium hover:underline focus-visible:ring-3 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-md group/accordion-trigger relative flex flex-1 items-start justify-between border border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50',
       className,
     )}
