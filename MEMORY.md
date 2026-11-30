@@ -99,3 +99,7 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 21:46 CST (America/Mexico_City) — E6/E7: el usuario delega el descifrado de respaldos y el ensayo de Time Travel
 - Petición del usuario: «haz el ensayo de Time Travel en staging, también crea el widget de turnstile, también descifra los respaldos». El coordinador descifra en un temporal privado (`umask 077`, `trap`), imprime solo conteos de sentencias (ningún dato) y borra el SQL. Con los dos respaldos verificados, activa `BACKUP_PRODUCTION_ENABLED=true`, como se acordó. El ensayo de Time Travel usa una tabla sintética `_ensayo_time_travel` en staging, sin tocar datos de la app, siguiendo `docs/operacion/restauracion.md`.
+
+## 2026-11-29 22:13 CST (America/Mexico_City) — Plan gratuito: optimizar en lugar de pagar (feature 003)
+- El usuario: «empieza midiendo la CPU y después haz lo que veas más viable… todo es para no pagar… la usará una sola persona, un solo admin». Se queda en Workers Free; scrypt no se toca. La feature 003 baja el CPU de las rutas frecuentes. Workers Paid queda como plan B si aparece 1102 en los logs.
+- La rama `feat/003-rendimiento-plan-gratuito` sale de la punta de `feat/002-despliegue-cloudflare` (los registros posteriores al PR #6 todavía no están en `main`); su PR los lleva.

@@ -1,7 +1,7 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 21:49 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:13 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,14 @@
 - **Siguiente acción:** proponer al usuario (a) la decisión sobre Workers Paid, (b) su admin de producción (`DB_SEED_TARGET=production pnpm db:seed-admin`), (c) la advertencia de restauración no interactiva en la guía (tarea pequeña) y (d) el PR de cierre de la feature con los registros posteriores al PR #6.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:13 CST — medición de CPU por ruta en staging (Workers Logs) → abre la feature 003
+- Fuente: `POST /accounts/…/workers/observability/telemetry/query` (`view: events`), con `$metadata.service=fuerza-obradorista-staging` y `$workers.cpuTimeMs` por evento. Se leyeron solo método, ruta, estado y CPU. Las cookies salen `REDACTED` en los logs; `x-captcha-response` no (token ficticio en staging; de un solo uso en producción).
+- 12 h, 61 invocaciones (smoke completo, deploy-smoke, ensayo): `change-password` 346 ms (2 scrypt); `two-factor/enable` 125; `sign-in/email` mediana 36 y máx. 162; `two-factor/verify-totp` 52–54; `/api/health` mediana 33 y máx. 91; `/api/admin/*` 10–30; `GET /` (SSR) mediana 7 y máx. 15; `favicon` 1.
+- Tráfico de imágenes generado a las 22:11–22:12: `/media/<existe>` 200 y `/media/<no existe>` 404 → CPU entre 1 y 23 ms, mediana ~6–10. `Cache-Control: public, max-age=31536000, immutable`.
+- Causa del costo base (código): `createApp()` reconstruye todo el árbol de Hono en cada petición (`hooks.server.ts:17`, `app.ts`), y `sessionMiddleware` corre en todo `/api/*`, incluido `/api/health`, con `createAuth(...)` y `getSession` contra D1.
+- Docs de Cloudflare (límites, 2026-11-25): Free tiene 10 ms de CPU por petición HTTP, con «*built-in flexibility*» si se excede de forma «*infrequently*»; si es constante, 1102.
+- Decisión del coordinador (el usuario: «haz lo que veas lo más viable… todo es para no pagar… un solo admin»): seguir en Free. Lo raro y caro (scrypt, un solo admin) se queda. Lo frecuente (páginas, imágenes, API) se optimiza en la **feature 003**, que sale de la punta de `feat/002-despliegue-cloudflare` para incluir estos registros y `MEMORY.md`.
 
 ### 2026-11-29 21:49 CST — respaldos descifrados (CA-9), `BACKUP_PRODUCTION_ENABLED=true` y ensayo de Time Travel en staging (CA-10)
 - **Descifrado** (delegado por el usuario): clave `~/.config/fuerza-obradorista/backup-age.key` (0600; su recipient coincide con `docs/operacion/backup-recipient.txt`). Se hizo en un subshell con `umask 077`, `mktemp -d` y `trap`; solo se imprimieron conteos. `d1-staging-46331260152-1`: 14 972 B cifrados → 14 772 B de SQL. `d1-production-46332031607-1`: 14 970 → 14 770. Los dos con 16 `CREATE TABLE`, 12 `INSERT` y 3 filas de `d1_migrations`; empiezan con `PRAGMA defer_foreign_keys=TRUE`. Temporales borrados (0 restos). **CA-9 cumplido** → variable de repo `BACKUP_PRODUCTION_ENABLED=true`; el schedule semanal queda activo.
