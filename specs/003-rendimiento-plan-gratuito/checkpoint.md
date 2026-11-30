@@ -5,12 +5,15 @@
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T01 · reviewer · `f003-t01-rev` · worktree `003-T01`
+- Despachos abiertos: T02 · implementer · `f003-t02-impl` · worktree `003-T02`
 - Codex: disponible
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:37 CST — despacho de T02
+- Worktree `003-T02` (`feat/003-t02-sesion-acotada`) creado desde `2de4e65` y verificado; encargo `dispatch/T02-implementer.md`.
 
 ### 2026-11-29 22:37 CST — T01 aprobada, integrada y validada → hecha
 - `checkpoints/T01-review.md` (2169 bytes) → **aprobado**, sin hallazgos. Reviewer `f003-t01-rev` detenido y eliminado.
