@@ -1,7 +1,7 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:27 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:29 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,10 @@
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:29 CST — resultado T01 + cambio pedido por el coordinador antes de la revisión
+- Evidencia: commits `ab8430b` (`createDeps` con `let auth` por objeto y `getAuth()` en `Deps`; session, handler, users, `testDeps` y `seed-admin` local) y `eef162b` (checkpoint). El diff solo toca el alcance. Suite en el worktree: `pnpm lint && pnpm typecheck && pnpm test` → exit 0 (server 1182 + 1 omitido, deploy Node 117).
+- **Hallazgo del coordinador (verificado en el código):** `removalAuth` (`users/service.ts:117-134`) reemplaza `context.adapter.update` en la instancia. Con T01 esa instancia es la compartida de la petición (la misma que usó `sessionMiddleware`), así que cualquier `update` posterior del modelo `user` en esa petición se redirigiría a `guardedRemoval(target)`. Hoy no ocurre, pero es frágil y contradice su comentario («Request-local adapter guard»). Decisión: `removalAuth` usa una instancia propia y aislada (`createAuth(deps)`); CA-3 se ajusta con esa excepción explícita (spec, 2026-11-29 22:29). Se envía al implementer, que sigue vivo, junto con una prueba de que la instancia compartida conserva su adapter.
 
 ### 2026-11-29 22:27 CST — M0: línea base por ruta en staging (versión `c8845da0…`)
 - Admin de medición desechable `cpu-baseline@fuerza-obradorista.invalid` (seed remoto → «Admin creado»), configurado una vez con contraseña definitiva y 2FA. Credenciales y TOTP en `~/.config/fuerza-obradorista/staging-admins.env` (0600), nunca impresas. Script fuera del repo (`scratchpad/cpu-probe.mjs`), reutilizable en M1.
