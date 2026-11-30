@@ -71,7 +71,7 @@
         {
           "binding": "DB",
           "database_name": "fuerza-obradorista",
-          "database_id": "00000000-0000-0000-0000-000000000003",
+          "database_id": "94873919-0643-4b3a-80dd-6c7f70d4d49b",
           "migrations_dir": "../../packages/db/migrations",
         },
       ],
@@ -82,10 +82,10 @@
         },
       ],
       "vars": {
-        "PUBLIC_SITE_URL": "https://production.example.invalid",
-        "BETTER_AUTH_URL": "https://production.example.invalid",
-        "TURNSTILE_SITE_KEY": "REEMPLAZAR_ANTES_DE_DESPLEGAR",
-        "MEDIA_BASE_URL": "https://production.example.invalid",
+        "PUBLIC_SITE_URL": "https://fuerza-obradorista.worker-menu-max.workers.dev",
+        "BETTER_AUTH_URL": "https://fuerza-obradorista.worker-menu-max.workers.dev",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGY8W2HSRWKVLcDG",
+        "MEDIA_BASE_URL": "https://fuerza-obradorista.worker-menu-max.workers.dev",
       },
     },
   },
