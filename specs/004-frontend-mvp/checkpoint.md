@@ -1,17 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 11:22 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 11:29 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
 - Despachos abiertos:
   - T01 implementer · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
-- Codex: disponible. 2026-11-30 11:19: 5 h 19 % usado (se restablece 16:06 CST), semanal 64 % usado (se restablece 2026-12-05 12:28).
+- Codex: disponible. 2026-11-30 11:28: 5 h 31 % usado (se restablece 16:06 CST), semanal 65 % usado.
 - Bloqueo: ninguno
 - **Siguiente acción:** `hc wait f004-t01-impl`; verificar T01 y lanzar su reviewer.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 11:29 CST (America/Mexico_City) — T01: cambios tras la verificación del coordinador
+- `0b2718a` compila y pasa pruebas según su checkpoint, pero al leer `app.css` y `ui/**`: escala de anchos rota (`max-w-sm` = 8px), tema por defecto abierto, movimiento y estados de control perdidos, falta `+layout.ts`, puerto de `dev` cambiado, respaldo métrico ficticio y autorrevisión superficial. Encargo `dispatch/T01-implementer-cambios.md` al mismo worker, antes de la revisión.
 
 ### 2026-11-30 11:22 CST (America/Mexico_City) — TA1 hecha
 - `cherry-pick 9236c91..feat/004-ta1-list-categories` → `b56c80b..61ace76`. Suite integrada verde 11:22 CST (shared 134, db 56, server 1197 + 1 omitida preexistente, deploy 117, build, `check.sh`). CA-42 cumplido. Revisión: aprobada sin hallazgos; el delta posterior (una línea de inventario) lo verificó el coordinador leyéndolo.
