@@ -1,16 +1,20 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:41 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:46 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T02 · implementer · `f003-t02-impl` · worktree `003-T02`
+- Despachos abiertos: T02 · reviewer · `f003-t02-rev` · worktree `003-T02`
 - Codex: disponible
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:46 CST — resultado T02 + reviewer
+- Commits `a10382c` (`app.ts`: `sessionMiddleware` en `/api/admin/*` y `/api/auth/*`, mismo orden; `session-scope.test.ts`; inventario de `permissions-matrix` reforzado, distinguiendo el middleware del delegado `authHandler`) y `5419764` (checkpoint). Verificación del coordinador: diff leído y `pnpm lint && pnpm typecheck && pnpm test` → exit 0 (server 1194 + 1 omitido, deploy Node 117).
+- Implementer detenido y eliminado; reviewer `f003-t02-rev` (`dispatch/T02-reviewer.md`), con foco en matching de rutas admin y seguridad.
 
 ### 2026-11-29 22:41 CST — T02 bloqueado por alcance → ampliación
 - `checkpoints/T02.md`: `bloqueado`. 1193 pruebas OK, 1 omitida y 1 fallida: `test/hardening/permissions-matrix.test.ts:47` congela la multiplicidad de los middlewares `ALL` (`/*`×5, `/api/*`×2, `/api/admin/*`×2), y T02 la cambia de forma intencional. Verificado leyendo la prueba (líneas 39-56): es una salvaguarda para que ningún catch-all quede oculto.
