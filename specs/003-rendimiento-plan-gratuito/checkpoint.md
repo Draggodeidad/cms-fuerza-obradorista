@@ -1,7 +1,7 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:37 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:41 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,10 @@
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:41 CST — T02 bloqueado por alcance → ampliación
+- `checkpoints/T02.md`: `bloqueado`. 1193 pruebas OK, 1 omitida y 1 fallida: `test/hardening/permissions-matrix.test.ts:47` congela la multiplicidad de los middlewares `ALL` (`/*`×5, `/api/*`×2, `/api/admin/*`×2), y T02 la cambia de forma intencional. Verificado leyendo la prueba (líneas 39-56): es una salvaguarda para que ningún catch-all quede oculto.
+- Decisión: se amplía el alcance de T02 a ese archivo, **solo** para el inventario de middlewares. Hay que contar también `/api/auth/*` sin confundir el middleware de sesión con el endpoint delegado de Better Auth (`app.all('/api/auth/*', authHandler)`) y sin perder el propósito de la salvaguarda. Encargo actualizado y aviso por `hc send`.
 
 ### 2026-11-29 22:37 CST — despacho de T02
 - Worktree `003-T02` (`feat/003-t02-sesion-acotada`) creado desde `2de4e65` y verificado; encargo `dispatch/T02-implementer.md`.

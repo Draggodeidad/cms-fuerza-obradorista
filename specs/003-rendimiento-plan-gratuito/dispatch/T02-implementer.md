@@ -13,6 +13,7 @@
   - `packages/server/src/auth/session.ts` (solo si hace falta)
   - `packages/server/test/core/**`, `packages/server/test/auth/**` (solo para adaptar; cada aserción que cambies, justificada en el checkpoint)
   - `packages/server/test/core/session-scope.test.ts` (nuevo)
+  - `packages/server/test/hardening/permissions-matrix.test.ts` (**ampliación del coordinador, 2026-11-29 22:41**: solo el inventario de middlewares de la prueba «lists every mounted endpoint…», para reflejar el nuevo reparto de `sessionMiddleware`)
   - `specs/003-rendimiento-plan-gratuito/checkpoints/T02.md`
 - Criterios de aceptación: CA-2 y CA-4 (con U-4).
 - Pruebas esperadas:
