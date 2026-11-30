@@ -1,17 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 12:18 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 12:26 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
-- Despachos abiertos:
-  - T01 implementer (cambios 2) · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
-- Codex: 5 h 87 % usado a las 12:14 (se restablece 16:06 CST), semanal 74 % usado (se restablece 2026-12-05 12:28). Despachos nuevos en pausa hasta 16:06.
+- Despachos abiertos: ninguno
+- Codex: pausado por cuota: 5 h 95 % usado (se restablece 16:06 CST), semanal 75 % usado (se restablece 2026-12-05 12:28).
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t01-impl`; verificar en navegador, integrar T01; a las 16:06 despachar T02.
+- **Siguiente acción:** después de las 16:06 CST: `scripts/sdd/dispatch.sh f004-t01-impl <wt 004-T01> specs/004-frontend-mvp/dispatch/T01-implementer-cambios-3.md`; verificar en navegador, integrar T01 y despachar T02 (`tooling`).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 12:26 CST (America/Mexico_City) — pausa por cuota de Codex (5 h al 95 %)
+- `eac0300`/`2037967`: el coordinador volvió a mirar los componentes en 375 y 1280: variantes de estado, bordes, campos de 44px, alineación de popovers y fecha es-MX corregidos. Quedan 6 puntos pequeños (`dispatch/T01-implementer-cambios-3.md`): switch, pie de diálogo, sombra de pestañas, alto del date-picker, acción del toast y `:read-only`.
+- Lectura de `rate_limits` 12:24 CST: 5 h 95 % usado, se restablece 2026-11-30 16:06 CST; semanal 75 %, se restablece 2026-12-05 12:28 CST. Sin mensaje de límite todavía. Terminal `f004-t01-impl` cerrada con el árbol limpio.
 
 ### 2026-11-30 12:18 CST (America/Mexico_City) — T01: verificación visual del coordinador
 - `3771331`/`344d652` corrigen aria-invalid, duraciones y radios (verificación verde 12:15 CST). Ruta temporal en 5201 (borrada) con Chrome en 375 y 1280: faltan las variantes `data-*` de shadcn (switch, checkbox, radio y pestañas sin estado), borde por defecto negro, campos de 50px, popovers pegados al borde y fecha ISO en date-picker. Enviado al mismo worker (terminal `f004-t01-impl`). Cuota: 5 h 87 %, semanal 74 %: con < 15 % no se abren implementers nuevos hasta las 16:06 CST; este, ya activo, termina.
