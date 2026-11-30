@@ -2,15 +2,19 @@
 
 ## Estado actual
 - Actualizado: 2026-11-29 22:22 CST (America/Mexico_City)
-- Fase: tasks
-- Rama de integración: `feat/003-rendimiento-plan-gratuito` (desde la punta de `feat/002-despliegue-cloudflare`, `70a15dc`)
+- Fase: implementación
+- Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno
+- Despachos abiertos: T01 · implementer · `f003-t01-impl` · worktree `003-T01`
 - Codex: disponible
 - Bloqueo: ninguno
-- **Siguiente acción:** crear el worktree de T01 y despacharlo; en paralelo, M0 (línea base por ruta en staging).
+- **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:22 CST — despacho de T01; M0 en curso
+- Worktree `003-T01` (`feat/003-t01-auth-por-peticion`) creado desde `2a76ee2` y verificado (rama, HEAD, limpio y `tasks.md`). Encargo `dispatch/T01-implementer.md`.
+- M0 (línea base por ruta en staging) lo corre el coordinador en paralelo.
 
 ### 2026-11-29 22:22 CST — plan aprobado y tablero
 - PLAN: planner `f003-plan` → `hecho` (`checkpoints/PLAN.md`), sin preguntas abiertas. Revisión del coordinador contra la spec y la constitución (II.3, II.4 enmendada, III.2, IV.2): aprobado. Desglose T01 → T02 → T03 en serie, porque comparten archivos.
