@@ -1,17 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 11:57 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 12:18 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
 - Despachos abiertos:
   - T01 implementer (cambios 2) · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
-- Codex: disponible. 2026-11-30 11:56: 5 h 71 % usado (se restablece 16:06 CST), semanal 72 % usado (se restablece 2026-12-05 12:28).
+- Codex: 5 h 87 % usado a las 12:14 (se restablece 16:06 CST), semanal 74 % usado (se restablece 2026-12-05 12:28). Despachos nuevos en pausa hasta 16:06.
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t01-impl`; verificar los 4 puntos, segunda pasada de revisión corta e integrar.
+- **Siguiente acción:** `hc wait f004-t01-impl`; verificar en navegador, integrar T01; a las 16:06 despachar T02.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 12:18 CST (America/Mexico_City) — T01: verificación visual del coordinador
+- `3771331`/`344d652` corrigen aria-invalid, duraciones y radios (verificación verde 12:15 CST). Ruta temporal en 5201 (borrada) con Chrome en 375 y 1280: faltan las variantes `data-*` de shadcn (switch, checkbox, radio y pestañas sin estado), borde por defecto negro, campos de 50px, popovers pegados al borde y fecha ISO en date-picker. Enviado al mismo worker (terminal `f004-t01-impl`). Cuota: 5 h 87 %, semanal 74 %: con < 15 % no se abren implementers nuevos hasta las 16:06 CST; este, ya activo, termina.
 
 ### 2026-11-30 11:57 CST (America/Mexico_City) — T01: revisión pide cambios
 - 2 bloqueantes reproducidos por el coordinador (`cn` descarta tipografía o color propios; date-picker desborda) más los 2 del coordinador. Encargo `dispatch/T01-implementer-cambios-2.md`. Cuota: 5 h 71 %, semanal 72 %.
