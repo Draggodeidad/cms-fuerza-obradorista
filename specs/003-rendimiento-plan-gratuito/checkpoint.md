@@ -1,16 +1,33 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 23:07 CST (America/Mexico_City)
-- Fase: validación (M1)
+- Actualizado: 2026-11-29 23:18 CST (America/Mexico_City)
+- Fase: cerrada (PR #7 fusionado, `03e75c8`)
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
 - Despachos abiertos: ninguno. T01–T03 hechas.
 - Codex: disponible
-- Bloqueo: M1 necesita el deploy de staging → push, PR y merge con la autorización del usuario.
-- **Siguiente acción:** con la autorización del usuario, `git push -u origin feat/003-rendimiento-plan-gratuito`, PR a `main` y merge; seguir el deploy de staging; M1 (`API_BASE_URL=<staging> MEDIA_PATH=/<r2_key> N=25 node scratchpad/cpu-probe.mjs` + Workers Logs), `api:smoke` con un admin nuevo y la tabla antes/después.
+- Bloqueo: ninguno
+- **Siguiente acción:** ninguna en la 003. Los registros posteriores al merge (este cierre) llegan a `main` con el siguiente PR.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 23:18 CST — M1: PR #7 fusionado, staging desplegado y medición antes/después (CA-5, CA-6, CA-7) → feature cerrada
+- PR #7 https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/7 (autorizado por el usuario): `checks / checks` pass (2 min 31 s), MERGEABLE CLEAN → merge commit `03e75c8`. `main` local actualizado.
+- Run de `main` 46358169463: `checks` success → `deploy-staging` success; «No migrations to apply!», versión `646bb4db-70eb-45cd-8141-c1011d76ab7c`, espera de salud OK y smoke con los 4 pasos OK (**CA-7**).
+- `api:smoke` completo con un admin nuevo desechable (`api-smoke-2@fuerza-obradorista.invalid`, seed remoto → «Admin creado»): «API smoke OK…», exit 0 (**CA-6**; el hash no cambió).
+- M1: misma ráfaga que M0 (N=25 por ruta, mismo admin de medición), ventana `1796015852017`–`1796015869335` (23:17), 125 GET en 200, 128 invocaciones, todas con `outcome: ok`:
+
+| Ruta | M0 med/p90/máx | M1 med/p90/máx |
+|------|----------------|----------------|
+| `GET /` | 1 / 3 / 11 | 1 / 2 / 6 |
+| `GET /media/<existe>` | 3 / 6 / 12 | 1 / 2 / 4 |
+| `GET /api/health` | 9 / 14 / 15 | 0 / 2 / 4 |
+| `GET /api/admin/categories` | 9 / 14 / 34 | 7 / 10 / 12 |
+| `GET /api/admin/settings` | 10 / 14 / 21 | 7 / 9 / 13 |
+
+- Auth (una muestra de cada una): `sign-out` 34 → 16; `verify-totp` 68 → 44; `sign-in` 183 → 159 (scrypt, sin cambio de diseño).
+- **CA-5 cumplido:** medianas de `/api/health`, `/media/*` y `/` ≤ 10 ms (0, 1 y 1), y `/api/admin/*` baja (9–10 → 7). CA-1…CA-7 cumplidos. Feature 003 **cerrada**. Workers Paid sigue como plan B si los logs muestran 1102 repetidos (ADR-0034).
 
 ### 2026-11-29 23:07 CST — T03 aprobada, integrada y validada → hecha; T01–T03 completas
 - `checkpoints/T03-review-r1.md` (2392 bytes) → **aprobado**, sin hallazgos. Reviewer detenido y eliminado.

@@ -110,3 +110,6 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 23:10 CST (America/Mexico_City) — Push, PR y merge de la feature 003 autorizados
 - Petición explícita del usuario: «sí, haz el push, el PR y el merge». PR desde `feat/003-rendimiento-plan-gratuito` hacia `main`, con merge commit como #1–#6. Lleva también los registros de la 002 posteriores al PR #6. El merge despliega staging (M1).
+
+## 2026-11-29 23:27 CST (America/Mexico_City) — Inventario de pantallas al repo
+- Petición explícita del usuario: «súbelo al repo, reformatéalo y únelo a main». `docs/frontend/inventario-pantallas.md` (actualizado al commit de API `03e75c8`) se formatea con Prettier y llega a `main` por un PR desde la rama `docs/frontend-inventario`, con merge commit. El PR lleva también el registro de cierre de la feature 003 (`0d0100e`).
