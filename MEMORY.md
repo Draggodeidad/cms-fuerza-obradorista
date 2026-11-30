@@ -107,3 +107,6 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 ## 2026-11-29 22:20 CST (America/Mexico_City) — Enmienda de la constitución II.4 (decisión del usuario)
 - El usuario eligió «Sí, aclara II.4» (AskUserQuestion, feature 003). II.4 pasa a decir «sin estado de petición en el módulo»: el router de Hono, sin `env` ni datos de petición, puede reutilizarse por isolate. `env`, Drizzle, Better Auth, el usuario y los datos de cada petición se siguen creando por petición. ADR-0035 (aceptada), con aclaraciones en ADR-0003 y `PROYECTO.md` §7.4. Motivo: medición de CPU del plan gratuito (ADR-0034, actualizada).
 - Spec 003, pregunta 2 del planner (decisión del coordinador): `/api/health` y las rutas `/api/*` que no son admin ni auth dejan de resolver la sesión, así que ya no renuevan la cookie de sesión. La renovación sigue en `/api/admin/*`, que es lo que usa el panel. CA-4 se aclara en consecuencia.
+
+## 2026-11-29 23:10 CST (America/Mexico_City) — Push, PR y merge de la feature 003 autorizados
+- Petición explícita del usuario: «sí, haz el push, el PR y el merge». PR desde `feat/003-rendimiento-plan-gratuito` hacia `main`, con merge commit como #1–#6. Lleva también los registros de la 002 posteriores al PR #6. El merge despliega staging (M1).
