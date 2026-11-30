@@ -12,9 +12,6 @@
 <AlertDialogPrimitive.Overlay
   bind:ref
   data-slot="alert-dialog-overlay"
-  class={cn(
-    ' motion-fade bg-overlay duration-(--duration-state-change) fixed inset-0 z-50',
-    className,
-  )}
+  class={cn(' motion-fade bg-overlay fixed inset-0 z-50', className)}
   {...restProps}
 />

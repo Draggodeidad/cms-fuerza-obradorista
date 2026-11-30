@@ -9,6 +9,9 @@ describe('Dialog', () => {
     trigger.focus();
     await fireEvent.click(trigger);
     const dialog = await screen.findByRole('dialog', { name: 'Confirmar' });
+    expect(
+      [...dialog.classList].some((name) => name.startsWith('duration-')),
+    ).toBe(false);
     await waitFor(() =>
       expect(dialog.contains(document.activeElement)).toBe(true),
     );

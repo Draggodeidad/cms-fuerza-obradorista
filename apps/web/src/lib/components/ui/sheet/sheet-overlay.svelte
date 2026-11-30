@@ -12,9 +12,6 @@
 <SheetPrimitive.Overlay
   bind:ref
   data-slot="sheet-overlay"
-  class={cn(
-    'motion-fade bg-overlay fixed inset-0 z-50 duration-(--duration-state-change) ',
-    className,
-  )}
+  class={cn('motion-fade bg-overlay fixed inset-0 z-50 ', className)}
   {...restProps}
 />

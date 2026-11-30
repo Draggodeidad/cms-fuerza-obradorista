@@ -24,7 +24,7 @@
     {align}
     class={cn(
       'motion-pop',
-      'bg-popover text-popover-foreground flex flex-col gap-md rounded-lg p-md text-body-sm shadow-float ring-1 duration-(--duration-state-change) z-50 w-sidebar origin-(--bits-popover-content-transform-origin)',
+      'bg-popover text-popover-foreground flex flex-col gap-md rounded-md p-md text-body-sm shadow-float ring-1 z-50 w-sidebar origin-(--bits-popover-content-transform-origin)',
       className,
     )}
     {...restProps}

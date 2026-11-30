@@ -12,9 +12,6 @@
 <DialogPrimitive.Overlay
   bind:ref
   data-slot="dialog-overlay"
-  class={cn(
-    ' motion-fade bg-overlay duration-(--duration-state-change) fixed inset-0 isolate z-50',
-    className,
-  )}
+  class={cn(' motion-fade bg-overlay fixed inset-0 isolate z-50', className)}
   {...restProps}
 />

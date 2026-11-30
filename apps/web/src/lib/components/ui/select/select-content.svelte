@@ -28,7 +28,7 @@
     data-slot="select-content"
     class={cn(
       'motion-pop',
-      'bg-popover text-popover-foreground min-w-menu-min rounded-lg shadow-float ring-1 duration-(--duration-state-change) relative z-50 max-h-(--bits-select-content-available-height) origin-(--bits-select-content-transform-origin) overflow-x-hidden overflow-y-auto',
+      'bg-popover text-popover-foreground min-w-menu-min rounded-md shadow-float ring-1 relative z-50 max-h-(--bits-select-content-available-height) origin-(--bits-select-content-transform-origin) overflow-x-hidden overflow-y-auto',
       className,
     )}
     {...restProps}

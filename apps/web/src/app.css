@@ -364,27 +364,10 @@
     grid-template-rows: minmax(0, 1fr);
     overflow: hidden;
   }
-  [data-slot='input'],
-  [data-slot='textarea'],
-  [data-slot='select-trigger'] {
-    border-color: var(--color-subtle);
-  }
-  [data-slot='input'][aria-invalid='true'],
-  [data-slot='textarea'][aria-invalid='true'],
-  [data-slot='select-trigger'][aria-invalid='true'],
-  [data-slot='checkbox'][aria-invalid='true'],
-  [data-slot='radio-group-item'][aria-invalid='true'],
-  [data-slot='switch'][aria-invalid='true'] {
-    border-color: var(--color-error);
-  }
   [data-slot='input']:disabled,
   [data-slot='textarea']:disabled,
   [data-disabled] {
     cursor: not-allowed;
-  }
-  [data-slot='input']:read-only,
-  [data-slot='textarea']:read-only {
-    background: var(--color-surface-sunken);
   }
   .cn-toast {
     display: flex;
@@ -401,14 +384,6 @@
     line-height: 1.5;
   }
 
-  [data-slot='input'][aria-readonly='true'],
-  [data-slot='textarea'][aria-readonly='true'],
-  [data-slot='select-trigger'][aria-readonly='true'],
-  [data-slot='checkbox'][aria-readonly='true'],
-  [data-slot='radio-group-item'][aria-readonly='true'],
-  [data-slot='switch'][aria-readonly='true'] {
-    background-color: var(--color-surface-sunken);
-  }
   .cn-toast[data-sonner-toast] {
     scale: 1;
     transition:
