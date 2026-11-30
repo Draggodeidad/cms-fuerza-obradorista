@@ -31,7 +31,8 @@ export function createApp() {
   app.use('*', requestId(), logger(), securityHeaders());
   app.use('/api/*', noStore());
   app.use('*', errorBoundary(), dependencies());
-  app.use('/api/*', sessionMiddleware());
+  app.use('/api/admin/*', sessionMiddleware());
+  app.use('/api/auth/*', sessionMiddleware());
   app.all('/api/auth/*', authHandler);
   app.use('/api/admin/*', requireRole('editor'), accountGates());
   return app

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app';
+import { authHandler } from '../../src/auth/handler';
 import {
   asAnon,
   asEditor,
@@ -42,15 +43,26 @@ it('lists every mounted endpoint, including the Better Auth delegate', () => {
   const middleware = createApp().routes.filter(
     (route) =>
       route.method === 'ALL' &&
-      ['/*', '/api/*', '/api/admin/*'].includes(route.path),
+      ['/*', '/api/*', '/api/admin/*', '/api/auth/*'].includes(route.path),
   );
   expect(middleware.map((route) => route.path).sort()).toEqual(
     [
       ...Array<string>(5).fill('/*'),
-      ...Array<string>(2).fill('/api/*'),
-      ...Array<string>(2).fill('/api/admin/*'),
+      '/api/*',
+      ...Array<string>(3).fill('/api/admin/*'),
+      ...Array<string>(2).fill('/api/auth/*'),
     ].sort(),
   );
+  const authEntries = middleware.filter(
+    (route) => route.path === '/api/auth/*',
+  );
+  expect(
+    authEntries.filter((route) => route.handler === authHandler),
+  ).toHaveLength(1);
+  expect(
+    authEntries.filter((route) => route.handler !== authHandler),
+  ).toHaveLength(1);
+  expect(mountedRoutes()).toContain('ALL /api/auth/*');
   expect(mountedRoutes()).toEqual(
     routes.map(([method, path]) => `${method} ${path}`).sort(),
   );
