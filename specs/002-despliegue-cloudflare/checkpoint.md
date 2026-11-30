@@ -1,16 +1,25 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 18:27 CST (America/Mexico_City)
-- Fase: implementación (tasks comprometido)
+- Actualizado: 2026-11-29 18:34 CST (America/Mexico_City)
+- Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T09 (`f002-t09-impl`, worktree `002-T09`). Hechas T01–T08, T10 y T11. PR #5 abierto con los checks en verde.
+- Despachos abiertos: ninguno. Hechas T01–T11. Sin worktrees ni terminales `hc` de la feature. PR #5 abierto.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
-- Bloqueo: ninguno para T09. `PRODUCTION_READY` y el primer deploy de producción esperan el OK del usuario; el merge del PR #5, que lo pida.
-- **Siguiente acción:** cuando el usuario confirme E4 (3a–3c), `git push -u origin feat/002-despliegue-cloudflare` y `gh pr create --base main` (autorizado). Verificar que el PR corre solo `checks` (`CI / checks / checks`) y que no despliega. Merge solo cuando el usuario lo pida; después, seguir el primer deploy de staging (E5) y E6. Producción (E3 → T09 → E7) solo con OK explícito.
+- Bloqueo: decisiones del usuario. Merge del PR #5 (E5); `PRODUCTION_READY` y el primer deploy de producción (E7).
+- **Siguiente acción:** cuando el usuario pida el merge del PR #5 (merge commit, como #1–#4), seguir el run de `main` (`gh run watch`): `deploy-staging` → migración, deploy y smoke. Después, E6 con el usuario (`DB_SEED_TARGET=staging pnpm db:seed-admin` con prompt, `api:smoke`, respaldo manual de staging y descifrado, ensayo de Time Travel). Producción (E7) solo con su OK.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 18:34 CST — T09 aprobada, integrada y validada → hecha; todas las tareas de código terminadas
+- `checkpoints/T09-review.md` → **aprobado**, sin hallazgos. Reviewer `f002-t09-rev` detenido y eliminado.
+- Integración: `git cherry-pick 08348ca..feat/002-t09-produccion-real` (`20c392c`, `10e4e1a`), con la revisión copiada. Validación integrada → exit 0: suite (shared 134, db 56, server 1178 + 1 omitido, deploy Node 117), audit sin vulnerabilidades y actionlint OK. Verificador estricto: «Configuración válida» en staging **y** en producción. `git grep` de rellenos en `wrangler.jsonc` → exit 1 (CA-1 completo en configuración). T09 → `hecha`.
+- Estado: **hechas todas las tareas** (T01–T11). Push de la punta al PR #5. Quedan las acciones con cuenta: E5 (merge del PR #5 → primer deploy de staging por CI y smoke), E6 (primer admin de staging, `api:smoke` completo, respaldo manual + descifrado y ensayo de Time Travel) y E7 (`PRODUCTION_READY`, primer deploy de producción con OK y aprobación, primer admin, respaldo de producción y `BACKUP_PRODUCTION_ENABLED`).
+
+### 2026-11-29 18:30 CST — resultado T09 + reviewer
+- Evidencia: commits `9df278f` (`env.production`: ID de la D1, tres URLs y site key real; tipos regenerados) y `958f6d8` (checkpoint). Verificación del coordinador: `CLOUDFLARE_ENV=production pnpm build` + `verify-deploy-config` estricto → «Configuración válida: production (fuerza-obradorista).». El dry-run de producción muestra DB, MEDIA, las URLs y la site key reales. `git grep` de rellenos → exit 1, **cero en todo el archivo**. Staging sigue válido y el build local termina en exit 0.
+- Decisión: implementer `f002-t09-impl` (t5q) detenido y eliminado; revisión breve en `f002-t09-rev` (`dispatch/T09-reviewer.md`).
 
 ### 2026-11-29 18:27 CST — E3: recursos de producción creados; despacho de T09
 - `wrangler d1 create fuerza-obradorista --location wnam --no-update-config` → «Successfully created DB 'fuerza-obradorista' in region WNAM», ID público `94873919-0643-4b3a-80dd-6c7f70d4d49b`, 0 tablas. `wrangler r2 bucket create fuerza-obradorista-media --location wnam --no-update-config` → creado.
