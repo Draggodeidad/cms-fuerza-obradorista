@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 00:15 CST (America/Mexico_City)
-- Fase: tasks (planeación completa; sin despachos)
-- Rama de integración: `feat/004-frontend-mvp` · Sale de: `main` @ `f8b2bf7` · Commit base: `docs(004): planear frontend MVP` (`git log --format=%h -1 --grep='docs(004): planear frontend MVP'`)
-- Coordinador: terminal `t67` · sesión Claude `fuerza-obradorista-8d` · Concord `FO-frontend-mvp-planning`
-- Despachos abiertos: ninguno
-- Codex: disponible (codex-cli 0.169.0)
+- Actualizado: 2026-11-30 11:05 CST (America/Mexico_City)
+- Fase: implementación
+- Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
+- Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
+- Despachos abiertos:
+  - T01 implementer · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
+  - TA1 implementer · `f004-ta1-impl` · worktree `004-TA1` · base `9236c91`
+- Codex: disponible (codex-cli 0.169.0). Última lectura (2026-11-29 23:05): semanal 61 % usado (se restablece el 2026-12-05 12:28 CST); la ventana de 5 h se reinició el 2026-11-29 23:27.
 - Bloqueo: ninguno
-- **Siguiente acción:** en una sesión nueva, pegar `specs/004-frontend-mvp/prompt-maestro.md` en `claude --agent coordinator` y despachar **T01** (primera del camino crítico): `scripts/sdd/new-worktree.sh 004-frontend-mvp T01 tokens`, encargo `dispatch/T01-implementer.md` y `scripts/sdd/dispatch.sh f004-t01-impl …`. En paralelo cabe TA1 (`list-categories`).
+- **Siguiente acción:** `hc wait f004-ta1-impl --timeout 600` y `hc wait f004-t01-impl --timeout 600`; al terminar, verificar (§G del prompt maestro) y lanzar el reviewer.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 11:05 CST (America/Mexico_City) — arranque de la ejecución
+- Árbol limpio en `9236c91`; sin worktrees, ramas ni terminales abiertas de la 004. `hc` 0.1.22: comandos iguales a §5. Skills presentes y visibles para Codex. Ninguna otra sesión viva lleva la 004 en Concord (`FO-004-PLAN` está inactiva).
+- Despacho de T01 y TA1 (sin archivos en común).
 
 ### 2026-11-30 00:15 CST (America/Mexico_City) — planeación
 - **Base:** la API (001), el despliegue (002) y el rendimiento (003) están en `main`; `main` = `origin/main` = `f8b2bf7`. Árbol limpio salvo `DESIGN.md` y `apps/web/AGENTS.md`, los archivos de diseño sin rastrear, que entran en el commit de planeación porque los worktrees los necesitan.
