@@ -28,6 +28,7 @@ export function createPublicReader(deps: PublicReaderDeps) {
     listVisibleSocialLinks,
     getPrivacyNotice: async () =>
       settings.getPrivacyNotice(await getSiteSettings()),
+    listCategories: () => posts.listCategories(deps),
     listPublishedPosts: (input: PublicPostsQuery = {}) =>
       posts.listPublishedPosts(deps, input),
     getPostBySlug: (slug: string) => posts.getPostBySlug(deps, slug),

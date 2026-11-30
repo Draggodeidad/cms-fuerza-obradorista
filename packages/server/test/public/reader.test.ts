@@ -1,8 +1,9 @@
-import { album, post, siteSettings, socialLink } from '@fo/db';
+import { album, category, post, siteSettings, socialLink } from '@fo/db';
 import { isoDate } from '@fo/shared/dto';
 import {
   publicAlbumsPageSchema,
   publicAlbumSchema,
+  publicCategorySchema,
   publicHomeSchema,
   publicPostResultSchema,
   publicPostsPageSchema,
@@ -57,6 +58,26 @@ describe('public reader with real D1 fixtures (CA-8)', () => {
   let fixture: Awaited<ReturnType<typeof publicFixtures>>;
   beforeEach(async () => {
     fixture = await publicFixtures();
+  });
+
+  it('lists current category names in sort order with only public fields', async () => {
+    const api = reader(fixture.deps);
+    await fixture.deps.db
+      .update(category)
+      .set({ name: 'Noticias renovadas', sortOrder: 4 })
+      .where(eq(category.slug, 'noticias'));
+    const categories = await api.listCategories();
+    expect(categories).toEqual([
+      { slug: 'comunicados', name: 'Comunicado' },
+      { slug: 'actualizaciones', name: 'Actualización' },
+      { slug: 'noticias', name: 'Noticias renovadas' },
+    ]);
+    for (const item of categories)
+      expect(publicCategorySchema.parse(item)).toEqual(item);
+    expect(
+      publicCategorySchema.safeParse({ ...categories[0], id: 'internal' })
+        .success,
+    ).toBe(false);
   });
 
   it('paginates published posts by 12 and filters both items and count by category', async () => {

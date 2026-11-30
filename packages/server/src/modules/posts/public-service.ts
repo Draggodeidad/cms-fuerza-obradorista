@@ -2,6 +2,7 @@ import { isoDate } from '@fo/shared/dto';
 import {
   publicPostsQuerySchema,
   publicSlugSchema,
+  type PublicCategory,
   type PublicPostResult,
   type PublicPostsQuery,
   type PublicPostSummary,
@@ -37,6 +38,10 @@ async function toSummaries(
     publishedAt: isoDate(row.publishedAt!),
     updatedAt: isoDate(row.updatedAt),
   }));
+}
+
+export async function listCategories(deps: Deps): Promise<PublicCategory[]> {
+  return repository.listCategories(deps);
 }
 
 export async function listPublishedPosts(
