@@ -1,0 +1,712 @@
+# 004 — Frontend del MVP · Tareas
+
+> Tablero del coordinador. **Solo Claude edita este archivo.**
+> Commit base: el commit `docs(004): planear frontend MVP` en `feat/004-frontend-mvp` (desde `main` @ `f8b2bf7`); cada tarea usa como base la punta integrada al crear su worktree.
+> Rama de integración: `feat/004-frontend-mvp` · Worktree: `../fuerza-obradorista.worktrees/004-TNN` (`scripts/sdd/new-worktree.sh 004-frontend-mvp TNN <slug>`), creado **después** de integrar sus dependencias.
+> Planeado: 2026-11-30 00:13 CST (America/Mexico_City)
+
+Estados: pendiente · lista · en-curso · en-revision · cambios · integrando · hecha · bloqueada
+
+Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web/src/lib` · `G` = `R/admin/(session)/(panel)/(gated)` · `UT` = `packages/shared/src/ui-text`. Las tarjetas traen las rutas literales.
+
+| ID | Tarea | Depende de | Archivos previstos (resumen) | Criterios | Estado | Rama | Worker |
+|----|-------|-----------|--------------------|-----------|--------|------|--------|
+| T01 | Dependencias, tokens, fuentes, componentes `ui/` y esqueletos de texto | — | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.gitignore` … | CA-27, CA-43 | lista | `feat/004-t01-tokens` | |
+| TA1 | Carril api: `listCategories()` en la lectura pública | — | `packages/server/src/modules/posts/public-service.ts`, `packages/server/src/modules/posts/public-repository.ts`, `packages/server/src/public/index.ts`, `packages/shared/src/schemas/public.ts` … | CA-42 | lista | `feat/004-ta1-list-categories` | |
+| T02 | Herramientas de prueba, datos de demostración y contexto de skills | T01 | `scripts/frontend/dev-env.sh`, `scripts/frontend/dev.sh`, `scripts/frontend/screenshots.sh`, `scripts/frontend/lighthouse.sh` … | CA-28 | pendiente | `feat/004-t02-tooling` | |
+| T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | pendiente | `feat/004-t03-session` | |
+| T04 | Catálogo vivo `/dev/ui` y componentes base del panel | T01, T02 | `R/dev/ui/+page.svelte`, `R/dev/ui/+page.ts`, `R/dev/ui/+layout.ts`, `R/dev/ui/sections/_*.svelte` … | CA-31 | pendiente | `feat/004-t04-dev-ui` | |
+| T05 | Shell del panel | T03, T04 | `R/admin/(session)/(panel)/+layout.svelte`, `R/admin/(session)/(panel)/+layout.ts`, `G/(solo-admin)/+layout.svelte`, `G/(solo-admin)/+layout.ts` … | CA-32 | pendiente | `feat/004-t05-admin-shell` | |
+| T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | pendiente | `feat/004-t06-public-shell` | |
+| T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | pendiente | `feat/004-t07-content-view` | |
+| T08 | Tabla con filtros y paginación | T05 | `L/components/admin/data-table/**`, `UT/data-table.ts` | CA-35 | pendiente | `feat/004-t08-data-table` | |
+| T09 | Diálogos, protección de cambios y sesión expirada | T05 | `L/components/admin/dialogs/**`, `L/drafts/**`, `UT/dialogs.ts` | CA-36 | pendiente | `feat/004-t09-dialogs` | |
+| T10 | Compresión y subida de imágenes | T03, T04 | `L/components/admin/media/**`, `UT/upload.ts` | CA-37 | pendiente | `feat/004-t10-uploader` | |
+| T11 | Selector de imagen, texto alternativo y contenido por actualizar | T09, T10 | `L/components/admin/media-picker/**`, `UT/media.ts` | CA-38 | pendiente | `feat/004-t11-media-picker` | |
+| T12 | Editor de contenido Tiptap | T07, T11 | `L/components/admin/editor/**`, `UT/editor.ts` | CA-39 | pendiente | `feat/004-t12-editor` | |
+| T13 | Lista reordenable accesible | T04 | `L/components/admin/reorder/**`, `UT/reorder.ts` | CA-40 | pendiente | `feat/004-t13-reorder` | |
+| T14 | Estado editorial: transiciones, requisitos y dirección | T09 | `L/components/admin/editorial/**`, `UT/editorial.ts` | CA-41 | pendiente | `feat/004-t14-editorial` | |
+| T15 | P-01 Inicio de sesión y desafío 2FA | T03, T04 | `R/admin/login/**`, `L/components/admin/login-form/**`, `UT/login.ts` | CA-1 | pendiente | `feat/004-t15-login` | |
+| T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | pendiente | `feat/004-t16-forced-password` | |
+| T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts` | CA-3 | pendiente | `feat/004-t17-account` | |
+| T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | pendiente | `feat/004-t18-dashboard` | |
+| T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | pendiente | `feat/004-t19-posts-list` | |
+| T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | pendiente | `feat/004-t20-post-editor` | |
+| T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | pendiente | `feat/004-t21-preview` | |
+| T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | pendiente | `feat/004-t22-albums-list` | |
+| T23 | P-07 Editor de álbum | T11, T13, T14 | `G/galeria/[id]/**`, `L/components/admin/album-editor/**`, `UT/album-editor.ts` | CA-9 | pendiente | `feat/004-t23-album-editor` | |
+| T24 | P-08 Biblioteca de medios | T08, T11 | `G/medios/**`, `L/components/admin/media-library/**`, `UT/media-library.ts` | CA-10 | pendiente | `feat/004-t24-media-library` | |
+| T25 | P-09 Redes sociales | T09, T13, T05 | `G/(solo-admin)/redes/**`, `L/components/admin/social/**`, `UT/social.ts` | CA-11 | pendiente | `feat/004-t25-social` | |
+| T26 | P-10 Datos del sitio y P-12 Categorías | T09, T11, T12 | `G/(solo-admin)/sitio/**`, `L/components/admin/settings/**`, `L/components/admin/categories/**`, `UT/settings.ts` … | CA-12, CA-13 | pendiente | `feat/004-t26-site-settings` | |
+| T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | pendiente | `feat/004-t27-users` | |
+| T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | pendiente | `feat/004-t28-audit` | |
+| T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts` | CA-16, CA-47, CA-48, CA-50 | pendiente | `feat/004-t29-home` | |
+| T30 | S-02 Listado de notas | T06, TA1 | `R/(public)/notas/+page.*`, `L/components/public/posts/**`, `UT/public-posts.ts` | CA-17, CA-50, CA-51 | pendiente | `feat/004-t30-public-posts` | |
+| T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | pendiente | `feat/004-t31-public-post` | |
+| T32 | S-04 Listado de álbumes | T06 | `R/(public)/galeria/+page.*`, `L/components/public/albums/**`, `UT/public-albums.ts` | CA-19, CA-50 | pendiente | `feat/004-t32-public-albums` | |
+| T33 | S-05 Álbum con visor | T06 | `R/(public)/galeria/[slug]/**`, `L/components/public/lightbox/**`, `UT/public-album.ts` | CA-20, CA-48, CA-49, CA-50, CA-51 | pendiente | `feat/004-t33-lightbox` | |
+| T34 | S-06 Aviso de privacidad | T06, T07 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | pendiente | `feat/004-t34-privacy` | |
+| T35 | S-09, S-10 y S-11: sitemap, robots y RSS | T06 | `R/(feeds)/**`, `W/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs` … | CA-24, CA-25, CA-26, CA-52 | pendiente | `feat/004-t35-feeds` | |
+| T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | pendiente | `feat/004-t36-admin-guide` | |
+| T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | pendiente | `feat/004-t37-hardening` | |
+
+---
+
+## Tandas de ejecución
+
+Dos tareas de la misma tanda (o sin dependencia entre sí) no comparten archivos: está comprobado por script sobre los alcances literales (checkpoint, §Validación). Una tarea puede empezar en cuanto **sus** dependencias están `hecha`, sin esperar a que cierre la tanda.
+
+| Tanda | Tareas (en orden de prioridad) | Empieza cuando | Notas |
+|-------|-------------------------------|----------------|-------|
+| 0 | **T01**, TA1 | ya | T01 es la única que toca `package.json` y el lockfile. TA1 es del carril api y no comparte archivos. |
+| 1 | **T02** | T01 | Herramientas y seed. |
+| 2 | **T03**, T04 | T02 | Sesión y catálogo, en paralelo. |
+| 3 | **T05**, T10, T07, T06, T16, T15, T13 | T03 y T04 (T13: T04) | Shells y componentes. T10 y T07 alimentan el camino crítico. |
+| 4 | **T09**, T08, T18, T29, T31, T30, T33, T35, T32, T34, T21 | T05 / T06 / T07 (T30 también TA1) | Primeras pantallas. |
+| 5 | **T11**, T14, T17, T27, T28, T25 | T09 / T08 / T10 / T13 / T16 | |
+| 6 | **T12**, T19, T23, T24, T22 | T11 / T14 / T08 | |
+| 7 | **T20**, T26 | T12 | Las dos pantallas con Tiptap. |
+| 8 | **T36** | T15–T28 | Guía. |
+| 9 | **T37** | todas | Endurecimiento. Defectos → tareas `fix` T38+ seriales. |
+
+**Capacidad:** como máximo **3 implementers activos**, más 1 reviewer por tarea en revisión (proceso Codex distinto). Con menos de ~15 % de cuota de 5 h no se abren implementers nuevos.
+
+**Integración en serie** sobre `feat/004-frontend-mvp` (`git cherry-pick <base>..<rama>`), con la suite completa después de cada una.
+
+**Camino crítico** (S=1, M=2, L=3; 26 puntos): `T01 (L) → T02 (L) → T03 (L) → T05 (M) → T09 (M) → T11 (M) → T12 (L) → T20 (L) → T36 (M) → T37 (L)`.
+
+**Puertos:** dev 5200 + NN · `preview` 5400 + NN · raíz 5200 / 5400. TA1 no usa.
+
+---
+
+## Tarjetas
+
+Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a todas las tarjetas:
+
+- **Además del alcance**, cada tarea de UI puede crear: `apps/web/e2e/tNN-*.e2e.ts`, `apps/web/e2e/shots/tNN.shots.ts`, `apps/web/src/routes/dev/ui/sections/tNN-*.svelte`, `specs/004-frontend-mvp/evidence/TNN/**` y `specs/004-frontend-mvp/checkpoints/TNN.md`. Las pruebas unitarias van junto al código, dentro del alcance.
+- **Prohibido:** `packages/server/**`, `packages/db/**`, `packages/shared/src/**` fuera de `ui-text/` (salvo TA1), `package.json`, `pnpm-lock.yaml`, `DESIGN.md`, `AGENTS.md`.
+- **Preparación:** `pnpm install --frozen-lockfile` (menos T01) y, desde T03, `scripts/frontend/dev-env.sh TNN`. Servidor solo con `scripts/frontend/dev.sh TNN`, en su puerto, cerrado al terminar.
+- **VB (verificación base):** `pnpm --filter @fo/web check && pnpm --filter @fo/web lint && pnpm --filter @fo/web test && scripts/frontend/check-tokens.sh && pnpm --filter @fo/web test:e2e tNN && scripts/frontend/screenshots.sh TNN && scripts/frontend/screenshots.sh TNN --check && grep -q '^## Skills' specs/004-frontend-mvp/checkpoints/TNN.md`, con el ID de la tarea.
+- **Capturas:** siempre 375px y 1280px, JPEG ≤ 300 KB (S-50).
+
+### T01 — Dependencias, tokens, fuentes, componentes `ui/` y esqueletos de texto
+- **Objetivo:** que cualquier worker encuentre instalado todo lo que la feature necesita y use solo tokens.
+- **Rama:** `feat/004-t01-tokens` · **Tanda:** 0 · **Tamaño:** L · **Puerto:** 5201 (`preview` 5401)
+- **Depende de:** —
+- **Criterios:** CA-27, CA-43, CA-56
+- **Alcance:** `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.gitignore`, `eslint.config.js`, `packages/config/**`, `apps/web/package.json`, `apps/web/vite.config.ts`, `apps/web/vitest.config.ts`, `apps/web/tsconfig.json`, `apps/web/components.json`, `apps/web/src/app.css`, `apps/web/src/app.html`, `apps/web/src/app.d.ts`, `apps/web/src/routes/+layout.svelte`, `apps/web/src/routes/+layout.ts`, `apps/web/src/lib/utils.ts`, `apps/web/src/lib/hooks/**`, `apps/web/src/lib/assets/**`, `apps/web/src/lib/components/ui/**`, `packages/shared/src/ui-text/*.ts` (esqueletos), `scripts/frontend/check-tokens.sh`, `scripts/frontend/subset-fonts.mjs`, `README.md` (sección *Frontend*).
+- **Entregable:**
+  - Todas las dependencias de plan §Dependencias con versión exacta y **todos** los scripts: en `@fo/web` `dev, build, preview, check, typecheck, lint, test, test:e2e, types`; en la raíz `db:seed-demo`, `frontend:shots`, `frontend:lighthouse`, `frontend:tokens` (los que apuntan a archivos de T02 quedan declarados) y `check-tokens` dentro de `lint`.
+  - `app.css`: `@theme` con cada token de `DESIGN.md` (colores, tipografía, radios, espacios, movimiento) más S-48, variables de shadcn mapeadas (S-47), utilidades tipográficas (`text-headline-lg`, `text-kicker`…), foco simple y doble, y reglas de `prefers-reduced-motion`.
+  - Fuentes WOFF2 con subconjunto, `@font-face` con `swap` y respaldo métrico, precarga, licencias OFL.
+  - Todos los componentes shadcn de plan §Dependencias con los tokens (estilos neutros reemplazados) y envoltorios de Formsnap. Alias `$lib`, `overrides` de `runed`.
+  - `check-tokens.sh` con `--self-test`; `.gitignore` para `apps/web/e2e/.auth/`, `test-results/`, `playwright-report/`, `.impeccable/` (salvo `config.json`) y `.taste-skill/`.
+  - Vitest con una prueba por componente crítico (botón, campo, diálogo).
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** ninguna (no hay pantallas; `/dev/ui` llega con T04).
+- **Verificación:** `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm --filter @fo/web test && pnpm build && scripts/frontend/check-tokens.sh --self-test && pnpm audit --prod --audit-level high && scripts/sdd/check.sh` → verde; `pnpm test` → verde.
+- **Riesgos:** Compatibilidad de versiones con Kit 3 (usar el spike T23 como base). El CLI de shadcn reintroduce rangos `^`: refijar. Versiones más nuevas que la antigüedad mínima de pnpm: agregar excepción puntual.
+
+### TA1 — Carril api: `listCategories()` en la lectura pública
+- **Objetivo:** que los chips de `/notas` muestren los nombres vigentes (S-31, aprobado por el usuario).
+- **Rama:** `feat/004-ta1-list-categories` · **Tanda:** 0 · **Tamaño:** S · **Puerto:** no usa
+- **Depende de:** —
+- **Criterios:** CA-42
+- **Alcance:** `packages/server/src/modules/posts/public-service.ts`, `packages/server/src/modules/posts/public-repository.ts`, `packages/server/src/public/index.ts`, `packages/shared/src/schemas/public.ts`, `packages/server/test/public/**`, `docs/api/public.md`.
+- **Entregable:**
+  - `listCategories()` en `createPublicReader` → `PublicCategory[]` (`{ slug, name }`, esquema estricto ya existente) por `sortOrder`, solo lectura, sin HTTP.
+  - Prueba con categoría renombrada y orden; documentación en `docs/api/public.md`.
+- **Skills:** no aplica (sin UI) · revisión con las reglas de la 001.
+- **Evidencia:** no aplica.
+- **Verificación:** `pnpm --filter @fo/server test -- public && pnpm --filter @fo/shared test && pnpm lint && pnpm typecheck` → verde.
+- **Riesgos:** Reglas de la 001: capas, Zod, ADR-0025, sin importar repositorios ajenos. Sin migraciones ni endpoints.
+
+### T02 — Herramientas de prueba, datos de demostración y contexto de skills
+- **Objetivo:** entorno local reproducible por worktree, con datos realistas y evidencia automática.
+- **Rama:** `feat/004-t02-tooling` · **Tanda:** 1 · **Tamaño:** L · **Puerto:** 5202 (`preview` 5402)
+- **Depende de:** T01
+- **Criterios:** CA-28
+- **Alcance:** `scripts/frontend/dev-env.sh`, `scripts/frontend/dev.sh`, `scripts/frontend/screenshots.sh`, `scripts/frontend/lighthouse.sh`, `scripts/frontend/lighthouse.mjs`, `scripts/frontend/bundle-budget.mjs`, `apps/web/scripts/**`, `apps/web/playwright.config.ts`, `apps/web/e2e/global-setup.ts`, `apps/web/e2e/fixtures/**`, `apps/web/src/lib/format/**`, `apps/web/src/lib/media.ts`, `apps/web/src/lib/media.test.ts`, `PRODUCT.md`, `docs/frontend/herramientas.md`.
+- **Entregable:**
+  - Scripts y proyectos de Playwright de plan §Pruebas y §Datos locales; `pnpm exec playwright install chromium`.
+  - `seed-demo.ts` idempotente por la API real, con los casos límite del plan; cuentas en `apps/web/.wrangler/demo-accounts.json`.
+  - Fixtures: `storageState` por rol, axe, doble de Turnstile, IP por worker, captura de violaciones de CSP, `mockApi()` para forzar estados y errores por `code`.
+  - `lib/format` (fechas es-MX en `America/Mexico_City`, fecha relativa, rango, tamaño de archivo, `eventDate` S-36, conversión local ↔ UTC) y `lib/media` (`srcset` 400w/1920w), con pruebas.
+  - `PRODUCT.md` según `docs/frontend/skills.md` (remite a `DESIGN.md`) y `docs/frontend/herramientas.md` (uso de cada script).
+- **Skills:** no aplica (sin UI).
+- **Evidencia:** muestra: `/` provisional en 375 y 1280 (prueba del script).
+- **Verificación:** `scripts/frontend/dev-env.sh T02 && scripts/frontend/dev-env.sh T02` (segunda vez sin duplicados) · `pnpm --filter @fo/web test -- format media` · `pnpm --filter @fo/web test:e2e t02` · `scripts/frontend/screenshots.sh T02 && scripts/frontend/screenshots.sh T02 --check` · `git status --short` sin `.dev.vars` · `pnpm lint && pnpm typecheck`.
+- **Riesgos:** Persistencia de D1/R2 de `getPlatformProxy` igual a la de Vite (como `seed-admin`). TOTP del admin demo. Red para `siteverify` y para descargar Chromium 1255.
+
+### T03 — Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP
+- **Objetivo:** un solo camino para pedir datos, traducir errores y decidir a dónde va cada sesión.
+- **Rama:** `feat/004-t03-session` · **Tanda:** 2 · **Tamaño:** L · **Puerto:** 5203 (`preview` 5403)
+- **Depende de:** T01, T02
+- **Inventario:** C-21, C-22, C-23, C-25
+- **Criterios:** CA-29, CA-30, CA-53, CA-56, CA-57
+- **Alcance:** `apps/web/src/hooks.server.ts`, `apps/web/vite.config.ts` (solo `csp`), `apps/web/src/lib/server/csp.ts`, `apps/web/src/lib/server/csp.test.ts`, `apps/web/src/lib/api-client/**`, `apps/web/src/lib/session/**`, `apps/web/src/lib/components/admin/turnstile/**`, `apps/web/src/lib/components/admin/toaster/**`, `apps/web/src/routes/admin/+layout.ts`, `apps/web/src/routes/admin/+layout.svelte`, `apps/web/src/routes/admin/(session)/+layout.server.ts`, `apps/web/src/routes/admin/(session)/(panel)/(gated)/+layout.server.ts`, `apps/web/src/routes/admin/login/**` (provisional), `apps/web/src/routes/admin/(session)/cuenta/contrasena/**` (provisional), `apps/web/src/routes/admin/(session)/(panel)/cuenta/**` (provisional), `apps/web/src/routes/admin/(session)/(panel)/(gated)/+page.svelte` (provisional), `packages/shared/src/ui-text/common.ts`, `packages/shared/src/ui-text/errors.ts`, `packages/shared/src/ui-text/auth.ts`.
+- **Entregable:**
+  - `createApi`, `call`, `fieldErrors`, `missingRequirements` y el cliente de Better Auth (plan §Cliente).
+  - `nextStep()` y los layouts de guardia; `redirectTo` seguro; relectura de sesión.
+  - Widget Turnstile (carga única, token por operación, reinicio, estado de error y de red) y toaster con los tokens.
+  - CSP por superficie y cabeceras (plan §CSP), conservando `noindex` y la delegación actual.
+  - Secciones de `/dev/ui` de Turnstile y toasts.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** `/dev/ui#t03` (toasts y Turnstile en carga, listo y error).
+- **Verificación:** `pnpm --filter @fo/web test -- api-client session csp` · `pnpm --filter @fo/web test:e2e t03` (anónimo, editor, admin, admin sin 2FA, temporal, bloqueado, sesión vencida) · `pnpm test:deploy` · VB.
+- **Riesgos:** `event.fetch` interno y cookies; CSP con HMR en dev; no romper `deploy-http.test.mjs`.
+
+### T04 — Catálogo vivo `/dev/ui` y componentes base del panel
+- **Objetivo:** la referencia visual común que suple las maquetas.
+- **Rama:** `feat/004-t04-dev-ui` · **Tanda:** 2 · **Tamaño:** M · **Puerto:** 5204 (`preview` 5404)
+- **Depende de:** T01, T02
+- **Inventario:** C-13
+- **Criterios:** CA-31, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/dev/ui/+page.svelte`, `apps/web/src/routes/dev/ui/+page.ts`, `apps/web/src/routes/dev/ui/+layout.ts`, `apps/web/src/routes/dev/ui/sections/_*.svelte`, `apps/web/src/lib/components/admin/base/**`, `packages/shared/src/ui-text/devui.ts`.
+- **Entregable:**
+  - Página con tokens, tipografía, botones, campos y sus estados, badges Borrador/Publicada/Archivada (femenino y masculino), diálogos base, tabla vacía, hoja móvil, esqueletos, aviso de error con «Reintentar» y estado vacío.
+  - `import.meta.glob` de `sections/t*.svelte`; 404 fuera de desarrollo.
+  - Verificación de teclado e hidratación pendiente del spike T23.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** `/dev/ui` completo (375 y 1280), diálogo abierto, hoja abierta, foco visible sobre claro y oscuro, reduced motion.
+- **Verificación:** VB con `t04`/`T04`.
+- **Riesgos:** Que el código de `/dev/ui` no llegue a producción.
+
+### T05 — Shell del panel
+- **Objetivo:** el marco de todas las pantallas del panel.
+- **Rama:** `feat/004-t05-admin-shell` · **Tanda:** 3 · **Tamaño:** M · **Puerto:** 5205 (`preview` 5405)
+- **Depende de:** T03, T04
+- **Inventario:** C-24
+- **Criterios:** CA-32, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/+layout.svelte`, `apps/web/src/routes/admin/(session)/(panel)/+layout.ts`, `apps/web/src/routes/admin/(session)/(panel)/(gated)/(solo-admin)/+layout.svelte`, `apps/web/src/routes/admin/(session)/(panel)/(gated)/(solo-admin)/+layout.ts`, `apps/web/src/routes/admin/+error.svelte`, `apps/web/src/routes/admin/(session)/(panel)/(gated)/notas/**` (provisional), `apps/web/src/routes/admin/(session)/(panel)/(gated)/galeria/**` (provisional), `apps/web/src/routes/admin/(session)/(panel)/(gated)/medios/**` (provisional), `apps/web/src/routes/admin/(session)/(panel)/(gated)/(solo-admin)/{redes,sitio,usuarios,bitacora}/**` (provisional), `apps/web/src/routes/admin/(session)/(sin-marco)/**` (provisional), `apps/web/src/lib/components/admin/shell/**`, `packages/shared/src/ui-text/shell.ts`.
+- **Entregable:**
+  - Barra lateral, hoja móvil, encabezado de pantalla (título, descripción, acción principal; fija abajo en móvil), migas, «Saltar al contenido», menú de cuenta con «Cerrar sesión».
+  - Navegación completa por rol en `nav.ts` (editor y admin) y versión deshabilitada por gate con aviso.
+  - «Sin permiso», error y 404 del panel; páginas provisionales tipadas.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** shell editor, shell admin, menú móvil abierto, gate 2FA, sin permiso, error.
+- **Verificación:** VB con `t05`/`T05`.
+- **Riesgos:** Foco y scroll al abrir la hoja; `aria-current`; barra fija inferior y teclado del móvil.
+
+### T06 — Shell público, SEO, 404 y error
+- **Objetivo:** el marco editorial del sitio, sin JavaScript de cliente.
+- **Rama:** `feat/004-t06-public-shell` · **Tanda:** 3 · **Tamaño:** L · **Puerto:** 5206 (`preview` 5406)
+- **Depende de:** T03, T04
+- **Inventario:** S-07, S-08, C-12, C-26, C-28
+- **Criterios:** CA-22, CA-23, CA-33, CA-49, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/+error.svelte`, `apps/web/src/routes/+page.svelte` (se borra), `apps/web/src/routes/(public)/+layout.server.ts`, `apps/web/src/routes/(public)/+layout.svelte`, `apps/web/src/routes/(public)/**` (provisional), `apps/web/src/lib/server/public-reader.ts`, `apps/web/src/lib/components/public/layout/**`, `apps/web/src/lib/components/public/seo/**`, `apps/web/src/lib/components/public/media/**`, `apps/web/src/lib/components/public/pagination/**`, `apps/web/src/lib/components/public/cards/**`, `packages/shared/src/ui-text/public.ts`, `scripts/dev-headers.test.mjs`.
+- **Entregable:**
+  - `getReader(event)` (plan §Datos).
+  - Encabezado (doble regla, menú móvil con `<details>`), pie `primary-deep`, logotipo compuesto (S-49), «Saltar al contenido».
+  - Helpers de metadatos, OG, Twitter Card, canonical y JSON-LD (S-27, S-28, S-34) con pruebas; escape seguro del JSON-LD.
+  - Imagen responsiva, paginación pública, `card-news` y `card-album`.
+  - 404 y error, con versión mínima si falla la BD.
+  - `dev-headers.test.mjs` usa una ruta HTML que no depende de D1.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** encabezado y pie, menú móvil abierto, 404, 404 mínimo, error 5xx, tarjetas en `/dev/ui#t06`.
+- **Verificación:** VB con `t06`/`T06`.
+- **Riesgos:** CPU del SSR; `csr = false` en páginas de error; `noindex` intacto.
+
+### T07 — Contenido publicado y fachada de embeds
+- **Objetivo:** la vista de lectura que comparten el sitio, la vista previa y el editor.
+- **Rama:** `feat/004-t07-content-view` · **Tanda:** 3 · **Tamaño:** M · **Puerto:** 5207 (`preview` 5407)
+- **Depende de:** T03, T04
+- **Inventario:** C-27
+- **Criterios:** CA-34, CA-56, CA-57
+- **Alcance:** `apps/web/src/lib/content/**`, `packages/shared/src/ui-text/content.ts`.
+- **Entregable:**
+  - Estilos de lectura para el HTML de `render.ts` (títulos, listas, citas, figuras, separador, enlaces) a 680px.
+  - `ArticleView` (kicker, título, fecha, portada, cuerpo) con props de `PublicPost` y de `PostDetail` adaptado.
+  - Acción `embedFacade` sin dependencias: 5 plataformas, iframe o widget de X solo tras el clic, foco y enlace «Abrir en …»; sin JS, solo el enlace.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** nota completa (todos los nodos), las 5 fachadas antes y después del clic, sin JS.
+- **Verificación:** VB con `t07`/`T07`.
+- **Riesgos:** Script de X bajo CSP; proporción y CLS al activar; nada de Zod en este código.
+
+### T08 — Tabla con filtros y paginación
+- **Objetivo:** listados consistentes y compartibles por URL.
+- **Rama:** `feat/004-t08-data-table` · **Tanda:** 4 · **Tamaño:** M · **Puerto:** 5208 (`preview` 5408)
+- **Depende de:** T05
+- **Inventario:** C-11
+- **Criterios:** CA-35, CA-56, CA-57
+- **Alcance:** `apps/web/src/lib/components/admin/data-table/**`, `packages/shared/src/ui-text/data-table.ts`.
+- **Entregable:**
+  - Tabla genérica con columnas, búsqueda con retardo, filtros, orden de la API, paginación `page`/`pageSize` ≤ 50 en la URL, «Mostrando 1–20 de 134», vacío con y sin filtros, esqueleto y error.
+  - Tarjetas y «Filtros (n)» en hoja en móvil; menú «⋯» por fila.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos, carga, vacío, vacío con filtros, error, móvil con filtros abiertos.
+- **Verificación:** VB con `t08`/`T08`.
+- **Riesgos:** Atrás/adelante del navegador; anunciar resultados con `aria-live`.
+
+### T09 — Diálogos, protección de cambios y sesión expirada
+- **Objetivo:** que nadie pierda trabajo ni borre por error.
+- **Rama:** `feat/004-t09-dialogs` · **Tanda:** 4 · **Tamaño:** M · **Puerto:** 5209 (`preview` 5409)
+- **Depende de:** T05
+- **Inventario:** C-09, C-10, C-16, C-17, C-18, A-07
+- **Criterios:** CA-36, CA-56, CA-57
+- **Alcance:** `apps/web/src/lib/components/admin/dialogs/**`, `apps/web/src/lib/drafts/**`, `packages/shared/src/ui-text/dialogs.ts`.
+- **Entregable:**
+  - Confirmación simple; destructiva con nombre exacto; conflicto (Recargar / Copiar mis cambios); sesión expirada (plan §Sesión).
+  - `unsavedGuard` (`beforeunload` + `beforeNavigate`) y barra «Tienes cambios sin guardar».
+  - `drafts`: respaldo en `localStorage` por clave y usuario, con caducidad, cuota llena y «Recuperar la versión local».
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** cada diálogo (375 y 1280), destructivo activo e inactivo, sesión expirada, barra de cambios.
+- **Verificación:** VB con `t09`/`T09`.
+- **Riesgos:** Foco atrapado y devuelto; respaldo sin datos personales; pestañas simultáneas.
+
+### T10 — Compresión y subida de imágenes
+- **Objetivo:** subir fotos desde el celular con mala señal.
+- **Rama:** `feat/004-t10-uploader` · **Tanda:** 3 · **Tamaño:** M · **Puerto:** 5210 (`preview` 5410)
+- **Depende de:** T03, T04
+- **Inventario:** C-03
+- **Criterios:** CA-37, CA-56, CA-57
+- **Alcance:** `apps/web/src/lib/components/admin/media/**`, `packages/shared/src/ui-text/upload.ts`.
+- **Entregable:**
+  - Compresión con `createImageBitmap` y canvas, WebP o JPEG, 1920px y 400px, orientación y sin EXIF (S-52).
+  - Cola de 3 con `XMLHttpRequest` (S-51), progreso, cancelar, reintentar y error por archivo; arrastrar y soltar, cámara (`accept`).
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** en cola, comprimiendo, subiendo, listo, error 413, 415 y de red.
+- **Verificación:** VB con `t10`/`T10`.
+- **Riesgos:** Memoria con fotos de 12 MP; pruebas con imágenes generadas y EXIF real.
+
+### T11 — Selector de imagen, texto alternativo y contenido por actualizar
+- **Objetivo:** elegir una imagen y describirla sin salir de la tarea.
+- **Rama:** `feat/004-t11-media-picker` · **Tanda:** 5 · **Tamaño:** M · **Puerto:** 5211 (`preview` 5411)
+- **Depende de:** T09, T10
+- **Inventario:** C-01, C-02, C-04, C-05
+- **Criterios:** CA-38, CA-56, CA-57
+- **Alcance:** `apps/web/src/lib/components/admin/media-picker/**`, `packages/shared/src/ui-text/media.ts`.
+- **Entregable:**
+  - Diálogo con «Biblioteca» y «Subir nueva», búsqueda y paginación, una o varias, excluidas; pantalla completa en móvil.
+  - Edición de alt (≤ 1000) y crédito (≤ 500 o `null`) con `EDIT_CONFLICT`; alt obligatorio al elegir portada.
+  - Aviso `staleContent` con «Actualizar notas», «Actualizar textos del sitio» (admin) y `skipped`.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** biblioteca, vacío, búsqueda vacía, subir, múltiple, edición de alt, aviso editor y admin.
+- **Verificación:** VB con `t11`/`T11`.
+- **Riesgos:** Foco en rejilla; `mediaIds` ya presentes; re-render parcial.
+
+### T12 — Editor de contenido Tiptap
+- **Objetivo:** escribir con la lista cerrada y ver cómo quedará.
+- **Rama:** `feat/004-t12-editor` · **Tanda:** 6 · **Tamaño:** L · **Puerto:** 5212 (`preview` 5412)
+- **Depende de:** T07, T11
+- **Inventario:** C-06, C-07, C-08
+- **Criterios:** CA-39, CA-56, CA-57
+- **Alcance:** `apps/web/src/lib/components/admin/editor/**`, `packages/shared/src/ui-text/editor.ts`.
+- **Entregable:**
+  - Editor de `@tiptap/core` sin HTML de salida, con la lista exacta de nodos y marcas; nodos `image` (resuelve `mediaId` por API, pie) y `embed` (fachada T07 y «Probar»).
+  - Barra fija accesible (H2, H3, negrita, cursiva, subrayado, enlace, listas, cita, separador, imagen, insertar publicación, deshacer y rehacer); móvil sobre el teclado.
+  - Limpieza al pegar (Word, WhatsApp, web); diálogos de enlace (`linkHrefSchema`) y embed (`embedUrlSchema`); límites de `contentDocumentSchema` con aviso.
+  - Carga diferida del módulo.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** vacío, documento completo, barra móvil, diálogo de enlace con error, embed inválido, imagen con pie, imagen que ya no existe.
+- **Verificación:** VB con `t12`/`T12`.
+- **Riesgos:** Ida y vuelta del JSON; `injectCSS: false` y CSP; IME y autocorrector en móvil; tamaño del chunk.
+
+### T13 — Lista reordenable accesible
+- **Objetivo:** ordenar con ratón, dedo o teclado.
+- **Rama:** `feat/004-t13-reorder` · **Tanda:** 3 · **Tamaño:** S · **Puerto:** 5213 (`preview` 5413)
+- **Depende de:** T04
+- **Inventario:** C-20
+- **Criterios:** CA-40, CA-56, CA-57
+- **Alcance:** `apps/web/src/lib/components/admin/reorder/**`, `packages/shared/src/ui-text/reorder.ts`.
+- **Entregable:**
+  - Lista y rejilla con `svelte-dnd-action`, asa, pulsación larga, «Mover antes» y «Mover después», anuncio `aria-live`, devolución del orden completo y deshacer si falla.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** lista, rejilla, elemento levantado, botones en móvil.
+- **Verificación:** VB con `t13`/`T13`.
+- **Riesgos:** Scroll durante el arrastre; foco tras mover; reduced motion.
+
+### T14 — Estado editorial: transiciones, requisitos y dirección
+- **Objetivo:** las reglas de publicación en un solo lugar.
+- **Rama:** `feat/004-t14-editorial` · **Tanda:** 5 · **Tamaño:** M · **Puerto:** 5214 (`preview` 5414)
+- **Depende de:** T09
+- **Inventario:** C-14, C-15, C-19
+- **Criterios:** CA-41, CA-56, CA-57
+- **Alcance:** `apps/web/src/lib/components/admin/editorial/**`, `packages/shared/src/ui-text/editorial.ts`.
+- **Entregable:**
+  - Barra de transiciones por estado para notas y álbumes (confirmaciones de T09, `INVALID_TRANSITION`).
+  - Panel «Antes de publicar» con `missing[]` enlazado al campo o a la imagen.
+  - Campo slug con prefijo, «Generar del título», regex, `SLUG_TAKEN` y ayudas distintas para nota y álbum.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** los 3 estados para nota y álbum, requisitos con cada campo, slug con error.
+- **Verificación:** VB con `t14`/`T14`.
+- **Riesgos:** Género de los textos (Publicada/Publicado); doble clic.
+
+### T15 — P-01 Inicio de sesión y desafío 2FA
+- **Objetivo:** entrar al panel con correo, contraseña, Turnstile y segundo factor.
+- **Rama:** `feat/004-t15-login` · **Tanda:** 3 · **Tamaño:** M · **Puerto:** 5215 (`preview` 5415)
+- **Depende de:** T03, T04
+- **Inventario:** P-01, A-01, A-02, A-03, A-06
+- **Criterios:** CA-1, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/login/**`, `apps/web/src/lib/components/admin/login-form/**`, `packages/shared/src/ui-text/login.ts`.
+- **Entregable:**
+  - Pantalla de login, desafío TOTP, código de respaldo y cuenta bloqueada en la misma ruta; `redirectTo`.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** inicial, cargando, credenciales inválidas, Turnstile fallido, 429 con cuenta atrás, TOTP, código inválido, respaldo, desafío vencido, bloqueada.
+- **Verificación:** VB con `t15`/`T15`.
+- **Riesgos:** Reinicio de Turnstile; gestores de contraseñas; no revelar qué campo falló.
+
+### T16 — P-15 Cambio obligatorio de contraseña
+- **Objetivo:** sustituir la contraseña temporal.
+- **Rama:** `feat/004-t16-forced-password` · **Tanda:** 3 · **Tamaño:** S · **Puerto:** 5216 (`preview` 5416)
+- **Depende de:** T03, T04
+- **Inventario:** P-15, A-08
+- **Criterios:** CA-2, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/cuenta/contrasena/**`, `apps/web/src/lib/components/admin/password-form/**`, `packages/shared/src/ui-text/password.ts`.
+- **Entregable:**
+  - Pantalla mínima y `PasswordForm` reutilizable (lo usa T17): actual, nueva con medidor, confirmación y Turnstile.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** inicial, errores de campo, contraseña actual incorrecta, éxito.
+- **Verificación:** VB con `t16`/`T16`.
+- **Riesgos:** Orden de gates (S-23); Turnstile de un solo uso.
+
+### T17 — P-14 Mi cuenta y alta de 2FA
+- **Objetivo:** gestionar la propia cuenta y activar 2FA sin ayuda.
+- **Rama:** `feat/004-t17-account` · **Tanda:** 5 · **Tamaño:** L · **Puerto:** 5217 (`preview` 5417)
+- **Depende de:** T05, T09, T16
+- **Inventario:** P-14, A-04, A-05, A-09
+- **Criterios:** CA-3, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/cuenta/**`, `apps/web/src/lib/components/admin/two-factor/**`, `packages/shared/src/ui-text/account.ts`.
+- **Entregable:**
+  - Secciones de datos, contraseña, 2FA y sesiones; flujo A-04 completo; estado forzado A-05; A-09.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** editor sin 2FA, admin forzado, QR, verificación con error, códigos de respaldo, desactivar, cerrar otras sesiones.
+- **Verificación:** VB con `t17`/`T17`.
+- **Riesgos:** Secreto y códigos nunca en logs, URL ni almacenamiento; imprimir solo los códigos.
+
+### T18 — P-02 Inicio
+- **Objetivo:** retomar lo pendiente y crear contenido.
+- **Rama:** `feat/004-t18-dashboard` · **Tanda:** 4 · **Tamaño:** S · **Puerto:** 5218 (`preview` 5418)
+- **Depende de:** T05
+- **Inventario:** P-02
+- **Criterios:** CA-4, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/+page.*`, `apps/web/src/lib/components/admin/dashboard/**`, `packages/shared/src/ui-text/dashboard.ts`.
+- **Entregable:**
+  - Accesos rápidos, recientes y borradores con `Promise.allSettled`.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos, carga, vacío, error en una tarjeta.
+- **Verificación:** VB con `t18`/`T18`.
+- **Riesgos:** Dos listados independientes: un fallo no tumba al otro.
+
+### T19 — P-03 Listado de notas
+- **Objetivo:** encontrar una nota y cambiar su estado.
+- **Rama:** `feat/004-t19-posts-list` · **Tanda:** 6 · **Tamaño:** M · **Puerto:** 5219 (`preview` 5419)
+- **Depende de:** T08, T14
+- **Inventario:** P-03
+- **Criterios:** CA-5, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/notas/+page.*`, `apps/web/src/lib/components/admin/posts-list/**`, `packages/shared/src/ui-text/posts-list.ts`.
+- **Entregable:**
+  - Pantalla con C-11, C-14 y C-15, filtros en URL y acciones por rol.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos (editor y admin), carga, vacío, vacío con filtros, error, menú «⋯», archivar, eliminar, requisitos.
+- **Verificación:** VB con `t19`/`T19`.
+- **Riesgos:** `category` es ID, no slug; recargar tras `INVALID_TRANSITION`.
+
+### T20 — P-04 Editor de nota
+- **Objetivo:** redactar, ilustrar y publicar una nota desde cualquier dispositivo.
+- **Rama:** `feat/004-t20-post-editor` · **Tanda:** 7 · **Tamaño:** L · **Puerto:** 5220 (`preview` 5420)
+- **Depende de:** T09, T11, T12, T14
+- **Inventario:** P-04
+- **Criterios:** CA-6, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/notas/nueva/**`, `apps/web/src/routes/admin/(session)/(panel)/(gated)/notas/[id]/**`, `apps/web/src/lib/components/admin/post-editor/**`, `packages/shared/src/ui-text/post-editor.ts`.
+- **Entregable:**
+  - Crear y editar; dos zonas en escritorio, «Detalles» en hoja en móvil; guardado, transiciones, conflicto, respaldo y requisitos.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** nueva, borrador, publicada, archivada, guardando, cambios sin guardar, conflicto, requisitos, recuperar respaldo, sesión expirada, error de carga, móvil con detalles.
+- **Verificación:** VB con `t20`/`T20`.
+- **Riesgos:** `updatedAt` tras cada respuesta; publicar = guardar y después transición; `publishedAt` local ↔ UTC.
+
+### T21 — P-05 Vista previa de nota
+- **Objetivo:** ver la nota como la verá el público.
+- **Rama:** `feat/004-t21-preview` · **Tanda:** 4 · **Tamaño:** S · **Puerto:** 5221 (`preview` 5421)
+- **Depende de:** T05, T06, T07
+- **Inventario:** P-05
+- **Criterios:** CA-7, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(sin-marco)/**`, `packages/shared/src/ui-text/preview.ts`.
+- **Entregable:**
+  - Ruta fuera del shell, gate propio, encabezado y pie públicos por servicio (S-26), `ArticleView`, franja de estado.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** borrador, publicada, archivada, sin contenido, error.
+- **Verificación:** VB con `t21`/`T21`.
+- **Riesgos:** Única importación de servicios desde el panel; no filtrar datos privados.
+
+### T22 — P-06 Listado de álbumes
+- **Objetivo:** encontrar o crear un álbum.
+- **Rama:** `feat/004-t22-albums-list` · **Tanda:** 6 · **Tamaño:** M · **Puerto:** 5222 (`preview` 5422)
+- **Depende de:** T08, T14
+- **Inventario:** P-06
+- **Criterios:** CA-8, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/galeria/+page.*`, `apps/web/src/lib/components/admin/albums-list/**`, `packages/shared/src/ui-text/albums-list.ts`.
+- **Entregable:**
+  - Rejilla con filtros en URL, diálogo «Nuevo álbum», transiciones y eliminar.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos, carga, vacío, vacío con filtros, error, nuevo álbum, archivar, eliminar.
+- **Verificación:** VB con `t22`/`T22`.
+- **Riesgos:** No enviar `coverMediaId` al crear.
+
+### T23 — P-07 Editor de álbum
+- **Objetivo:** armar y publicar un álbum desde un evento.
+- **Rama:** `feat/004-t23-album-editor` · **Tanda:** 6 · **Tamaño:** L · **Puerto:** 5223 (`preview` 5423)
+- **Depende de:** T11, T13, T14
+- **Inventario:** P-07
+- **Criterios:** CA-9, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/galeria/[id]/**`, `apps/web/src/lib/components/admin/album-editor/**`, `packages/shared/src/ui-text/album-editor.ts`.
+- **Entregable:**
+  - Datos con `updatedAt`, subida por lotes y alta en el álbum, biblioteca múltiple, rejilla reordenable, pies, portada, quitar (S-37).
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con fotos, vacío, subiendo, error por foto, reordenando, edición de alt, requisitos, quitar la última (deshabilitado), conflicto, móvil.
+- **Verificación:** VB con `t23`/`T23`.
+- **Riesgos:** Carreras entre operaciones de fotos (`EDIT_CONFLICT`); orden con **todos** los IDs; 24+ fotos.
+
+### T24 — P-08 Biblioteca de medios
+- **Objetivo:** buscar, describir y limpiar imágenes.
+- **Rama:** `feat/004-t24-media-library` · **Tanda:** 6 · **Tamaño:** M · **Puerto:** 5224 (`preview` 5424)
+- **Depende de:** T08, T11
+- **Inventario:** P-08
+- **Criterios:** CA-10, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/medios/**`, `apps/web/src/lib/components/admin/media-library/**`, `packages/shared/src/ui-text/media-library.ts`.
+- **Entregable:**
+  - Rejilla con búsqueda, detalle con usos y enlaces, copiar URL, subir y eliminar (admin, sin usos).
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos, carga, vacío, búsqueda vacía, detalle, en uso, aviso editor y admin, eliminar, subida con 413 y 415.
+- **Verificación:** VB con `t24`/`T24`.
+- **Riesgos:** Usos `settings_*` sin enlace para el editor.
+
+### T25 — P-09 Redes sociales
+- **Objetivo:** mantener la lista de redes.
+- **Rama:** `feat/004-t25-social` · **Tanda:** 5 · **Tamaño:** M · **Puerto:** 5225 (`preview` 5425)
+- **Depende de:** T09, T13, T05
+- **Inventario:** P-09
+- **Criterios:** CA-11, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/(solo-admin)/redes/**`, `apps/web/src/lib/components/admin/social/**`, `packages/shared/src/ui-text/social.ts`.
+- **Entregable:**
+  - Lista reordenable, diálogo crear/editar, visible, eliminar; S-38.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos, carga, vacío, error, crear con errores, eliminar, sin permiso (editor).
+- **Verificación:** VB con `t25`/`T25`.
+- **Riesgos:** `label` y `handle` vacíos como `null`; más de 50.
+
+### T26 — P-10 Datos del sitio y P-12 Categorías
+- **Objetivo:** editar lo que se ve en todo el sitio.
+- **Rama:** `feat/004-t26-site-settings` · **Tanda:** 7 · **Tamaño:** L · **Puerto:** 5226 (`preview` 5426)
+- **Depende de:** T09, T11, T12
+- **Inventario:** P-10, P-12
+- **Criterios:** CA-12, CA-13, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/(solo-admin)/sitio/**`, `apps/web/src/lib/components/admin/settings/**`, `apps/web/src/lib/components/admin/categories/**`, `packages/shared/src/ui-text/settings.ts`, `packages/shared/src/ui-text/categories.ts`.
+- **Entregable:**
+  - Seis pestañas (selector en móvil), un `PUT` completo con `updatedAt`, error → pestaña, respaldo local de los dos textos, categorías en línea.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** cada pestaña, error anidado, imagen inexistente, conflicto, cambios sin guardar, categoría editando, sin permiso.
+- **Verificación:** VB con `t26`/`T26`.
+- **Riesgos:** Vacíos como `null`; dos editores Tiptap diferidos; cambiar de pestaña no pierde datos.
+
+### T27 — P-11 Usuarios
+- **Objetivo:** gestionar cuentas sin dejar fuera a nadie.
+- **Rama:** `feat/004-t27-users` · **Tanda:** 5 · **Tamaño:** M · **Puerto:** 5227 (`preview` 5427)
+- **Depende de:** T08, T09
+- **Inventario:** P-11
+- **Criterios:** CA-14, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/(solo-admin)/usuarios/**`, `apps/web/src/lib/components/admin/users/**`, `packages/shared/src/ui-text/users.ts`.
+- **Entregable:**
+  - Listado con filtros e insignias; crear, rol, bloquear, desbloquear y restablecer; generador de contraseña con `crypto`.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos, carga, vacío con filtros, error, crear, correo repetido, contraseña visible, rol sin 2FA, bloquear, último admin, sin permiso.
+- **Verificación:** VB con `t27`/`T27`.
+- **Riesgos:** La contraseña temporal no se guarda ni se registra; fila propia.
+
+### T28 — P-13 Bitácora
+- **Objetivo:** saber quién hizo qué y cuándo.
+- **Rama:** `feat/004-t28-audit` · **Tanda:** 5 · **Tamaño:** M · **Puerto:** 5228 (`preview` 5428)
+- **Depende de:** T08
+- **Inventario:** P-13
+- **Criterios:** CA-15, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/(gated)/(solo-admin)/bitacora/**`, `apps/web/src/lib/components/admin/audit/**`, `packages/shared/src/ui-text/audit.ts`.
+- **Entregable:**
+  - Filtros (usuario, acción, entidad, fechas), detalle de `metadata` traducido, enlaces y filtros rápidos.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos, carga, vacío, error, rango invertido, detalle, móvil con filtros, sin permiso.
+- **Verificación:** VB con `t28`/`T28`.
+- **Riesgos:** Zona horaria y `.000Z`; entidades borradas.
+
+### T29 — S-01 Landing
+- **Objetivo:** qué es el movimiento y lo más reciente, en un vistazo.
+- **Rama:** `feat/004-t29-home` · **Tanda:** 4 · **Tamaño:** M · **Puerto:** 5229 (`preview` 5429)
+- **Depende de:** T06, T07
+- **Inventario:** S-01
+- **Criterios:** CA-16, CA-47, CA-48, CA-50, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/(public)/+page.*`, `apps/web/src/lib/components/public/home/**`, `packages/shared/src/ui-text/public-home.ts`.
+- **Entregable:**
+  - Hero, destacada, recientes (S-32), quiénes somos, álbumes, redes y contacto; JSON-LD.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** completa, sin destacada, 5 recientes, vacía (solo hero), sin imagen de hero, error.
+- **Verificación:** VB con `t29`/`T29`.
+- **Riesgos:** LCP del hero; un solo `display` por pantalla; CTA interno o externo.
+
+### T30 — S-02 Listado de notas
+- **Objetivo:** explorar notas por fecha o categoría.
+- **Rama:** `feat/004-t30-public-posts` · **Tanda:** 4 · **Tamaño:** M · **Puerto:** 5230 (`preview` 5430)
+- **Depende de:** T06, TA1
+- **Inventario:** S-02
+- **Criterios:** CA-17, CA-50, CA-51, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/(public)/notas/+page.*`, `apps/web/src/lib/components/public/posts/**`, `packages/shared/src/ui-text/public-posts.ts`.
+- **Entregable:**
+  - Chips, rejilla, paginación, vacíos y 404 (S-29).
+- **Skills:** Taste Skill e Impeccable · Emil Kowalski solo si la tarea agrega interacción o movimiento. Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** página 1, página 2, por categoría, vacío, categoría vacía.
+- **Verificación:** VB con `t30`/`T30`.
+- **Riesgos:** Canonical y `rel` de paginación; estado HTTP real.
+
+### T31 — S-03 Detalle de nota
+- **Objetivo:** leer y compartir una nota.
+- **Rama:** `feat/004-t31-public-post` · **Tanda:** 4 · **Tamaño:** M · **Puerto:** 5231 (`preview` 5431)
+- **Depende de:** T06, T07
+- **Inventario:** S-03
+- **Criterios:** CA-18, CA-48, CA-49, CA-50, CA-51, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/(public)/notas/[slug]/**`, `apps/web/src/lib/components/public/post/**`, `packages/shared/src/ui-text/public-post.ts`.
+- **Entregable:**
+  - Lectura, compartir, relacionadas, fachadas, OG y JSON-LD `NewsArticle`, 301 y 404.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** nota completa, sin portada, título largo, embeds, compartir en móvil, copiado, sin relacionadas, 404.
+- **Verificación:** VB con `t31`/`T31`.
+- **Riesgos:** Presupuesto de JS; `</script>` en el JSON-LD; `navigator.share`.
+
+### T32 — S-04 Listado de álbumes
+- **Objetivo:** ver los álbumes publicados.
+- **Rama:** `feat/004-t32-public-albums` · **Tanda:** 4 · **Tamaño:** S · **Puerto:** 5232 (`preview` 5432)
+- **Depende de:** T06
+- **Inventario:** S-04
+- **Criterios:** CA-19, CA-50, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/(public)/galeria/+page.*`, `apps/web/src/lib/components/public/albums/**`, `packages/shared/src/ui-text/public-albums.ts`.
+- **Entregable:**
+  - Rejilla, fecha y lugar, paginación, vacío y 404.
+- **Skills:** Taste Skill e Impeccable · Emil Kowalski solo si la tarea agrega interacción o movimiento. Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con datos, página 2, vacío.
+- **Verificación:** VB con `t32`/`T32`.
+- **Riesgos:** `eventDate` nulo y zona horaria.
+
+### T33 — S-05 Álbum con visor
+- **Objetivo:** ver las fotos de un evento a pantalla completa.
+- **Rama:** `feat/004-t33-lightbox` · **Tanda:** 4 · **Tamaño:** M · **Puerto:** 5233 (`preview` 5433)
+- **Depende de:** T06
+- **Inventario:** S-05
+- **Criterios:** CA-20, CA-48, CA-49, CA-50, CA-51, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/(public)/galeria/[slug]/**`, `apps/web/src/lib/components/public/lightbox/**`, `packages/shared/src/ui-text/public-album.ts`.
+- **Entregable:**
+  - Rejilla, visor con teclado, gestos, foco, contador, pie y crédito; sin Bits UI si rompe el presupuesto.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** rejilla, visor abierto (375 y 1280), sin pie, álbum de 1 foto, álbum vacío, 404.
+- **Verificación:** VB con `t33`/`T33`.
+- **Riesgos:** Gestos 1:1 e interrumpibles; foco doble sobre `ink`; `aria-modal` con `<dialog>`.
+
+### T34 — S-06 Aviso de privacidad
+- **Objetivo:** leer el aviso legal.
+- **Rama:** `feat/004-t34-privacy` · **Tanda:** 4 · **Tamaño:** S · **Puerto:** 5234 (`preview` 5434)
+- **Depende de:** T06, T07
+- **Inventario:** S-06
+- **Criterios:** CA-21, CA-50, CA-56, CA-57
+- **Alcance:** `apps/web/src/routes/(public)/aviso-de-privacidad/**`, `packages/shared/src/ui-text/public-privacy.ts`.
+- **Entregable:**
+  - Lectura a 680px, fecha y vacío.
+- **Skills:** Taste Skill e Impeccable · Emil Kowalski solo si la tarea agrega interacción o movimiento. Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** con texto, vacío.
+- **Verificación:** VB con `t34`/`T34`.
+- **Riesgos:** Fecha de toda la fila (discrepancia).
+
+### T35 — S-09, S-10 y S-11: sitemap, robots y RSS
+- **Objetivo:** que buscadores, agregadores y vistas previas reciban lo correcto.
+- **Rama:** `feat/004-t35-feeds` · **Tanda:** 4 · **Tamaño:** S · **Puerto:** 5235 (`preview` 5435)
+- **Depende de:** T06
+- **Inventario:** S-09, S-10, S-11
+- **Criterios:** CA-24, CA-25, CA-26, CA-52
+- **Alcance:** `apps/web/src/routes/(feeds)/**`, `apps/web/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs`, `scripts/deploy-http.test.mjs`.
+- **Entregable:**
+  - Sitemap y RSS con escape XML, `Content-Type` y vacío válido.
+  - `robots.txt` con S-33; `deploy-smoke` acepta exactamente esa política; pruebas actualizadas (casos que deben seguir fallando incluidos).
+- **Skills:** no aplica (sin UI).
+- **Evidencia:** no aplica (sin UI).
+- **Verificación:** `pnpm --filter @fo/web test:e2e t35 && pnpm test:deploy && pnpm lint && pnpm typecheck` → verde.
+- **Riesgos:** Es una regla de seguridad del despliegue: revisar que nada más quede abierto.
+
+### T36 — Guía del panel
+- **Objetivo:** que el equipo use el panel sin ayuda (PROYECTO §2.3).
+- **Rama:** `feat/004-t36-admin-guide` · **Tanda:** 8 · **Tamaño:** M · **Puerto:** 5236 (`preview` 5436)
+- **Depende de:** T15–T28
+- **Criterios:** CA-55
+- **Alcance:** `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs`.
+- **Entregable:**
+  - Guía de una página por tarea: entrar, 2FA, nota, embed, álbum, imágenes, redes, sitio, usuarios, bitácora y «qué hago si…». Capturas copiadas de la evidencia (JPEG).
+  - `check-guide.mjs`: secciones obligatorias, imágenes existentes y sin términos vetados («slug», «media», «embed»).
+- **Skills:** no aplica (sin UI).
+- **Evidencia:** reutiliza la de las pantallas.
+- **Verificación:** `node scripts/frontend/check-guide.mjs && pnpm exec prettier --check docs/guia-del-panel.md`.
+- **Riesgos:** Capturas desactualizadas si hay `fix` posteriores: T37 las regenera.
+
+### T37 — Endurecimiento del frontend
+- **Objetivo:** demostrar que el MVP cumple §2.3 de punta a punta.
+- **Rama:** `feat/004-t37-hardening` · **Tanda:** 9 · **Tamaño:** L · **Puerto:** 5237 (`preview` 5437)
+- **Depende de:** todas las anteriores (T01–T36 y TA1)
+- **Criterios:** CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57
+- **Alcance:** `apps/web/e2e/critical/**`, `apps/web/e2e/t37-*`, `apps/web/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md`, `specs/004-frontend-mvp/evidence/T37/**`.
+- **Entregable:**
+  - E2E críticos (§16.2), axe en todas las rutas y diálogos, teclado, reduced motion, SEO, estados HTTP, CSP e INP.
+  - Lighthouse y presupuesto de JS; clon limpio con instalación, migración, seed, build y E2E.
+  - Auditoría y crítica de Impeccable de **todas** las pantallas juntas (consistencia), Taste y Emil.
+  - Índice de evidencia `docs/frontend/evidencia.md` y tabla CA → comando → resultado → hora.
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
+- **Evidencia:** recorrido completo: cada pantalla en 375 y 1280.
+- **Verificación:** `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build` · `pnpm --filter @fo/web test:e2e` · `scripts/frontend/check-tokens.sh` · `scripts/frontend/lighthouse.sh` · `node scripts/frontend/bundle-budget.mjs` · `node scripts/frontend/check-guide.mjs` · `pnpm audit --prod --audit-level high` · `scripts/sdd/check.sh`.
+- **Riesgos:** No corrige código de otras zonas: cada defecto se reporta y el coordinador abre una tarea `fix` (T38+) en la zona dueña.
+
+---
+
+## Trazabilidad
+
+Cada pantalla, estado y componente del inventario aparece **exactamente una vez**.
+
+| Inventario | Tarea | Inventario | Tarea | Inventario | Tarea |
+|---|---|---|---|---|---|
+| P-01 | T15 | A-07 | T09 | C-08 | T12 |
+| P-02 | T18 | A-08 | T16 | C-09 | T09 |
+| P-03 | T19 | A-09 | T17 | C-10 | T09 |
+| P-04 | T20 | S-01 | T29 | C-11 | T08 |
+| P-05 | T21 | S-02 | T30 | C-12 | T06 |
+| P-06 | T22 | S-03 | T31 | C-13 | T04 |
+| P-07 | T23 | S-04 | T32 | C-14 | T14 |
+| P-08 | T24 | S-05 | T33 | C-15 | T14 |
+| P-09 | T25 | S-06 | T34 | C-16 | T09 |
+| P-10 | T26 | S-07 | T06 | C-17 | T09 |
+| P-11 | T27 | S-08 | T06 | C-18 | T09 |
+| P-12 | T26 | S-09 | T35 | C-19 | T14 |
+| P-13 | T28 | S-10 | T35 | C-20 | T13 |
+| P-14 | T17 | S-11 | T35 | C-21 | T03 |
+| P-15 | T16 | C-01 | T11 | C-22 | T03 |
+| A-01 | T15 | C-02 | T11 | C-23 | T03 |
+| A-02 | T15 | C-03 | T10 | C-24 | T05 |
+| A-03 | T15 | C-04 | T11 | C-25 | T03 |
+| A-04 | T17 | C-05 | T11 | C-26 | T06 |
+| A-05 | T17 | C-06 | T12 | C-27 | T07 |
+| A-06 | T15 | C-07 | T12 | C-28 | T06 |
+
+### Criterio → tarea
+
+| CA | Tareas | CA | Tareas | CA | Tareas |
+|---|---|---|---|---|---|
+| CA-1 | T15 | CA-20 | T33 | CA-39 | T12 |
+| CA-2 | T16 | CA-21 | T34 | CA-40 | T13 |
+| CA-3 | T17 | CA-22 | T06 | CA-41 | T14 |
+| CA-4 | T18 | CA-23 | T06 | CA-42 | TA1 |
+| CA-5 | T19 | CA-24 | T35 | CA-43 | T01, T37 |
+| CA-6 | T20 | CA-25 | T35 | CA-44 | T37 |
+| CA-7 | T21 | CA-26 | T35 | CA-45 | T37 |
+| CA-8 | T22 | CA-27 | T01 | CA-46 | T37 |
+| CA-9 | T23 | CA-28 | T02 | CA-47 | T29, T37 |
+| CA-10 | T24 | CA-29 | T03 | CA-48 | T29, T31, T33, T37 |
+| CA-11 | T25 | CA-30 | T03 | CA-49 | T06, T31, T33, T37 |
+| CA-12 | T26 | CA-31 | T04 | CA-50 | T29, T30, T31, T32, T33, T34, T37 |
+| CA-13 | T26 | CA-32 | T05 | CA-51 | T30, T31, T33, T37 |
+| CA-14 | T27 | CA-33 | T06 | CA-52 | T35, T37 |
+| CA-15 | T28 | CA-34 | T07 | CA-53 | T03, T37 |
+| CA-16 | T29 | CA-35 | T08 | CA-54 | T37 |
+| CA-17 | T30 | CA-36 | T09 | CA-55 | T36 |
+| CA-18 | T31 | CA-37 | T10 | CA-56 | tareas de UI, T37 |
+| CA-19 | T32 | CA-38 | T11 | CA-57 | tareas de UI, T37 |

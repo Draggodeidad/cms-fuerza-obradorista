@@ -113,3 +113,10 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 23:27 CST (America/Mexico_City) — Inventario de pantallas al repo
 - Petición explícita del usuario: «súbelo al repo, reformatéalo y únelo a main». `docs/frontend/inventario-pantallas.md` (actualizado al commit de API `03e75c8`) se formatea con Prettier y llega a `main` por un PR desde la rama `docs/frontend-inventario`, con merge commit. El PR lleva también el registro de cierre de la feature 003 (`0d0100e`).
+
+## 2026-11-30 00:15 CST (America/Mexico_City) — Feature 004: frontend del MVP (planeación)
+- El frontend es la feature **004** (el encargo decía 002; decisión del usuario: 004, porque 002 y 003 existen). Rama `feat/004-frontend-mvp` desde `main` (`f8b2bf7`). Planeación sin push; ejecución con `specs/004-frontend-mvp/prompt-maestro.md`.
+- Decisiones del usuario: carril api con **TA1** `listCategories()`; la destacada se quita de las recientes en el frontend; `robots.txt` abre solo a `facebookexternalhit`, `Facebot`, `Twitterbot` y `WhatsApp` (sin `/admin` ni `/api`) y `noindex` no cambia; `og:image` es la portada completa (sin recorte).
+- Reglas: dependencias solo en T01 o en un `fix` serial; puertos dev 5200+NN y preview 5400+NN; evidencia JPEG en `specs/004-frontend-mvp/evidence/TNN/`; panel con `ssr = false` y público con `csr = false` por defecto (CPU, ADR-0034).
+- `apps/web/AGENTS.md` no se carga solo en Codex (el cwd es la raíz): los encargos ordenan leerlo. Las skills se leen por ruta absoluta (`docs/frontend/skills.md`).
+- Lighthouse omite solo `is-crawlable` mientras haya `noindex`. `scripts/sdd/*` sirven para la 004 sin cambios.
