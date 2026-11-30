@@ -18,4 +18,4 @@ Estados: pendiente · lista · en-curso · en-revision · cambios · integrando 
 | ID | Acción | Desbloquea | Estado |
 |----|--------|-----------|--------|
 | M0 | Línea base por ruta en staging (versión actual, antes de los cambios): ≥ 20 GET de `/api/health`, `/media/<existe>` y `/`, y ≥ 20 GET autenticados de `/api/admin/categories` y `/api/admin/settings`, más la consulta de Workers Logs (método, ruta, estado y `$workers.cpuTimeMs`; mediana y máximo) | CA-5 (comparación) | hecha (ventana 22:23–22:24, ver checkpoint) |
-| M1 | Tras integrar T01–T03: PR, merge solo cuando el usuario lo pida (o con su autorización vigente), deploy de staging por CI, la misma medición que M0, `api:smoke` con un admin de prueba nuevo y la tabla antes/después | CA-5, CA-6, CA-7 | pendiente |
+| M1 | Tras integrar T01–T03: PR, merge solo cuando el usuario lo pida (o con su autorización vigente), deploy de staging por CI, la misma medición que M0, `api:smoke` con un admin de prueba nuevo y la tabla antes/después | CA-5, CA-6, CA-7 | hecha: PR #7 (`03e75c8`), run 46358169463, `api:smoke` OK y tabla antes/después en el checkpoint |
