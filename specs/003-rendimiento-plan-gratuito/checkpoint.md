@@ -1,16 +1,21 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 23:04 CST (America/Mexico_City)
-- Fase: implementación
+- Actualizado: 2026-11-29 23:07 CST (America/Mexico_City)
+- Fase: validación (M1)
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T03 · reviewer R1 · `f003-t03-rev` · worktree `003-T03`
+- Despachos abiertos: ninguno. T01–T03 hechas.
 - Codex: disponible
-- Bloqueo: ninguno
-- **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
+- Bloqueo: M1 necesita el deploy de staging → push, PR y merge con la autorización del usuario.
+- **Siguiente acción:** con la autorización del usuario, `git push -u origin feat/003-rendimiento-plan-gratuito`, PR a `main` y merge; seguir el deploy de staging; M1 (`API_BASE_URL=<staging> MEDIA_PATH=/<r2_key> N=25 node scratchpad/cpu-probe.mjs` + Workers Logs), `api:smoke` con un admin nuevo y la tabla antes/después.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 23:07 CST — T03 aprobada, integrada y validada → hecha; T01–T03 completas
+- `checkpoints/T03-review-r1.md` (2392 bytes) → **aprobado**, sin hallazgos. Reviewer detenido y eliminado.
+- Integración: `git cherry-pick 0d2e4a7..feat/003-t03-app-por-isolate` (`54235f7`, `8389283`, `a23610c`), con las dos revisiones copiadas. Validación integrada → exit 0: shared 134, db 56, server 1196 + 1 omitido, deploy Node 117; audit, actionlint y verificador estricto de staging OK. `git diff 2a76ee2..HEAD -- packages/server/src/auth/better-auth.ts pnpm-lock.yaml` → vacío (U-2 y CA-6, parte de código). T03 → `hecha`.
+- Siguiente: M1, que necesita desplegar staging (push a `main`). Push, PR y merge **esperan la autorización del usuario**: el clasificador de permisos bloqueó el push y el PR sin una petición explícita.
 
 ### 2026-11-29 23:04 CST — T03 R1 + re-revisión
 - Commit `e0ef5cf` `test(server): verificar aislamiento de parámetros del router`: los params del match A no cambian tras B y C (copia del snapshot), y 50 `fetch` concurrentes a `/media/inexistente-N` responden 404, cada uno con su `x-request-id`. Solo cambia una prueba. Verificación del coordinador: `app-isolation.test.ts` → 2/2.
