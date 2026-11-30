@@ -1,16 +1,23 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 18:25 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 18:27 CST (America/Mexico_City)
 - Fase: implementación (tasks comprometido)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Hechas T01–T08, T10 y T11. Sin worktrees ni terminales `hc` de la feature.
-- Codex: 88 % usado de la ventana de 5 h (reinicio a las 15:59 CST).
-- Bloqueo: E3 (OK explícito para crear los recursos de producción) para T09. Staging, sin bloqueo: listo para push y PR (E5).
+- Despachos abiertos: T09 (`f002-t09-impl`, worktree `002-T09`). Hechas T01–T08, T10 y T11. PR #5 abierto con los checks en verde.
+- Codex: ventana reiniciada (el usuario la reporta al 100 %).
+- Bloqueo: ninguno para T09. `PRODUCTION_READY` y el primer deploy de producción esperan el OK del usuario; el merge del PR #5, que lo pida.
 - **Siguiente acción:** cuando el usuario confirme E4 (3a–3c), `git push -u origin feat/002-despliegue-cloudflare` y `gh pr create --base main` (autorizado). Verificar que el PR corre solo `checks` (`CI / checks / checks`) y que no despliega. Merge solo cuando el usuario lo pida; después, seguir el primer deploy de staging (E5) y E6. Producción (E3 → T09 → E7) solo con OK explícito.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 18:27 CST — E3: recursos de producción creados; despacho de T09
+- `wrangler d1 create fuerza-obradorista --location wnam --no-update-config` → «Successfully created DB 'fuerza-obradorista' in region WNAM», ID público `94873919-0643-4b3a-80dd-6c7f70d4d49b`, 0 tablas. `wrangler r2 bucket create fuerza-obradorista-media --location wnam --no-update-config` → creado.
+- Worker `fuerza-obradorista`: `BETTER_AUTH_SECRET` aleatorio por stdin (lo creó vacío); `TURNSTILE_SECRET_KEY` cargado **dentro** de la llamada a la API que creó el widget, así que el secreto no salió de la API. `secret list --env production` → los dos nombres.
+- Turnstile: widget «fuerza-obradorista produccion (login panel)», modo managed, dominio `fuerza-obradorista.worker-menu-max.workers.dev`, site key pública `0x4AAAAAAGY8W2HSRWKVLcDG`.
+- PR #5: `checks / checks` → pass (2 min 33 s); `deploy-staging` → omitido en el PR, como se diseñó.
+- T09: worktree `002-T09` (`feat/002-t09-produccion-real`) creado desde `08348ca` y verificado; encargo `dispatch/T09-implementer.md`. Cuota de Codex: reiniciada (el usuario la reporta al 100 %).
 
 ### 2026-11-29 18:25 CST — PR #5 abierto; OK de E3 (crear producción)
 - Push de `feat/002-despliegue-cloudflare` y PR #5 hacia `main` (https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/5). Los checks están corriendo.
