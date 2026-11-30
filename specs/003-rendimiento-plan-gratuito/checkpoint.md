@@ -5,12 +5,15 @@
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T02 · reviewer · `f003-t02-rev` · worktree `003-T02`
+- Despachos abiertos: T03 · implementer · `f003-t03-impl` · worktree `003-T03`
 - Codex: disponible
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:50 CST — despacho de T03
+- Worktree `003-T03` (`feat/003-t03-app-por-isolate`) creado desde `0d2e4a7` y verificado; encargo `dispatch/T03-implementer.md`.
 
 ### 2026-11-29 22:50 CST — T02 aprobada, integrada y validada → hecha
 - `checkpoints/T02-review.md` (2313 bytes) → **aprobado**, sin hallazgos. El reviewer probó las variantes en una app mínima; el coordinador confirmó que `session-scope.test.ts` las prueba sobre la app real (`/api/admin` y `/api/admin/` → 401 sin sesión; `/api/adminx` y `/api/Admin/users` → 404; matriz 401/403/404).
