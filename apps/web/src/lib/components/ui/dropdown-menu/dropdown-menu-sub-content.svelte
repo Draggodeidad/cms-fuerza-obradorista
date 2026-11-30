@@ -26,7 +26,7 @@
     {alignOffset}
     class={cn(
       'motion-pop',
-      ' bg-popover text-popover-foreground rounded-md p-xs shadow-float ring-1 z-50 origin-(--bits-dropdown-menu-content-transform-origin) overflow-hidden',
+      ' bg-popover text-popover-foreground rounded-md p-xs shadow-float ring-1 ring-rule z-50 origin-(--bits-dropdown-menu-content-transform-origin) overflow-hidden',
       className,
     )}
     {...restProps}

@@ -19,7 +19,7 @@
   data-slot="switch"
   data-size={size}
   class={cn(
-    'relative inline-flex min-h-touch-target w-touch-target items-center rounded-full border border-subtle aria-invalid:border-error aria-readonly:bg-surface-sunken aria-readonly:data-checked:bg-surface-sunken bg-surface-sunken data-checked:bg-primary disabled:opacity-50',
+    'relative inline-flex h-lg w-touch-target touch-target items-center rounded-full border border-subtle aria-invalid:border-error aria-readonly:bg-surface-sunken aria-readonly:data-checked:bg-surface-sunken bg-surface-sunken data-checked:bg-primary disabled:opacity-50',
     className,
   )}
   {...restProps}

@@ -11,6 +11,8 @@
     ref = $bindable(null),
     class: className,
     sideOffset = 4,
+    align = 'start',
+    collisionPadding = 16,
     portalProps,
     children,
     preventScroll = true,
@@ -24,11 +26,13 @@
   <SelectPrimitive.Content
     bind:ref
     {sideOffset}
+    {align}
+    {collisionPadding}
     {preventScroll}
     data-slot="select-content"
     class={cn(
       'motion-pop',
-      'bg-popover text-popover-foreground min-w-menu-min rounded-md shadow-float ring-1 relative z-50 max-h-(--bits-select-content-available-height) origin-(--bits-select-content-transform-origin) overflow-x-hidden overflow-y-auto',
+      'bg-popover text-popover-foreground select-content rounded-md shadow-float ring-1 ring-rule relative z-50 max-h-(--bits-select-content-available-height) origin-(--bits-select-content-transform-origin) overflow-x-hidden overflow-y-auto',
       className,
     )}
     {...restProps}

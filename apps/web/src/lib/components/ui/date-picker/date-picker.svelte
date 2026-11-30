@@ -1,32 +1,68 @@
 <script lang="ts">
-  import type { DateValue } from '@internationalized/date';
+  import {
+    DateFormatter,
+    getLocalTimeZone,
+    type DateValue,
+  } from '@internationalized/date';
+  import CalendarIcon from '@lucide/svelte/icons/calendar';
   import * as Popover from '$lib/components/ui/popover';
   import * as Calendar from '$lib/components/ui/calendar';
   import { Button } from '$lib/components/ui/button';
   let {
     value = $bindable(),
     label,
-  }: { value?: DateValue | undefined; label: string } = $props();
+    placeholder = label ?? 'Selecciona una fecha',
+    clearable = false,
+  }: {
+    value?: DateValue | undefined;
+    label?: string;
+    placeholder?: string;
+    clearable?: boolean;
+  } = $props();
   let open = $state(false);
+  const formatter = new DateFormatter('es-MX', {
+    dateStyle: 'long',
+    timeZone: getLocalTimeZone(),
+  });
 </script>
 
-<Popover.Root bind:open>
-  <Popover.Trigger>
-    {#snippet child({ props })}
-      <Button {...props} variant="outline">
-        {value ? value.toString() : label}
-      </Button>
-    {/snippet}
-  </Popover.Trigger>
-  <Popover.Content class="w-calendar-max p-xs" collisionPadding={16}>
-    <Calendar.Calendar
-      class="p-xs"
-      type="single"
-      {...value === undefined ? {} : { value }}
-      onValueChange={(next) => {
-        value = next;
-        open = false;
+<div class="flex items-center gap-xs">
+  <Popover.Root bind:open>
+    <Popover.Trigger>
+      {#snippet child({ props })}
+        <Button
+          {...props}
+          variant="outline"
+          class="flex-1 justify-start text-left"
+          aria-label={label}
+        >
+          <CalendarIcon aria-hidden="true" />
+          {value
+            ? formatter.format(value.toDate(getLocalTimeZone()))
+            : placeholder}
+        </Button>
+      {/snippet}
+    </Popover.Trigger>
+    <Popover.Content class="w-calendar-max p-xs">
+      <Calendar.Calendar
+        class="p-xs"
+        type="single"
+        {...value === undefined ? {} : { value }}
+        onValueChange={(next) => {
+          value = next;
+          open = false;
+        }}
+      />
+    </Popover.Content>
+  </Popover.Root>
+  {#if clearable && value}
+    <Button
+      variant="ghost"
+      onclick={() => {
+        value = undefined;
       }}
-    />
-  </Popover.Content>
-</Popover.Root>
+    >
+      Limpiar fecha
+    </Button>
+  {/if}
+</div>

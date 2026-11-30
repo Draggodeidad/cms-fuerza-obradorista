@@ -8,7 +8,8 @@
     ref = $bindable(null),
     class: className,
     sideOffset = 4,
-    align = 'center',
+    align = 'start',
+    collisionPadding = 16,
     portalProps,
     ...restProps
   }: PopoverPrimitive.ContentProps & {
@@ -22,9 +23,10 @@
     data-slot="popover-content"
     {sideOffset}
     {align}
+    {collisionPadding}
     class={cn(
       'motion-pop',
-      'bg-popover text-popover-foreground flex flex-col gap-md rounded-md p-md text-body-sm shadow-float ring-1 z-50 w-sidebar origin-(--bits-popover-content-transform-origin)',
+      'bg-popover text-popover-foreground flex flex-col gap-md rounded-md p-md text-body-sm shadow-float ring-1 ring-rule z-50 w-sidebar origin-(--bits-popover-content-transform-origin)',
       className,
     )}
     {...restProps}
