@@ -1,7 +1,7 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 22:22 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 22:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
@@ -11,6 +11,21 @@
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 22:27 CST — M0: línea base por ruta en staging (versión `c8845da0…`)
+- Admin de medición desechable `cpu-baseline@fuerza-obradorista.invalid` (seed remoto → «Admin creado»), configurado una vez con contraseña definitiva y 2FA. Credenciales y TOTP en `~/.config/fuerza-obradorista/staging-admins.env` (0600), nunca impresas. Script fuera del repo (`scratchpad/cpu-probe.mjs`), reutilizable en M1.
+- Ventana `1796012630551`–`1796012653411` (epoch ms, 22:23–22:24), N=25 por ruta, 125 GET todos en 200. Workers Logs (`view: events`), 133 invocaciones:
+
+| Ruta | n | mediana | p90 | máx. (ms CPU) |
+|------|---|---------|-----|---------------|
+| `GET /` | 25 | 1 | 3 | 11 |
+| `GET /media/<existe>` | 25 | 3 | 6 | 12 |
+| `GET /api/health` | 25 | 9 | 14 | 15 |
+| `GET /api/admin/categories` | 25 | 9 | 14 | 34 |
+| `GET /api/admin/settings` | 25 | 10 | 14 | 21 |
+
+- Configuración del admin (fuera de la tabla): `sign-in` 183, `change-password` 216, `two-factor/enable` 133, `verify-totp` 68, `sign-out` 34.
+- Nota: es una ráfaga, con el isolate caliente. El tráfico esporádico (medición 002, 22:14) da más: `/api/health` llegaba a una mediana de 33. M1 repite **la misma ráfaga** para que la comparación sea justa. M0 → `hecha`.
 
 ### 2026-11-29 22:22 CST — despacho de T01; M0 en curso
 - Worktree `003-T01` (`feat/003-t01-auth-por-peticion`) creado desde `2a76ee2` y verificado (rama, HEAD, limpio y `tasks.md`). Encargo `dispatch/T01-implementer.md`.
