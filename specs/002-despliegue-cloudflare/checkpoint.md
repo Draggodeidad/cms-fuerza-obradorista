@@ -1,16 +1,31 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 18:58 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 19:14 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T12 (`f002-t12-impl`, worktree `002-T12`) y el run del respaldo de producción 46332031607. Staging (`c8ed4c29…`) y producción (`d844adba…`) desplegados.
+- Despachos abiertos: ninguno. Hechas T01–T12. Staging (`c8ed4c29…`) y producción (`d844adba…`) desplegados; respaldos de los dos entornos en verde. T12 está en la rama, pendiente de PR a `main`.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
 - Bloqueo: acciones del usuario (primer admin de staging y producción, `api:smoke`, descifrado del respaldo).
-- **Siguiente acción:** el usuario crea los primeros admins (`DB_SEED_TARGET=staging|production pnpm db:seed-admin`), corre `api:smoke` en staging y descifra `d1-staging-46331260152-1`. El coordinador ensaya Time Travel en staging (`docs/operacion/restauracion.md`) y, con OK, lanza el respaldo manual de producción. Proponer la tarea de seguimiento de espera de salud antes del smoke.
+- **Siguiente acción:** el usuario descifra los dos respaldos (`d1-staging-46331260152-1`, `d1-production-46332031607-1`) → `BACKUP_PRODUCTION_ENABLED=true`; crea los primeros admins y corre `api:smoke` en staging. El coordinador ensaya Time Travel en staging cuando el usuario lo autorice y abre el PR de T12 cuando lo pida.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 19:14 CST — T12 aprobada, integrada y validada → hecha
+- `checkpoints/T12-review-r1.md` → **aprobado**, sin hallazgos. El reviewer avisó «aprobado» con el archivo vacío (0 bytes), así que no se tomó como evidencia: se le pidió reescribirlo, quedó en 1795 bytes con Hallazgos y Veredicto, y entonces se aceptó. Reviewer detenido y eliminado.
+- Integración: `git cherry-pick 6e50789..feat/002-t12-health-wait` (`1c7d958`, `a55960d`, `c3e3b0d`), con las dos revisiones copiadas. Validación integrada → exit 0: suite (shared 134, db 56, server 1178 + 1 omitido, deploy Node 117), audit sin vulnerabilidades y actionlint OK. T12 → `hecha`.
+- Push de `feat/002-despliegue-cloudflare`: no despliega (solo `main` lo hace). T12 y los registros posteriores al merge llegan a `main` en un PR nuevo cuando el usuario lo pida.
+
+### 2026-11-29 19:09 CST — resultado T12 R1 + re-revisión
+- Commit `8debc12` `ci(deploy): evitar espera ilimitada al vencer el plazo`: `if (( remaining <= 0 )); then break; fi` justo después de calcular `remaining`, idéntico en los dos workflows (`diff` de los bloques → igual). actionlint OK; bloque extraído contra staging → exit 0. Implementer detenido y eliminado; re-revisión en `f002-t12-rev` (`dispatch/T12-reviewer-r1.md`).
+
+### 2026-11-29 19:06 CST — revisión T12: cambios (R1 verificado)
+- `checkpoints/T12-review.md` → **cambios**. `SECONDS` puede cruzar el deadline entre la condición y el cálculo de `remaining`, y deja `--max-time 0`, que en curl/libcurl significa sin límite. **Confirmado** leyendo el bloque. Se devuelve a la sesión `01a229f6-0cce-7e70-abfb-e9236df8fed7` (`codex resume`) con `dispatch/T12-implementer-r1.md`: `break` si `remaining <= 0` antes de llamar a curl. Reviewer `f002-t12-rev` detenido y eliminado.
+
+### 2026-11-29 19:04 CST — respaldo de producción verde; resultado T12 + reviewer
+- Respaldo de producción (run 46332031607): `backup` success; `disabled` y `production_not_ready` omitidos. Artifact `d1-production-46332031607-1` (15 159 bytes, vence el 2027-02-28). Falta que el usuario lo descifre; después, `BACKUP_PRODUCTION_ENABLED=true`.
+- T12: commits `f8fd645` (el mismo paso en `ci.yml` y `deploy-production.yml`) y `22988ef` (checkpoint). Verificación del coordinador: actionlint OK. El bloque extraído contra producción → exit 0 en 0.55 s; contra `127.0.0.1:9` → exit 1 con el mensaje fijo en 59.3 s. Implementer `f002-t12-impl` detenido y eliminado; revisión breve en `f002-t12-rev` (`dispatch/T12-reviewer.md`).
 
 ### 2026-11-29 18:58 CST — respaldo manual de producción despachado; T12 abierta y despachada
 - El usuario autoriza el respaldo manual de producción y T12 (MEMORY 2026-11-29 18:58). `gh workflow run backup-d1.yml --ref main -f environment=production` → run https://github.com/Draggodeidad/cms-fuerza-obradorista/actions/runs/46332031607.
