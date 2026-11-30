@@ -115,3 +115,36 @@ it('reutiliza el router compilado y mantiene aisladas las peticiones', async () 
     spy.mockRestore();
   }
 });
+
+it('conserva los parámetros de cada match y aísla las rutas media concurrentes', async () => {
+  const app = getApp();
+  const first = app.router.match('GET', '/media/a/uno.webp');
+  const routerName = app.router.name;
+  console.info(`Router activo: ${routerName}`);
+  expect(routerName).toBeTruthy();
+  const params = first[0].map((entry) => entry[1]);
+  const snapshot = params.map((value) => ({ ...value }));
+  expect(params.some((value) => value.key === 'a/uno.webp')).toBe(true);
+  app.router.match('GET', '/media/b/dos.webp');
+  app.router.match('GET', '/api/admin/users/123');
+  expect(params).toEqual(snapshot);
+  expect(params.some((value) => value.key === 'a/uno.webp')).toBe(true);
+
+  const results = await Promise.all(
+    Array.from({ length: 50 }, async (_, index) => {
+      const id = `media-concurrent-${index}`;
+      const response = await app.fetch(
+        new Request(`http://localhost/media/inexistente-${index}.webp`, {
+          headers: { 'x-request-id': id },
+        }),
+        env,
+        createExecutionContext(),
+      );
+      return { response, id };
+    }),
+  );
+  for (const { response, id } of results) {
+    expect(response.status).toBe(404);
+    expect(response.headers.get('x-request-id')).toBe(id);
+  }
+});
