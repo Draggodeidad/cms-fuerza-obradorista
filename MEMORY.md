@@ -86,3 +86,7 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 18:50 CST (America/Mexico_City) — E7: OK explícito para el primer deploy de producción
 - Petición del usuario: «lanza el respaldo de staging, y production ok despliegala». El coordinador crea la variable de repo `PRODUCTION_READY=true`, despacha `deploy-production.yml` desde `main` y aprueba el environment `production` con la sesión `gh` del usuario, que es el revisor obligatorio. `BACKUP_PRODUCTION_ENABLED` sigue sin crear hasta verificar un respaldo de producción.
+
+## 2026-11-29 18:58 CST (America/Mexico_City) — Respaldo manual de producción y T12 autorizados
+- Petición del usuario: «sí, abre la tarea y lanza el respaldo de producción». El primer respaldo de producción va manual (`backup-d1.yml`, `environment=production`); `BACKUP_PRODUCTION_ENABLED` se activa solo después de que el usuario descifre el artifact.
+- T12 (seguimiento): esperar a que `/api/health` responda (con tope) antes del smoke en `ci.yml` y `deploy-production.yml`. Va en `feat/002-despliegue-cloudflare`, que sigue como rama de integración tras el merge del PR #5, y llega a `main` en un PR nuevo cuando el usuario lo pida.
