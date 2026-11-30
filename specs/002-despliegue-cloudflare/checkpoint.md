@@ -1,16 +1,28 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 21:44 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 21:49 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: ninguno. Hechas T01–T12, todas en `main` (PR #5 `b7ec49f`, PR #6 `ab668cd`). Staging `c8845da0…` y producción `d844adba…` desplegados; respaldos de los dos entornos en verde.
+- Despachos abiertos: ninguno. Hechas T01–T12. Staging y producción desplegados; respaldos verificados y respaldo semanal de producción activo.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
-- Bloqueo: acciones del usuario (primer admin de staging y producción, `api:smoke`, descifrado del respaldo).
-- **Siguiente acción:** el usuario decide sobre Workers Paid (ADR-0034) a la vista del consumo de CPU; descifra los dos respaldos → `BACKUP_PRODUCTION_ENABLED=true`. El coordinador ensaya Time Travel en staging (CA-10) cuando el usuario lo autorice. Admin de producción: con prompt del usuario.
+- Bloqueo: ninguno técnico. Decisiones del usuario: Workers Paid (ADR-0034, riesgo de CPU medido) y su admin de producción (prompt).
+- **Siguiente acción:** proponer al usuario (a) la decisión sobre Workers Paid, (b) su admin de producción (`DB_SEED_TARGET=production pnpm db:seed-admin`), (c) la advertencia de restauración no interactiva en la guía (tarea pequeña) y (d) el PR de cierre de la feature con los registros posteriores al PR #6.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 21:49 CST — respaldos descifrados (CA-9), `BACKUP_PRODUCTION_ENABLED=true` y ensayo de Time Travel en staging (CA-10)
+- **Descifrado** (delegado por el usuario): clave `~/.config/fuerza-obradorista/backup-age.key` (0600; su recipient coincide con `docs/operacion/backup-recipient.txt`). Se hizo en un subshell con `umask 077`, `mktemp -d` y `trap`; solo se imprimieron conteos. `d1-staging-46331260152-1`: 14 972 B cifrados → 14 772 B de SQL. `d1-production-46332031607-1`: 14 970 → 14 770. Los dos con 16 `CREATE TABLE`, 12 `INSERT` y 3 filas de `d1_migrations`; empiezan con `PRAGMA defer_foreign_keys=TRUE`. Temporales borrados (0 restos). **CA-9 cumplido** → variable de repo `BACKUP_PRODUCTION_ENABLED=true`; el schedule semanal queda activo.
+- **Ensayo de Time Travel** (staging, sin tráfico; D1 `2b8a47cd-…`; Worker `c8845da0-4ddf-4bf6-ae2e-75fdf483efcf`; `main` `ab668cd`, 3 migraciones):
+  1. 21:47 (`2026-11-29T21:47:23-06:00`): conteos de 16 tablas (account 2, album 1, album_photo 1, audit_log 21, category 3, d1_migrations 3, media 1, post 1, post_slug_redirect 0, rate_limit 6, session 0, site_settings 1, social_link 1, two_factor 1, user 2, verification 0). **B1** = `00000005-00000000-00005133-4c2ba964…`.
+  2. Registro sintético: tabla `_ensayo_time_travel` con la fila `ensayo-1796010481` → presente. **B0** = `00000005-00000002-00005133-65f7ab55…`.
+  3. `time-travel restore DB --env staging --bookmark B1` → «Database DB restored back to bookmark …4c2ba964…». Bookmark para deshacer devuelto: `00000005-ffffffff-00005133-77a4516c…`, **distinto de B0** (confirma el R1 de T07).
+  4. Después: la tabla sintética no está; los 16 conteos son **idénticos** a los de B1; «No migrations to apply!»; health 200; `deploy:smoke` exit 0.
+  5. Deshacer: estado limpio **C** = `00000006-00000006-00005133-334d85de…` → restaurar al bookmark de deshacer → la tabla sintética **vuelve** → restaurar C → no está; conteos iguales a C; smoke exit 0 (21:49). Staging queda en C.
+  - **CA-10 cumplido** (procedimiento + ensayo real).
+  - Observación para la guía: sin TTY, Wrangler responde el prompt destructivo con «Using fallback value in non-interactive context: yes». Es decir, en un script la restauración **no pide confirmación**. Hay que añadirlo como advertencia en `docs/operacion/restauracion.md` (seguimiento pequeño de documentación).
+- **Turnstile:** el usuario pidió crear el widget. Ya existe el de producción («fuerza-obradorista produccion (login panel)», `0x4AAAAAAGY8W2HSRWKVLcDG`, managed, creado el 2026-11-30T00:26Z), configurado en `env.production` y en el Worker. No se crea uno para staging: U-5 fija las claves de prueba, y `api:smoke` depende de ellas (token ficticio).
 
 ### 2026-11-29 21:44 CST — E6: admins de staging (CA-3 remoto) y `api:smoke` completo verde (CA-12); riesgo de CPU del plan gratuito
 - A petición del usuario. Credenciales generadas en local con `openssl rand` y guardadas en `~/.config/fuerza-obradorista/staging-admins.env` (0600, fuera del repo), sin imprimirse. Decisión en MEMORY 2026-11-29 21:44: dos admins, porque `api:smoke` deja la cuenta con un TOTP que nadie conserva.
