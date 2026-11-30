@@ -1,17 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 11:46 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 11:53 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
 - Despachos abiertos:
-  - T01 implementer · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
-- Codex: disponible. 2026-11-30 11:46: 5 h 58 % usado (se restablece 16:06 CST), semanal 70 % usado (se restablece 2026-12-05 12:28).
+  - T01 reviewer · `f004-t01-rev` · worktree `004-T01` · base `9236c91`
+- Codex: disponible. 2026-11-30 11:52: 5 h 68 % usado (se restablece 16:06 CST), semanal 71 % usado (se restablece 2026-12-05 12:28).
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t01-impl`; verificar T01 y lanzar su reviewer.
+- **Siguiente acción:** `hc wait f004-t01-rev`; verificar hallazgos; cambios al implementer (terminal nueva, misma rama).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 11:53 CST (America/Mexico_City) — T01 a revisión
+- Verificación de la tarjeta (sin `pnpm test`) verde corrida por el coordinador 11:55 CST; diff solo en alcance. Pendiente confirmado: CSS fuera de `@layer` y diálogo sin alto máximo (se resuelven con los hallazgos de la revisión). Cuota: 5 h 68 %, semanal 71 %.
 
 ### 2026-11-30 11:46 CST (America/Mexico_City) — T01: `+layout.ts` pasa a T03
 - Con `csr = false` en el layout raíz y ninguna ruta CSR, Kit no genera `client/.vite/manifest.json` y falla `deploy-http.test.mjs`. Lo crea T03 junto con `admin/+layout.ts` (`csr = true`). Correcciones de la primera verificación en `5f55680`, `b54c854`, `aa47b5f`. Cuota: 5 h 58 %, semanal 70 %.
