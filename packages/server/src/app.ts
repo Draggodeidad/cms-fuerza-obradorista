@@ -50,8 +50,14 @@ export function createApp() {
 
 export type AppType = ReturnType<typeof createApp>;
 
+let app: AppType | undefined;
+
+export function getApp(): AppType {
+  return (app ??= createApp());
+}
+
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext) {
-    return createApp().fetch(request, env, ctx);
+    return getApp().fetch(request, env, ctx);
   },
 } satisfies ExportedHandler<Env>;

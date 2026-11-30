@@ -59,7 +59,7 @@ function expectNoindex(response) {
 // Compile the actual hook with only its platform imports replaced. No Vite dev
 // server or module mocking flags are needed in the shared Node test process.
 function loadHook(
-  createApp = () => {
+  getApp = () => {
     throw new Error('Unexpected API call');
   },
 ) {
@@ -78,7 +78,7 @@ function loadHook(
     Response,
     Headers,
     require(id) {
-      if (id === '@fo/server') return { createApp };
+      if (id === '@fo/server') return { getApp };
       if (id === 'cloudflare:workers') return { env, waitUntil };
       throw new Error(`Unexpected hook import: ${id}`);
     },
@@ -314,6 +314,14 @@ test(
     const missingMedia = await get('/media/__noindex_missing__.webp');
     assert.equal(missingMedia.status, 404);
     await missingMedia.text();
+    const nextHealth = await get('/api/health');
+    assert.equal(nextHealth.status, 200);
+    assert.deepEqual(await nextHealth.json(), { status: 'ok' });
+    const requestIds = [health, missingApi, missingMedia, nextHealth].map(
+      (response) => response.headers.get('x-request-id'),
+    );
+    assert.ok(requestIds.every(Boolean));
+    assert.equal(new Set(requestIds).size, requestIds.length);
     const media = await get('/media/noindex-test.webp');
     assert.equal(media.status, 200);
     assert.equal(media.headers.get('content-type'), 'image/webp');
