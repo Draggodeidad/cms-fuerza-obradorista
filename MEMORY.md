@@ -93,3 +93,6 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 20:11 CST (America/Mexico_City) — PR y merge de T12 autorizados
 - Petición explícita del usuario: «abre el PR de T12 y haz el merge». PR desde `feat/002-despliegue-cloudflare` (T12 y los registros posteriores al PR #5) hacia `main`, con merge commit. El merge vuelve a desplegar staging por CI.
+
+## 2026-11-29 21:42 CST (America/Mexico_City) — E6: admins de staging y api:smoke (por petición del usuario)
+- El usuario pidió que el coordinador cree el admin de staging y corra `api:smoke`. `api:smoke` cambia la contraseña y activa 2FA con un TOTP que no guarda, así que la cuenta usada queda inutilizable. Decisión: dos admins en staging. (1) El del usuario, con su correo y una contraseña temporal aleatoria (`must_change_password`; el smoke no la toca). (2) `api-smoke@fuerza-obradorista.invalid`, desechable, solo para `api:smoke`. Las credenciales se generan en local y van a `~/.config/fuerza-obradorista/staging-admins.env` (0600, fuera del repo), sin imprimirse.
