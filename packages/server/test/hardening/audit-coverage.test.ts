@@ -114,6 +114,7 @@ const readOnlyExports: Record<string, readonly string[]> = {
   'posts/categories.service.ts': ['toCategory', 'listCategories'],
   'posts/public-service.ts': [
     'listPublishedPosts',
+    'listCategories',
     'getHomePosts',
     'getPostBySlug',
     'listSitemapEntries',
