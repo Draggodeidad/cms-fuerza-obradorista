@@ -1,17 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 11:53 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 11:57 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
 - Despachos abiertos:
-  - T01 reviewer · `f004-t01-rev` · worktree `004-T01` · base `9236c91`
-- Codex: disponible. 2026-11-30 11:52: 5 h 68 % usado (se restablece 16:06 CST), semanal 71 % usado (se restablece 2026-12-05 12:28).
+  - T01 implementer (cambios 2) · `f004-t01-impl` · worktree `004-T01` · base `9236c91`
+- Codex: disponible. 2026-11-30 11:56: 5 h 71 % usado (se restablece 16:06 CST), semanal 72 % usado (se restablece 2026-12-05 12:28).
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t01-rev`; verificar hallazgos; cambios al implementer (terminal nueva, misma rama).
+- **Siguiente acción:** `hc wait f004-t01-impl`; verificar los 4 puntos, segunda pasada de revisión corta e integrar.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 11:57 CST (America/Mexico_City) — T01: revisión pide cambios
+- 2 bloqueantes reproducidos por el coordinador (`cn` descarta tipografía o color propios; date-picker desborda) más los 2 del coordinador. Encargo `dispatch/T01-implementer-cambios-2.md`. Cuota: 5 h 71 %, semanal 72 %.
 
 ### 2026-11-30 11:53 CST (America/Mexico_City) — T01 a revisión
 - Verificación de la tarjeta (sin `pnpm test`) verde corrida por el coordinador 11:55 CST; diff solo en alcance. Pendiente confirmado: CSS fuera de `@layer` y diálogo sin alto máximo (se resuelven con los hallazgos de la revisión). Cuota: 5 h 68 %, semanal 71 %.

@@ -11,7 +11,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 
 | ID | Tarea | Depende de | Archivos previstos (resumen) | Criterios | Estado | Rama | Worker |
 |----|-------|-----------|--------------------|-----------|--------|------|--------|
-| T01 | Dependencias, tokens, fuentes, componentes `ui/` y esqueletos de texto | — | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.gitignore` … | CA-27, CA-43 | en-revision | `feat/004-t01-tokens` | f004-t01-rev |
+| T01 | Dependencias, tokens, fuentes, componentes `ui/` y esqueletos de texto | — | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.gitignore` … | CA-27, CA-43 | cambios | `feat/004-t01-tokens` | f004-t01-impl |
 | TA1 | Carril api: `listCategories()` en la lectura pública | — | `packages/server/src/modules/posts/public-service.ts`, `packages/server/src/modules/posts/public-repository.ts`, `packages/server/src/public/index.ts`, `packages/shared/src/schemas/public.ts` … | CA-42 | hecha | `feat/004-ta1-list-categories` | f004-ta1-impl |
 | T02 | Herramientas de prueba, datos de demostración y contexto de skills | T01 | `scripts/frontend/dev-env.sh`, `scripts/frontend/dev.sh`, `scripts/frontend/screenshots.sh`, `scripts/frontend/lighthouse.sh` … | CA-28 | pendiente | `feat/004-t02-tooling` | |
 | T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | pendiente | `feat/004-t03-session` | |
