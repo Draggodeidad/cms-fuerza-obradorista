@@ -1,0 +1,259 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@font-face {
+  font-family: 'Alfa Slab One';
+  src: url('$lib/assets/fonts/alfa-slab-one-400.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zilla Slab';
+  src: url('$lib/assets/fonts/zilla-slab-600.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zilla Slab';
+  src: url('$lib/assets/fonts/zilla-slab-700.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libre Franklin';
+  src: url('$lib/assets/fonts/libre-franklin-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Franklin Fallback';
+  src: local('Arial');
+  size-adjust: 102%;
+}
+@font-face {
+  font-family: 'Zilla Slab Fallback';
+  src: local('Georgia');
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: 'Alfa Slab Fallback';
+  src: local('Georgia');
+  size-adjust: 100%;
+}
+
+@theme {
+  --color-primary: #7a1e2b;
+  --color-on-primary: #ffffff;
+  --color-primary-deep: #561620;
+  --color-primary-soft: #f2e6e7;
+  --color-ink: #141414;
+  --color-paper: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #efece6;
+  --color-muted: #5e5a54;
+  --color-subtle: #7a746c;
+  --color-rule: #ddd8cf;
+  --color-rule-strong: #141414;
+  --color-accent-green: #0e5a38;
+  --color-success: #0e5a38;
+  --color-success-soft: #e3efe8;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #f6ebd5;
+  --color-error: #b3261e;
+  --color-error-soft: #fbe9e7;
+  --color-focus: #1f4fd1;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
+  --spacing-4xl: 96px;
+  --spacing-gutter: 16px;
+  --spacing-page-max: 1200px;
+  --spacing-reading-max: 680px;
+  --spacing-sidebar: 248px;
+  --spacing-touch-target: 44px;
+  --font-display: 'Alfa Slab One', 'Alfa Slab Fallback', Georgia, serif;
+  --font-headline: 'Zilla Slab', 'Zilla Slab Fallback', Georgia, serif;
+  --font-sans: 'Libre Franklin', 'Libre Franklin Fallback', Arial, sans-serif;
+  --spacing-admin-max: 1080px;
+  --spacing-form-max: 640px;
+  --shadow-float: 0 8px 24px rgb(20 20 20 / 12%);
+  --color-overlay: rgb(20 20 20 / 55%);
+  --duration-state-change: 120ms;
+  --ease-state-change: ease-out;
+  --duration-enter: 220ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-exit: 150ms;
+  --ease-exit: ease-in;
+  --duration-sheet: 280ms;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme inline {
+  --color-background: var(--color-surface);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary-foreground: var(--color-on-primary);
+  --color-secondary: var(--color-surface);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-accent: var(--color-primary-soft);
+  --color-accent-foreground: var(--color-primary-deep);
+  --color-destructive: var(--color-error);
+  --color-border: var(--color-rule);
+  --color-input: var(--color-subtle);
+  --color-ring: var(--color-focus);
+}
+
+@utility text-display-xl {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+@utility text-display-lg {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+@utility text-headline-xl {
+  font-family: var(--font-headline);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+@utility text-headline-lg {
+  font-family: var(--font-headline);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+@utility text-headline-md {
+  font-family: var(--font-headline);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+@utility text-headline-sm {
+  font-family: var(--font-headline);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+@utility text-kicker {
+  font-family: var(--font-headline);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+}
+@utility text-ui-title {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+@utility text-ui-section {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+@utility text-body-lg {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+@utility text-body-md {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+@utility text-body-sm {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+@utility text-label-md {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+@utility text-label-sm {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+@utility text-data {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  font-feature-settings: 'tnum' 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.focus-on-dark:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+}
+
+@utility touch-target {
+  &::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--spacing-touch-target);
+    height: var(--spacing-touch-target);
+    transform: translate(-50%, -50%);
+    content: '';
+  }
+}

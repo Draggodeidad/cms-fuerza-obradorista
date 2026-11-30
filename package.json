@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter @fo/web dev",
     "build": "pnpm --filter @fo/web build",
-    "lint": "eslint . && node scripts/check-architecture.mjs && prettier --check package.json pnpm-workspace.yaml tsconfig.json eslint.config.js .prettierrc.js packages apps/web scripts/check-architecture.mjs",
+    "lint": "eslint . && node scripts/check-architecture.mjs && prettier --check package.json pnpm-workspace.yaml tsconfig.json eslint.config.js .prettierrc.js packages apps/web scripts/check-architecture.mjs && scripts/frontend/check-tokens.sh",
     "format": "prettier --write package.json pnpm-workspace.yaml tsconfig.json eslint.config.js .prettierrc.js packages apps/web scripts/check-architecture.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test && pnpm test:deploy",
@@ -22,13 +22,17 @@
     "test:deploy": "CLOUDFLARE_ENV= pnpm build && node --input-type=module -e 'import { readdirSync } from \"node:fs\"; import { spawnSync } from \"node:child_process\"; const tests = [[\"scripts\", \".test.mjs\"], [\"packages/server/scripts\", \".test.ts\"]].flatMap(([dir, suffix]) => readdirSync(dir).filter(file => file.endsWith(suffix)).sort().map(file => `${dir}/${file}`)); if (tests.length) { const result = spawnSync(process.execPath, [\"--import\", \"tsx\", \"--test\", ...tests], { stdio: \"inherit\" }); process.exit(result.status ?? 1); } console.log(\"Sin pruebas de despliegue.\");'",
     "db:migrate:staging": "pnpm --filter @fo/web exec wrangler d1 migrations apply DB --remote --env staging",
     "db:migrate:prod": "pnpm --filter @fo/web exec wrangler d1 migrations apply DB --remote --env production",
-    "deploy:smoke": "node scripts/deploy-smoke.mjs"
+    "deploy:smoke": "node scripts/deploy-smoke.mjs",
+    "db:seed-demo": "pnpm --filter @fo/web exec tsx scripts/seed-demo.ts",
+    "frontend:shots": "scripts/frontend/screenshots.sh",
+    "frontend:lighthouse": "scripts/frontend/lighthouse.sh",
+    "frontend:tokens": "scripts/frontend/check-tokens.sh"
   },
   "devDependencies": {
-    "typescript": "6.0.3",
+    "@types/node": "26.6.11",
     "eslint": "10.16.0",
     "prettier": "3.10.1",
     "tsx": "4.23.15",
-    "@types/node": "26.6.11"
+    "typescript": "6.0.3"
   }
 }

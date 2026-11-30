@@ -1,0 +1,52 @@
+<script lang="ts" module>
+  import { type VariantProps, tv } from 'tailwind-variants';
+
+  export const toggleVariants = tv({
+    base: "hover:text-foreground aria-pressed:bg-surface-sunken focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive data-[state=on]:bg-surface-sunken gap-xs rounded-lg text-body-sm font-medium transition-colors [&_svg:not([class*='size-'])]:size-md group/toggle inline-flex items-center justify-center whitespace-nowrap hover:bg-surface-sunken disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    variants: {
+      variant: {
+        default: 'bg-transparent',
+        outline: 'border-input hover:bg-surface-sunken border bg-transparent',
+      },
+      size: {
+        default:
+          'h-xl min-w-touch-target px-md has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm',
+        sm: "h-xl min-w-touch-target px-md has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm [&_svg:not([class*='size-'])]:size-md",
+        lg: 'h-2xl min-w-touch-target px-md has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+      size: 'default',
+    },
+  });
+
+  export type ToggleVariant = VariantProps<typeof toggleVariants>['variant'];
+  export type ToggleSize = VariantProps<typeof toggleVariants>['size'];
+  export type ToggleVariants = VariantProps<typeof toggleVariants>;
+</script>
+
+<script lang="ts">
+  import { Toggle as TogglePrimitive } from 'bits-ui';
+  import { cn } from '$lib/utils.js';
+
+  let {
+    ref = $bindable(null),
+    pressed = $bindable(false),
+    class: className,
+    size = 'default',
+    variant = 'default',
+    ...restProps
+  }: TogglePrimitive.RootProps & {
+    variant?: ToggleVariant;
+    size?: ToggleSize;
+  } = $props();
+</script>
+
+<TogglePrimitive.Root
+  bind:ref
+  bind:pressed
+  data-slot="toggle"
+  class={cn(toggleVariants({ variant, size }), className)}
+  {...restProps}
+/>

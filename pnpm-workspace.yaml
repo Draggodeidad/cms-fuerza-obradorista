@@ -20,3 +20,8 @@ packageExtensions:
       '@better-fetch/fetch': 1.1.21
       better-call: 1.1.8
       kysely: 0.28.20
+
+overrides:
+  runed: 0.38.0
+  'drizzle-orm@0.45.4>kysely': '-'
+  'drizzle-orm@0.45.4>@opentelemetry/api': '-'
