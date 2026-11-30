@@ -9,6 +9,7 @@ import type {
   UsersQuery,
 } from '@fo/shared/schemas/users';
 import { APIError } from 'better-auth/api';
+import { createAuth } from '../../auth/better-auth';
 import type { Deps } from '../../env';
 import { AppError } from '../../http/errors';
 import { record } from '../audit/service';
@@ -110,7 +111,8 @@ export async function createUser(
   return toItem(await requireUser(deps, created.user.id));
 }
 /**
- * Request-local adapter guard used only for role/ban operations. Better Auth
+ * Isolated adapter guard used only for role/ban operations; the shared auth
+ * instance stays unchanged. Better Auth
  * still checks the actor, runs its user hooks and revokes sessions. Its final
  * user UPDATE is delegated to our repository to enforce the invariant in SQL.
  */
@@ -119,7 +121,7 @@ async function removalAuth(
   id: string,
   changes: Parameters<typeof repository.guardedRemoval>[2],
 ) {
-  const auth = deps.getAuth();
+  const auth = createAuth(deps);
   const context = await auth.$context;
   const update = context.adapter.update.bind(context.adapter);
   context.adapter.update = async <T>(

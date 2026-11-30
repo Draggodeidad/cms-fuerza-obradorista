@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as authModule from '../../src/auth/better-auth';
 import { createDeps } from '../../src/http/dependencies';
-import { testDeps } from '../helpers/db';
+import { banUser, changeUserRole } from '../../src/modules/users/service';
+import { insertUser, testDeps } from '../helpers/db';
 import {
   asAdmin,
   asAnon,
@@ -84,4 +85,40 @@ describe('Better Auth por petición', () => {
       factory.mockRestore();
     }
   });
+  it.each(['rol', 'bloqueo'] as const)(
+    'aísla el adaptador de la instancia compartida tras %s',
+    async (operation) => {
+      const target = await insertUser({
+        role: operation === 'rol' ? 'admin' : 'editor',
+      });
+      const deps = testDeps();
+      const factory = vi.spyOn(authModule, 'createAuth');
+      try {
+        const shared = deps.getAuth();
+        const originalUpdate = (await shared.$context).adapter.update;
+        const headers = new Headers({ cookie: admin.cookie });
+        if (operation === 'rol') {
+          await changeUserRole(
+            deps,
+            admin.user!,
+            target.id,
+            { role: 'editor' },
+            headers,
+          );
+        } else {
+          await banUser(deps, admin.user!, target.id, headers);
+        }
+        expect(deps.getAuth()).toBe(shared);
+        expect((await shared.$context).adapter.update).toBe(originalUpdate);
+        expect(factory).toHaveBeenCalledTimes(2);
+        const isolated = factory.mock.results[1]!.value;
+        expect(isolated).not.toBe(shared);
+        expect((await isolated.$context).adapter.update).not.toBe(
+          originalUpdate,
+        );
+      } finally {
+        factory.mockRestore();
+      }
+    },
+  );
 });
