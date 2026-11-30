@@ -1,16 +1,22 @@
 # 002 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 20:19 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 21:44 CST (America/Mexico_City)
 - Fase: validación integrada en entornos reales (todas las tareas de código hechas)
 - Rama de integración: `feat/002-despliegue-cloudflare` · Commit base de T02–T04: `f197aac` · T01 integrada (`9d9eb72`…`40d9294`)
 - Coordinador: terminal `t4r` · sesión Claude desconocida
 - Despachos abiertos: ninguno. Hechas T01–T12, todas en `main` (PR #5 `b7ec49f`, PR #6 `ab668cd`). Staging `c8845da0…` y producción `d844adba…` desplegados; respaldos de los dos entornos en verde.
 - Codex: ventana reiniciada (el usuario la reporta al 100 %).
 - Bloqueo: acciones del usuario (primer admin de staging y producción, `api:smoke`, descifrado del respaldo).
-- **Siguiente acción:** el usuario descifra los dos respaldos → `BACKUP_PRODUCTION_ENABLED=true`; crea los primeros admins y corre `api:smoke` en staging (CA-12). El coordinador ensaya Time Travel en staging (CA-10) cuando el usuario lo autorice. Con eso, la feature se cierra.
+- **Siguiente acción:** el usuario decide sobre Workers Paid (ADR-0034) a la vista del consumo de CPU; descifra los dos respaldos → `BACKUP_PRODUCTION_ENABLED=true`. El coordinador ensaya Time Travel en staging (CA-10) cuando el usuario lo autorice. Admin de producción: con prompt del usuario.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 21:44 CST — E6: admins de staging (CA-3 remoto) y `api:smoke` completo verde (CA-12); riesgo de CPU del plan gratuito
+- A petición del usuario. Credenciales generadas en local con `openssl rand` y guardadas en `~/.config/fuerza-obradorista/staging-admins.env` (0600, fuera del repo), sin imprimirse. Decisión en MEMORY 2026-11-29 21:44: dos admins, porque `api:smoke` deja la cuenta con un TOTP que nadie conserva.
+- `DB_SEED_TARGET=staging pnpm db:seed-admin` (credenciales por entorno) → «Destino: staging» + «Admin creado en D1 staging…» dos veces: el admin del usuario, con su correo y una temporal con `must_change_password`, y `api-smoke@fuerza-obradorista.invalid`. Repetir con otra contraseña → «Ya existe una cuenta con ese correo; no se modificó…», exit 1. **CA-3 cumplido en remoto.**
+- `API_BASE_URL=https://fuerza-obradorista-staging.worker-menu-max.workers.dev pnpm api:smoke` con el admin del smoke → «API smoke OK: login, contraseña temporal, 2FA, notas, medios, álbum, redes, ajustes y bitácora.», exit 0, en 11.7 s. **CA-12 cumplido** (el deploy de CI ya estaba en verde). El smoke dejó datos de prueba en staging (notas, medios, álbum, redes, ajustes) y su cuenta queda con 2FA sin secreto conservado: es desechable.
+- **Riesgo (Workers Free, ADR-0034):** métricas `workersInvocationsAdaptive` de `fuerza-obradorista-staging` en los últimos 90 min: 12 peticiones muestreadas, 0 errores; CPU p50 17.3 ms, p99 y máx. 346 ms (el límite del plan es 10 ms). No hubo 1102 porque el límite no se aplica de forma estricta en cada petición, pero el login y el cambio de contraseña (scrypt) lo rebasan de sobra. Recomendación al usuario: decidir Workers Paid antes de uso real. No se rebaja el hash (plan, Riesgos).
 
 ### 2026-11-29 20:19 CST — PR #6 (T12) fusionado; redeploy de staging verde con la espera de salud
 - PR #6 https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/6: `checks / checks` pass (2 min 41 s), MERGEABLE CLEAN → `gh pr merge 6 --merge` → merge commit `ab668cd`. `main` local actualizado.
