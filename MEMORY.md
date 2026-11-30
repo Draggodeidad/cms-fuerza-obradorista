@@ -83,3 +83,6 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 18:40 CST (America/Mexico_City) — Merge del PR #5 autorizado
 - Petición explícita del usuario: «haz el merge del PR #5 y sigue el deploy». Merge commit (sin squash), como #1–#4. El merge dispara el primer deploy de staging por CI. Producción sigue sin `PRODUCTION_READY`.
+
+## 2026-11-29 18:50 CST (America/Mexico_City) — E7: OK explícito para el primer deploy de producción
+- Petición del usuario: «lanza el respaldo de staging, y production ok despliegala». El coordinador crea la variable de repo `PRODUCTION_READY=true`, despacha `deploy-production.yml` desde `main` y aprueba el environment `production` con la sesión `gh` del usuario, que es el revisor obligatorio. `BACKUP_PRODUCTION_ENABLED` sigue sin crear hasta verificar un respaldo de producción.
