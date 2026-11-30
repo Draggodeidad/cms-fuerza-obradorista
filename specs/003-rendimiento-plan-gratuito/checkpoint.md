@@ -1,16 +1,20 @@
 # 003 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-29 23:01 CST (America/Mexico_City)
+- Actualizado: 2026-11-29 23:04 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/003-rendimiento-plan-gratuito` · Commit base: `2a76ee2`
 - Coordinador: terminal `t4r` · sesión Claude desconocida
-- Despachos abiertos: T03 · implementer R1 · `f003-t03-impl` · worktree `003-T03`
+- Despachos abiertos: T03 · reviewer R1 · `f003-t03-rev` · worktree `003-T03`
 - Codex: disponible
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar `f003-t01-impl`; al recibir el resultado, verificar y despachar su reviewer. Registrar M0.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-29 23:04 CST — T03 R1 + re-revisión
+- Commit `e0ef5cf` `test(server): verificar aislamiento de parámetros del router`: los params del match A no cambian tras B y C (copia del snapshot), y 50 `fetch` concurrentes a `/media/inexistente-N` responden 404, cada uno con su `x-request-id`. Solo cambia una prueba. Verificación del coordinador: `app-isolation.test.ts` → 2/2.
+- Implementer detenido y eliminado; re-revisión `f003-t03-rev` (`dispatch/T03-reviewer-r1.md`).
 
 ### 2026-11-29 23:01 CST — revisión T03: dos «bloqueantes» verificados → reclasificados; cambio menor R1
 - `checkpoints/T03-review.md` (4286 bytes) → **cambios**, con 2 bloqueantes.
