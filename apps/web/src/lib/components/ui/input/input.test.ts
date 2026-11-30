@@ -1,13 +1,17 @@
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import Input from './input.svelte';
+import FormFixture from '../test-fixtures/form-fixture.svelte';
 
-describe('Input', () => {
-  it('renders a labelled field and forwards its value', () => {
-    render(Input, { props: { 'aria-label': 'Nombre', value: 'Ana' } });
-    expect(
-      (screen.getByRole('textbox', { name: 'Nombre' }) as HTMLInputElement)
-        .value,
-    ).toBe('Ana');
+describe('Field', () => {
+  it('associates label, description and error with its invalid input', () => {
+    render(FormFixture);
+    const input = screen.getByRole('textbox', { name: 'Nombre' });
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    const ids = input.getAttribute('aria-describedby')?.split(' ') ?? [];
+    const descriptions = ids
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ');
+    expect(descriptions).toContain('Como aparece en tu identificación.');
+    expect(descriptions).toContain('Escribe tu nombre');
   });
 });

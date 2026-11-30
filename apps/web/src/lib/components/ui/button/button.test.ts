@@ -1,12 +1,28 @@
-import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/svelte';
+import { afterEach, describe, expect, it } from 'vitest';
 import Button from './button.svelte';
 
+afterEach(cleanup);
 describe('Button', () => {
-  it('renders an enabled button with the primary token', () => {
-    render(Button);
-    const button = screen.getByRole('button');
-    expect(button.hasAttribute('disabled')).toBe(false);
-    expect(button.classList.contains('bg-primary')).toBe(true);
+  it('renders the primary and destructive variants', () => {
+    const primary = render(Button);
+    expect(screen.getByRole('button').classList.contains('bg-primary')).toBe(
+      true,
+    );
+    primary.unmount();
+    render(Button, { props: { variant: 'destructive' } });
+    expect(screen.getByRole('button').classList.contains('bg-error')).toBe(
+      true,
+    );
+  });
+  it('disables a button', () => {
+    render(Button, { props: { disabled: true } });
+    expect(screen.getByRole('button').hasAttribute('disabled')).toBe(true);
+  });
+  it('forwards the destination to a link', () => {
+    render(Button, { props: { href: '/notas', 'aria-label': 'Notas' } });
+    expect(
+      screen.getByRole('link', { name: 'Notas' }).getAttribute('href'),
+    ).toBe('/notas');
   });
 });
