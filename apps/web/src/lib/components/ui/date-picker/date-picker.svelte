@@ -18,8 +18,9 @@
       </Button>
     {/snippet}
   </Popover.Trigger>
-  <Popover.Content class="w-calendar-max">
+  <Popover.Content class="w-calendar-max p-xs" collisionPadding={16}>
     <Calendar.Calendar
+      class="p-xs"
       type="single"
       {...value === undefined ? {} : { value }}
       onValueChange={(next) => {

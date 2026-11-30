@@ -30,11 +30,11 @@ function devNoindex(): Plugin {
 }
 
 export default defineConfig({
+  resolve: { alias: { $lib: new URL('./src/lib', import.meta.url).pathname } },
   plugins: [
     devNoindex(),
     tailwindcss(),
     sveltekit({
-      alias: { $lib: 'src/lib' },
       adapter: adapter({ config: './wrangler.jsonc' }),
       compilerOptions: { runes: true },
     }),

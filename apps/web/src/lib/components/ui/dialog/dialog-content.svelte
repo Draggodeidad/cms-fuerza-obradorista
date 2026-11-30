@@ -29,18 +29,20 @@
     bind:ref
     data-slot="dialog-content"
     class={cn(
-      'motion-pop bg-popover text-popover-foreground grid gap-lg rounded-lg p-lg text-body-sm shadow-float duration-(--duration-state-change) sm:max-w-dialog-max fixed top-1/2 left-1/2 z-50 dialog-frame -translate-x-1/2 -translate-y-1/2',
+      'motion-pop bg-popover text-popover-foreground grid rounded-lg text-body-sm shadow-float duration-(--duration-state-change) fixed top-1/2 left-1/2 z-50 dialog-frame -translate-x-1/2 -translate-y-1/2',
       className,
     )}
     {...restProps}
   >
-    {@render children?.()}
+    <div class="grid min-h-0 gap-lg overflow-y-auto p-lg">
+      {@render children?.()}
+    </div>
     {#if showCloseButton}
       <DialogPrimitive.Close data-slot="dialog-close">
         {#snippet child({ props })}
           <Button
             variant="ghost"
-            class="absolute top-2 right-2"
+            class="absolute top-2 right-2 z-10"
             size="icon-sm"
             {...props}
           >

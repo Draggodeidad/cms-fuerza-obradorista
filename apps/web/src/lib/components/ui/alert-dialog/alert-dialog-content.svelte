@@ -30,7 +30,7 @@
     data-slot="alert-dialog-content"
     data-size={size}
     class={cn(
-      ' motion-pop bg-popover text-popover-foreground gap-lg rounded-lg p-lg shadow-float duration-(--duration-state-change) data-[size=default]:max-w-dialog-max data-[size=sm]:max-w-dialog-max data-[size=default]:sm:max-w-dialog-max group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid dialog-frame -translate-x-1/2 -translate-y-1/2',
+      ' motion-pop bg-popover text-popover-foreground gap-lg rounded-lg p-lg shadow-float duration-(--duration-state-change) group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid dialog-frame -translate-x-1/2 -translate-y-1/2',
       className,
     )}
     {...restProps}

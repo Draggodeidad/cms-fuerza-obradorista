@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { tv, type VariantProps } from 'tailwind-variants';
+  import { tv, type VariantProps } from 'tailwind-variants/lite';
 
   export const tabsListVariants = tv({
     base: 'rounded-lg group-data-horizontal/tabs:min-h-touch-target data-[variant=line]:rounded-none group/tabs-list inline-flex w-fit items-center justify-center text-muted group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col',

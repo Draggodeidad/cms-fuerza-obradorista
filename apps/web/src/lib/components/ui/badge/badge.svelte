@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { type VariantProps, tv } from 'tailwind-variants';
+  import { type VariantProps, tv } from 'tailwind-variants/lite';
 
   export const badgeVariants = tv({
     base: 'h-lg gap-xs rounded-full border border-transparent px-sm py-xs text-label-sm font-medium transition-colors has-data-[icon=inline-end]:pr-sm has-data-[icon=inline-start]:pl-sm [&>svg]:size-md! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&>svg]:pointer-events-none',

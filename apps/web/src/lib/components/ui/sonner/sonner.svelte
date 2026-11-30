@@ -17,6 +17,7 @@
   class="toaster group"
   style="--normal-bg: var(--color-ink); --normal-text: var(--color-paper); --normal-border: var(--color-ink);"
   toastOptions={{
+    unstyled: true,
     classes: {
       toast: 'cn-toast',
     },

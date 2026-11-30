@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { type VariantProps, tv } from 'tailwind-variants';
+  import { type VariantProps, tv } from 'tailwind-variants/lite';
 
   export const alertVariants = tv({
     base: "grid gap-xs rounded-lg border px-md py-sm text-left text-body-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-3xl *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-md group/alert relative w-full",
