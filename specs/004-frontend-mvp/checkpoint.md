@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 23:01 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 23:21 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T04 implementer (cambios 1, mismo worker) · `f004-t04-impl` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `469c194`
+- Despachos abiertos: T04 reviewer · `f004-t04-rev` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, revisa `2b42f31` (implementer detenido; sesión Codex `01a22fe9-b23d-73b0-a8cb-25c2dfbcf88a`)
 - Codex: 5 h 7 % usado (se restablece 2026-12-01 03:42 CST), semanal 1 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 22:49 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos. La configuración del usuario muestra ahora «Terra low» (antes «medium»).
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t04-impl`; verificar los 11 puntos de `dispatch/T04-implementer-cambios.md` y despachar al reviewer de T04.
+- **Siguiente acción:** `hc wait f004-t04-rev`; verificar hallazgos y enviar una sola ronda de cambios de T04 (los del coordinador a–i más los confirmados).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 23:21 CST (America/Mexico_City) — T04: cambios 1 verificados; a revisión
+- `a74cbf1`, `2b42f31`: en alcance. Coordinador 23:20 CST: check, Vitest 16, tokens, E2E t04 12 (2 omitidas), capturas `--check`, build, preview 6 (404), lint, typecheck, `check.sh` verdes; árbol limpio y puertos cerrados. Nada de producción importa `ui-text/devui`.
+- Miré las 14 capturas (catálogo por tramos, 375 y 1280): los 11 puntos están, con 9 defectos (a–i en `dispatch/T04-reviewer.md`), varios de `ui/**` (T01).
 
 ### 2026-11-30 23:01 CST (America/Mexico_City) — T38 hecha
 - Revisión independiente: aprobado, sin hallazgos. `cherry-pick a665cf5..feat/004-t38-web-lint` → `d880318..26705ae`. Suite integrada verde 23:01 CST: instalación congelada, lint, `@fo/web lint`, typecheck, shared 134, db 56, server 1197 + 1 omitida preexistente, web 11, deploy 117, build, `check.sh`, `check-tokens` y E2E en 5200 (8 correctas, 2 omitidas).
