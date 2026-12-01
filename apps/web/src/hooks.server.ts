@@ -21,7 +21,8 @@ export const handle: Handle = async ({ event, resolve }) => {
   const panel =
     pathname === '/admin' ||
     pathname.startsWith('/admin/') ||
-    (import.meta.env.DEV && pathname === '/dev/ui');
+    (pathname === '/dev/ui' &&
+      (await import('./lib/server/csp')).isDevelopment());
   headers.set('X-Robots-Tag', 'noindex');
   headers.set(
     'Strict-Transport-Security',

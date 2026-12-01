@@ -1,3 +1,5 @@
+export const isDevelopment = () => import.meta.env.DEV;
+
 /** Extend Kit's policy without discarding its per-response nonces or hashes. */
 export function surfaceCsp(
   policy: string,
