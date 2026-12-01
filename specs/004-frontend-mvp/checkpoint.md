@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 23:27 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 23:45 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T04 implementer (cambios 2) · `f004-t04-impl` (sesión Codex `01a22fe9-b23d-73b0-a8cb-25c2dfbcf88a` retomada) · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `2b42f31`
+- Despachos abiertos: T04 implementer (cierre de `date-picker`, mismo worker) · `f004-t04-impl` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `d47c039`
 - Codex: 5 h 53 % usado (se restablece 2026-12-01 03:42 CST), semanal 8 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 23:25 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos.
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t04-impl`; verificar los 14 puntos de `dispatch/T04-implementer-cambios-2.md`, integrar T04 y despachar T03 (encargo listo).
+- **Siguiente acción:** recibir el cierre de T04, verificar, integrar `cffe32e..feat/004-t04-dev-ui` y despachar T03 si hay cuota.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 23:45 CST (America/Mexico_City) — T04: cambios 2 verificados; falta `date-picker`
+- `43594a7`, `97a1e8b`, `d47c039`: en alcance. Coordinador 23:44 CST: check, Vitest 19, tokens, E2E `t04-` 12, capturas `--check` (28, calidad 70, ≤ 160 KB), build, preview 404, lint, typecheck y `check.sh` verdes. Miré las 28 capturas: los 14 puntos están.
+- Hueco de T01 declarado por el worker: `ui/date-picker` sin error, deshabilitado ni solo lectura; esas muestras se ven normales y CA-31 pide todos los estados. Alcance ampliado a `ui/date-picker/**` y retoque por `hc send`.
 
 ### 2026-11-30 23:27 CST (America/Mexico_City) — T04: parada sin bloqueo; reenviada por bloques
 - El worker avisó «bloqueado» con 2 de 14 puntos y «Bloqueo: ninguno» en su checkpoint (segunda vez; también en «medium»). Sin cita de límite: 5 h 45 % disponible, semanal 91 %. Se le pidió seguir en tres bloques con commit, en la misma sesión.
