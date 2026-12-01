@@ -3,9 +3,11 @@ export const authText = {
   sessionReadError: 'No se pudo comprobar tu sesión. Inténtalo de nuevo.',
   verificationLoading: 'Cargando verificación…',
   verificationReady: 'Verificación lista.',
+  verificationExpired: 'La verificación caducó. Vuelve a intentarlo.',
   verificationError: 'No se pudo cargar la verificación. Revisa tu conexión.',
   retryVerification: 'Reintentar verificación',
   dashboard: 'Panel',
+  demoAccess: 'Probar acceso',
   account: 'Cuenta',
   changePassword: 'Cambiar contraseña',
 } as const;

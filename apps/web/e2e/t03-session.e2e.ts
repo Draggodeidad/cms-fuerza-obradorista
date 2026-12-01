@@ -104,7 +104,7 @@ test('un 403 de petición real permite reintentar y respeta el orden de gates', 
 }) => {
   test.skip(
     process.env.FO_PREVIEW === '1',
-    'El módulo fuente solo está disponible en desarrollo',
+    'La acción de prueba solo está disponible en desarrollo',
   );
   const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
   const page = await context.newPage();
@@ -128,17 +128,13 @@ test('un 403 de petición real permite reintentar y respeta el orden de gates', 
           },
         });
   });
-  await page.route('**/api/admin/posts', (route) =>
+  await page.route('**/api/admin/posts**', (route) =>
     route.fulfill({
       status: 403,
       json: { error: { code: 'PASSWORD_CHANGE_REQUIRED', message: 'Cambiar' } },
     }),
   );
-  await page.evaluate(async () => {
-    const source = '/src/lib/api-client/index.ts';
-    const { call } = await import(/* @vite-ignore */ source);
-    await call(fetch('/api/admin/posts'));
-  });
+  await page.getByRole('button', { name: 'Probar acceso' }).click();
   await expect(
     page.getByText('No se pudo comprobar tu sesión. Inténtalo de nuevo.'),
   ).toBeVisible();
@@ -146,4 +142,61 @@ test('un 403 de petición real permite reintentar y respeta el orden de gates', 
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page).toHaveURL(/\/admin\/cuenta\/contrasena/);
   expect(reads).toBeGreaterThanOrEqual(2);
+});
+
+test('un 403 de 2FA relee sesión y redirige a cuenta', async ({
+  newContext,
+}) => {
+  test.skip(
+    process.env.FO_PREVIEW === '1',
+    'La acción solo existe en desarrollo',
+  );
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.goto('/admin');
+  await page.getByRole('heading', { name: 'Panel' }).waitFor();
+  await page.route('**/api/auth/get-session', (route) =>
+    route.fulfill({
+      json: {
+        user: {
+          id: '1',
+          name: 'Admin',
+          email: 'admin@demo.invalid',
+          role: 'admin',
+          mustChangePassword: false,
+          twoFactorEnabled: false,
+        },
+      },
+    }),
+  );
+  await page.route('**/api/admin/posts**', (route) =>
+    route.fulfill({
+      status: 403,
+      json: { error: { code: 'TWO_FACTOR_REQUIRED', message: 'Activar' } },
+    }),
+  );
+  await page.getByRole('button', { name: 'Probar acceso' }).click();
+  await expect(page).toHaveURL(/\/admin\/cuenta$/);
+});
+
+test('navegar dentro del panel no repite la lectura de sesión', async ({
+  newContext,
+}) => {
+  test.skip(
+    process.env.FO_PREVIEW === '1',
+    'El enlace solo existe en desarrollo',
+  );
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.goto('/admin');
+  await page.getByRole('heading', { name: 'Panel' }).waitFor();
+  const dataRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('__data.json')) dataRequests.push(request.url());
+  });
+  await page.getByRole('link', { name: 'Cuenta' }).click();
+  await expect(page).toHaveURL(/\/admin\/cuenta$/);
+  expect(
+    dataRequests.every((url) => !url.includes('x-sveltekit-invalidated=11')),
+  ).toBe(true);
 });

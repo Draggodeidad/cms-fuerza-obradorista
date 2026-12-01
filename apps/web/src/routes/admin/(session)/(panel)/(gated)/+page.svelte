@@ -1,5 +1,17 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
+  import { call, createApi } from '$lib/api-client';
+  import { Button } from '$lib/components/ui/button';
   import { authText } from '@fo/shared/ui-text/auth';
 </script>
 
 <h1>{authText.dashboard}</h1>
+
+{#if import.meta.env.DEV}
+  <Button
+    onclick={() => call(createApi(fetch).api.admin.posts.$get({ query: {} }))}
+  >
+    Probar acceso
+  </Button>
+  <a href={resolve('/admin/(session)/(panel)/cuenta')}>{authText.account}</a>
+{/if}
