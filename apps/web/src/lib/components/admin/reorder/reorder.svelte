@@ -11,7 +11,6 @@
   } from 'svelte-dnd-action';
   import type { ActionReturn } from 'svelte/action';
   import { flip } from 'svelte/animate';
-  import { cubicOut } from 'svelte/easing';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import GripVertical from '@lucide/svelte/icons/grip-vertical';
   import Button from '$lib/components/ui/button/button.svelte';
@@ -32,6 +31,20 @@
     grid?: boolean;
     disabled?: boolean;
   } = $props();
+  // CSS enter curve: cubic-bezier(0.16, 1, 0.3, 1).
+  function enterCurve(x: number) {
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 20; i++) {
+      const t = (low + high) / 2;
+      const value =
+        3 * (1 - t) ** 2 * t * 0.16 + 3 * (1 - t) * t ** 2 * 0.3 + t ** 3;
+      if (value < x) low = t;
+      else high = t;
+    }
+    const t = (low + high) / 2;
+    return 3 * (1 - t) ** 2 * t + 3 * (1 - t) * t ** 2 + t ** 3;
+  }
   let ordered = $state<T[]>(untrack(() => [...items]));
   let previous = $state<T[]>(untrack(() => [...items]));
   let saving = $state(false);
@@ -144,6 +157,7 @@
       pendingItems = undefined;
       if (focusAction && mounted) {
         await tick();
+        if (!mounted) return;
         const row = Array.from(
           root.querySelectorAll<HTMLElement>('[data-item-id]'),
         ).find((el) => el.dataset.itemId === id);
@@ -225,7 +239,7 @@
   >
     {#each ordered as item, index (item.id)}
       <div
-        animate:flip={{ duration: reduced ? 0 : 220, easing: cubicOut }}
+        animate:flip={{ duration: reduced ? 0 : 220, easing: enterCurve }}
         role={item[SHADOW_ITEM_MARKER_PROPERTY_NAME as keyof T]
           ? undefined
           : 'listitem'}
