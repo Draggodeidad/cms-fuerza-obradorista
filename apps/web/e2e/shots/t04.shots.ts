@@ -3,7 +3,14 @@ import { captureShot } from '../fixtures/shots';
 
 test.use({ locale: 'es-MX' });
 
-// screenshot: catalogo
+// screenshot: tokens
+// screenshot: espacio
+// screenshot: movimiento
+// screenshot: tipografia
+// screenshot: botones
+// screenshot: campos
+// screenshot: controles
+// screenshot: estados
 // screenshot: dialogo
 // screenshot: alerta
 // screenshot: hoja
@@ -12,7 +19,14 @@ test.use({ locale: 'es-MX' });
 // screenshot: foco-oscuro
 for (const width of [375, 1280] as const) {
   for (const name of [
-    'catalogo',
+    'tokens',
+    'espacio',
+    'movimiento',
+    'tipografia',
+    'botones',
+    'campos',
+    'controles',
+    'estados',
     'dialogo',
     'alerta',
     'hoja',
@@ -49,10 +63,25 @@ for (const width of [375, 1280] as const) {
         await page
           .getByRole('button', { name: 'Foco sobre fondo oscuro' })
           .focus();
-      await captureShot(page, 'T04', name, width, {
-        fullPage: name === 'catalogo',
-        quality: name === 'catalogo' ? 15 : 70,
-      });
+      await page.waitForTimeout(350);
+      const selectors: Record<string, string> = {
+        tokens: '#colors',
+        espacio: '#geometry',
+        movimiento: '#motion',
+        tipografia: '#type',
+        botones: '#buttons',
+        campos: '#fields',
+        controles: '#controls',
+        estados: '#states',
+      };
+      const selector = selectors[name];
+      await captureShot(
+        page,
+        'T04',
+        name,
+        width,
+        selector ? { selector } : { fullPage: false },
+      );
     });
   }
 }

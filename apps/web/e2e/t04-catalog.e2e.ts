@@ -10,6 +10,68 @@ async function tabTo(page: Page, target: Locator) {
 }
 import { expectNoAxeViolations } from './fixtures/axe';
 
+async function expectTargets(page: Page, scope: Page | Locator = page) {
+  await page.waitForTimeout(350);
+  const bad = await scope
+    .locator(
+      'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), a[href], [role="menuitem"], [role="option"], [role="checkbox"], [role="switch"], [role="radio"], [role="tab"]',
+    )
+    .evaluateAll((elements) =>
+      elements.flatMap((el) => {
+        const r = el.getBoundingClientRect();
+        if (
+          !r.width ||
+          !r.height ||
+          r.bottom <= 0 ||
+          r.top >= innerHeight ||
+          r.right <= 0 ||
+          r.left >= innerWidth
+        )
+          return [];
+        let w = r.width,
+          h = r.height;
+        const p = getComputedStyle(el, '::after');
+        if (
+          p.position === 'absolute' &&
+          p.content !== 'none' &&
+          p.pointerEvents !== 'none'
+        ) {
+          const pw = parseFloat(p.width),
+            ph = parseFloat(p.height);
+          const cx = r.left + r.width / 2,
+            cy = r.top + r.height / 2;
+          const points = [
+            [cx - pw / 2 + 1, cy],
+            [cx + pw / 2 - 1, cy],
+            [cx, cy - ph / 2 + 1],
+            [cx, cy + ph / 2 - 1],
+          ];
+          const hits = points.every(([x, y]) => {
+            if (
+              x === undefined ||
+              y === undefined ||
+              x < 0 ||
+              y < 0 ||
+              x >= innerWidth ||
+              y >= innerHeight
+            )
+              return false;
+            const hit = document.elementFromPoint(x, y);
+            return hit === el || (!!hit && el.contains(hit));
+          });
+          if (hits) {
+            w = Math.max(w, pw);
+            h = Math.max(h, ph);
+          }
+        }
+        return w < 44 || h < 44
+          ? [`${el.outerHTML.slice(0, 250)}: ${w}x${h}`]
+          : [];
+      }),
+    );
+  expect(bad).toEqual([]);
+}
+
 test('catálogo, teclado y accesibilidad @axe', async ({ page }) => {
   test.setTimeout(90_000);
   const response = await page.goto('/dev/ui');
@@ -48,6 +110,7 @@ test('catálogo, teclado y accesibilidad @axe', async ({ page }) => {
     const dialog = page.getByRole(role, { name: dialogName });
     await expect(dialog).toBeVisible();
     await expectNoAxeViolations(page);
+    await expectTargets(page, dialog);
     if (role === 'alertdialog') {
       await expect(
         dialog.getByRole('button', { name: 'Eliminar', exact: true }),
@@ -91,6 +154,7 @@ test('catálogo, teclado y accesibilidad @axe', async ({ page }) => {
   await tabTo(page, menu);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitem', { name: 'Editar' })).toBeVisible();
+  await expectTargets(page, page.getByRole('menu'));
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'Archivar' })).toBeFocused();
   await page.keyboard.press('Escape');
@@ -100,25 +164,7 @@ test('catálogo, teclado y accesibilidad @axe', async ({ page }) => {
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  const undersized = await page
-    .locator(
-      'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), a[href], [role="checkbox"], [role="switch"], [role="radio"], [role="tab"]',
-    )
-    .evaluateAll((elements) =>
-      elements.flatMap((el) => {
-        const rect = el.getBoundingClientRect();
-        if (!rect.width || !rect.height) return [];
-        const pseudo = getComputedStyle(el, '::after');
-        const width = Math.max(rect.width, parseFloat(pseudo.width) || 0);
-        const height = Math.max(rect.height, parseFloat(pseudo.height) || 0);
-        return width < 44 || height < 44
-          ? [
-              `${el.textContent?.trim()} ${el.outerHTML.slice(0, 500)}: ${width}x${height}`,
-            ]
-          : [];
-      }),
-    );
-  expect(undersized).toEqual([]);
+  await expectTargets(page);
 });
 
 test('movimiento reducido elimina el desplazamiento', async ({ page }) => {
@@ -132,4 +178,87 @@ test('movimiento reducido elimina el desplazamiento', async ({ page }) => {
   expect(await motion.evaluate((el) => getComputedStyle(el).translate)).toBe(
     'none',
   );
+});
+
+test('el selector refleja la opción elegida con ratón y teclado', async ({
+  page,
+}) => {
+  test.skip(process.env.FO_PREVIEW === '1', 'Solo desarrollo');
+  await page.goto('/dev/ui');
+  const select = page.getByRole('combobox', { name: 'Categoría · Normal' });
+  await expect(select).toBeVisible({ timeout: 30_000 });
+  await select.click();
+  await expectTargets(page, page.getByRole('listbox'));
+  await page.getByRole('option', { name: 'Comunicados' }).click();
+  await expect(select).toContainText('Comunicados');
+  await select.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect(select).toContainText('Noticias');
+});
+
+test('objetivos en popover y calendario', async ({ page }) => {
+  test.skip(process.env.FO_PREVIEW === '1', 'Solo desarrollo');
+  await page.goto('/dev/ui');
+  const popover = page.getByRole('button', { name: 'Abrir información' });
+  await expect(popover).toBeVisible({ timeout: 30_000 });
+  await popover.click();
+  await expectTargets(page, page.locator('[data-slot=popover-content]'));
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Fecha · Normal' }).click();
+  await expectTargets(page, page.locator('[data-slot=popover-content]'));
+});
+
+test('etiquetas y solo lectura respetan el estado', async ({ page }) => {
+  test.skip(process.env.FO_PREVIEW === '1', 'Solo desarrollo');
+  await page.goto('/dev/ui');
+  const checkbox = page.getByRole('checkbox', {
+    name: 'Mostrar en portada · Normal',
+  });
+  await expect(checkbox).toBeVisible({ timeout: 30_000 });
+  await page.getByText('Mostrar en portada · Normal', { exact: true }).click();
+  await expect(checkbox).toBeChecked();
+  const toggle = page.getByRole('switch', {
+    name: 'Activar publicación · Normal',
+  });
+  await page.getByText('Activar publicación · Normal', { exact: true }).click();
+  await expect(toggle).toBeChecked();
+  const readonly = page.getByRole('checkbox', {
+    name: 'Mostrar en portada · Solo lectura',
+  });
+  const before = await readonly.getAttribute('data-state');
+  await page
+    .getByText('Mostrar en portada · Solo lectura', { exact: true })
+    .click();
+  await expect(readonly).toHaveAttribute('data-state', before!);
+});
+
+test('formato presionado conserva un borde contrastante', async ({ page }) => {
+  test.skip(process.env.FO_PREVIEW === '1', 'Solo desarrollo');
+  await page.goto('/dev/ui');
+  const bold = page.getByRole('button', { name: 'Negrita' });
+  await expect(bold).toBeVisible({ timeout: 30_000 });
+  await bold.click();
+  await expect(bold).toHaveAttribute('data-state', 'on');
+  const ratio = await bold.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const luminance = (color: string) => {
+      const channels = color
+        .match(/\d+/g)!
+        .slice(0, 3)
+        .map(Number)
+        .map((v) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+      return (
+        0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!
+      );
+    };
+    const a = luminance(style.borderColor),
+      b = luminance(style.backgroundColor);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(3);
 });
