@@ -4,7 +4,7 @@
 - ID: T03 (Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_PENDIENTE`
+- Commit base: `4a3ee4eda78933b873100acd379d54ca110bf765`
 - Rama: `feat/004-t03-session`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T03`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md` (CA-29, CA-30, CA-53 y supuestos S-20…S-53), `specs/004-frontend-mvp/plan.md` (§Diseño completo: rutas, §Cliente, §CSP, sesión, textos; §Propiedad de archivos; §Riesgos), tarjeta T03 (abajo), `docs/constitution.md`, `docs/adr/` (0035 y los que cite el plan), `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (filas C-21, C-22, C-23 y C-25 de su §2 y las secciones normativas de errores, sesión y Turnstile), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
@@ -85,6 +85,9 @@
 - Puerto 5203 (preview 5403) con `scripts/frontend/dev.sh T03`; ciérralo al terminar. Capturas con `captureShot`. **Mira cada captura** en 375 y 1280 antes de entregar.
 - Textos en `common.ts`, `errors.ts` y `auth.ts` de `ui-text`. Ningún texto de UI en el componente.
 - Prohibido `apps/web/src/lib/components/ui/**`, `package.json`, `pnpm-lock.yaml`, `DESIGN.md`, `AGENTS.md`, `packages/server/**`, `packages/db/**` y el resto de `packages/shared/**`. Un hueco de la API es un **bloqueo**. El ADR-0036 lo escribe el coordinador: deja en el checkpoint las decisiones y alternativas de CSP y sesión que deba recoger.
+- **Trabaja por bloques con commit y no pares entre ellos.** Avisa solo al final, en un único `hc send`; «bloqueado» únicamente si necesitas un archivo fuera de alcance, red o un permiso. Si una prueba falla, busca primero la causa en tu propio diff.
+- Checkpoint: añade, no reescribas. `## Skills` debe quedar completo en el último commit (CA-56).
+- Lecciones de T04: sin desborde horizontal a 375 (`scrollWidth` ≤ `clientWidth`, con prueba); objetivos ≥ 44 px medidos con desplazamiento, también fuera de pantalla; nada de `data-[variant]:text-*` que pise el peso tipográfico.
 - Checkpoint al iniciar y después de cada avance verificable. Commits locales acotados (Conventional Commits en español), sin push y sin `Co-authored-by`. Árbol limpio al terminar.
 
 ## Reglas
