@@ -1,5 +1,12 @@
 export const authText = {
   login: 'Iniciar sesión',
+  verificationLoading: 'Cargando verificación…',
+  verificationReady: 'Verificación lista.',
+  verificationError: 'No se pudo cargar la verificación. Revisa tu conexión.',
+  retryVerification: 'Reintentar verificación',
+  demoTitle: 'Verificación y avisos',
+  demoToast: 'Mostrar aviso',
+  demoToastMessage: 'Cambios guardados.',
   dashboard: 'Panel',
   account: 'Cuenta',
   changePassword: 'Cambiar contraseña',
