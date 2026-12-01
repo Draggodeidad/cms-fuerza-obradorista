@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 21:19 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 21:21 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T02 reviewer · terminal `f004-t02-rev` · worktree `../fuerza-obradorista.worktrees/004-T02` · rama `feat/004-t02-tooling` · base `9993f92`, revisa `5b3fabd`
-- Codex: 5 h 38 % usado (se restablece 2026-12-01 01:23 CST), semanal 82 % usado (se restablece 2026-12-05 12:28 CST); lectura 21:15 CST. No se abren implementers nuevos con menos de ~15 % de cualquiera de las dos.
+- Despachos abiertos: T02 implementer (cambios 1) · terminal `f004-t02-impl` (sesión Codex `01a22f7e-dfab-7fa2-bb6c-da641340658b` retomada) · worktree `../fuerza-obradorista.worktrees/004-T02` · rama `feat/004-t02-tooling` · base `9993f92`, parte de `5b3fabd`
+- Codex: 5 h 41 % usado (se restablece 2026-12-01 01:23 CST), semanal 82 % usado (se restablece 2026-12-05 12:28 CST); lectura 21:21 CST. No se abren implementers nuevos con menos de ~15 % de cualquiera de las dos.
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t02-rev --timeout 600`; verificar hallazgos y enviar los cambios de T02 (los 5 del coordinador más los confirmados) al implementer.
+- **Siguiente acción:** `hc wait f004-t02-impl --timeout 600`; verificar los 12 puntos de `dispatch/T02-implementer-cambios.md`, integrar T02 y decidir con la cuota si se abre T03.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 21:21 CST (America/Mexico_City) — T02: revisión pide cambios
+- `T02-review.md`: 6 bloqueantes y 1 sugerencia. El coordinador los confirmó leyendo el código (semilla que omite lo existente, rama de 2FA, `csr` y regex del presupuesto, doble de Turnstile, comparación con `undefined`, modo de `writeFile`); no se reprodujeron las interrupciones en vivo. Ninguno descartado. Con los 5 del coordinador, un solo encargo: `dispatch/T02-implementer-cambios.md`. Terminal `f004-t02-rev` cerrada.
 
 ### 2026-11-30 21:19 CST (America/Mexico_City) — T02 entregada y verificada; a revisión
 - `fc4ffa6`, `4542395`, `5b3fabd`: 30 archivos, todos en alcance (`evidence/T02/lighthouse.json` incluido). Coordinador 21:20 CST: `dev-env.sh T02 --reset` y repetición con los mismos conteos (5 usuarios, 30 notas, 14 álbumes, 60 medios, 10 redes), sin secretos en la salida, 0600; Vitest 11, `test:e2e t02` 6, capturas y `--check`, lint, typecheck verdes; árbol limpio; puertos cerrados. Capturas 375/1280: la `/` provisional, solo prueban el script.
