@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 22:49 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 22:53 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T04 implementer · terminal `f004-t04-impl` · worktree `../fuerza-obradorista.worktrees/004-T04` · rama `feat/004-t04-dev-ui` · base `cffe32e`
+- Despachos abiertos: T04 implementer (cambios 1, mismo worker) · `f004-t04-impl` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `469c194` — T38 implementer · `f004-t38-impl` · `../fuerza-obradorista.worktrees/004-T38` · `feat/004-t38-web-lint` · base `a665cf5`
 - Codex: 5 h 7 % usado (se restablece 2026-12-01 03:42 CST), semanal 1 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 22:49 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos. La configuración del usuario muestra ahora «Terra low» (antes «medium»).
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t04-impl --timeout 600`; verificar según la tarjeta T04, mirar `evidence/T04/` y despachar al reviewer.
+- **Siguiente acción:** `hc wait f004-t38-impl` (verificar, revisar e integrar T38) y `hc wait f004-t04-impl` (verificar los 11 puntos y despachar reviewer).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 22:53 CST (America/Mexico_City) — T04 «bloqueada» y con cambios; T38 (`fix`) despachada
+- T04 se declaró bloqueada por `pnpm --filter @fo/web lint`. Reproducido: defecto de T01 (Prettier dentro de `apps/web` no lee el `.prettierignore` de la raíz). Va en T38, serial y sin archivos en común con T04; en T04 vale `pnpm lint`, que pasa.
+- `469c194` revisado (código y 12 capturas): visualmente correcto, pero incompleto para CA-31 (4 de 15 estilos tipográficos, sin controles salvo `input`, sin componentes base salvo el badge, producción importando `devuiText`, diálogo y hoja cortados en `fullPage`, `movimiento-reducido` idéntica a `dialogo`). Encargo `dispatch/T04-implementer-cambios.md`, 11 puntos. Alcance ampliado a `common.ts` y `e2e/fixtures/shots.ts`.
 
 ### 2026-11-30 22:49 CST (America/Mexico_City) — reanudación: T04 viva, sin recuperación
 - `f004-t04-impl` (`t6p`, sesión `01a22fe9-b23d-73b0-a8cb-25c2dfbcf88a`) en `working`; worktree con trabajo sin commit propio de la tarea, checkpoint al día y 5204 abierto por el worker. No se reenvía nada. Encargo de T03 preparado (borrador, sin base).
