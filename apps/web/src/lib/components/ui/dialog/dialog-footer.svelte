@@ -20,7 +20,7 @@
   bind:this={ref}
   data-slot="dialog-footer"
   class={cn(
-    'bg-surface-sunken -mx-4 -mb-4 rounded-b-lg border-t p-md flex flex-col-reverse gap-sm sm:flex-row sm:justify-end',
+    'flex flex-col-reverse gap-sm sm:flex-row sm:justify-end',
     className,
   )}
   {...restProps}

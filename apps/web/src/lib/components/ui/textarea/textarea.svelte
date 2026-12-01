@@ -15,7 +15,7 @@
   bind:this={ref}
   data-slot={dataSlot}
   class={cn(
-    'flex field-sizing-content min-h-4xl resize-y w-full rounded-md border border-subtle bg-surface px-control-padding py-control-padding text-body-md text-ink placeholder:text-subtle aria-invalid:border-error read-only:bg-surface-sunken aria-readonly:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50',
+    'flex field-sizing-content min-h-4xl resize-y w-full rounded-md border border-subtle bg-surface px-control-padding py-control-padding text-body-md text-ink placeholder:text-subtle aria-invalid:border-error [&[readonly]:not(:disabled)]:bg-surface-sunken aria-readonly:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50',
     className,
   )}
   bind:value

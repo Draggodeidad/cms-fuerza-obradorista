@@ -33,7 +33,7 @@
         <Button
           {...props}
           variant="outline"
-          class="flex-1 justify-start text-left"
+          class="h-touch-target flex-1 justify-start py-0 text-left"
           aria-label={label}
         >
           <CalendarIcon aria-hidden="true" />

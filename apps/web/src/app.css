@@ -402,6 +402,35 @@
     line-height: 1.5;
   }
 
+  .cn-toast [data-content] {
+    flex: 1;
+    min-width: 0;
+  }
+  .cn-toast [data-icon] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+  .cn-toast [data-button],
+  .cn-toast [data-close-button] {
+    min-width: var(--spacing-touch-target);
+    min-height: var(--spacing-touch-target);
+    padding: 0 var(--spacing-sm);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .cn-toast [data-button]:focus-visible,
+  .cn-toast [data-close-button]:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-paper);
+  }
+
   .cn-toast[data-sonner-toast] {
     scale: 1;
     transition:
