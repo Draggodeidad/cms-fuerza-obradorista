@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 09:33 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 09:43 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T04 (cambios 3) · `f004-t04-impl` · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui` @ `d47c039`, base `cffe32e`, solo `T04-review.md` sin commit)
+- Despachos abiertos: T04 (cambios 4) · `f004-t04-impl` (`t6w`) · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui`, partió de `8178c98`, base `cffe32e`)
 - Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t04-impl`; al terminar, verificar los 5 puntos de `dispatch/T04-implementer-cambios-3.md` (diff, pruebas y capturas), integrar T04 y despachar T03 (encargo listo, falta base).
+- **Siguiente acción:** `hc get f004-t04-impl`; al terminar, verificar los 3 puntos de `dispatch/T04-implementer-cambios-4.md`, despachar la revisión del delta `2b42f31..HEAD` (`f004-t04-rev`), integrar T04 y despachar T03 (encargo listo, falta base).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 09:43 CST (America/Mexico_City) — T04: cambios 3 verificados; retoque (cambios 4) despachado
+- `8178c98`, en alcance. Coordinador 09:43 CST: instalación congelada, check, Vitest 22, tokens, E2E `t04-` 12, capturas `--check`, build, preview 404, lint, typecheck y `check.sh` verdes; árbol limpio y puertos cerrados. Miré campos y controles (375 y 1280), estados, hoja y menú (375).
+- Quedan: leyenda del radio con peso distinto (punto 5), fecha con peso de botón y la etiqueta repetida como marcador, solo lectura sin foco, interruptor pegado a su etiqueta. Alcance ampliado a `ui/{field,switch}/**` (ninguna tarea activa los toca). Después, revisión independiente del delta `2b42f31..HEAD`, antes de integrar.
+- El despacho salió segundos antes de este registro: el script del checkpoint falló y no detuvo el lanzamiento.
 
 ### 2026-12-01 09:33 CST (America/Mexico_City) — reanudación: cuota restablecida; despacho de T04 (cambios 3)
 - Conciliado: raíz limpia en `463d38e`; worktree T04 en `feat/004-t04-dev-ui` @ `d47c039` (solo `T04-review.md` sin commit, esperado); sin terminales `f004-*` ni servidores 52xx/54xx; ningún otro coordinador vivo en Concord. `~/.codex/config.toml`: `gpt-6.1-terra`, `medium`.
