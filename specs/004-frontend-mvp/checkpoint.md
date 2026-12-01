@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 11:02 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 11:12 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T03 (cambios 1) · `f004-t03-impl` (`t75`) · `../fuerza-obradorista.worktrees/004-T03` (trabajo sin commit desde `9a99d34`) · T13 sin despacho · `../fuerza-obradorista.worktrees/004-T13` @ `9ea13bc` (solo `T13-review.md` sin commit) · base de ambas `4a3ee4e`
-- Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
+- Despachos abiertos: ninguno · worktrees conservados: `../fuerza-obradorista.worktrees/004-T03` (`feat/004-t03-session` @ `40b0f3b`, 21 archivos sin commit del worker) y `../fuerza-obradorista.worktrees/004-T13` (`feat/004-t13-reorder` @ `9ea13bc`, solo `T13-review.md`) · base de ambas `4a3ee4e`
+- Codex: **pausado por cuota** (límite de 5 h alcanzado 11:08 CST; se restablece 2026-12-01 14:33 CST; semanal se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** no enviar nada a Codex con menos de 15 % de las 5 h (se restablecen 2026-12-01 14:33 CST). Si T03 avisa, verificar (§7). Después de las 14:33: leer la cuota; si T03 quedó cortada, Codex nuevo con `dispatch/T03-implementer-cambios.md` más su checkpoint y `git diff`; `scripts/sdd/dispatch.sh f004-t13-impl <wt 004-T13> specs/004-frontend-mvp/dispatch/T13-implementer-cambios-2.md`; segunda revisión del delta de T13 (`c8e8834..HEAD`) y de T03 (`9a99d34..HEAD`); integrar en serie.
+- **Siguiente acción:** después de 2026-12-01 14:33 CST: leer la cuota y `~/.codex/config.toml`; `scripts/sdd/dispatch.sh f004-t03-impl <wt 004-T03> specs/004-frontend-mvp/dispatch/T03-implementer-cambios-2.md` y `scripts/sdd/dispatch.sh f004-t13-impl <wt 004-T13> specs/004-frontend-mvp/dispatch/T13-implementer-cambios-2.md` (Codex nuevos). Verificar, segunda revisión de los deltas (`9a99d34..HEAD` y `c8e8834..HEAD`), integrar en serie; con T03, ADR-0036 y tanda 3.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 11:12 CST (America/Mexico_City) — T03 cortada por cuota; cierre escrito
+- Cita (11:08 CST): «You've hit your usage limit… try again at 2:33 PM», con el diálogo de cambio a `gpt-6-luna` abierto. No se envió nada: terminal `t75` cerrada; sesión `01a23282-3b91-75d2-8e10-f76566e4cb71` (no se retoma). `~/.codex/config.toml` sigue en `gpt-6.1-terra`, `medium`.
+- T03: `d98eb8e`, `40b0f3b` y trabajo sin commit. Coordinador 11:15 CST sobre ese árbol: check, lint, Vitest 34, tokens, `test:deploy` 117 y build verdes; E2E completo 46 + 2 fallos; preview 8 + 1 fallo.
+- Diagnóstico (sonda temporal, borrada): la violación del build es `eval` de Zod 4 en el cliente; el E2E del 403 falla por la reoptimización de Vite. Cierre en `dispatch/T03-implementer-cambios-2.md`, con cuatro huecos de contrato. Alcance ampliado a `hooks.client.ts` (nadie más lo toca).
 
 ### 2026-12-01 11:02 CST (America/Mexico_City) — T13: cambios 1 verificados; retoque escrito; pausa de despachos por cuota
 - `87c0873`, `9f63350`, `9ea13bc`: en alcance. Coordinador 11:02 CST: check, lint, Vitest 24, tokens, E2E `t13-` 19 (5 omitidas por dispositivo), capturas `--check` (14), build, typecheck y `check.sh` verdes; árbol limpio y puerto cerrado. Leí el componente: los 5 hallazgos y los a–e están. Miré levantado, rejilla, error, guardando, lista y botones.
