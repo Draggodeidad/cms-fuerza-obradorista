@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 10:20 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 10:33 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T03 · `f004-t03-impl` · `../fuerza-obradorista.worktrees/004-T03` (`feat/004-t03-session`) · T13 · `f004-t13-impl` · `../fuerza-obradorista.worktrees/004-T13` (`feat/004-t13-reorder`) · base de ambas `4a3ee4e`
+- Despachos abiertos: T03 · `f004-t03-impl` (`t70`) · `../fuerza-obradorista.worktrees/004-T03` · T13 · `f004-t13-rev` · `../fuerza-obradorista.worktrees/004-T13` @ `c8e8834` · base de ambas `4a3ee4e`
 - Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t03-impl` y `hc get f004-t13-impl`; verificar cada resultado (§7), revisar con otro Codex e integrar en serie. Al integrar T03: escribir ADR-0036 y despachar la tanda 3 (T05, T10, T07…).
+- **Siguiente acción:** `hc get f004-t13-rev` y `hc get f004-t03-impl`; al terminar la revisión de T13, verificar hallazgos y un solo encargo de cambios con los a–e de `dispatch/T13-reviewer.md`. Al integrar T03: ADR-0036 y tanda 3.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 10:33 CST (America/Mexico_City) — T13 entregada; a revisión
+- `a233410`, `c8e8834`: en alcance. Coordinador 10:33 CST: check, lint, Vitest 22, tokens, E2E `t13-` 6 (2 omitidas por dispositivo), capturas `--check`, build, typecheck y `check.sh` verdes; árbol limpio y puerto cerrado. Miré lista, rejilla y levantado: funcional, con cinco defectos (a–e). Sin pruebas Vitest propias.
+- Cuota 10:30 CST: 5 h 59 % y semanal 79 % disponibles.
 
 ### 2026-12-01 10:20 CST (America/Mexico_City) — despacho de T03 y T13
 - Worktrees verificados: ramas correctas, HEAD = base `4a3ee4e`, árbol limpio, documentos y skills presentes, puertos 5203/5213 libres. Alcances sin cruce. Worktree T04 retirado (rama conservada). Cuota 10:15 CST: 5 h 77 % y semanal 82 % disponibles.
