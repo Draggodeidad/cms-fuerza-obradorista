@@ -49,7 +49,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T35 | S-09, S-10 y S-11: sitemap, robots y RSS | T06 | `R/(feeds)/**`, `W/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs` … | CA-24, CA-25, CA-26, CA-52 | pendiente | `feat/004-t35-feeds` | |
 | T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | pendiente | `feat/004-t36-admin-guide` | |
 | T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | pendiente | `feat/004-t37-hardening` | |
-| T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | en-revision | `feat/004-t38-web-lint` | f004-t38-impl |
+| T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | integrando | `feat/004-t38-web-lint` | f004-t38-impl |
 
 ---
 
