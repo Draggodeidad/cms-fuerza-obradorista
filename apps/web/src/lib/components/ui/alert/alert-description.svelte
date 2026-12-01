@@ -14,7 +14,7 @@
   bind:this={ref}
   data-slot="alert-description"
   class={cn(
-    'text-muted text-body-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-md [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground',
+    'text-current text-body-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-md [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground',
     className,
   )}
   {...restProps}

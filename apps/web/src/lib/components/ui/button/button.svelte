@@ -7,7 +7,7 @@
   } from 'svelte/elements';
 
   export const buttonVariants = tv({
-    base: 'inline-flex min-h-touch-target items-center justify-center gap-sm rounded-md border px-control-padding py-control-padding press-feedback text-label-md disabled:cursor-not-allowed disabled:opacity-50',
+    base: 'inline-flex min-h-touch-target min-w-touch-target items-center justify-center gap-sm rounded-md border px-control-padding py-control-padding press-feedback text-label-md disabled:cursor-not-allowed disabled:opacity-50',
     variants: {
       variant: {
         default:
@@ -25,10 +25,10 @@
         xs: 'min-h-touch-target',
         sm: 'min-h-touch-target',
         lg: 'min-h-touch-target',
-        icon: 'size-touch-target p-0',
-        'icon-xs': 'size-touch-target p-0',
-        'icon-sm': 'size-touch-target p-0',
-        'icon-lg': 'size-touch-target p-0',
+        icon: 'size-touch-target shrink-0 p-0',
+        'icon-xs': 'size-touch-target shrink-0 p-0',
+        'icon-sm': 'size-touch-target shrink-0 p-0',
+        'icon-lg': 'size-touch-target shrink-0 p-0',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

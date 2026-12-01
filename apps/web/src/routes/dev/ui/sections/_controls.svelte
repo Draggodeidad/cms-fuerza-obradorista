@@ -14,12 +14,15 @@
   import { Progress } from '$lib/components/ui/progress';
   import { Separator } from '$lib/components/ui/separator';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  import Info from '@lucide/svelte/icons/info';
+  import CircleCheck from '@lucide/svelte/icons/circle-check';
+  import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   const alerts = [
-    { label: t.info, cls: 'bg-surface text-ink' },
-    { label: t.success, cls: 'bg-success-soft text-success' },
-    { label: t.warning, cls: 'bg-warning-soft text-warning' },
-    { label: t.alertError, cls: 'bg-error-soft text-error' },
-  ];
+    { label: t.info, variant: 'info', icon: Info },
+    { label: t.success, variant: 'success', icon: CircleCheck },
+    { label: t.warning, variant: 'warning', icon: TriangleAlert },
+    { label: t.alertError, variant: 'error', icon: CircleAlert },
+  ] as const;
 </script>
 
 <section class="border-b border-rule py-xl" id="controls">
@@ -75,10 +78,7 @@
     <Breadcrumb.Root>
       <Breadcrumb.List>
         <Breadcrumb.Item>
-          <Breadcrumb.Link
-            href="#controls"
-            class="inline-flex min-h-touch-target min-w-touch-target items-center"
-          >
+          <Breadcrumb.Link href="#controls">
             {t.breadcrumb}
           </Breadcrumb.Link>
         </Breadcrumb.Item><Breadcrumb.Separator /><Breadcrumb.Item>
@@ -122,8 +122,10 @@
     <div>
       <h3 class="text-label-md">{t.alerts}</h3>
       <div class="mt-sm grid gap-sm">
-        {#each alerts as alert (alert.label)}<Alert.Root class={alert.cls}>
-            <CircleAlert aria-hidden="true" /><Alert.Title>
+        {#each alerts as alert (alert.label)}<Alert.Root
+            variant={alert.variant}
+          >
+            <alert.icon aria-hidden="true" /><Alert.Title>
               {alert.label}
             </Alert.Title><Alert.Description>{t.help}</Alert.Description>
           </Alert.Root>{/each}

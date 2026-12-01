@@ -47,7 +47,7 @@
       />{t.primary}
     </Button><Button aria-busy="true" disabled>
       <LoaderCircle aria-hidden="true" />{t.busy}
-    </Button><Button size="icon" class="shrink-0" aria-label={t.icon}>
+    </Button><Button size="icon" aria-label={t.icon}>
       <Plus aria-hidden="true" />
     </Button>
   </div>
@@ -55,7 +55,6 @@
   <div class="mt-sm flex flex-wrap items-center gap-sm">
     {#each sizes as size (size)}<div class="grid justify-items-center gap-xs">
         <Button
-          class="min-w-touch-target"
           {size}
           aria-label={size.startsWith('icon') ? `${t.icon} ${size}` : undefined}
         >

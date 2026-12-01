@@ -82,7 +82,7 @@
             {t.sheetDescription}
           </Sheet.Description>
         </Sheet.Header>
-        <div class="px-lg">{t.help}</div>
+        <div class="px-md">{t.help}</div>
         <Sheet.Footer>
           <Sheet.Close>
             {#snippet child({ props })}<Button variant="outline" {...props}>
