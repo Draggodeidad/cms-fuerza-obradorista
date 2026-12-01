@@ -5,6 +5,7 @@ import ErrorNotice from './error-notice.svelte';
 import LoadingSkeleton from './loading-skeleton.svelte';
 import PageHeader from './page-header.svelte';
 import StatusBadge from './status-badge.svelte';
+import ActionsFixture from './actions-fixture.svelte';
 
 afterEach(cleanup);
 describe('componentes base del panel', () => {
@@ -30,6 +31,19 @@ describe('componentes base del panel', () => {
     expect(
       screen.getByRole('heading', { name: 'Notas', level: 1 }),
     ).toBeTruthy();
+  });
+  it('configura niveles y muestra descripciones y acciones', () => {
+    render(ActionsFixture);
+    expect(
+      screen.getByRole('heading', { name: 'Notas', level: 2 }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Vacío', level: 3 }),
+    ).toBeTruthy();
+    expect(screen.getByText('Descripción')).toBeTruthy();
+    expect(screen.getByText('Ayuda')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Agregar' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Crear' })).toBeTruthy();
   });
   it('adapta el texto de estado al género', () => {
     render(StatusBadge, { status: 'archived', gender: 'masculine' });

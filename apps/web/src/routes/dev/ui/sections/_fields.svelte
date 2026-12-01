@@ -7,13 +7,23 @@
   import { Switch } from '$lib/components/ui/switch';
   import * as Radio from '$lib/components/ui/radio-group';
   import * as Select from '$lib/components/ui/select';
+  import * as DatePicker from '$lib/components/ui/date-picker';
+  let selectValues = $state<
+    Record<'normal' | 'help' | 'error' | 'readonly' | 'disabled', string>
+  >({
+    normal: 'noticias',
+    help: 'noticias',
+    error: 'noticias',
+    disabled: 'noticias',
+    readonly: 'noticias',
+  });
   const states = [
     { id: 'normal', label: t.normal },
     { id: 'help', label: t.helpState },
     { id: 'error', label: t.errorState },
     { id: 'readonly', label: t.readonly },
     { id: 'disabled', label: t.disabled },
-  ];
+  ] as const;
   const kinds = [
     { id: 'text', label: t.field },
     { id: 'textarea', label: t.textarea },
@@ -42,7 +52,11 @@
                     ? `${id}-help`
                     : undefined}
               <Field.Field>
-                <Field.Label for={id}>{kind.label} · {state.label}</Field.Label>
+                {#if !['checkbox', 'switch', 'radio', 'date'].includes(kind.id)}<Field.Label
+                    for={id}
+                  >
+                    {kind.label} · {state.label}
+                  </Field.Label>{/if}
                 {#if kind.id === 'text'}<Input
                     {id}
                     value={state.id === 'normal' ? '' : t.value}
@@ -60,14 +74,8 @@
                     aria-invalid={state.id === 'error'}
                     aria-describedby={description}
                   />
-                {:else if kind.id === 'date'}<Input
-                    {id}
-                    type="date"
-                    value={t.sampleDateISO}
-                    readonly={state.id === 'readonly'}
-                    disabled={state.id === 'disabled'}
-                    aria-invalid={state.id === 'error'}
-                    aria-describedby={description}
+                {:else if kind.id === 'date'}<DatePicker.Root
+                    label={`${kind.label} · ${state.label}`}
                   />
                 {:else if kind.id === 'file'}<Input
                     {id}
@@ -78,7 +86,7 @@
                   />
                 {:else if kind.id === 'select'}<Select.Root
                     type="single"
-                    value="noticias"
+                    bind:value={selectValues[state.id]}
                     disabled={state.id === 'disabled'}
                   >
                     <Select.Trigger
@@ -86,7 +94,9 @@
                       aria-invalid={state.id === 'error'}
                       aria-describedby={description}
                     >
-                      {t.optionOne}
+                      {selectValues[state.id] === 'comunicados'
+                        ? t.optionTwo
+                        : t.optionOne}
                     </Select.Trigger><Select.Content>
                       <Select.Item
                         value="noticias"
@@ -105,7 +115,12 @@
                       disabled={state.id === 'disabled'}
                       aria-invalid={state.id === 'error'}
                       aria-describedby={description}
-                    />
+                    /><Field.Label
+                      for={id}
+                      class="ml-md min-h-touch-target items-center"
+                    >
+                      {kind.label} · {state.label}
+                    </Field.Label>
                   </div>
                 {:else if kind.id === 'switch'}<div
                     class="flex min-h-touch-target items-center"
@@ -116,25 +131,43 @@
                       disabled={state.id === 'disabled'}
                       aria-invalid={state.id === 'error'}
                       aria-describedby={description}
-                    />
-                  </div>
-                {:else}<Radio.Root
-                    value="uno"
-                    readonly={state.id === 'readonly'}
-                    disabled={state.id === 'disabled'}
-                    aria-label={`${kind.label} · ${state.label}`}
-                  >
-                    <div
-                      class="flex min-h-touch-target items-center gap-lg px-md"
+                    /><Field.Label
+                      for={id}
+                      class="ml-md min-h-touch-target items-center"
                     >
-                      <Radio.Item
-                        {id}
-                        value="uno"
-                        aria-invalid={state.id === 'error'}
-                        aria-describedby={description}
-                      /><Field.Label for={id}>{t.optionOne}</Field.Label>
-                    </div>
-                  </Radio.Root>{/if}
+                      {kind.label} · {state.label}
+                    </Field.Label>
+                  </div>
+                {:else}<Field.Set>
+                    <Field.Legend>
+                      {kind.label} · {state.label}
+                    </Field.Legend><Radio.Root
+                      value="uno"
+                      readonly={state.id === 'readonly'}
+                      disabled={state.id === 'disabled'}
+                      aria-label={`${kind.label} · ${state.label}`}
+                    >
+                      <div
+                        class="flex min-h-touch-target items-center gap-lg px-md"
+                      >
+                        <Radio.Item
+                          {id}
+                          value="uno"
+                          aria-invalid={state.id === 'error'}
+                          aria-describedby={description}
+                        /><Field.Label for={id}>{t.optionOne}</Field.Label>
+                      </div>
+                      <div
+                        class="flex min-h-touch-target items-center gap-lg px-md"
+                      >
+                        <Radio.Item id={`${id}-two`} value="dos" /><Field.Label
+                          for={`${id}-two`}
+                        >
+                          {t.optionTwo}
+                        </Field.Label>
+                      </div>
+                    </Radio.Root>
+                  </Field.Set>{/if}
                 {#if state.id === 'help'}<Field.Description id={description}>
                     {t.help}
                   </Field.Description>{:else if state.id === 'error'}<p

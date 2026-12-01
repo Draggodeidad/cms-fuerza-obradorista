@@ -29,12 +29,12 @@
     </div>
     <div class="min-w-0">
       <h3 class="text-label-md">{t.tableRows}</h3>
-      <div class="min-w-0 overflow-x-auto">
+      <div class="hidden min-w-0 overflow-x-auto md:block">
         <Table.Root class="mt-sm min-w-form-max">
           <Table.Header>
             <Table.Row>
               <Table.Head>{t.column}</Table.Head><Table.Head>
-                {t.badges}
+                {t.statusColumn}
               </Table.Head><Table.Head>{t.dateColumn}</Table.Head><Table.Head>
                 {t.actionsColumn}
               </Table.Head>
@@ -67,12 +67,37 @@
         </Table.Root>
       </div>
     </div>
+    <div class="grid gap-sm md:hidden">
+      {#each rows as row (row.title)}<article
+          class="rounded-md border border-rule p-md"
+        >
+          <h4 class="text-label-md">{row.title}</h4>
+          <div class="mt-sm flex flex-wrap items-center gap-sm">
+            <StatusBadge status={row.status} /><span class="text-body-sm">
+              {t.sampleDate}
+            </span>
+          </div>
+          <Menu.Root>
+            <Menu.Trigger>
+              {#snippet child({ props })}<Button
+                  variant="outline"
+                  {...props}
+                  aria-label={`${t.menu}: ${row.title}`}
+                >
+                  {t.menu}
+                </Button>{/snippet}
+            </Menu.Trigger><Menu.Content>
+              <Menu.Item>{t.edit}</Menu.Item><Menu.Item>{t.archive}</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+        </article>{/each}
+    </div>
     <EmptyState title={t.empty} description={t.emptyHelp}>
       {#snippet actions()}<Button>{t.create}</Button>{/snippet}
     </EmptyState>
-    {#each ['list', 'table', 'form'] as variant (variant)}<LoadingSkeleton
-        label={`${t.loading}: ${variant}`}
-        variant={variant as 'list' | 'table' | 'form'}
+    {#each [{ variant: 'list', label: t.loadingList }, { variant: 'table', label: t.loadingTable }, { variant: 'form', label: t.loadingForm }] as item (item.variant)}<LoadingSkeleton
+        label={item.label}
+        variant={item.variant as 'list' | 'table' | 'form'}
       />{/each}
     <ErrorNotice message={t.loadError} onRetry={() => {}} />
   </div>

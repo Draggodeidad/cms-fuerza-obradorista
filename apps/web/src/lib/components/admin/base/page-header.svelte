@@ -4,14 +4,22 @@
     title,
     description,
     actions,
-  }: { title: string; description?: string; actions?: Snippet } = $props();
+    level = 1,
+  }: {
+    title: string;
+    description?: string;
+    actions?: Snippet;
+    level?: 1 | 2 | 3 | 4 | 5 | 6;
+  } = $props();
 </script>
 
 <header
   class="flex flex-wrap items-start justify-between gap-md border-b border-rule pb-lg"
 >
   <div>
-    <h1 class="text-ui-title">{title}</h1>
+    <svelte:element this={`h${level}`} class="text-ui-title">
+      {title}
+    </svelte:element>
     {#if description}<p class="mt-sm text-body-md text-muted">
         {description}
       </p>{/if}
