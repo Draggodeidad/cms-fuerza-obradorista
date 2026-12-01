@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 11:12 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 11:42 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno · worktrees conservados: `../fuerza-obradorista.worktrees/004-T03` (`feat/004-t03-session` @ `40b0f3b`, 21 archivos sin commit del worker) y `../fuerza-obradorista.worktrees/004-T13` (`feat/004-t13-reorder` @ `9ea13bc`, solo `T13-review.md`) · base de ambas `4a3ee4e`
-- Codex: **pausado por cuota** (límite de 5 h alcanzado 11:08 CST; se restablece 2026-12-01 14:33 CST; semanal se restablece 2026-12-06 23:40 CST)
+- Despachos abiertos: T03 (cambios 2) · `f004-t03-impl` · `../fuerza-obradorista.worktrees/004-T03` (`feat/004-t03-session`, parte de `40b0f3b` con trabajo sin commit) · T13 sin despacho · `../fuerza-obradorista.worktrees/004-T13` @ `9ea13bc` (solo `T13-review.md`) · base de ambas `4a3ee4e`
+- Codex: otra cuenta desde 11:21 CST (5 h 12 % usado, semanal 93 % usado); despachos **pausados** salvo el cierre de T03 (decisión del usuario). La cuenta anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** después de 2026-12-01 14:33 CST: leer la cuota y `~/.codex/config.toml`; `scripts/sdd/dispatch.sh f004-t03-impl <wt 004-T03> specs/004-frontend-mvp/dispatch/T03-implementer-cambios-2.md` y `scripts/sdd/dispatch.sh f004-t13-impl <wt 004-T13> specs/004-frontend-mvp/dispatch/T13-implementer-cambios-2.md` (Codex nuevos). Verificar, segunda revisión de los deltas (`9a99d34..HEAD` y `c8e8834..HEAD`), integrar en serie; con T03, ADR-0036 y tanda 3.
+- **Siguiente acción:** `hc get f004-t03-impl`; al terminar, verificar (§7). Con esta cuenta no se despacha nada más (ni T13 ni revisiones) salvo permiso del usuario; con la cuenta anterior (14:33 CST): retoque de T13, segunda revisión de los deltas (`9a99d34..HEAD` y `c8e8834..HEAD`) e integrar en serie; con T03, ADR-0036 y tanda 3.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 11:42 CST (America/Mexico_City) — reanudación: excepción de cuota solo para cerrar T03
+- Conciliado: raíz limpia en `7a57f7b`; T03 en `40b0f3b` con 21 archivos sin commit; T13 en `9ea13bc`; sin terminales `f004-*` ni servidores. `config.toml`: `gpt-6.1-terra`, `medium`.
+- Codex usa **otra cuenta** desde las 11:21 CST (cambio ajeno al coordinador). Lectura en vivo 11:22 CST: 5 h 12 % usado (13:56), semanal **93 % usado** (2026-12-05 12:28). Bajo el umbral de ~15 %.
+- **Decisión del usuario (AskUserQuestion, antes de las 11:42 CST):** «Solo cerrar T03 ahora». Excepción puntual a la regla del 15 %; T13 y las revisiones esperan.
 
 ### 2026-12-01 11:12 CST (America/Mexico_City) — T03 cortada por cuota; cierre escrito
 - Cita (11:08 CST): «You've hit your usage limit… try again at 2:33 PM», con el diálogo de cambio a `gpt-6-luna` abierto. No se envió nada: terminal `t75` cerrada; sesión `01a23282-3b91-75d2-8e10-f76566e4cb71` (no se retoma). `~/.codex/config.toml` sigue en `gpt-6.1-terra`, `medium`.
