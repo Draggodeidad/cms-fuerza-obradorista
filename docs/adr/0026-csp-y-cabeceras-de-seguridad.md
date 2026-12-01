@@ -30,3 +30,4 @@ genera en el servidor (ADR-0018). La CSP es la segunda línea si algo falla.
 - Cada tercero nuevo exige actualizar este ADR y la CSP.
 - Gracias a la fachada, los dominios de redes solo se cargan tras el clic.
 - La feature 001 aplica las cabeceras de la API; la CSP de las páginas llega con el frontend.
+- (Nota del 2026-12-01, feature 004.) La CSP y las cabeceras de las páginas ya existen: ADR-0036. `challenges.cloudflare.com` queda solo en el panel.

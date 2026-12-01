@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 12:06 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 12:13 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T03 (cambios 3) · `f004-t03-impl` · `../fuerza-obradorista.worktrees/004-T03` (parte de `5d28bc9`) · T13 sin despacho · `../fuerza-obradorista.worktrees/004-T13` @ `9ea13bc` (solo `T13-review.md`) · base de ambas `4a3ee4e`
-- Codex: otra cuenta desde 11:21 CST (5 h 12 % usado, semanal 93 % usado); despachos **pausados** salvo el cierre de T03 (decisión del usuario). La cuenta anterior se restablece 2026-12-01 14:33 CST
+- Despachos abiertos: ninguno · T13 sin despacho: `../fuerza-obradorista.worktrees/004-T13` (`feat/004-t13-reorder` @ `9ea13bc`, base `4a3ee4e`, solo `T13-review.md` sin commit)
+- Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t03-impl`; verificar, `git cherry-pick 4a3ee4e..feat/004-t03-session`, suite integrada, ADR-0036. Con esta cuenta no se despacha nada más sin permiso del usuario. Con la anterior (14:33 CST): retoque de T13 (`T13-implementer-cambios-2.md`), su segunda revisión (`c8e8834..HEAD`) y la tanda 3.
+- **Siguiente acción:** con la cuenta anterior de Codex (restablecida 2026-12-01 14:33 CST) o permiso del usuario: leer cuota y cuenta; `scripts/sdd/dispatch.sh f004-t13-impl <wt 004-T13> specs/004-frontend-mvp/dispatch/T13-implementer-cambios-2.md`; segunda revisión de T13 (`c8e8834..HEAD`) e integrarla; preparar y despachar T05, T10 y T07 (tope 3 implementers), luego T06, T16 y T15.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 12:13 CST (America/Mexico_City) — T03 hecha
+- `eeb38db` en alcance; diff leído por el coordinador. `cherry-pick 4a3ee4e..feat/004-t03-session` → `d63676f..e7ba804` (13 commits, sin conflictos).
+- Suite integrada verde 12:13 CST en la raíz: instalación congelada, lint, `@fo/web lint`, typecheck, shared 134, db 56, server 1197 + 1 omitida preexistente, web 39, deploy 117, build, `check.sh`, `check-tokens`, capturas T03 `--check`, E2E completo en 5200 (52 correctas, 2 omitidas de preview) y `t03-` contra el build en 5400 (9 correctas).
+- CA-29: `index.test.ts`, `loader.test.ts`, `turnstile.test.ts`. CA-30: `t03-session.e2e.ts`. CA-53: `t03-csp.e2e.ts` en desarrollo y build, con lista exacta de orígenes (embeds y Turnstile reales se prueban en T07, T15 y T37). CA-56: `## Skills` en `T03.md` y `T03-review.md`. CA-57: `evidence/T03` (16 capturas).
+- **Revisión:** una pasada independiente sobre `9a99d34` (6 bloqueantes: 5 resueltos, 1 descartado). Los cambios posteriores los verificó el coordinador, **sin segunda pasada**: la cuota de esta cuenta no da para ella. Riesgo anotado para T37, que repasa CSP y sesión.
+- ADR-0036 escrito (`supuesto`), nota en ADR-0026 e índice. Pasan a `lista`: T05, T06, T07, T10, T15 y T16. Cuota 12:08 CST: 5 h 74 % y semanal 5 % disponibles.
 
 ### 2026-12-01 12:06 CST (America/Mexico_City) — T03: cierre verificado; retoque mínimo
 - `5cf0294`, `816b031`, `5d28bc9`: en alcance. Coordinador 12:00–12:05 CST: check, lint, Vitest 39, tokens, E2E completo dos veces (52 cada una), capturas `--check` (16), `pnpm test` (shared 134, db 56, server 1197 + 1 omitida preexistente, deploy 117), build, preview 9 (CSP sin violaciones), typecheck y `check.sh` verdes; árbol limpio y puertos cerrados. Leí el diff completo y miré sesión no leída, avisos, error y carga.

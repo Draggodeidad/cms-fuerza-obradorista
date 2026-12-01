@@ -14,20 +14,20 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T01 | Dependencias, tokens, fuentes, componentes `ui/` y esqueletos de texto | — | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.gitignore` … | CA-27, CA-43 | hecha | `feat/004-t01-tokens` | f004-t01-impl |
 | TA1 | Carril api: `listCategories()` en la lectura pública | — | `packages/server/src/modules/posts/public-service.ts`, `packages/server/src/modules/posts/public-repository.ts`, `packages/server/src/public/index.ts`, `packages/shared/src/schemas/public.ts` … | CA-42 | hecha | `feat/004-ta1-list-categories` | f004-ta1-impl |
 | T02 | Herramientas de prueba, datos de demostración y contexto de skills | T01 | `scripts/frontend/dev-env.sh`, `scripts/frontend/dev.sh`, `scripts/frontend/screenshots.sh`, `scripts/frontend/lighthouse.sh` … | CA-28 | hecha | `feat/004-t02-tooling` | f004-t02-impl |
-| T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02, T04 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | integrando | `feat/004-t03-session` | f004-t03-impl |
+| T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02, T04 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | hecha | `feat/004-t03-session` | f004-t03-impl |
 | T04 | Catálogo vivo `/dev/ui` y componentes base del panel | T01, T02 | `R/dev/ui/+page.svelte`, `R/dev/ui/+page.ts`, `R/dev/ui/+layout.ts`, `R/dev/ui/sections/_*.svelte` … | CA-31 | hecha | `feat/004-t04-dev-ui` | f004-t04-impl |
-| T05 | Shell del panel | T03, T04 | `R/admin/(session)/(panel)/+layout.svelte`, `R/admin/(session)/(panel)/+layout.ts`, `G/(solo-admin)/+layout.svelte`, `G/(solo-admin)/+layout.ts` … | CA-32 | pendiente | `feat/004-t05-admin-shell` | |
-| T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | pendiente | `feat/004-t06-public-shell` | |
-| T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | pendiente | `feat/004-t07-content-view` | |
+| T05 | Shell del panel | T03, T04 | `R/admin/(session)/(panel)/+layout.svelte`, `R/admin/(session)/(panel)/+layout.ts`, `G/(solo-admin)/+layout.svelte`, `G/(solo-admin)/+layout.ts` … | CA-32 | lista | `feat/004-t05-admin-shell` | |
+| T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | lista | `feat/004-t06-public-shell` | |
+| T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | lista | `feat/004-t07-content-view` | |
 | T08 | Tabla con filtros y paginación | T05 | `L/components/admin/data-table/**`, `UT/data-table.ts` | CA-35 | pendiente | `feat/004-t08-data-table` | |
 | T09 | Diálogos, protección de cambios y sesión expirada | T05 | `L/components/admin/dialogs/**`, `L/drafts/**`, `UT/dialogs.ts` | CA-36 | pendiente | `feat/004-t09-dialogs` | |
-| T10 | Compresión y subida de imágenes | T03, T04 | `L/components/admin/media/**`, `UT/upload.ts` | CA-37 | pendiente | `feat/004-t10-uploader` | |
+| T10 | Compresión y subida de imágenes | T03, T04 | `L/components/admin/media/**`, `UT/upload.ts` | CA-37 | lista | `feat/004-t10-uploader` | |
 | T11 | Selector de imagen, texto alternativo y contenido por actualizar | T09, T10 | `L/components/admin/media-picker/**`, `UT/media.ts` | CA-38 | pendiente | `feat/004-t11-media-picker` | |
 | T12 | Editor de contenido Tiptap | T07, T11 | `L/components/admin/editor/**`, `UT/editor.ts` | CA-39 | pendiente | `feat/004-t12-editor` | |
 | T13 | Lista reordenable accesible | T04 | `L/components/admin/reorder/**`, `UT/reorder.ts` | CA-40 | cambios | `feat/004-t13-reorder` | f004-t13-impl |
 | T14 | Estado editorial: transiciones, requisitos y dirección | T09 | `L/components/admin/editorial/**`, `UT/editorial.ts` | CA-41 | pendiente | `feat/004-t14-editorial` | |
-| T15 | P-01 Inicio de sesión y desafío 2FA | T03, T04 | `R/admin/login/**`, `L/components/admin/login-form/**`, `UT/login.ts` | CA-1 | pendiente | `feat/004-t15-login` | |
-| T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | pendiente | `feat/004-t16-forced-password` | |
+| T15 | P-01 Inicio de sesión y desafío 2FA | T03, T04 | `R/admin/login/**`, `L/components/admin/login-form/**`, `UT/login.ts` | CA-1 | lista | `feat/004-t15-login` | |
+| T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | lista | `feat/004-t16-forced-password` | |
 | T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts` | CA-3 | pendiente | `feat/004-t17-account` | |
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | pendiente | `feat/004-t18-dashboard` | |
 | T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | pendiente | `feat/004-t19-posts-list` | |

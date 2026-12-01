@@ -129,3 +129,8 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - Antes de cada `hc send` a Codex: leer la cuota y `hc read <t> --lines 15`. Con poca cuota (o al arrancar sin encargo) Codex puede tener abierto un diálogo (cambio de modelo, actualización) y el `Enter` de `hc send` lo acepta; `hc get` lo muestra como `idle`. Si la respuesta trae `started: false`, no reenviar: leer la pantalla.
 - Con menos de 15 % de las 5 h, los cambios no se piden a la sesión viva: se deja el encargo por escrito y se lanza un Codex nuevo tras el restablecimiento.
 - Los encargos largos a una sesión retomada se parten en bloques con commit y con «avisa solo al final»: T04 paró dos veces sin bloqueo real.
+
+## 2026-12-01 12:15 CST (America/Mexico_City) — Feature 004: cuota y CSP
+- `account/rateLimits/read` también trae `accountId`: compararlo con la lectura anterior. El 2026-12-01 el usuario cambió la cuenta de Codex a media sesión y los porcentajes no eran comparables. El umbral del 15 % se aplica a las 5 h y a la semanal; trabajar por debajo lo decide el usuario, caso por caso.
+- CSP del panel (ADR-0036): Zod va con `jitless` en el navegador y no se usa el PIN de Bits UI, que inyecta `<style>` (T15 y T17 usan `ui/input`). Los E2E con `--grep` necesitan `FO_TASK=TNN`; para el build, `FO_PREVIEW=1 --project=preview`.
+- Un desborde horizontal en móvil hace que el bloqueo de scroll de Bits UI recoloque la página al abrir una capa y saque el menú de la pantalla: ante un fallo así, medir antes `documentElement.scrollWidth`.
