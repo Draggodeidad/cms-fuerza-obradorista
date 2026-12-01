@@ -63,8 +63,11 @@ export async function call<T>(
     const { code, message, details } = api.data.error;
     if (code === 'UNAUTHENTICATED')
       return { ok: false, error: { kind: 'session-expired' } };
-    if (code === 'TWO_FACTOR_REQUIRED' || code === 'PASSWORD_CHANGE_REQUIRED')
+    if (code === 'TWO_FACTOR_REQUIRED' || code === 'PASSWORD_CHANGE_REQUIRED') {
+      if (typeof window !== 'undefined')
+        window.dispatchEvent(new Event('fo:session-gate'));
       return { ok: false, error: { kind: 'gate', code } };
+    }
     return {
       ok: false,
       error: { kind: 'api', code, message, details, status: response.status },
@@ -94,7 +97,10 @@ export async function call<T>(
   };
 }
 
-export function fieldErrors(details: unknown): Record<string, string> {
+export function fieldErrors(
+  details: unknown,
+  message: string = errorsText.unexpected,
+): Record<string, string> {
   const result: Record<string, string> = {};
   const issue = z.object({
     path: z
@@ -113,6 +119,11 @@ export function fieldErrors(details: unknown): Record<string, string> {
         ] = parsed.data.message;
     }
   } else if (details && typeof details === 'object' && 'fields' in details) {
+    if (Array.isArray(details.fields)) {
+      for (const field of details.fields)
+        if (typeof field === 'string') result[field] = message;
+      return result;
+    }
     const fields = z
       .record(z.string(), z.union([z.string(), z.array(z.string())]))
       .safeParse(details.fields);
@@ -125,8 +136,19 @@ export function fieldErrors(details: unknown): Record<string, string> {
   return result;
 }
 
-export function missingRequirements(details: unknown): unknown[] {
-  const parsed = z.object({ missing: z.array(z.unknown()) }).safeParse(details);
+export function mediaErrors(details: unknown): string[] {
+  const parsed = z.object({ mediaIds: z.array(z.string()) }).safeParse(details);
+  return parsed.success ? parsed.data.mediaIds : [];
+}
+
+export function missingRequirements(details: unknown) {
+  const parsed = z
+    .object({
+      missing: z.array(
+        z.object({ field: z.string(), mediaId: z.string().optional() }),
+      ),
+    })
+    .safeParse(details);
   return parsed.success ? parsed.data.missing : [];
 }
 export { errorsText };

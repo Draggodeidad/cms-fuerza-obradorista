@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { redirect } from '@sveltejs/kit';
 import { nextStep, safeRedirectTo } from '$lib/session/next-step';
 import { readSession } from '$lib/session/read-session';
@@ -12,4 +13,5 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
       step === 'ok' ? safeRedirectTo(url.searchParams.get('redirectTo')) : step,
     );
   }
+  return { turnstileSiteKey: env.TURNSTILE_SITE_KEY };
 };

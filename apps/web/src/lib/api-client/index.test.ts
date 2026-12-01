@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { call, fieldErrors, missingRequirements } from './index';
+import { call, fieldErrors, mediaErrors, missingRequirements } from './index';
 
 describe('api-client', () => {
   it('maps network, malformed, rate limits and both envelopes', async () => {
@@ -57,8 +57,35 @@ describe('api-client', () => {
     expect(fieldErrors({ fields: { title: ['Requerido'] } })).toEqual({
       title: 'Requerido',
     });
+    expect(fieldErrors({ fields: ['title'] }, 'Revisa el título')).toEqual({
+      title: 'Revisa el título',
+    });
+    expect(mediaErrors({ mediaIds: ['foto'] })).toEqual(['foto']);
     expect(missingRequirements({ missing: [{ field: 'title' }] })).toEqual([
       { field: 'title' },
     ]);
+  });
+});
+
+describe('gate notification', () => {
+  it('notifies the panel after a gate response', async () => {
+    let notified = false;
+    const listener = () => {
+      notified = true;
+    };
+    window.addEventListener('fo:session-gate', listener);
+    try {
+      await call(
+        Promise.resolve(
+          Response.json(
+            { error: { code: 'TWO_FACTOR_REQUIRED', message: 'Activa 2FA' } },
+            { status: 403 },
+          ),
+        ),
+      );
+      expect(notified).toBe(true);
+    } finally {
+      window.removeEventListener('fo:session-gate', listener);
+    }
   });
 });

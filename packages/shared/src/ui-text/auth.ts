@@ -6,6 +6,7 @@ export const authText = {
   retryVerification: 'Reintentar verificación',
   demoTitle: 'Verificación y avisos',
   demoToast: 'Mostrar aviso',
+  demoReset: 'Reiniciar verificación',
   demoToastMessage: 'Cambios guardados.',
   dashboard: 'Panel',
   account: 'Cuenta',

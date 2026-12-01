@@ -15,7 +15,10 @@ export function safeRedirectTo(value: string | null): string {
   if (
     !value ||
     !/^\/admin(?:\/|\?|$)/.test(value) ||
-    /[\\\u0000-\u001f\u007f]/.test(value) ||
+    value.includes('\\') ||
+    [...value].some(
+      (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
+    ) ||
     value.includes('//') ||
     /%2f|%5c|%2e/i.test(value)
   )
