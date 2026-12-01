@@ -155,22 +155,23 @@
     } finally {
       saving = false;
       pendingItems = undefined;
-      if (focusAction && mounted) {
-        await tick();
-        if (!mounted) return;
-        const row = Array.from(
-          root.querySelectorAll<HTMLElement>('[data-item-id]'),
-        ).find((el) => el.dataset.itemId === id);
-        const button =
-          row?.querySelector<HTMLButtonElement>(
-            `[data-action="${focusAction}"]:not(:disabled)`,
-          ) ??
-          row?.querySelector<HTMLButtonElement>(
-            `[data-action="${focusAction === 'before' ? 'after' : 'before'}"]:not(:disabled)`,
-          );
-        button?.focus();
-      }
+      if (focusAction) await focusOrder(id, focusAction);
     }
+  }
+  async function focusOrder(id: string, action: string) {
+    await tick();
+    if (!mounted) return;
+    const row = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-item-id]'),
+    ).find((el) => el.dataset.itemId === id);
+    const button =
+      row?.querySelector<HTMLButtonElement>(
+        `[data-action="${action}"]:not(:disabled)`,
+      ) ??
+      row?.querySelector<HTMLButtonElement>(
+        `[data-action="${action === 'before' ? 'after' : 'before'}"]:not(:disabled)`,
+      );
+    button?.focus();
   }
   function move(index: number, offset: number) {
     if (saving || disabled) return;
@@ -202,6 +203,7 @@
       previous.map((item) => item.id).join('|')
     ) {
       ordered = [...previous];
+      void focusOrder(String(event.detail.info.id), 'before');
       return;
     }
     void persist(next, String(event.detail.info.id), 'before');
@@ -233,6 +235,8 @@
       dropFromOthersDisabled: true,
       dropAnimationDisabled: true,
       dropTargetStyle: {},
+      transformDraggedElement: (element) =>
+        element?.classList.add('shadow-float', 'outline-none'),
     }}
     onconsider={consider}
     onfinalize={finalize}
@@ -300,8 +304,8 @@
 </div>
 
 <style>
-  :global(#dnd-action-dragged-el) {
-    box-shadow: var(--shadow-float);
+  :global(#dnd-action-dragged-el:focus-visible) {
+    outline: none;
   }
   @media (prefers-reduced-motion: no-preference) {
     :global(#dnd-action-dragged-el > div) {

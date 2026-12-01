@@ -9,8 +9,4 @@ export const reorderText = {
   position: (position: number, total: number) =>
     `Posición ${position} de ${total}.`,
   button: (action: string, label: string) => `${action}: ${label}`,
-  demoTitle: 'Lista reordenable',
-  demoGrid: 'Rejilla reordenable',
-  demoFailure: 'Simular error al guardar',
-  demoItems: ['Asamblea', 'Recorrido', 'Comunicado'],
 } as const;
