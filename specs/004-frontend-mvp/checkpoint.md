@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 09:43 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 09:58 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T04 (cambios 4) · `f004-t04-impl` (`t6w`) · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui`, partió de `8178c98`, base `cffe32e`)
+- Despachos abiertos: T04 (cambios 5) · `f004-t04-impl` · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui`, parte de `49fb3c3`, base `cffe32e`)
 - Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t04-impl`; al terminar, verificar los 3 puntos de `dispatch/T04-implementer-cambios-4.md`, despachar la revisión del delta `2b42f31..HEAD` (`f004-t04-rev`), integrar T04 y despachar T03 (encargo listo, falta base).
+- **Siguiente acción:** `hc get f004-t04-impl`; al terminar, verificar los 3 puntos de `dispatch/T04-implementer-cambios-5.md`, despachar la revisión del delta `2b42f31..HEAD` (`f004-t04-rev`, `dispatch/T04-reviewer-2.md`, fijar HEAD), integrar T04 y despachar T03 (encargo listo, falta base).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 09:58 CST (America/Mexico_City) — T04: bloqueo diagnosticado; cambios 5 despachados
+- `49fb3c3`: puntos 1 y 2 de cambios 4 correctos por diff y E2E propio; el worker se declaró bloqueado por el selector móvil. Reproducido 2 veces (13/14). Causa medida por el coordinador (sonda temporal, borrada): el mismo commit desborda 29 px a 375 (`ml-touch-target` en ayuda/error); el bloqueo de scroll lo toma por barra y recoloca la página. No es `ui/select`: no se amplía el alcance.
+- El checkpoint del worker perdió la tabla `## Skills`: se pide devolverla. Cuota 09:54 CST: 5 h 86 % y semanal 83 % disponibles.
 
 ### 2026-12-01 09:43 CST (America/Mexico_City) — T04: cambios 3 verificados; retoque (cambios 4) despachado
 - `8178c98`, en alcance. Coordinador 09:43 CST: instalación congelada, check, Vitest 22, tokens, E2E `t04-` 12, capturas `--check`, build, preview 404, lint, typecheck y `check.sh` verdes; árbol limpio y puertos cerrados. Miré campos y controles (375 y 1280), estados, hoja y menú (375).
