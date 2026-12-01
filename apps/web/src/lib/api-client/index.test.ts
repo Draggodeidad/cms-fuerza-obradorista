@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { call, fieldErrors, mediaErrors, missingRequirements } from './index';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  call,
+  callAuth,
+  createAuth,
+  fieldErrors,
+  mediaErrors,
+  missingRequirements,
+} from './index';
 
 describe('api-client', () => {
   it('maps network, malformed, rate limits and both envelopes', async () => {
@@ -49,6 +56,65 @@ describe('api-client', () => {
       ok: false,
       error: { kind: 'gate', code: 'PASSWORD_CHANGE_REQUIRED' },
     });
+  });
+  it('handles successful empty and malformed responses and auth errors', async () => {
+    expect(
+      await call(Promise.resolve(new Response(null, { status: 204 }))),
+    ).toEqual({ ok: true, data: undefined });
+    expect(
+      await call(
+        Promise.resolve(
+          new Response('html', { headers: { 'x-request-id': 'r1' } }),
+        ),
+      ),
+    ).toEqual({ ok: false, error: { kind: 'unexpected', requestId: 'r1' } });
+    expect(
+      await callAuth(
+        Promise.resolve({ data: null, error: { status: 429 } }),
+        new Headers({ 'x-retry-after': '12' }),
+      ),
+    ).toEqual({
+      ok: false,
+      error: { kind: 'rate-limited', retryAfterSeconds: 12 },
+    });
+    expect(
+      await callAuth(
+        Promise.resolve({
+          data: null,
+          error: { status: 400, code: 'INVALID_CODE' },
+        }),
+        new Headers(),
+      ),
+    ).toMatchObject({
+      ok: false,
+      error: { kind: 'auth', message: 'El código no es correcto.' },
+    });
+  });
+  it('accepts the official auth client result', async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json(
+        { code: 'INVALID_CODE', message: 'wrong' },
+        { status: 400 },
+      ),
+    );
+    vi.stubGlobal('fetch', fetcher);
+    try {
+      const result = createAuth().signIn.email({
+        email: 'editor@example.test',
+        password: 'invalid',
+      });
+      expect(await callAuth(result, new Headers())).toMatchObject({
+        ok: false,
+        error: { kind: 'auth', code: 'INVALID_CODE' },
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('treats an HTTP 401 as an expired session', async () => {
+    expect(
+      await call(Promise.resolve(new Response(null, { status: 401 }))),
+    ).toEqual({ ok: false, error: { kind: 'session-expired' } });
   });
   it('normalizes validation details and publication requirements', () => {
     expect(fieldErrors([{ path: ['a', 0], message: 'Error' }])).toEqual({

@@ -1,16 +1,16 @@
 export const authText = {
   login: 'Iniciar sesión',
+  sessionReadError: 'No se pudo comprobar tu sesión. Inténtalo de nuevo.',
   verificationLoading: 'Cargando verificación…',
   verificationReady: 'Verificación lista.',
   verificationError: 'No se pudo cargar la verificación. Revisa tu conexión.',
   retryVerification: 'Reintentar verificación',
-  demoTitle: 'Verificación y avisos',
-  demoToast: 'Mostrar aviso',
-  demoReset: 'Reiniciar verificación',
-  demoToastMessage: 'Cambios guardados.',
   dashboard: 'Panel',
   account: 'Cuenta',
   changePassword: 'Cambiar contraseña',
+} as const;
+
+export const authErrorText = {
   generic: 'No pudimos completar la operación. Inténtalo de nuevo.',
   INVALID_EMAIL_OR_PASSWORD: 'El correo o la contraseña son incorrectos.',
   BANNED_USER: 'Tu cuenta está bloqueada. Comunícate con un administrador.',
@@ -27,4 +27,18 @@ export const authText = {
   PASSWORD_TOO_LONG: 'La contraseña es demasiado larga.',
   TOTP_ALREADY_ENABLED: 'La verificación en dos pasos ya está activa.',
   TWO_FACTOR_REQUIRED: 'Activa la verificación en dos pasos para continuar.',
+} as const;
+
+export const authDemoText = {
+  demoTitle: 'Verificación y avisos',
+  demoToast: 'Mostrar aviso',
+  demoReset: 'Reiniciar verificación',
+  demoToastMessage: 'Cambios guardados.',
+  demoError: 'Mostrar error',
+  demoErrorMessage: 'No se pudieron guardar los cambios.',
+  demoInfo: 'Mostrar información',
+  demoInfoMessage: 'Hay cambios pendientes.',
+  demoAction: 'Mostrar aviso con acción',
+  demoActionMessage: 'Elemento eliminado.',
+  demoUndo: 'Deshacer',
 } as const;
