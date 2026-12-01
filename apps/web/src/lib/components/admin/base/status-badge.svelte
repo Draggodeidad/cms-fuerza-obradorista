@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Badge } from '$lib/components/ui/badge';
-  import { devuiText as text } from '@fo/shared/ui-text/devui';
+  import { commonText as text } from '@fo/shared/ui-text/common';
   let {
     status,
     gender = 'feminine',

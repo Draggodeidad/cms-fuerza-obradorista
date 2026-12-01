@@ -1,5 +1,11 @@
 export const commonText = {
   close: 'Cerrar',
+  retry: 'Reintentar',
+  draft: 'Borrador',
+  publishedF: 'Publicada',
+  publishedM: 'Publicado',
+  archivedF: 'Archivada',
+  archivedM: 'Archivado',
   selectDate: 'Selecciona una fecha',
   clearDate: 'Limpiar fecha',
   previousMonth: 'Mes anterior',
