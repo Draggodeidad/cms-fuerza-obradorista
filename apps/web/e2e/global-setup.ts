@@ -1,5 +1,6 @@
-import { createHmac, randomInt } from 'node:crypto';
-import { mkdir, readFile } from 'node:fs/promises';
+import { createHmac } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { mkdir, readFile, chmod } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { request, type FullConfig } from '@playwright/test';
 
@@ -21,7 +22,9 @@ function totp(secret: string): string {
   ).padStart(6, '0');
 }
 
-export default async function globalSetup(config: FullConfig): Promise<void> {
+export default async function globalSetup(
+  config: FullConfig,
+): Promise<() => void> {
   const accounts = JSON.parse(
     await readFile(
       fileURLToPath(
@@ -39,18 +42,15 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   )?.use.baseURL;
   if (typeof baseURL !== 'string')
     throw new Error('Falta URL local para Playwright.');
-  const origin =
-    process.env.FO_PREVIEW === '1'
-      ? `http://127.0.0.1:${5200 + Number((process.env.FO_TASK ?? 'T00').slice(1))}`
-      : baseURL;
+  const origin = baseURL;
   let index = 0;
-  const group = randomInt(0, 256);
+  const group = Number(process.env.FO_E2E_IP_GROUP ?? 0);
   for (const [name, account] of Object.entries(accounts)) {
     const context = await request.newContext({
       baseURL,
       extraHTTPHeaders: {
         origin,
-        'cf-connecting-ip': `198.18.${group}.${++index}`,
+        'cf-connecting-ip': `198.19.${group}.${++index}`,
         'x-captcha-response': 'XXXX.DUMMY.TOKEN.XXXX',
       },
     });
@@ -78,8 +78,18 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
         }
       }
       await context.storageState({ path: `${dir}/${name}.json` });
+      await chmod(`${dir}/${name}.json`, 0o600);
     } finally {
       await context.dispose();
     }
   }
+  return () => {
+    if (process.env.FO_PREVIEW !== '1') return;
+    const script = fileURLToPath(
+      new URL('../scripts/restore-preview.mjs', import.meta.url),
+    );
+    const result = spawnSync(process.execPath, [script], { stdio: 'inherit' });
+    if (result.status !== 0)
+      throw new Error('No se pudieron restaurar las variables de desarrollo.');
+  };
 }

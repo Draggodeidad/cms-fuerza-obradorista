@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { finiteMetric } from '../../apps/web/scripts/lighthouse-metrics.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const require = createRequire(path.join(root, 'apps/web/package.json'));
@@ -40,13 +41,18 @@ try {
       });
       if (!report?.lhr) throw new Error('Lighthouse no devolvió un informe.');
       const { categories, audits } = report.lhr;
+      const finite = (value, name) => finiteMetric(value, name, route);
       runs.push({
-        performance: categories.performance.score * 100,
-        accessibility: categories.accessibility.score * 100,
-        bestPractices: categories['best-practices'].score * 100,
-        seo: categories.seo.score * 100,
-        lcp: audits['largest-contentful-paint'].numericValue,
-        cls: audits['cumulative-layout-shift'].numericValue,
+        performance:
+          finite(categories?.performance?.score, 'rendimiento') * 100,
+        accessibility:
+          finite(categories?.accessibility?.score, 'accesibilidad') * 100,
+        bestPractices:
+          finite(categories?.['best-practices']?.score, 'buenas prácticas') *
+          100,
+        seo: finite(categories?.seo?.score, 'SEO') * 100,
+        lcp: finite(audits?.['largest-contentful-paint']?.numericValue, 'LCP'),
+        cls: finite(audits?.['cumulative-layout-shift']?.numericValue, 'CLS'),
       });
     }
     const median = (key) =>

@@ -276,6 +276,24 @@ try {
   ];
   const shiftedDate = (createdAt: string, days: number) =>
     new Date(new Date(createdAt).getTime() - days * 86400000).toISOString();
+  async function reconcileStatus(
+    kind: 'posts' | 'albums',
+    id: string,
+    current: string,
+    target: 'draft' | 'published' | 'archived',
+  ): Promise<void> {
+    if (current === target) return;
+    if (current === 'archived') {
+      await request(`/api/admin/${kind}/${id}/restore`, {});
+      current = 'draft';
+    }
+    if (target === 'archived')
+      await request(`/api/admin/${kind}/${id}/archive`, {});
+    else if (target === 'published' && current === 'draft')
+      await request(`/api/admin/${kind}/${id}/publish`, {});
+    else if (target === 'draft' && current === 'published')
+      await request(`/api/admin/${kind}/${id}/unpublish`, {});
+  }
   for (let i = 0; i < 30; i++) {
     const slug = `actividad-demo-${i + 1}`;
     const existing = await env.DB.prepare(
@@ -383,10 +401,12 @@ try {
         method: 'PATCH',
         body: { ...changes, updatedAt: current.updatedAt },
       });
-    if ((i < 20 || i === 29) && current.status === 'draft')
-      await request(`/api/admin/posts/${current.id}/publish`, {});
-    if (i >= 20 && i < 25 && current.status === 'draft')
-      await request(`/api/admin/posts/${current.id}/archive`, {});
+    await reconcileStatus(
+      'posts',
+      current.id,
+      current.status,
+      i < 20 || i === 29 ? 'published' : i < 25 ? 'archived' : 'draft',
+    );
     const latest = (await (
       await call(`/api/admin/posts/${current.id}`)
     ).json()) as {
@@ -468,10 +488,12 @@ try {
         method: 'PATCH',
         body: { ...changes, updatedAt: album.updatedAt },
       });
-    if (i < 10 && album.status === 'draft')
-      await request(`/api/admin/albums/${album.id}/publish`, {});
-    if (i === 12 && album.status === 'draft')
-      await request(`/api/admin/albums/${album.id}/archive`, {});
+    await reconcileStatus(
+      'albums',
+      album.id,
+      album.status,
+      i < 10 ? 'published' : i === 12 ? 'archived' : 'draft',
+    );
   }
   const platforms = [
     'facebook',

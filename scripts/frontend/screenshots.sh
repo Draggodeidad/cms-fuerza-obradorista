@@ -10,8 +10,9 @@ if [[ ${2:-} == --check ]]; then
   ((${#names[@]})) || { echo 'No hay capturas declaradas.' >&2; exit 1; }
   for name in "${names[@]}"; do for width in 375 1280; do
     [[ -s "$root/specs/004-frontend-mvp/evidence/$1/$name-$width.jpg" ]] || { echo "Falta captura $name-$width.jpg" >&2; exit 1; }
+    [[ $(wc -c < "$root/specs/004-frontend-mvp/evidence/$1/$name-$width.jpg") -le 307200 ]] || { echo "Captura demasiado grande: $name-$width.jpg" >&2; exit 1; }
   done; done
 else
   cd "$root"
-  FO_TASK="$1" pnpm --filter @fo/web exec playwright test --project=shots "$lower.shots.ts"
+  FO_SHOTS=1 FO_TASK="$1" pnpm --filter @fo/web exec playwright test --project=shots "$lower.shots.ts"
 fi

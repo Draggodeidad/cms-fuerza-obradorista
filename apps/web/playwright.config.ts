@@ -1,4 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const argument = process.argv.find((value) => /^t\d{2}(?:[-.]|$)/i.test(value));
 const task =
@@ -6,6 +8,22 @@ const task =
 process.env.FO_TASK = task;
 if (!/^T\d{2}$/.test(task))
   throw new Error('FO_TASK debe tener el formato TNN.');
+if (!process.env.FO_E2E_IP_GROUP) {
+  const directory = fileURLToPath(new URL('./e2e/.auth/', import.meta.url));
+  const file = `${directory}e2e-ip-group`;
+  mkdirSync(directory, { recursive: true });
+  let previous = -1;
+  try {
+    previous = Number(readFileSync(file, 'utf8'));
+  } catch {
+    /* first run */
+  }
+  const group =
+    (Number.isInteger(previous) && previous >= 0 ? previous + 1 : 0) % 256;
+  writeFileSync(file, String(group));
+  process.env.FO_E2E_IP_GROUP = String(group);
+}
+const shots = process.env.FO_SHOTS === '1';
 const preview =
   process.env.FO_PREVIEW === '1' ||
   process.argv.some(
@@ -18,10 +36,10 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   webServer: {
     command: preview
-      ? `pnpm exec vite preview --host 127.0.0.1 --port ${port} --strictPort`
+      ? `./scripts/preview.sh ${task}`
       : `../../scripts/frontend/dev.sh ${task}`,
     url: `http://127.0.0.1:${port}/`,
-    reuseExistingServer: true,
+    reuseExistingServer: !preview,
     timeout: 60_000,
   },
   testMatch: '**/*.e2e.ts',
@@ -40,7 +58,7 @@ export default defineConfig({
     },
     {
       name: 'shots',
-      testMatch: '**/*.shots.ts',
+      testMatch: shots ? '**/*.shots.ts' : '**/__shots_disabled__.ts',
       use: { ...devices['Desktop Chrome'] },
     },
     {
