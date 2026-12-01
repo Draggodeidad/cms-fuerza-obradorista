@@ -37,6 +37,30 @@ export default defineConfig({
     sveltekit({
       adapter: adapter({ config: './wrangler.jsonc' }),
       compilerOptions: { runes: true },
+      csp: {
+        mode: 'auto',
+        directives: {
+          'default-src': ['self'],
+          'script-src': ['self', 'https://platform.twitter.com'],
+          'style-src': ['self'],
+          'style-src-attr': ['unsafe-inline'],
+          'img-src': ['self', 'https://i.ytimg.com'],
+          'font-src': ['self'],
+          'connect-src': ['self'],
+          'frame-src': [
+            'https://www.youtube-nocookie.com',
+            'https://www.youtube.com',
+            'https://www.facebook.com',
+            'https://platform.twitter.com',
+            'https://www.instagram.com',
+            'https://www.tiktok.com',
+          ],
+          'object-src': ['none'],
+          'base-uri': ['self'],
+          'form-action': ['self'],
+          'frame-ancestors': ['none'],
+        },
+      },
     }),
   ],
 });
