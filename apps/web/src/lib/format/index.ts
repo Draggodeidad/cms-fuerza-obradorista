@@ -21,9 +21,15 @@ export function formatRelativeDate(
   value: DateInput,
   now: DateInput = new Date(),
 ): string {
-  const days = Math.round(
-    (new Date(value).getTime() - new Date(now).getTime()) / 86_400_000,
-  );
+  const localDay = (input: DateInput) => {
+    const date = parts(new Date(input));
+    return Date.UTC(
+      Number(date.year),
+      Number(date.month) - 1,
+      Number(date.day),
+    );
+  };
+  const days = (localDay(value) - localDay(now)) / 86_400_000;
   return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
     days,
     'day',
