@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 10:48 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 11:02 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T03 (cambios 1) · `f004-t03-impl` · `../fuerza-obradorista.worktrees/004-T03` @ `9a99d34` · T13 (cambios 1) · `f004-t13-impl` (`t73`) · `../fuerza-obradorista.worktrees/004-T13` · base de ambas `4a3ee4e`
+- Despachos abiertos: T03 (cambios 1) · `f004-t03-impl` (`t75`) · `../fuerza-obradorista.worktrees/004-T03` (trabajo sin commit desde `9a99d34`) · T13 sin despacho · `../fuerza-obradorista.worktrees/004-T13` @ `9ea13bc` (solo `T13-review.md` sin commit) · base de ambas `4a3ee4e`
 - Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t03-impl` y `hc get f004-t13-impl`; verificar resultados (§7). No abrir implementers nuevos con menos de 15 % de las 5 h (se restablecen 2026-12-01 14:33 CST). Al integrar T03: ADR-0036 y tanda 3.
+- **Siguiente acción:** no enviar nada a Codex con menos de 15 % de las 5 h (se restablecen 2026-12-01 14:33 CST). Si T03 avisa, verificar (§7). Después de las 14:33: leer la cuota; si T03 quedó cortada, Codex nuevo con `dispatch/T03-implementer-cambios.md` más su checkpoint y `git diff`; `scripts/sdd/dispatch.sh f004-t13-impl <wt 004-T13> specs/004-frontend-mvp/dispatch/T13-implementer-cambios-2.md`; segunda revisión del delta de T13 (`c8e8834..HEAD`) y de T03 (`9a99d34..HEAD`); integrar en serie.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 11:02 CST (America/Mexico_City) — T13: cambios 1 verificados; retoque escrito; pausa de despachos por cuota
+- `87c0873`, `9f63350`, `9ea13bc`: en alcance. Coordinador 11:02 CST: check, lint, Vitest 24, tokens, E2E `t13-` 19 (5 omitidas por dispositivo), capturas `--check` (14), build, typecheck y `check.sh` verdes; árbol limpio y puerto cerrado. Leí el componente: los 5 hallazgos y los a–e están. Miré levantado, rejilla, error, guardando, lista y botones.
+- Quedan: filas sin separación con los botones, la lista se desplaza al guardar, textos de demostración fuera de `ui-text`, pocos casos unitarios. Encargo escrito: `dispatch/T13-implementer-cambios-2.md`.
+- **Pausa por cuota.** Citas: «5h 11% left» (10:59) y «5h 8% left» (11:01 CST). Se restablece 14:33 CST; semanal ~70 % disponible sin confirmar. T03 sigue viva y no se le envía nada.
 
 ### 2026-12-01 10:48 CST (America/Mexico_City) — T03: revisión pide cambios
 - `T03-review.md`: 6 bloqueantes. 1–4 confirmados leyendo el código; 5 reproducido (`t02-tooling` falla en ambos tamaños por la CSP pública). **Descartado el 6:** el PIN de Bits UI no está en `ui/` ni en el plan, y los demás `<style>` de componentes se compilan a CSS externo; se pide comprobar el build. Con los a–g, un solo encargo. Alcance ampliado a `t02-tooling.e2e.ts` y `e2e/fixtures/**` (ninguna tarea activa los toca).
