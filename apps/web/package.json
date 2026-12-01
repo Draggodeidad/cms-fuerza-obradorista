@@ -10,7 +10,7 @@
     "types": "wrangler types src/worker-configuration.d.ts --include-runtime=false --include-main-module=false --env-file=../../.dev.vars.example",
     "preview": "vite preview --host 127.0.0.1 --port 5400 --strictPort",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "lint": "eslint src && prettier --check src",
+    "lint": "eslint src && prettier --check --ignore-path ../../.gitignore --ignore-path ../../.prettierignore src",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
