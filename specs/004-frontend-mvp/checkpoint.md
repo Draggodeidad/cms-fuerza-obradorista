@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 20:46 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 21:19 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T02 implementer · terminal `f004-t02-impl` · worktree `../fuerza-obradorista.worktrees/004-T02` · rama `feat/004-t02-tooling` · base `9993f92`
-- Codex: 5 h 10 % usado (se restablece 2026-12-01 01:23 CST), semanal 77 % usado (se restablece 2026-12-05 12:28 CST); lectura 20:45 CST. No se abren implementers nuevos con menos de ~15 % de cualquiera de las dos.
+- Despachos abiertos: T02 reviewer · terminal `f004-t02-rev` · worktree `../fuerza-obradorista.worktrees/004-T02` · rama `feat/004-t02-tooling` · base `9993f92`, revisa `5b3fabd`
+- Codex: 5 h 38 % usado (se restablece 2026-12-01 01:23 CST), semanal 82 % usado (se restablece 2026-12-05 12:28 CST); lectura 21:15 CST. No se abren implementers nuevos con menos de ~15 % de cualquiera de las dos.
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t02-impl --timeout 600`; al terminar, verificar según la tarjeta T02, mirar `evidence/T02/` y despachar al reviewer.
+- **Siguiente acción:** `hc wait f004-t02-rev --timeout 600`; verificar hallazgos y enviar los cambios de T02 (los 5 del coordinador más los confirmados) al implementer.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 21:19 CST (America/Mexico_City) — T02 entregada y verificada; a revisión
+- `fc4ffa6`, `4542395`, `5b3fabd`: 30 archivos, todos en alcance (`evidence/T02/lighthouse.json` incluido). Coordinador 21:20 CST: `dev-env.sh T02 --reset` y repetición con los mismos conteos (5 usuarios, 30 notas, 14 álbumes, 60 medios, 10 redes), sin secretos en la salida, 0600; Vitest 11, `test:e2e t02` 6, capturas y `--check`, lint, typecheck verdes; árbol limpio; puertos cerrados. Capturas 375/1280: la `/` provisional, solo prueban el script.
+- Defectos confirmados leyendo el código (van en `dispatch/T02-reviewer.md`): medios con puerto equivocado en preview, `shots` dentro de `test:e2e`, calidad y tamaño de capturas, semilla poco realista, IP repetidas.
+- Terminal `f004-t02-impl` cerrada con el árbol limpio; sesión de Codex recuperable con `scripts/sdd/codex-session.sh`.
 
 ### 2026-11-30 20:46 CST (America/Mexico_City) — despacho de T02
 - Worktree verificado: rama `feat/004-t02-tooling`, HEAD = base `9993f92`, árbol limpio, documentos presentes, puertos 5202/5402 libres. Único implementer activo (T02 bloquea a todas las demás).
