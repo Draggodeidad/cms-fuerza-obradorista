@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 22:53 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 22:56 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T04 implementer (cambios 1, mismo worker) · `f004-t04-impl` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `469c194` — T38 implementer · `f004-t38-impl` · `../fuerza-obradorista.worktrees/004-T38` · `feat/004-t38-web-lint` · base `a665cf5`
+- Despachos abiertos: T04 implementer (cambios 1, mismo worker) · `f004-t04-impl` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `469c194` — T38 reviewer · `f004-t38-rev` · `../fuerza-obradorista.worktrees/004-T38` · `feat/004-t38-web-lint` · base `a665cf5`
 - Codex: 5 h 7 % usado (se restablece 2026-12-01 03:42 CST), semanal 1 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 22:49 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos. La configuración del usuario muestra ahora «Terra low» (antes «medium»).
 - Bloqueo: ninguno
 - **Siguiente acción:** `hc wait f004-t38-impl` (verificar, revisar e integrar T38) y `hc wait f004-t04-impl` (verificar los 11 puntos y despachar reviewer).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 22:56 CST (America/Mexico_City) — T38 verificada y a revisión; T04 retomada tras parar sin bloqueo
+- T38 `a8a928d`, `b82bcd5`: solo `apps/web/package.json` (script `lint`) y su checkpoint; lockfile sin cambios. Coordinador: `@fo/web lint` y `pnpm lint` verdes, y falla con un archivo mal formateado (revertido).
+- T04 volvió a avisar «bloqueado» con 1 de 11 puntos hechos y sin bloqueo real. Se le pidió continuar en dos bloques con commit. `~/.codex/config.toml` pasó a `model_reasoning_effort = "low"` a las 22:48 (no lo cambió el coordinador; no se toca).
 
 ### 2026-11-30 22:53 CST (America/Mexico_City) — T04 «bloqueada» y con cambios; T38 (`fix`) despachada
 - T04 se declaró bloqueada por `pnpm --filter @fo/web lint`. Reproducido: defecto de T01 (Prettier dentro de `apps/web` no lee el `.prettierignore` de la raíz). Va en T38, serial y sin archivos en común con T04; en T04 vale `pnpm lint`, que pasa.
