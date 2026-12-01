@@ -5,7 +5,8 @@
 - Rol: reviewer de contrato y de diseño (proceso distinto del implementer, ya detenido)
 - Instrucciones del rol: `.agents/skills/sdd/references/reviewer.md`
 - Commit base: `cffe32e372c3fed67c6a3ce663e2c85a294590d8`
-- Rama: `feat/004-t04-dev-ui` (HEAD `2b42f31`)
+- Rama: `feat/004-t04-dev-ui`
+- HEAD a revisar: `2b42f31`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T04`
 - Documentos: `spec.md` (CA-31, CA-43, CA-44, CA-56, CA-57, S-50), `plan.md` (§Protocolo de diseño en tres capas, §Propiedad), tarjeta T04, `apps/web/AGENTS.md`, `DESIGN.md`, inventario (C-13), `docs/frontend/skills.md`, y los encargos `/home/dragodeidad/Documents/fuerza-obradorista/specs/004-frontend-mvp/dispatch/T04-implementer.md` y `T04-implementer-cambios.md`
 - Alcance de edición: solo `specs/004-frontend-mvp/checkpoints/T04-review.md` y capturas propias sin commit en `specs/004-frontend-mvp/evidence/T04/review/`. Puerto 5204 (preview 5404); ciérralos.
