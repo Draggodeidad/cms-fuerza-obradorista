@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 22:05 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 22:15 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
 - Despachos abiertos: ninguno · sin terminales `f004-*` ni worktrees de la 004
-- Codex: **pausado por cuota**: 5 h 94 % usado (se restablece 2026-12-01 01:23 CST), semanal 91 % usado (se restablece 2026-12-05 12:28 CST); lectura 21:58 CST, sin mensaje de límite agotado. El tope que manda es el semanal (< 15 %).
+- Codex: **pausado por cuota**: 5 h 95 % usado (se restablece 2026-12-01 01:23 CST), semanal 91 % usado (se restablece 2026-12-05 12:28 CST), sin créditos; lectura en vivo 22:15 CST. El tope que manda es el semanal (< 15 % disponible).
 - Bloqueo: ninguno
-- **Siguiente acción:** después de 2026-12-05 12:28 CST (o si el usuario amplía la cuota): leer `rate_limits`, crear worktrees y despachar T03 (`session`) y, si hay cuota, T04 (`dev-ui`) en paralelo (alcances sin cruces).
+- **Siguiente acción:** después de 2026-12-05 12:28 CST (o si el usuario amplía la cuota): leer la cuota (MEMORY.md), `scripts/sdd/new-worktree.sh 004-frontend-mvp T04 dev-ui`, sustituir `BASE_PENDIENTE` y la terminal en `dispatch/T04-implementer.md` y despachar T04. Después, T03.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 22:15 CST (America/Mexico_City) — reanudación sin despachos: la cuota no cambió
+- Conciliado: raíz limpia en `b251f14`, sin worktrees, terminales `f004-*` ni servidores de la 004. Lectura en vivo con `codex app-server` (`account/rateLimits/read`): 5 h 95 %, semanal 91 %, sin créditos.
+- **Orden corregido:** la evidencia de T03 es `/dev/ui#t03` y la página es de T04 (el plan P-3 los daba por independientes). T03 depende ahora de T04 y pasa a `pendiente`; T04 sigue `lista`. Encargo de T04 preparado (borrador, sin base).
+- **Error del coordinador:** al abrir Codex para `/status`, apareció el aviso de actualización y el `Enter` de `hc send` lo aceptó; se cerró la terminal durante la descarga de 0.172.0. Comprobado: sigue activa la 0.169.0 (`current` sin cambios, releases 0.167.1 y 0.169.0), `install.lock` libre. No se actualizó nada.
 
 ### 2026-11-30 22:05 CST (America/Mexico_City) — T02 hecha; pausa por cuota semanal de Codex
 - `cherry-pick 9993f92..feat/004-t02-tooling` → `0285d25..2329c50` (9 commits, sin conflictos). Suite integrada verde 22:04 CST: instalación congelada, lint, typecheck, shared 134, db 56, server 1197 + 1 omitida preexistente, web 11, deploy 117, build, `check.sh`, `check-tokens`. Raíz 22:05 CST: `dev-env.sh T00` (sin `--reset`) y `test:e2e` sin filtro en 5200: 8 correctas, 2 omitidas (solo preview), sin tocar evidencia; `screenshots.sh T02 --check` correcto.

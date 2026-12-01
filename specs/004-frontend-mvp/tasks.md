@@ -14,7 +14,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T01 | Dependencias, tokens, fuentes, componentes `ui/` y esqueletos de texto | — | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.gitignore` … | CA-27, CA-43 | hecha | `feat/004-t01-tokens` | f004-t01-impl |
 | TA1 | Carril api: `listCategories()` en la lectura pública | — | `packages/server/src/modules/posts/public-service.ts`, `packages/server/src/modules/posts/public-repository.ts`, `packages/server/src/public/index.ts`, `packages/shared/src/schemas/public.ts` … | CA-42 | hecha | `feat/004-ta1-list-categories` | f004-ta1-impl |
 | T02 | Herramientas de prueba, datos de demostración y contexto de skills | T01 | `scripts/frontend/dev-env.sh`, `scripts/frontend/dev.sh`, `scripts/frontend/screenshots.sh`, `scripts/frontend/lighthouse.sh` … | CA-28 | hecha | `feat/004-t02-tooling` | f004-t02-impl |
-| T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | lista | `feat/004-t03-session` | |
+| T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02, T04 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | pendiente | `feat/004-t03-session` | |
 | T04 | Catálogo vivo `/dev/ui` y componentes base del panel | T01, T02 | `R/dev/ui/+page.svelte`, `R/dev/ui/+page.ts`, `R/dev/ui/+layout.ts`, `R/dev/ui/sections/_*.svelte` … | CA-31 | lista | `feat/004-t04-dev-ui` | |
 | T05 | Shell del panel | T03, T04 | `R/admin/(session)/(panel)/+layout.svelte`, `R/admin/(session)/(panel)/+layout.ts`, `G/(solo-admin)/+layout.svelte`, `G/(solo-admin)/+layout.ts` … | CA-32 | pendiente | `feat/004-t05-admin-shell` | |
 | T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | pendiente | `feat/004-t06-public-shell` | |
@@ -60,7 +60,7 @@ Dos tareas de la misma tanda (o sin dependencia entre sí) no comparten archivos
 |-------|-------------------------------|----------------|-------|
 | 0 | **T01**, TA1 | ya | T01 es la única que toca `package.json` y el lockfile. TA1 es del carril api y no comparte archivos. |
 | 1 | **T02** | T01 | Herramientas y seed. |
-| 2 | **T03**, T04 | T02 | Sesión y catálogo, en paralelo. |
+| 2 | **T04**, T03 | T02 (T03: T04) | Catálogo y después sesión, en serie (2026-11-30): T03 necesita la página `/dev/ui` para su evidencia. |
 | 3 | **T05**, T10, T07, T06, T16, T15, T13 | T03 y T04 (T13: T04) | Shells y componentes. T10 y T07 alimentan el camino crítico. |
 | 4 | **T09**, T08, T18, T29, T31, T30, T33, T35, T32, T34, T21 | T05 / T06 / T07 (T30 también TA1) | Primeras pantallas. |
 | 5 | **T11**, T14, T17, T27, T28, T25 | T09 / T08 / T10 / T13 / T16 | |
@@ -141,7 +141,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 ### T03 — Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP
 - **Objetivo:** un solo camino para pedir datos, traducir errores y decidir a dónde va cada sesión.
 - **Rama:** `feat/004-t03-session` · **Tanda:** 2 · **Tamaño:** L · **Puerto:** 5203 (`preview` 5403)
-- **Depende de:** T01, T02
+- **Depende de:** T01, T02, T04 (2026-11-30: su evidencia es `/dev/ui#t03` y la página la crea T04)
 - **Inventario:** C-21, C-22, C-23, C-25
 - **Criterios:** CA-29, CA-30, CA-53, CA-56, CA-57
 - **Alcance:** `apps/web/src/hooks.server.ts`, `apps/web/vite.config.ts` (solo `csp`), `apps/web/src/lib/server/csp.ts`, `apps/web/src/lib/server/csp.test.ts`, `apps/web/src/lib/api-client/**`, `apps/web/src/lib/session/**`, `apps/web/src/lib/components/admin/turnstile/**`, `apps/web/src/lib/components/admin/toaster/**`, `apps/web/src/routes/+layout.ts` (pasa de T01 a T03: con `csr = false` y sin rutas CSR, Kit no genera el manifiesto que exige `deploy-http.test.mjs`), `apps/web/src/routes/admin/+layout.ts`, `apps/web/src/routes/admin/+layout.svelte`, `apps/web/src/routes/admin/(session)/+layout.server.ts`, `apps/web/src/routes/admin/(session)/(panel)/(gated)/+layout.server.ts`, `apps/web/src/routes/admin/login/**` (provisional), `apps/web/src/routes/admin/(session)/cuenta/contrasena/**` (provisional), `apps/web/src/routes/admin/(session)/(panel)/cuenta/**` (provisional), `apps/web/src/routes/admin/(session)/(panel)/(gated)/+page.svelte` (provisional), `packages/shared/src/ui-text/common.ts`, `packages/shared/src/ui-text/errors.ts`, `packages/shared/src/ui-text/auth.ts`.

@@ -120,3 +120,7 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - Reglas: dependencias solo en T01 o en un `fix` serial; puertos dev 5200+NN y preview 5400+NN; evidencia JPEG en `specs/004-frontend-mvp/evidence/TNN/`; panel con `ssr = false` y público con `csr = false` por defecto (CPU, ADR-0034).
 - `apps/web/AGENTS.md` no se carga solo en Codex (el cwd es la raíz): los encargos ordenan leerlo. Las skills se leen por ruta absoluta (`docs/frontend/skills.md`).
 - Lighthouse omite solo `is-crawlable` mientras haya `noindex`. `scripts/sdd/*` sirven para la 004 sin cambios.
+
+## 2026-11-30 22:15 CST (America/Mexico_City) — Lectura de la cuota de Codex
+- Lectura en vivo, sin gastar ni abrir la interfaz: enviar `initialize`, `initialized` y `account/rateLimits/read` (JSON-RPC, una línea cada uno) a `codex app-server` por stdin. La de `~/.codex/sessions` puede estar atrasada.
+- No abrir Codex sin encargo para luego mandarle `/status`: puede arrancar con el diálogo de actualización y el `Enter` de `hc send` lo acepta. Los lanzamientos con encargo no mostraron ese diálogo.
