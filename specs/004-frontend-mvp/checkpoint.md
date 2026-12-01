@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 22:56 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 23:01 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T04 implementer (cambios 1, mismo worker) · `f004-t04-impl` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `469c194` — T38 reviewer · `f004-t38-rev` · `../fuerza-obradorista.worktrees/004-T38` · `feat/004-t38-web-lint` · base `a665cf5`
+- Despachos abiertos: T04 implementer (cambios 1, mismo worker) · `f004-t04-impl` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `469c194`
 - Codex: 5 h 7 % usado (se restablece 2026-12-01 03:42 CST), semanal 1 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 22:49 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos. La configuración del usuario muestra ahora «Terra low» (antes «medium»).
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t38-impl` (verificar, revisar e integrar T38) y `hc wait f004-t04-impl` (verificar los 11 puntos y despachar reviewer).
+- **Siguiente acción:** `hc wait f004-t04-impl`; verificar los 11 puntos de `dispatch/T04-implementer-cambios.md` y despachar al reviewer de T04.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 23:01 CST (America/Mexico_City) — T38 hecha
+- Revisión independiente: aprobado, sin hallazgos. `cherry-pick a665cf5..feat/004-t38-web-lint` → `d880318..26705ae`. Suite integrada verde 23:01 CST: instalación congelada, lint, `@fo/web lint`, typecheck, shared 134, db 56, server 1197 + 1 omitida preexistente, web 11, deploy 117, build, `check.sh`, `check-tokens` y E2E en 5200 (8 correctas, 2 omitidas).
+- T04 parte de `cffe32e`, sin T38: en su worktree se sigue usando `pnpm lint`; `@fo/web lint` se comprueba al integrar.
 
 ### 2026-11-30 22:56 CST (America/Mexico_City) — T38 verificada y a revisión; T04 retomada tras parar sin bloqueo
 - T38 `a8a928d`, `b82bcd5`: solo `apps/web/package.json` (script `lint`) y su checkpoint; lockfile sin cambios. Coordinador: `@fo/web lint` y `pnpm lint` verdes, y falla con un archivo mal formateado (revertido).
