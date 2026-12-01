@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 11:42 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 12:06 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T03 (cambios 2) · `f004-t03-impl` · `../fuerza-obradorista.worktrees/004-T03` (`feat/004-t03-session`, parte de `40b0f3b` con trabajo sin commit) · T13 sin despacho · `../fuerza-obradorista.worktrees/004-T13` @ `9ea13bc` (solo `T13-review.md`) · base de ambas `4a3ee4e`
+- Despachos abiertos: T03 (cambios 3) · `f004-t03-impl` · `../fuerza-obradorista.worktrees/004-T03` (parte de `5d28bc9`) · T13 sin despacho · `../fuerza-obradorista.worktrees/004-T13` @ `9ea13bc` (solo `T13-review.md`) · base de ambas `4a3ee4e`
 - Codex: otra cuenta desde 11:21 CST (5 h 12 % usado, semanal 93 % usado); despachos **pausados** salvo el cierre de T03 (decisión del usuario). La cuenta anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t03-impl`; al terminar, verificar (§7). Con esta cuenta no se despacha nada más (ni T13 ni revisiones) salvo permiso del usuario; con la cuenta anterior (14:33 CST): retoque de T13, segunda revisión de los deltas (`9a99d34..HEAD` y `c8e8834..HEAD`) e integrar en serie; con T03, ADR-0036 y tanda 3.
+- **Siguiente acción:** `hc get f004-t03-impl`; verificar, `git cherry-pick 4a3ee4e..feat/004-t03-session`, suite integrada, ADR-0036. Con esta cuenta no se despacha nada más sin permiso del usuario. Con la anterior (14:33 CST): retoque de T13 (`T13-implementer-cambios-2.md`), su segunda revisión (`c8e8834..HEAD`) y la tanda 3.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 12:06 CST (America/Mexico_City) — T03: cierre verificado; retoque mínimo
+- `5cf0294`, `816b031`, `5d28bc9`: en alcance. Coordinador 12:00–12:05 CST: check, lint, Vitest 39, tokens, E2E completo dos veces (52 cada una), capturas `--check` (16), `pnpm test` (shared 134, db 56, server 1197 + 1 omitida preexistente, deploy 117), build, preview 9 (CSP sin violaciones), typecheck y `check.sh` verdes; árbol limpio y puertos cerrados. Leí el diff completo y miré sesión no leída, avisos, error y carga.
+- Los 5 hallazgos confirmados y los a–g están resueltos. Queda: `www.youtube.com` en `frame-src` (fuera de ADR-0026) y un texto en el componente.
+- **Para T18:** su página sustituye la provisional con «Probar acceso» y el enlace «Cuenta», que usan tres pruebas de `t03-session.e2e.ts`; su encargo debe incluir ese archivo en el alcance.
+- El cierre consumió 1 % semanal (queda 6 %).
 
 ### 2026-12-01 11:42 CST (America/Mexico_City) — reanudación: excepción de cuota solo para cerrar T03
 - Conciliado: raíz limpia en `7a57f7b`; T03 en `40b0f3b` con 21 archivos sin commit; T13 en `9ea13bc`; sin terminales `f004-*` ni servidores. `config.toml`: `gpt-6.1-terra`, `medium`.
