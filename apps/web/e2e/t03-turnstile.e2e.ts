@@ -43,6 +43,10 @@ test('Turnstile recupera caducidad, timeout y navegador incompatible', async ({
       callback,
     );
     await expect(section.getByRole('alert')).toBeVisible();
+    if (callback === 'expired-callback')
+      await expect(section.getByRole('alert')).toContainText(
+        'La verificación caducó.',
+      );
     await section
       .getByRole('button', { name: 'Reintentar verificación' })
       .click();

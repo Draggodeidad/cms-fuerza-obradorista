@@ -38,9 +38,7 @@ export async function call<T>(
     headers: Headers;
     json(): Promise<T>;
   }>,
-): Promise<
-  { ok: true; data: T | undefined } | { ok: false; error: ApiFailure }
-> {
+): Promise<{ ok: true; data: T } | { ok: false; error: ApiFailure }> {
   let response;
   try {
     response = await promise;
@@ -48,7 +46,7 @@ export async function call<T>(
     return { ok: false, error: { kind: 'network' } };
   }
   if (response.ok) {
-    if (response.status === 204) return { ok: true, data: undefined };
+    if (response.status === 204) return { ok: true, data: undefined as T };
     try {
       const data = await response.json();
       return { ok: true, data };
@@ -63,20 +61,24 @@ export async function call<T>(
     }
   }
   const body: unknown = await response.json().catch(() => undefined);
-  if (response.status === 401)
-    return { ok: false, error: { kind: 'session-expired' } };
   return mapFailure(response.status, response.headers, body);
 }
 
 export async function callAuth<T>(
-  promise: Promise<
+  request: (options: {
+    onResponse: (context: { response: Response }) => void;
+  }) => Promise<
     | { data: T; error: null }
     | { data: null; error: { status: number; code?: string | undefined } }
   >,
-  headers: Headers,
 ): Promise<{ ok: true; data: T } | { ok: false; error: ApiFailure }> {
   try {
-    const result = await promise;
+    let headers = new Headers();
+    const result = await request({
+      onResponse: ({ response }) => {
+        headers = response.headers;
+      },
+    });
     if (result.error)
       return mapFailure(result.error.status, headers, result.error);
     return { ok: true, data: result.data };
@@ -122,6 +124,8 @@ export function mapFailure(
     const key = code.startsWith('TOO_MANY_ATTEMPTS')
       ? 'TOO_MANY_ATTEMPTS'
       : code;
+    if (status === 401 && !Object.hasOwn(authErrorText, key))
+      return { ok: false, error: { kind: 'session-expired' } };
     const message = Object.hasOwn(authErrorText, key)
       ? authErrorText[key as keyof typeof authErrorText]
       : authErrorText.generic;
@@ -130,6 +134,7 @@ export function mapFailure(
       error: { kind: 'auth', code, message, status },
     };
   }
+  if (status === 401) return { ok: false, error: { kind: 'session-expired' } };
   return {
     ok: false,
     error: {

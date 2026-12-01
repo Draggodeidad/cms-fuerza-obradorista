@@ -196,7 +196,10 @@ test('navegar dentro del panel no repite la lectura de sesión', async ({
   });
   await page.getByRole('link', { name: 'Cuenta' }).click();
   await expect(page).toHaveURL(/\/admin\/cuenta$/);
-  expect(
-    dataRequests.every((url) => !url.includes('x-sveltekit-invalidated=11')),
-  ).toBe(true);
+  expect(dataRequests).toHaveLength(1);
+  const invalidated = new URL(dataRequests[0]!).searchParams.get(
+    'x-sveltekit-invalidated',
+  );
+  // Los tres layouts existentes, incluido el de sesión, no se vuelven a cargar.
+  expect(invalidated).toBe('0001');
 });

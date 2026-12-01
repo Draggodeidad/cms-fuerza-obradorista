@@ -27,7 +27,10 @@ test('cabeceras por superficie y CSP sin violaciones @csp', async ({
     expect(headers['permissions-policy']).toContain('camera=()');
     expect(headers['x-robots-tag']).toBe('noindex');
     if (panel) expect(headers['cache-control']).toContain('no-store');
-    else expect(script).not.toContain('challenges.cloudflare.com');
+    else {
+      expect(script).not.toContain('challenges.cloudflare.com');
+      if (path === '/') expect(await page.locator('script').count()).toBe(0);
+    }
     expect(violations).toEqual([]);
   }
 });

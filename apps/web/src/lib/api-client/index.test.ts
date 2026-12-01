@@ -69,22 +69,10 @@ describe('api-client', () => {
       ),
     ).toEqual({ ok: false, error: { kind: 'unexpected', requestId: 'r1' } });
     expect(
-      await callAuth(
-        Promise.resolve({ data: null, error: { status: 429 } }),
-        new Headers({ 'x-retry-after': '12' }),
-      ),
-    ).toEqual({
-      ok: false,
-      error: { kind: 'rate-limited', retryAfterSeconds: 12 },
-    });
-    expect(
-      await callAuth(
-        Promise.resolve({
-          data: null,
-          error: { status: 400, code: 'INVALID_CODE' },
-        }),
-        new Headers(),
-      ),
+      await callAuth(async () => ({
+        data: null,
+        error: { status: 400, code: 'INVALID_CODE' },
+      })),
     ).toMatchObject({
       ok: false,
       error: { kind: 'auth', message: 'El código no es correcto.' },
@@ -99,17 +87,57 @@ describe('api-client', () => {
     );
     vi.stubGlobal('fetch', fetcher);
     try {
-      const result = createAuth().signIn.email({
-        email: 'editor@example.test',
-        password: 'invalid',
-      });
-      expect(await callAuth(result, new Headers())).toMatchObject({
+      const auth = createAuth();
+      const result = (fetchOptions: Parameters<typeof auth.signIn.email>[1]) =>
+        auth.signIn.email(
+          {
+            email: 'editor@example.test',
+            password: 'invalid',
+          },
+          fetchOptions,
+        );
+      expect(await callAuth(result)).toMatchObject({
         ok: false,
         error: { kind: 'auth', code: 'INVALID_CODE' },
       });
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+  it('captures rate limit headers from the official client', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({}, { status: 429, headers: { 'x-retry-after': '12' } }),
+      ),
+    );
+    try {
+      const auth = createAuth();
+      expect(
+        await callAuth((fetchOptions) =>
+          auth.signIn.email(
+            { email: 'editor@example.test', password: 'invalid' },
+            fetchOptions,
+          ),
+        ),
+      ).toEqual({
+        ok: false,
+        error: { kind: 'rate-limited', retryAfterSeconds: 12 },
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it('maps recognized authentication codes before 401 fallback', async () => {
+    expect(
+      await call(
+        Promise.resolve(
+          Response.json({ code: 'INVALID_EMAIL_OR_PASSWORD' }, { status: 401 }),
+        ),
+      ),
+    ).toMatchObject({
+      error: { kind: 'auth', code: 'INVALID_EMAIL_OR_PASSWORD' },
+    });
   });
   it('treats an HTTP 401 as an expired session', async () => {
     expect(

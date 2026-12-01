@@ -1,18 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Button } from '$lib/components/ui/button';
-  import { CircleAlert } from '@lucide/svelte';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import { authText as t } from '@fo/shared/ui-text/auth';
   import { loadTurnstile } from './loader';
   let { siteKey, token = $bindable('') }: { siteKey: string; token?: string } =
     $props();
   let element: HTMLDivElement;
-  let state = $state<'loading' | 'ready' | 'error'>('loading');
+  let status = $state<'loading' | 'ready' | 'error'>('loading');
+  let expired = $state(false);
   let widget: string | undefined;
   let api: Awaited<ReturnType<typeof loadTurnstile>> | undefined;
   let stopped = false;
   async function start() {
-    state = 'loading';
+    status = 'loading';
+    expired = false;
     try {
       api = await loadTurnstile();
       if (stopped) return;
@@ -22,32 +24,34 @@
         theme: 'light',
         callback: (value: string) => {
           token = value;
-          state = 'ready';
+          status = 'ready';
         },
         'expired-callback': () => {
+          expired = true;
           token = '';
-          state = 'error';
+          status = 'error';
         },
         'timeout-callback': () => {
           token = '';
-          state = 'error';
+          status = 'error';
         },
         'unsupported-callback': () => {
           token = '';
-          state = 'error';
+          status = 'error';
         },
         'error-callback': () => {
           token = '';
-          state = 'error';
+          status = 'error';
         },
       });
     } catch {
-      if (!stopped) state = 'error';
+      if (!stopped) status = 'error';
     }
   }
   export function reset() {
     token = '';
-    state = 'loading';
+    expired = false;
+    status = 'loading';
     if (api && widget) api.reset(widget);
   }
   function retry() {
@@ -65,15 +69,15 @@
 
 <div class="space-y-sm">
   <div bind:this={element}></div>
-  {#if state === 'loading'}<p role="status" class="text-body-sm text-muted">
+  {#if status === 'loading'}<p role="status" class="text-body-sm text-muted">
       {t.verificationLoading}
     </p>{/if}
-  {#if state === 'ready'}<p role="status" class="text-body-sm text-success">
+  {#if status === 'ready'}<p role="status" class="text-body-sm text-success">
       {t.verificationReady}
     </p>{/if}
-  {#if state === 'error'}<p role="alert" class="text-body-sm text-error">
+  {#if status === 'error'}<p role="alert" class="text-body-sm text-error">
       <CircleAlert aria-hidden="true" class="inline size-4" />
-      {t.verificationError}
+      {expired ? t.verificationExpired : t.verificationError}
     </p>
     <Button variant="outline" onclick={retry}>
       {t.retryVerification}
