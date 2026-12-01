@@ -189,18 +189,23 @@
                     class={kind.id === 'checkbox'
                       ? 'pl-2xl'
                       : kind.id === 'switch'
-                        ? 'ml-touch-target pl-sm'
+                        ? 'pl-touch-target'
                         : undefined}
                   >
-                    {t.help}
+                    <span class={kind.id === 'switch' ? 'pl-sm' : undefined}>
+                      {t.help}
+                    </span>
                   </Field.Description>{:else if state.id === 'error'}<p
                     id={description}
-                    class="text-body-sm text-error {kind.id === 'checkbox' ||
-                    kind.id === 'switch'
-                      ? 'ml-touch-target pl-sm'
-                      : ''}"
+                    class="text-body-sm text-error {kind.id === 'checkbox'
+                      ? 'pl-2xl'
+                      : kind.id === 'switch'
+                        ? 'pl-touch-target'
+                        : ''}"
                   >
-                    {t.error}
+                    <span class={kind.id === 'switch' ? 'pl-sm' : undefined}>
+                      {t.error}
+                    </span>
                   </p>{/if}
               </Field.Field>{/if}
           {/each}

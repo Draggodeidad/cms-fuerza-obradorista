@@ -180,6 +180,27 @@ test('movimiento reducido elimina el desplazamiento', async ({ page }) => {
   );
 });
 
+test('los campos móviles no desbordan ni desplazan el selector', async ({
+  page,
+}) => {
+  test.skip(process.env.FO_PREVIEW === '1', 'Solo desarrollo');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/dev/ui');
+  const select = page.getByRole('combobox', { name: 'Categoría · Normal' });
+  await expect(select).toBeVisible({ timeout: 30_000 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
+  await select.scrollIntoViewIfNeeded();
+  const before = await select.boundingBox();
+  await select.click();
+  const after = await select.boundingBox();
+  expect(after?.x).toBeCloseTo(before!.x, 1);
+  expect(after?.y).toBeCloseTo(before!.y, 1);
+});
+
 test('el selector refleja la opción elegida con ratón y teclado', async ({
   page,
 }) => {
