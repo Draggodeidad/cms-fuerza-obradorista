@@ -19,6 +19,34 @@ test('cabeceras por superficie y CSP sin violaciones @csp', async ({
       policy
         .split(';')
         .find((directive) => directive.trim().startsWith('script-src ')) ?? '';
+    const sources = (name: string) => {
+      const directive = policy
+        .split(';')
+        .map((part) => part.trim().split(/\s+/))
+        .find(([key]) => key === name);
+      expect(directive, `Falta ${name}`).toBeDefined();
+      return directive!
+        .slice(1)
+        .filter((source) => !/^'(nonce-|sha256-|sha384-|sha512-)/.test(source))
+        .sort();
+    };
+    expect(sources('script-src')).toEqual(
+      [
+        "'self'",
+        'https://platform.twitter.com',
+        ...(panel ? ['https://challenges.cloudflare.com'] : []),
+      ].sort(),
+    );
+    expect(sources('frame-src')).toEqual(
+      [
+        'https://www.youtube-nocookie.com',
+        'https://www.facebook.com',
+        'https://www.instagram.com',
+        'https://www.tiktok.com',
+        'https://platform.twitter.com',
+        ...(panel ? ['https://challenges.cloudflare.com'] : []),
+      ].sort(),
+    );
     expect(script).not.toMatch(/unsafe-(inline|eval)/);
     expect(policy).toContain("frame-ancestors 'none'");
     expect(headers['strict-transport-security']).toContain('includeSubDomains');

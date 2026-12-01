@@ -7,7 +7,6 @@ export const authText = {
   verificationError: 'No se pudo cargar la verificación. Revisa tu conexión.',
   retryVerification: 'Reintentar verificación',
   dashboard: 'Panel',
-  demoAccess: 'Probar acceso',
   account: 'Cuenta',
   changePassword: 'Cambiar contraseña',
 } as const;
@@ -32,6 +31,7 @@ export const authErrorText = {
 } as const;
 
 export const authDemoText = {
+  demoAccess: 'Probar acceso',
   demoTitle: 'Verificación y avisos',
   demoToast: 'Mostrar aviso',
   demoReset: 'Reiniciar verificación',

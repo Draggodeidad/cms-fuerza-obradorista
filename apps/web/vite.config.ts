@@ -49,7 +49,6 @@ export default defineConfig({
           'connect-src': ['self'],
           'frame-src': [
             'https://www.youtube-nocookie.com',
-            'https://www.youtube.com',
             'https://www.facebook.com',
             'https://platform.twitter.com',
             'https://www.instagram.com',

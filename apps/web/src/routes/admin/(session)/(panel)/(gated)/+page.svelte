@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths';
   import { call, createApi } from '$lib/api-client';
   import { Button } from '$lib/components/ui/button';
-  import { authText } from '@fo/shared/ui-text/auth';
+  import { authDemoText, authText } from '@fo/shared/ui-text/auth';
 </script>
 
 <h1>{authText.dashboard}</h1>
@@ -11,7 +11,7 @@
   <Button
     onclick={() => call(createApi(fetch).api.admin.posts.$get({ query: {} }))}
   >
-    Probar acceso
+    {authDemoText.demoAccess}
   </Button>
   <a href={resolve('/admin/(session)/(panel)/cuenta')}>{authText.account}</a>
 {/if}
