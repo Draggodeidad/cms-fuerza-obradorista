@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 20:23 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 20:32 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T01 implementer (cambios 3) · terminal `f004-t01-impl` · worktree `../fuerza-obradorista.worktrees/004-T01` · rama `feat/004-t01-tokens` · base `9236c91`, parte de `2037967`
-- Codex: despachos reanudados; la ventana de 5 h se restableció a las 16:06 CST (lectura nueva al recibir el resultado). Semanal 75 % usado en la última lectura (se restablece 2026-12-05 12:28).
+- Despachos abiertos: T01 implementer (cambios 4, mismo worker) · terminal `f004-t01-impl` · worktree `../fuerza-obradorista.worktrees/004-T01` · rama `feat/004-t01-tokens` · base `9236c91`, parte de `00d111b`
+- Codex: 5 h 5 % usado (se restablece 2026-12-01 01:23 CST), semanal 77 % usado (se restablece 2026-12-05 12:28 CST); lectura 20:29 CST.
 - Bloqueo: ninguno
 - **Siguiente acción:** `hc wait f004-t01-impl --timeout 600`; verificar `checkpoints/T01.md`, diff y navegador (375/1280); integrar T01 y despachar T02 (`tooling`).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 20:32 CST (America/Mexico_City) — T01: cambios 3 verificados; quedan tres puntos cortos
+- `00d111b`: diff solo en alcance. Verificación de la tarjeta (sin `pnpm test`) verde corrida por el coordinador 20:30 CST. Chrome en 375 y 1280, ruta temporal en 5201 (borrada): switch 44×24 con círculo de 20px a 2px en ambos estados y sin encogerse, pies de diálogo, pestañas sin sombra, date-picker 44px, `readonly` hundido y `disabled`/archivo no, acción del toast con foco doble.
+- Pendiente (`dispatch/T01-implementer-cambios-4.md`): textos escritos en `date-picker` y `aria-label` en inglés, botón de cerrar del toast a la izquierda, `type=file` sin centrar.
+- `.impeccable/config.json` (`9cb526e`) no está literal en el alcance: se acepta, porque la tarjeta ya lo exceptúa en `.gitignore` y solo declara los respaldos métricos. Ninguna tarea activa lo toca.
 
 ### 2026-11-30 20:23 CST (America/Mexico_City) — reanudación en t6g y despacho de T01 (cambios 3)
 - `t67` (`claude-code:f4b1a2b1`) seguía vivo: su espera de las 16:07 se atrasó por las suspensiones del equipo (despertaría hacia las 23:05). Decisión del usuario (AskUserQuestion): sigue `t6g`. Aviso de relevo por Concord (`949fef28`), enviado y sin leer; `t67` no debe despachar, integrar ni editar el tablero.
