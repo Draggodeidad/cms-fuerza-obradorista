@@ -124,3 +124,8 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 ## 2026-11-30 22:15 CST (America/Mexico_City) — Lectura de la cuota de Codex
 - Lectura en vivo, sin gastar ni abrir la interfaz: enviar `initialize`, `initialized` y `account/rateLimits/read` (JSON-RPC, una línea cada uno) a `codex app-server` por stdin. La de `~/.codex/sessions` puede estar atrasada.
 - No abrir Codex sin encargo para luego mandarle `/status`: puede arrancar con el diálogo de actualización y el `Enter` de `hc send` lo acepta. Los lanzamientos con encargo no mostraron ese diálogo.
+
+## 2026-11-30 23:46 CST (America/Mexico_City) — Enviar texto a un Codex vivo
+- Antes de cada `hc send` a Codex: leer la cuota y `hc read <t> --lines 15`. Con poca cuota (o al arrancar sin encargo) Codex puede tener abierto un diálogo (cambio de modelo, actualización) y el `Enter` de `hc send` lo acepta; `hc get` lo muestra como `idle`. Si la respuesta trae `started: false`, no reenviar: leer la pantalla.
+- Con menos de 15 % de las 5 h, los cambios no se piden a la sesión viva: se deja el encargo por escrito y se lanza un Codex nuevo tras el restablecimiento.
+- Los encargos largos a una sesión retomada se parten en bloques con commit y con «avisa solo al final»: T04 paró dos veces sin bloqueo real.

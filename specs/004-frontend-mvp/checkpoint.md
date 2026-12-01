@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 23:45 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 23:46 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T04 implementer (cierre de `date-picker`, mismo worker) · `f004-t04-impl` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `d47c039`
-- Codex: 5 h 53 % usado (se restablece 2026-12-01 03:42 CST), semanal 8 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 23:25 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos.
+- Despachos abiertos: ninguno · worktree `../fuerza-obradorista.worktrees/004-T04` conservado (`feat/004-t04-dev-ui` @ `d47c039`, base `cffe32e`, solo `T04-review.md` sin commit)
+- Codex: **pausado por cuota**: 5 h 92 % usado (se restablece 2026-12-01 03:42 CST), semanal 14 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 23:44 CST. Cita en pantalla: «Heads up, you have less than 10% of your 5h limit left».
 - Bloqueo: ninguno
-- **Siguiente acción:** recibir el cierre de T04, verificar, integrar `cffe32e..feat/004-t04-dev-ui` y despachar T03 si hay cuota.
+- **Siguiente acción:** después de 2026-12-01 03:42 CST: leer la cuota, comprobar que `~/.codex/config.toml` sigue en el modelo del usuario y `scripts/sdd/dispatch.sh f004-t04-impl <wt 004-T04> specs/004-frontend-mvp/dispatch/T04-implementer-cambios-3.md` (Codex **nuevo**, sin retomar la sesión). Verificar, integrar T04 y despachar T03 (encargo listo, falta base).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 23:46 CST (America/Mexico_City) — pausa por cuota de 5 h; envío que cambió el modelo de una sesión
+- Error del coordinador: el `hc send` de las 23:45 (cierre de T04) llegó con un diálogo de Codex abierto por el límite; el `Enter` aceptó cambiar esa sesión a `gpt-6-luna` (`thread_settings_applied` 23:45:34) y el encargo se perdió (`started: false`). Solo afectó a la sesión `01a22fe9…`: `~/.codex/config.toml` sigue en `gpt-6.1-terra`, `medium`. Ningún trabajo se hizo con Luna. Terminal cerrada con el árbol limpio; la sesión no se retoma.
+- El cierre de T04 quedó por escrito (`dispatch/T04-implementer-cambios-3.md`). T04 sigue en `cambios`: no se marca `hecha` con CA-31 incompleto en `date-picker`.
 
 ### 2026-11-30 23:45 CST (America/Mexico_City) — T04: cambios 2 verificados; falta `date-picker`
 - `43594a7`, `97a1e8b`, `d47c039`: en alcance. Coordinador 23:44 CST: check, Vitest 19, tokens, E2E `t04-` 12, capturas `--check` (28, calidad 70, ≤ 160 KB), build, preview 404, lint, typecheck y `check.sh` verdes. Miré las 28 capturas: los 14 puntos están.
