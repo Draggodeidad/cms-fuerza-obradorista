@@ -16,7 +16,7 @@
 
 <section class="border-b border-rule py-xl" id="states">
   <h2 class="text-ui-section">{t.states}</h2>
-  <div class="mt-md grid gap-lg">
+  <div class="mt-md grid min-w-0 gap-lg">
     <div>
       <h3 class="text-label-md">{t.table}</h3>
       <Table.Root class="mt-sm">
@@ -27,10 +27,10 @@
         </Table.Body>
       </Table.Root>
     </div>
-    <div>
+    <div class="min-w-0">
       <h3 class="text-label-md">{t.tableRows}</h3>
-      <div class="overflow-x-auto">
-        <Table.Root class="mt-sm">
+      <div class="min-w-0 overflow-x-auto">
+        <Table.Root class="mt-sm min-w-form-max">
           <Table.Header>
             <Table.Row>
               <Table.Head>{t.column}</Table.Head><Table.Head>
@@ -45,7 +45,7 @@
                   {row.title}
                 </Table.Cell><Table.Cell>
                   <StatusBadge status={row.status} />
-                </Table.Cell><Table.Cell>30/11/2026</Table.Cell><Table.Cell>
+                </Table.Cell><Table.Cell>{t.sampleDate}</Table.Cell><Table.Cell>
                   <Menu.Root>
                     <Menu.Trigger>
                       {#snippet child({ props })}<Button

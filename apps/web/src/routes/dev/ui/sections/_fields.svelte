@@ -33,7 +33,7 @@
         <h3 class="text-label-md">{kind.label}</h3>
         <div class="mt-md grid gap-lg md:grid-cols-2">
           {#each states as state (state.id)}
-            {#if !(state.id === 'readonly' && ['file', 'checkbox', 'radio', 'switch', 'select'].includes(kind.id))}
+            {#if !(state.id === 'readonly' && ['file', 'switch', 'select'].includes(kind.id))}
               {@const id = `field-${kind.id}-${state.id}`}
               {@const description =
                 state.id === 'error'
@@ -63,7 +63,7 @@
                 {:else if kind.id === 'date'}<Input
                     {id}
                     type="date"
-                    value="2026-11-30"
+                    value={t.sampleDateISO}
                     readonly={state.id === 'readonly'}
                     disabled={state.id === 'disabled'}
                     aria-invalid={state.id === 'error'}
@@ -99,7 +99,9 @@
                   >
                     <Checkbox
                       {id}
-                      checked={state.id === 'disabled'}
+                      checked={state.id === 'disabled' ||
+                        state.id === 'readonly'}
+                      readonly={state.id === 'readonly'}
                       disabled={state.id === 'disabled'}
                       aria-invalid={state.id === 'error'}
                       aria-describedby={description}
@@ -118,6 +120,7 @@
                   </div>
                 {:else}<Radio.Root
                     value="uno"
+                    readonly={state.id === 'readonly'}
                     disabled={state.id === 'disabled'}
                     aria-label={`${kind.label} · ${state.label}`}
                   >

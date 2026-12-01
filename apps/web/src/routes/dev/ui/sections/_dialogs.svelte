@@ -1,5 +1,12 @@
 <script lang="ts">
   import { devuiText as t } from '@fo/shared/ui-text/devui';
+  import { Input } from '$lib/components/ui/input';
+  import * as Field from '$lib/components/ui/field';
+  let confirmation = $state('');
+  let alertOpen = $state(false);
+  $effect(() => {
+    if (!alertOpen) confirmation = '';
+  });
   import { Button } from '$lib/components/ui/button';
   import * as Dialog from '$lib/components/ui/dialog';
   import * as AlertDialog from '$lib/components/ui/alert-dialog';
@@ -34,7 +41,7 @@
         </Dialog.Footer>
       </Dialog.Content>
     </Dialog.Root>
-    <AlertDialog.Root>
+    <AlertDialog.Root bind:open={alertOpen}>
       <AlertDialog.Trigger>
         {#snippet child({ props })}<Button variant="destructive" {...props}>
             {t.openAlert}
@@ -46,10 +53,19 @@
           </AlertDialog.Title><AlertDialog.Description>
             {t.alertDescription}
           </AlertDialog.Description>
-        </AlertDialog.Header><AlertDialog.Footer>
+        </AlertDialog.Header>
+        <Field.Field>
+          <Field.Label for="confirm-name">
+            {t.confirmName}: {t.value}
+          </Field.Label><Input id="confirm-name" bind:value={confirmation} />
+        </Field.Field>
+        <AlertDialog.Footer>
           <AlertDialog.Cancel>
             {t.cancel}
-          </AlertDialog.Cancel><AlertDialog.Action>
+          </AlertDialog.Cancel><AlertDialog.Action
+            variant="destructive"
+            disabled={confirmation !== t.value}
+          >
             {t.destructive}
           </AlertDialog.Action>
         </AlertDialog.Footer>

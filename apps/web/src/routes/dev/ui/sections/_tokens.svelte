@@ -29,6 +29,16 @@
     { name: '3xl', cls: 'w-3xl' },
     { name: '4xl', cls: 'w-4xl' },
   ];
+  const dimensions = [
+    'gutter · 16px',
+    'page-max · 1200px',
+    'reading-max · 680px',
+    'sidebar · 248px',
+    'touch-target · 44px',
+    'admin-max · 1080px',
+    'form-max · 640px',
+    'control-padding · 12px',
+  ];
   const radii = [
     { name: 'none', cls: 'rounded-none' },
     { name: 'sm', cls: 'rounded-sm' },
@@ -45,7 +55,13 @@
         class="min-w-0 border-b border-rule pb-sm"
       >
         <p class="text-label-sm text-muted">{type.name}</p>
-        <p class="{type.cls} break-words">{t.sample}</p>
+        <p class="{type.cls} break-words">
+          {type.name.startsWith('display')
+            ? t.displaySample
+            : type.name === 'kicker'
+              ? t.kickerSample
+              : t.sample}
+        </p>
       </div>{/each}
   </div>
 </section>
@@ -57,6 +73,7 @@
         <span class="text-label-sm">{item.name}</span>
       </div>{/each}
   </div>
+  <p class="mt-md text-data">{dimensions.join(' · ')}</p>
   <div class="mt-lg flex flex-wrap gap-md">
     {#each radii as radius (radius.name)}<div>
         <div

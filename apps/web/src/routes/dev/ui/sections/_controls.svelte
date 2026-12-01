@@ -75,7 +75,12 @@
     <Breadcrumb.Root>
       <Breadcrumb.List>
         <Breadcrumb.Item>
-          <Breadcrumb.Link href="#controls">{t.breadcrumb}</Breadcrumb.Link>
+          <Breadcrumb.Link
+            href="#controls"
+            class="inline-flex min-h-touch-target min-w-touch-target items-center"
+          >
+            {t.breadcrumb}
+          </Breadcrumb.Link>
         </Breadcrumb.Item><Breadcrumb.Separator /><Breadcrumb.Item>
           <Breadcrumb.Page>{t.card}</Breadcrumb.Page>
         </Breadcrumb.Item>

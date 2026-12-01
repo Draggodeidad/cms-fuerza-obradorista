@@ -1,4 +1,8 @@
 export const devuiText = {
+  sampleDateISO: '2026-11-30',
+  sampleDate: '30/11/2026',
+  displaySample: 'Fuerza',
+  kickerSample: 'COMUNICADO',
   colorUse:
     'Guinda: acción principal; tinta y papel: lectura; tonos suaves: fondos de estado; azul: foco. El texto de estado siempre acompaña al color.',
   navigation: 'Navegar por el catálogo',
@@ -55,6 +59,7 @@ export const devuiText = {
   cancel: 'Cancelar',
   openAlert: 'Abrir confirmación destructiva',
   alertTitle: 'Eliminar nota',
+  confirmName: 'Escribe el título para confirmar',
   alertDescription: 'Esta acción elimina la nota. ¿Quieres continuar?',
   openLong: 'Abrir diálogo largo',
   longTitle: 'Revisar información',
@@ -82,9 +87,9 @@ export const devuiText = {
   disabled: 'Deshabilitado',
   field: 'Título',
   placeholder: 'Escribe un título',
-  help: 'Este título se mostrará en la nota.',
+  help: 'Completa este dato para continuar.',
   invalid: 'Título con error',
-  error: 'Escribe un título.',
+  error: 'Revisa este dato.',
   readonly: 'Solo lectura',
   value: 'Asamblea en el municipio',
   draft: 'Borrador',

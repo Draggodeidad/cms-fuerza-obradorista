@@ -14,6 +14,7 @@
   ).sort(([a], [b]) => a.localeCompare(b));
   const colors = [
     { name: 'primary', class: 'bg-primary' },
+    { name: 'on-primary', class: 'bg-on-primary' },
     { name: 'primary-deep', class: 'bg-primary-deep' },
     { name: 'primary-soft', class: 'bg-primary-soft' },
     { name: 'ink', class: 'bg-ink' },
@@ -32,6 +33,7 @@
     { name: 'error', class: 'bg-error' },
     { name: 'error-soft', class: 'bg-error-soft' },
     { name: 'focus', class: 'bg-focus' },
+    { name: 'overlay', class: 'bg-overlay' },
   ];
 </script>
 

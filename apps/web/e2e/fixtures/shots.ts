@@ -7,6 +7,7 @@ export async function captureShot(
   task: string,
   name: string,
   width: 375 | 1280,
+  options: { fullPage?: boolean; quality?: number } = {},
 ): Promise<void> {
   if (!/^T\d{2}$/.test(task) || !/^[\w-]+$/.test(name))
     throw new Error('Nombre o tarea de captura inválidos.');
@@ -22,8 +23,8 @@ export async function captureShot(
   await page.screenshot({
     path: `${directory}/${name}-${width}.jpg`,
     type: 'jpeg',
-    quality: 70,
-    fullPage: true,
+    quality: options.quality ?? 70,
+    fullPage: options.fullPage ?? true,
     animations: 'disabled',
   });
 }
