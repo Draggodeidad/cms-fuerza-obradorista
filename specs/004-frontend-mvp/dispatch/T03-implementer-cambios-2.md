@@ -11,7 +11,7 @@
 - Checkpoint: `specs/004-frontend-mvp/checkpoints/T03.md` (añade, no reescribas; cabecera al día)
 - Coordinador: terminal `t6g`
 
-La sesión anterior se cortó por cuota con trabajo sin commit (hooks, `csp.ts`, `t03.shots.ts`, evidencia y checkpoint). **Primero** lee su checkpoint, `dispatch/T03-implementer-cambios.md` y `git diff`; revísalo y haz commit de lo que esté bien. No repitas lo hecho. Estado medido por el coordinador (11:15 CST): check, lint, Vitest 34, tokens, `test:deploy` 117 y build verdes; E2E completo 46 bien y 2 mal; preview 8 bien y 1 mal. Dos bloques con commit; avisa solo al final.
+La sesión anterior se cortó por cuota con trabajo sin commit (hooks, `csp.ts`, `t03.shots.ts`, evidencia y checkpoint). **Primero** lee su checkpoint, `dispatch/T03-implementer-cambios.md` y `git diff`; revísalo y haz commit de lo que esté bien. No repitas lo hecho. Estado medido por el coordinador (11:11 CST): check, lint, Vitest 34, tokens, `test:deploy` 117 y build verdes; E2E completo 46 bien y 2 mal; preview 8 bien y 1 mal. Dos bloques con commit; avisa solo al final.
 
 **Bloque 1 · los dos fallos**
 1. **CSP en el build:** `/admin/login` y `/admin` disparan `script-src` `eval`. Es Zod 4, que prueba `new Function('')` al construir un `z.object` en el navegador. Solución: `z.config({ jitless: true })` en `src/hooks.client.ts`, que Kit carga antes que los nodos; **no** relajes la CSP. Comprueba en preview que no queda ninguna violación y que el público sigue sin JavaScript propio.

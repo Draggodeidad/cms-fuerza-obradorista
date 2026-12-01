@@ -14,11 +14,11 @@
 
 ### 2026-12-01 11:12 CST (America/Mexico_City) — T03 cortada por cuota; cierre escrito
 - Cita (11:08 CST): «You've hit your usage limit… try again at 2:33 PM», con el diálogo de cambio a `gpt-6-luna` abierto. No se envió nada: terminal `t75` cerrada; sesión `01a23282-3b91-75d2-8e10-f76566e4cb71` (no se retoma). `~/.codex/config.toml` sigue en `gpt-6.1-terra`, `medium`.
-- T03: `d98eb8e`, `40b0f3b` y trabajo sin commit. Coordinador 11:15 CST sobre ese árbol: check, lint, Vitest 34, tokens, `test:deploy` 117 y build verdes; E2E completo 46 + 2 fallos; preview 8 + 1 fallo.
+- T03: `d98eb8e`, `40b0f3b` y trabajo sin commit. Coordinador 11:11 CST sobre ese árbol: check, lint, Vitest 34, tokens, `test:deploy` 117 y build verdes; E2E completo 46 + 2 fallos; preview 8 + 1 fallo.
 - Diagnóstico (sonda temporal, borrada): la violación del build es `eval` de Zod 4 en el cliente; el E2E del 403 falla por la reoptimización de Vite. Cierre en `dispatch/T03-implementer-cambios-2.md`, con cuatro huecos de contrato. Alcance ampliado a `hooks.client.ts` (nadie más lo toca).
 
 ### 2026-12-01 11:02 CST (America/Mexico_City) — T13: cambios 1 verificados; retoque escrito; pausa de despachos por cuota
-- `87c0873`, `9f63350`, `9ea13bc`: en alcance. Coordinador 11:02 CST: check, lint, Vitest 24, tokens, E2E `t13-` 19 (5 omitidas por dispositivo), capturas `--check` (14), build, typecheck y `check.sh` verdes; árbol limpio y puerto cerrado. Leí el componente: los 5 hallazgos y los a–e están. Miré levantado, rejilla, error, guardando, lista y botones.
+- `87c0873`, `9f63350`, `9ea13bc`: en alcance. Coordinador 11:01 CST: check, lint, Vitest 24, tokens, E2E `t13-` 19 (5 omitidas por dispositivo), capturas `--check` (14), build, typecheck y `check.sh` verdes; árbol limpio y puerto cerrado. Leí el componente: los 5 hallazgos y los a–e están. Miré levantado, rejilla, error, guardando, lista y botones.
 - Quedan: filas sin separación con los botones, la lista se desplaza al guardar, textos de demostración fuera de `ui-text`, pocos casos unitarios. Encargo escrito: `dispatch/T13-implementer-cambios-2.md`.
 - **Pausa por cuota.** Citas: «5h 11% left» (10:59) y «5h 8% left» (11:01 CST). Se restablece 14:33 CST; semanal ~70 % disponible sin confirmar. T03 sigue viva y no se le envía nada.
 
@@ -28,7 +28,7 @@
 - Cuota 10:47 CST: 5 h 32 % disponible (se restablece 14:33 CST).
 
 ### 2026-12-01 10:44 CST (America/Mexico_City) — T03 entregada; a revisión
-- `8983a4f..9a99d34` (7 commits), en alcance. Coordinador 10:46 CST: check, lint, Vitest 30, tokens, E2E `t03-` 18, `@csp` 2 (con `FO_TASK=T03`: sin esa variable apunta al puerto de la raíz y falla), capturas `--check`, `pnpm test` (shared 134, db 56, server 1197 + 1 omitida preexistente, deploy 117), build, typecheck y `check.sh` verdes; árbol limpio y puertos cerrados.
+- `8983a4f..9a99d34` (7 commits), en alcance. Coordinador 10:43 CST: check, lint, Vitest 30, tokens, E2E `t03-` 18, `@csp` 2 (con `FO_TASK=T03`: sin esa variable apunta al puerto de la raíz y falla), capturas `--check`, `pnpm test` (shared 134, db 56, server 1197 + 1 omitida preexistente, deploy 117), build, typecheck y `check.sh` verdes; árbol limpio y puertos cerrados.
 - Miré listo, error y aviso (375 y 1280). Defectos a–g en el encargo del reviewer. Cuota 10:38 CST: 5 h 43 % y semanal 77 % disponibles.
 
 ### 2026-12-01 10:36 CST (America/Mexico_City) — T13: revisión pide cambios
