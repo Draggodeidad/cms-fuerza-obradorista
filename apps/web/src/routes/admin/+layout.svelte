@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Toaster } from '$lib/components/admin/toaster';
+  import { Toaster, toast } from '$lib/components/admin/toaster';
+  import { authText } from '@fo/shared/ui-text/auth';
+  import { commonText } from '@fo/shared/ui-text/common';
   import { readSession } from '$lib/session/read-session';
   import { nextStep } from '$lib/session/next-step';
   let { children } = $props();
@@ -10,7 +12,13 @@
         const step = nextStep(await readSession(fetch));
         if (step !== 'ok') window.location.assign(step);
       } catch {
-        /* Keep the current work when the session cannot be read. */
+        toast.error(authText.sessionReadError, {
+          duration: Infinity,
+          action: {
+            label: commonText.retry,
+            onClick: () => void refreshGate(),
+          },
+        });
       }
     }
     const listener = () => {

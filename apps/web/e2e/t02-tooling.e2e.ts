@@ -65,7 +65,7 @@ test('el doble de Turnstile entrega y renueva el token de forma asíncrona', asy
   page,
 }) => {
   await mockTurnstile(page);
-  await page.goto('/');
+  await page.goto('/admin/login');
   await page.addScriptTag({
     url: 'https://challenges.cloudflare.com/turnstile/v0/api.js',
   });

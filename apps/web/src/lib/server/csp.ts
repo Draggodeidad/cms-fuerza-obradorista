@@ -15,7 +15,6 @@ export function surfaceCsp(
   const additions: Record<string, string[]> = {
     'script-src': panel ? ['https://challenges.cloudflare.com'] : [],
     'frame-src': panel ? ['https://challenges.cloudflare.com'] : [],
-    'connect-src': panel ? ['https://challenges.cloudflare.com'] : [],
     'img-src': [
       ...(panel ? ['data:', 'blob:'] : []),
       ...(mediaOrigin ? [mediaOrigin] : []),

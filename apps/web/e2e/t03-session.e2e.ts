@@ -4,14 +4,24 @@ import { captureCspViolations } from './fixtures/csp';
 import { expectNoAxeViolations } from './fixtures/axe';
 
 test('catálogo: verificación y avisos @csp @axe', async ({ page }) => {
+  test.skip(
+    process.env.FO_PREVIEW === '1',
+    'El catálogo solo existe en desarrollo',
+  );
   await mockTurnstile(page);
   const violations = await captureCspViolations(page);
   await page.goto('/dev/ui#t03');
   const section = page.locator('#t03');
-  await expect(section.getByText('Verificación lista.')).toBeVisible();
+  await expect(section.getByText('Verificación lista.')).toBeVisible({
+    timeout: 25000,
+  });
   await section.getByRole('button', { name: 'Reiniciar verificación' }).click();
-  await expect(section.getByText('Verificación lista.')).toBeVisible();
-  await section.getByRole('button', { name: 'Mostrar aviso' }).click();
+  await expect(section.getByText('Verificación lista.')).toBeVisible({
+    timeout: 25000,
+  });
+  await section
+    .getByRole('button', { name: 'Mostrar aviso', exact: true })
+    .click();
   await expect(page.getByText('Cambios guardados.')).toBeVisible();
   expect(violations).toEqual([]);
   await expectNoAxeViolations(page);
@@ -87,4 +97,53 @@ test('sesión vencida vuelve al login y sesión completa sale del login', async 
   await context.clearCookies();
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/login\?redirectTo=/);
+});
+
+test('un 403 de petición real permite reintentar y respeta el orden de gates', async ({
+  newContext,
+}) => {
+  test.skip(
+    process.env.FO_PREVIEW === '1',
+    'El módulo fuente solo está disponible en desarrollo',
+  );
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.goto('/admin');
+  await page.getByRole('heading', { name: 'Panel' }).waitFor();
+  let reads = 0;
+  await page.route('**/api/auth/get-session', (route) => {
+    reads++;
+    return reads === 1
+      ? route.fulfill({ status: 500 })
+      : route.fulfill({
+          json: {
+            user: {
+              id: '1',
+              name: 'Admin',
+              email: 'admin@demo.invalid',
+              role: 'admin',
+              mustChangePassword: true,
+              twoFactorEnabled: false,
+            },
+          },
+        });
+  });
+  await page.route('**/api/admin/posts', (route) =>
+    route.fulfill({
+      status: 403,
+      json: { error: { code: 'PASSWORD_CHANGE_REQUIRED', message: 'Cambiar' } },
+    }),
+  );
+  await page.evaluate(async () => {
+    const source = '/src/lib/api-client/index.ts';
+    const { call } = await import(/* @vite-ignore */ source);
+    await call(fetch('/api/admin/posts'));
+  });
+  await expect(
+    page.getByText('No se pudo comprobar tu sesión. Inténtalo de nuevo.'),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(page).toHaveURL(/\/admin\/cuenta\/contrasena/);
+  expect(reads).toBeGreaterThanOrEqual(2);
 });

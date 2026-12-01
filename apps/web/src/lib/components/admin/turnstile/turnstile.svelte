@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { Button } from '$lib/components/ui/button';
+  import { CircleAlert } from '@lucide/svelte';
   import { authText as t } from '@fo/shared/ui-text/auth';
   import { loadTurnstile } from './loader';
   let { siteKey, token = $bindable('') }: { siteKey: string; token?: string } =
@@ -16,13 +18,23 @@
       if (stopped) return;
       widget = api.render(element, {
         sitekey: siteKey,
+        language: 'es',
+        theme: 'light',
         callback: (value: string) => {
           token = value;
           state = 'ready';
         },
         'expired-callback': () => {
           token = '';
-          state = 'loading';
+          state = 'error';
+        },
+        'timeout-callback': () => {
+          token = '';
+          state = 'error';
+        },
+        'unsupported-callback': () => {
+          token = '';
+          state = 'error';
         },
         'error-callback': () => {
           token = '';
@@ -60,9 +72,10 @@
       {t.verificationReady}
     </p>{/if}
   {#if state === 'error'}<p role="alert" class="text-body-sm text-error">
+      <CircleAlert aria-hidden="true" class="inline size-4" />
       {t.verificationError}
     </p>
-    <button type="button" class="min-h-touch-target underline" onclick={retry}>
+    <Button variant="outline" onclick={retry}>
       {t.retryVerification}
-    </button>{/if}
+    </Button>{/if}
 </div>
