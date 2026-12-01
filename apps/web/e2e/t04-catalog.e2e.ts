@@ -239,6 +239,9 @@ test('formato presionado conserva un borde contrastante', async ({ page }) => {
   await page.goto('/dev/ui');
   const bold = page.getByRole('button', { name: 'Negrita' });
   await expect(bold).toBeVisible({ timeout: 30_000 });
+  await expect(bold).toHaveAttribute('data-state', 'on');
+  await bold.click();
+  await expect(bold).toHaveAttribute('data-state', 'off');
   await bold.click();
   await expect(bold).toHaveAttribute('data-state', 'on');
   const ratio = await bold.evaluate((element) => {

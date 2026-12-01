@@ -69,10 +69,10 @@
     </div>
     <div class="grid gap-sm md:hidden">
       {#each rows as row (row.title)}<article
-          class="rounded-md border border-rule p-md"
+          class="grid gap-sm rounded-md border border-rule p-md"
         >
           <h4 class="text-label-md">{row.title}</h4>
-          <div class="mt-sm flex flex-wrap items-center gap-sm">
+          <div class="flex flex-wrap items-center gap-sm">
             <StatusBadge status={row.status} /><span class="text-body-sm">
               {t.sampleDate}
             </span>

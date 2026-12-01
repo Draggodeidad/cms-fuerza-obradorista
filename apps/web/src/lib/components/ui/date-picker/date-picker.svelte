@@ -14,33 +14,57 @@
     label,
     placeholder = label ?? commonText.selectDate,
     clearable = false,
+    disabled = false,
+    readonly = false,
+    invalid = false,
+    id,
+    'aria-describedby': describedBy,
+    minValue,
+    maxValue,
   }: {
     value?: DateValue | undefined;
     label?: string;
     placeholder?: string;
     clearable?: boolean;
+    disabled?: boolean;
+    readonly?: boolean;
+    invalid?: boolean;
+    id?: string;
+    'aria-describedby'?: string | undefined;
+    minValue?: DateValue;
+    maxValue?: DateValue;
   } = $props();
   let open = $state(false);
   const formatter = new DateFormatter('es-MX', {
     dateStyle: 'long',
     timeZone: getLocalTimeZone(),
   });
+  const formatted = $derived(
+    value ? formatter.format(value.toDate(getLocalTimeZone())) : undefined,
+  );
 </script>
 
 <div class="flex items-center gap-xs">
   <Popover.Root bind:open>
-    <Popover.Trigger>
+    <Popover.Trigger disabled={disabled || readonly}>
       {#snippet child({ props })}
         <Button
           {...props}
           variant="outline"
-          class="h-touch-target flex-1 justify-start py-0 text-left"
-          aria-label={label}
+          class="h-touch-target flex-1 justify-start py-0 text-left {invalid
+            ? 'border-error'
+            : ''} {readonly ? 'bg-surface-sunken disabled:opacity-100' : ''}"
+          {id}
+          disabled={disabled || readonly}
+          aria-disabled={readonly || undefined}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          aria-label={label
+            ? `${label}${formatted ? `: ${formatted}` : ''}`
+            : undefined}
         >
           <CalendarIcon aria-hidden="true" />
-          {value
-            ? formatter.format(value.toDate(getLocalTimeZone()))
-            : placeholder}
+          {formatted ?? placeholder}
         </Button>
       {/snippet}
     </Popover.Trigger>
@@ -48,6 +72,8 @@
       <Calendar.Calendar
         class="p-xs"
         type="single"
+        {...minValue ? { minValue } : {}}
+        {...maxValue ? { maxValue } : {}}
         {...value === undefined ? {} : { value }}
         onValueChange={(next) => {
           value = next;
@@ -56,7 +82,7 @@
       />
     </Popover.Content>
   </Popover.Root>
-  {#if clearable && value}
+  {#if clearable && value && !disabled && !readonly}
     <Button
       variant="ghost"
       onclick={() => {

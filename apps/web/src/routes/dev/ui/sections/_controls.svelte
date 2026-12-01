@@ -95,7 +95,7 @@
     </Pagination.Root>
     <div>
       <h3 class="text-label-md">{t.toggle}</h3>
-      <Toggle.Root type="multiple" aria-label={t.toggle}>
+      <Toggle.Root type="multiple" value={['bold']} aria-label={t.toggle}>
         <Toggle.Item value="bold">{t.bold}</Toggle.Item><Toggle.Item
           value="italic"
         >

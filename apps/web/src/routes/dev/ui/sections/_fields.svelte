@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { parseDate } from '@internationalized/date';
   import { devuiText as t } from '@fo/shared/ui-text/devui';
   import * as Field from '$lib/components/ui/field';
   import { Input } from '$lib/components/ui/input';
@@ -52,7 +53,7 @@
                     ? `${id}-help`
                     : undefined}
               <Field.Field>
-                {#if !['checkbox', 'switch', 'radio', 'date'].includes(kind.id)}<Field.Label
+                {#if !['checkbox', 'switch', 'radio'].includes(kind.id)}<Field.Label
                     for={id}
                   >
                     {kind.label} · {state.label}
@@ -75,7 +76,15 @@
                     aria-describedby={description}
                   />
                 {:else if kind.id === 'date'}<DatePicker.Root
+                    {id}
                     label={`${kind.label} · ${state.label}`}
+                    value={state.id === 'normal'
+                      ? parseDate('2026-11-26')
+                      : undefined}
+                    disabled={state.id === 'disabled'}
+                    readonly={state.id === 'readonly'}
+                    invalid={state.id === 'error'}
+                    aria-describedby={description}
                   />
                 {:else if kind.id === 'file'}<Input
                     {id}
@@ -133,13 +142,13 @@
                       aria-describedby={description}
                     /><Field.Label
                       for={id}
-                      class="ml-md min-h-touch-target items-center"
+                      class="ml-xs min-h-touch-target items-center"
                     >
                       {kind.label} · {state.label}
                     </Field.Label>
                   </div>
                 {:else}<Field.Set>
-                    <Field.Legend>
+                    <Field.Legend variant="label">
                       {kind.label} · {state.label}
                     </Field.Legend><Radio.Root
                       value="uno"
@@ -160,19 +169,31 @@
                       <div
                         class="flex min-h-touch-target items-center gap-lg px-md"
                       >
-                        <Radio.Item id={`${id}-two`} value="dos" /><Field.Label
-                          for={`${id}-two`}
-                        >
+                        <Radio.Item
+                          id={`${id}-two`}
+                          value="dos"
+                          aria-invalid={state.id === 'error'}
+                        /><Field.Label for={`${id}-two`}>
                           {t.optionTwo}
                         </Field.Label>
                       </div>
                     </Radio.Root>
                   </Field.Set>{/if}
-                {#if state.id === 'help'}<Field.Description id={description}>
+                {#if state.id === 'help'}<Field.Description
+                    id={description}
+                    class={kind.id === 'checkbox'
+                      ? 'pl-2xl'
+                      : kind.id === 'switch'
+                        ? 'pl-2xl'
+                        : undefined}
+                  >
                     {t.help}
                   </Field.Description>{:else if state.id === 'error'}<p
                     id={description}
-                    class="text-body-sm text-error"
+                    class="text-body-sm text-error {kind.id === 'checkbox' ||
+                    kind.id === 'switch'
+                      ? 'pl-2xl'
+                      : ''}"
                   >
                     {t.error}
                   </p>{/if}
