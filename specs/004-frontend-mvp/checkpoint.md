@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 21:51 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 22:05 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T02 implementer (cambios 1) · terminal `f004-t02-impl` (sesión Codex `01a22f7e-dfab-7fa2-bb6c-da641340658b` retomada) · worktree `../fuerza-obradorista.worktrees/004-T02` · rama `feat/004-t02-tooling` · base `9993f92`, parte de `5b3fabd`
-- Codex: 5 h 76 % usado (se restablece 2026-12-01 01:23 CST), semanal 88 % usado (se restablece 2026-12-05 12:28 CST); lectura 21:46 CST. **Menos de 15 % semanal: no se abren implementers nuevos.** T02, ya activa, termina.
+- Despachos abiertos: ninguno · sin terminales `f004-*` ni worktrees de la 004
+- Codex: **pausado por cuota**: 5 h 94 % usado (se restablece 2026-12-01 01:23 CST), semanal 91 % usado (se restablece 2026-12-05 12:28 CST); lectura 21:58 CST, sin mensaje de límite agotado. El tope que manda es el semanal (< 15 %).
 - Bloqueo: ninguno
-- **Siguiente acción:** recibir el retoque de T02, integrar `9993f92..feat/004-t02-tooling`, suite integrada y pausar hasta 2026-12-05 12:28 CST.
+- **Siguiente acción:** después de 2026-12-05 12:28 CST (o si el usuario amplía la cuota): leer `rate_limits`, crear worktrees y despachar T03 (`session`) y, si hay cuota, T04 (`dev-ui`) en paralelo (alcances sin cruces).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 22:05 CST (America/Mexico_City) — T02 hecha; pausa por cuota semanal de Codex
+- `cherry-pick 9993f92..feat/004-t02-tooling` → `0285d25..2329c50` (9 commits, sin conflictos). Suite integrada verde 22:04 CST: instalación congelada, lint, typecheck, shared 134, db 56, server 1197 + 1 omitida preexistente, web 11, deploy 117, build, `check.sh`, `check-tokens`. Raíz 22:05 CST: `dev-env.sh T00` (sin `--reset`) y `test:e2e` sin filtro en 5200: 8 correctas, 2 omitidas (solo preview), sin tocar evidencia; `screenshots.sh T02 --check` correcto.
+- CA-28: lo anterior, más `dev-env.sh T02 --reset` ×2 sin duplicados, preview 5 correctas, `lighthouse.sh T02` del implementer (categorías 100 en la `/` provisional) y `bundle-budget.mjs` (mide y falla por límite 0 en `/`: esperado hasta T03/T06).
+- Retoque `61a08d7` verificado por el coordinador. La revisión independiente fue sobre `5b3fabd`; los cambios posteriores los verificó el coordinador, sin segunda pasada del reviewer.
+- T03 y T04 quedan `lista`. No se despachan: cuota semanal por debajo del umbral.
 
 ### 2026-11-30 21:51 CST (America/Mexico_City) — T02: cambios 1 verificados; un retoque
 - `644568e`, `3b7b6f3`, `7c50f6f`, `17b9c64`, en alcance. Coordinador 21:50 CST desde `--reset`: mismos conteos al repetir, 21 fechas de publicación y 14 de evento distintas, título largo publicado, 1 destacada; Vitest 11, E2E 8 (2 solo preview), preview 5 con imagen 200 y `.dev.vars` restaurado, `budget.test` 4, lint, typecheck, `check.sh` verdes. Interrupción real con `FO_SEED_INTERRUPT=album` y reanudación correctas (álbum publicado con foto). `bundle-budget.mjs` mide 35273 bytes en `/` y falla por límite 0: esperado hasta T03/T06.
