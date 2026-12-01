@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 23:46 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 09:33 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
-- Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: ninguno · worktree `../fuerza-obradorista.worktrees/004-T04` conservado (`feat/004-t04-dev-ui` @ `d47c039`, base `cffe32e`, solo `T04-review.md` sin commit)
-- Codex: **pausado por cuota**: 5 h 92 % usado (se restablece 2026-12-01 03:42 CST), semanal 14 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 23:44 CST. Cita en pantalla: «Heads up, you have less than 10% of your 5h limit left».
+- Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
+- Despachos abiertos: T04 (cambios 3) · `f004-t04-impl` · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui` @ `d47c039`, base `cffe32e`, solo `T04-review.md` sin commit)
+- Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** después de 2026-12-01 03:42 CST: leer la cuota, comprobar que `~/.codex/config.toml` sigue en el modelo del usuario y `scripts/sdd/dispatch.sh f004-t04-impl <wt 004-T04> specs/004-frontend-mvp/dispatch/T04-implementer-cambios-3.md` (Codex **nuevo**, sin retomar la sesión). Verificar, integrar T04 y despachar T03 (encargo listo, falta base).
+- **Siguiente acción:** `hc get f004-t04-impl`; al terminar, verificar los 5 puntos de `dispatch/T04-implementer-cambios-3.md` (diff, pruebas y capturas), integrar T04 y despachar T03 (encargo listo, falta base).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 09:33 CST (America/Mexico_City) — reanudación: cuota restablecida; despacho de T04 (cambios 3)
+- Conciliado: raíz limpia en `463d38e`; worktree T04 en `feat/004-t04-dev-ui` @ `d47c039` (solo `T04-review.md` sin commit, esperado); sin terminales `f004-*` ni servidores 52xx/54xx; ningún otro coordinador vivo en Concord. `~/.codex/config.toml`: `gpt-6.1-terra`, `medium`.
+- Codex nuevo, sin retomar `01a22fe9…`. Único despacho posible: todas las pendientes dependen de T04 o T03.
 
 ### 2026-11-30 23:46 CST (America/Mexico_City) — pausa por cuota de 5 h; envío que cambió el modelo de una sesión
 - Error del coordinador: el `hc send` de las 23:45 (cierre de T04) llegó con un diálogo de Codex abierto por el límite; el `Enter` aceptó cambiar esa sesión a `gpt-6-luna` (`thread_settings_applied` 23:45:34) y el encargo se perdió (`started: false`). Solo afectó a la sesión `01a22fe9…`: `~/.codex/config.toml` sigue en `gpt-6.1-terra`, `medium`. Ningún trabajo se hizo con Luna. Terminal cerrada con el árbol limpio; la sesión no se retoma.
