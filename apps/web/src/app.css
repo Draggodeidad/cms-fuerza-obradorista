@@ -406,6 +406,13 @@
     flex: 1;
     min-width: 0;
   }
+  .cn-toast [data-close-button] {
+    order: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
   .cn-toast [data-icon] {
     display: flex;
     flex: none;

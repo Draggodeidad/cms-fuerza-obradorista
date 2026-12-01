@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { commonText } from '@fo/shared/ui-text/common';
+  import XIcon from '@lucide/svelte/icons/x';
   import {
     Toaster as Sonner,
     type ToasterProps as SonnerProps,
@@ -14,6 +16,8 @@
 
 <Sonner
   theme="light"
+  closeButtonAriaLabel={commonText.closeNotification}
+  containerAriaLabel={commonText.notifications}
   class="toaster group"
   style="--normal-bg: var(--color-ink); --normal-text: var(--color-paper); --normal-border: var(--color-ink);"
   toastOptions={{
@@ -24,6 +28,9 @@
   }}
   {...restProps}
 >
+  {#snippet closeIcon()}
+    <XIcon class="size-md" aria-hidden="true" />
+  {/snippet}
   {#snippet loadingIcon()}
     <Loader2Icon class="size-md animate-spin" />
   {/snippet}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { commonText } from '@fo/shared/ui-text/common';
   import { Calendar as CalendarPrimitive } from 'bits-ui';
   import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
   import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
@@ -23,7 +24,7 @@
     {...restProps}
   >
     {#snippet child({ props, yearItems, selectedYearItem })}
-      <select {...props} {value}>
+      <select {...props} aria-label={commonText.selectYear} {value}>
         {#each yearItems as yearItem (yearItem.value)}
           <option
             value={yearItem.value}

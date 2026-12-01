@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { commonText } from '@fo/shared/ui-text/common';
   import {
     DateFormatter,
     getLocalTimeZone,
@@ -11,7 +12,7 @@
   let {
     value = $bindable(),
     label,
-    placeholder = label ?? 'Selecciona una fecha',
+    placeholder = label ?? commonText.selectDate,
     clearable = false,
   }: {
     value?: DateValue | undefined;
@@ -62,7 +63,7 @@
         value = undefined;
       }}
     >
-      Limpiar fecha
+      {commonText.clearDate}
     </Button>
   {/if}
 </div>

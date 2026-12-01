@@ -1,5 +1,13 @@
 export const commonText = {
   close: 'Cerrar',
+  selectDate: 'Selecciona una fecha',
+  clearDate: 'Limpiar fecha',
+  previousMonth: 'Mes anterior',
+  nextMonth: 'Mes siguiente',
+  selectMonth: 'Seleccionar mes',
+  selectYear: 'Seleccionar año',
+  notifications: 'Notificaciones',
+  closeNotification: 'Cerrar notificación',
   more: 'Más',
   morePages: 'Más páginas',
   previous: 'Anterior',

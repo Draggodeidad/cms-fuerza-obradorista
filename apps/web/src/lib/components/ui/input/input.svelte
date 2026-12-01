@@ -31,7 +31,7 @@
     bind:this={ref}
     data-slot={dataSlot}
     class={cn(
-      'h-touch-target w-full min-w-0 rounded-md border border-subtle aria-invalid:border-error bg-surface [&[readonly]:not(:disabled)]:bg-surface-sunken aria-readonly:bg-surface-sunken px-control-padding text-body-md text-ink placeholder:text-subtle disabled:opacity-50',
+      'h-touch-target w-full min-w-0 rounded-md border border-subtle aria-invalid:border-error bg-surface p-0 text-body-md text-ink file:mr-sm file:h-full file:border-0 file:border-r file:border-subtle file:bg-surface-sunken file:px-control-padding file:text-label-md file:text-ink disabled:opacity-50',
       className,
     )}
     type="file"
