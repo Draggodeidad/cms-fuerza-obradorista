@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 20:45 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 20:46 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: ninguno
-- Codex: 5 h 5 % usado (se restablece 2026-12-01 01:23 CST), semanal 77 % usado (se restablece 2026-12-05 12:28 CST); lectura 20:29 CST.
+- Despachos abiertos: T02 implementer · terminal `f004-t02-impl` · worktree `../fuerza-obradorista.worktrees/004-T02` · rama `feat/004-t02-tooling` · base `9993f92`
+- Codex: 5 h 10 % usado (se restablece 2026-12-01 01:23 CST), semanal 77 % usado (se restablece 2026-12-05 12:28 CST); lectura 20:45 CST. No se abren implementers nuevos con menos de ~15 % de cualquiera de las dos.
 - Bloqueo: ninguno
-- **Siguiente acción:** `scripts/sdd/new-worktree.sh 004-frontend-mvp T02 tooling`, completar el commit base del encargo y despachar T02.
+- **Siguiente acción:** `hc wait f004-t02-impl --timeout 600`; al terminar, verificar según la tarjeta T02, mirar `evidence/T02/` y despachar al reviewer.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 20:46 CST (America/Mexico_City) — despacho de T02
+- Worktree verificado: rama `feat/004-t02-tooling`, HEAD = base `9993f92`, árbol limpio, documentos presentes, puertos 5202/5402 libres. Único implementer activo (T02 bloquea a todas las demás).
 
 ### 2026-11-30 20:45 CST (America/Mexico_City) — T01 hecha
 - `cherry-pick 9236c91..feat/004-t01-tokens` → `13cbd77..6a0a4f5` (16 commits, sin conflictos). Suite integrada verde 20:45 CST en la raíz: instalación congelada, lint (con check-tokens), typecheck, shared 134, db 56, server 1197 + 1 omitida preexistente, web 8, deploy 117, build, autoprueba de tokens, auditoría y `check.sh`.
