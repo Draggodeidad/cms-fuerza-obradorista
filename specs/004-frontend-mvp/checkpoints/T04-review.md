@@ -69,3 +69,49 @@ Hallazgos adicionales a los ya comunicados por el coordinador (no duplicados):
 - Playwright manual: elegir Comunicados deja «Noticias»; capturas propias en 375 y 1280.
 - Estado: hecho · Bloqueo: ninguno · Pendientes sin commit: checkpoint y capturas propias.
 - Siguiente acción: coordinador verifica hallazgos y despacha correcciones; repetir VB tras cambios.
+
+## Segunda pasada
+
+- Inicio: 2026-12-01 10:07 CST (America/Mexico_City) · Estado: en curso.
+- Feature: 004-frontend-mvp · Tarea: T04 · Rol: reviewer · Rama: `feat/004-t04-dev-ui` · Worktree: `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T04`.
+- Base: `cffe32e372c3fed67c6a3ce663e2c85a294590d8` · Delta: `2b42f31..HEAD` · HEAD: `ee7f324` · Coordinador: `t6g` · Sesión: `codex:ee576de5`.
+- Pendientes sin commit: este checkpoint y capturas propias. Pruebas: pendientes. Bloqueo: ninguno.
+- Siguiente: leer criterios y cambios, ejecutar pruebas e inspeccionar capturas.
+- Avance 2026-12-01 10:08 CST (America/Mexico_City): inspeccionado el delta de componentes compartidos y contratos; Vitest 22/22 y check-tokens pasan. E2E en curso. Siguiente: terminar E2E y revisar capturas propias.
+
+### Veredicto: cambios
+
+**Bloqueante — la prueba de objetivos sigue sin recorrer el catálogo completo.** `apps/web/e2e/t04-catalog.e2e.ts:22` y `:167`: `expectTargets` omite todo elemento fuera del viewport y se llama sobre la página una sola vez, tras cerrar el menú. Para reproducir, ejecuta `pnpm --filter @fo/web test:e2e t04-`: pasa aunque, por inspección de esas condiciones, no mide los controles situados fuera del viewport en ese momento; la página de campos es mucho más alta que la pantalla. La mejora sí verifica superficies abiertas y el hit test de pseudo-elementos, pero no resuelve toda la cobertura del bloqueante anterior. Recorrer y desplazar cada control visible en su sección antes de medirlo, incluyendo las superficies desplazables, y comprobar los puntos accionables. No afirmo que exista un control concreto menor de 44 px: el defecto comprobado es la cobertura exigida.
+
+### Comprobación de la primera pasada
+
+La primera pasada contiene seis bloqueantes en total; dos fueron descartados expresamente por el coordinador y no se reiteran. De los cuatro restantes:
+
+1. Selector: **resuelto**, pruebas E2E con ratón y teclado reflejan «Comunicados» y «Noticias».
+2. Tabla móvil: **resuelto**, tarjetas con título, estado, fecha y acción; inspeccionadas a 375 px (`_states.svelte:70`).
+3. Encabezado: **resuelto**, `level` configurable 1–6 y predeterminado 1 (`page-header.svelte:7`); pruebas de componente pasan.
+4. Objetivos táctiles: **parcial**, superficies y hit test añadidos; persiste la omisión descrita arriba.
+
+Las dos sugerencias previas también se atendieron: nombres de carga en español y pruebas de descripción y acciones del encabezado. El delta revisado coincide con los alcances ampliados de los encargos; no se cambió código desde esta revisión. Alert, button, breadcrumb, toggle, checkbox, radio, date-picker y sheet revisados como API; los tests y ejemplos cubren estados, sin afirmar exhaustividad para combinaciones arbitrarias de props. Date-picker expone error, descripción, límites y estados; las pruebas comprueban foco y bloqueo de interacción de solo lectura. No se detectaron otros bloqueantes verificables en lo revisado.
+
+## Skills
+
+⚠️ DEGRADED: single-context (subagentes prohibidos por AGENTS.md).
+
+| Skill | Procedimiento y resultado |
+|---|---|
+| Taste Skill | Revisión de jerarquía, bordes, tokens, copy y capturas propias en 375/1280: tarjetas y superficies se leen coherentemente; sin rediseño ni correcciones por rol reviewer. |
+| Impeccable | Auditoría y crítica secuenciales en el mismo contexto: jerarquía, accesibilidad, responsive y estados; queda la cobertura táctil documentada. No se ejecutó detector ni auditoría de rendimiento en esta pasada. |
+| Emil Kowalski / review-animations | Revisión de foco, teclado, entrada y reduced motion de las superficies tocadas; E2E verifica foco y muestra de movimiento reducido. No se afirma cobertura de todas las animaciones. |
+
+Corregido: nada, revisión sin edición de aplicación. Descartado: cambiar identidad o añadir movimiento, fuera del sistema vigente. Propuestas a DESIGN.md / AGENTS.md: ninguna.
+
+### Pruebas y cierre
+
+- `pnpm --filter @fo/web test`: 11 archivos, 22 pruebas pasan.
+- `scripts/frontend/check-tokens.sh`: pasa.
+- `pnpm --filter @fo/web test:e2e t04-`: 16 pasan, incluye axe en página y diálogos, ambos tamaños.
+- Capturas propias inspeccionadas: campos, controles, estados, diálogo y hoja en 375 y 1280, bajo `evidence/T04/review/`, sin commit.
+- Puerto 5204 cerrado y comprobado con `ss`. Build/preview no repetidos en esta pasada; no se afirma verificación independiente de exclusión en producción.
+- Cierre: 2026-12-01 10:09 CST (America/Mexico_City) · Estado: hecho, veredicto cambios · Bloqueo operativo: ninguno · Sin commit: checkpoint y capturas propias.
+- Siguiente: coordinador verifica la cobertura táctil y decide corrección; repetir el E2E tras corregir.
