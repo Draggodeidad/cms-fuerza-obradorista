@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 12:26 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 20:23 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
-- Coordinador: terminal `t67` · Concord `FO-004-frontend-mvp-COORD` (`claude-code:f4b1a2b1`)
-- Despachos abiertos: ninguno
-- Codex: pausado por cuota: 5 h 95 % usado (se restablece 16:06 CST), semanal 75 % usado (se restablece 2026-12-05 12:28).
+- Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
+- Despachos abiertos: T01 implementer (cambios 3) · terminal `f004-t01-impl` · worktree `../fuerza-obradorista.worktrees/004-T01` · rama `feat/004-t01-tokens` · base `9236c91`, parte de `2037967`
+- Codex: despachos reanudados; la ventana de 5 h se restableció a las 16:06 CST (lectura nueva al recibir el resultado). Semanal 75 % usado en la última lectura (se restablece 2026-12-05 12:28).
 - Bloqueo: ninguno
-- **Siguiente acción:** después de las 16:06 CST: `scripts/sdd/dispatch.sh f004-t01-impl <wt 004-T01> specs/004-frontend-mvp/dispatch/T01-implementer-cambios-3.md`; verificar en navegador, integrar T01 y despachar T02 (`tooling`).
+- **Siguiente acción:** `hc wait f004-t01-impl --timeout 600`; verificar `checkpoints/T01.md`, diff y navegador (375/1280); integrar T01 y despachar T02 (`tooling`).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 20:23 CST (America/Mexico_City) — reanudación en t6g y despacho de T01 (cambios 3)
+- `t67` (`claude-code:f4b1a2b1`) seguía vivo: su espera de las 16:07 se atrasó por las suspensiones del equipo (despertaría hacia las 23:05). Decisión del usuario (AskUserQuestion): sigue `t6g`. Aviso de relevo por Concord (`949fef28`), enviado y sin leer; `t67` no debe despachar, integrar ni editar el tablero.
+- Conciliado: árbol limpio en `fad09ae`; worktree T01 en `2037967`, solo `T01-review.md` sin commit (esperado); sin terminales `f004-*`, sin servidores en 52xx/54xx. Sesión anterior del implementer terminada: Codex nuevo con el encargo escrito, misma rama.
+- El encargo apunta ahora a la terminal `t6g`.
 
 ### 2026-11-30 12:26 CST (America/Mexico_City) — pausa por cuota de Codex (5 h al 95 %)
 - `eac0300`/`2037967`: el coordinador volvió a mirar los componentes en 375 y 1280: variantes de estado, bordes, campos de 44px, alineación de popovers y fecha es-MX corregidos. Quedan 6 puntos pequeños (`dispatch/T01-implementer-cambios-3.md`): switch, pie de diálogo, sombra de pestañas, alto del date-picker, acción del toast y `:read-only`.

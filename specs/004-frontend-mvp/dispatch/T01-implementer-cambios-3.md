@@ -9,7 +9,7 @@
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T01`
 - Alcance y prohibiciones: los de `dispatch/T01-implementer.md`. No toques `T01-review.md`.
 - Checkpoint: `specs/004-frontend-mvp/checkpoints/T01.md`
-- Coordinador: terminal `t67`
+- Coordinador: terminal `t6g`
 
 El coordinador miró `2037967` en navegador (375 y 1280). Casi todo quedó bien; corrige solo esto:
 
@@ -20,4 +20,4 @@ El coordinador miró `2037967` en navegador (375 y 1280). Casi todo quedó bien;
 5. **Toast con acción:** «Reintentar» sale como texto plano pegado al mensaje. Botón de la acción a la derecha, `label-md`, subrayado o borde `paper`, objetivo ≥ 44px, foco doble sobre `ink`; icono de error/éxito alineado; botón de cerrar si se usa.
 6. **`:read-only`** también coincide con `disabled` y `type=file`: limita el fondo hundido a `readonly` real.
 
-Míralo tú en navegador (ruta temporal en 5201, borrada antes del commit) en 375 y 1280, también con foco de teclado. Verificación: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm --filter @fo/web test && pnpm build && scripts/frontend/check-tokens.sh --self-test && pnpm audit --prod --audit-level high && scripts/sdd/check.sh` y `pnpm test:deploy`. Commit, checkpoint (`## Skills` al día), aviso: `hc send t67 "T01 implementer <hecho|bloqueado>: specs/004-frontend-mvp/checkpoints/T01.md"`.
+Míralo tú en navegador (ruta temporal en 5201, borrada antes del commit) en 375 y 1280, también con foco de teclado. Verificación: `pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm --filter @fo/web test && pnpm build && scripts/frontend/check-tokens.sh --self-test && pnpm audit --prod --audit-level high && scripts/sdd/check.sh` y `pnpm test:deploy`. Commit, checkpoint (`## Skills` al día), aviso: `hc send t6g "T01 implementer <hecho|bloqueado>: specs/004-frontend-mvp/checkpoints/T01.md"`.
