@@ -12,64 +12,72 @@ import { expectNoAxeViolations } from './fixtures/axe';
 
 async function expectTargets(page: Page, scope: Page | Locator = page) {
   await page.waitForTimeout(350);
-  const bad = await scope
+  const result = await scope
     .locator(
-      'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), a[href], [role="menuitem"], [role="option"], [role="checkbox"], [role="switch"], [role="radio"], [role="tab"]',
+      'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), a[href], [role="menuitem"], [role="option"], [role="checkbox"], [role="switch"], [role="radio"], [role="tab"], [role="combobox"], [role="button"]',
     )
     .evaluateAll((elements) =>
-      elements.flatMap((el) => {
-        const r = el.getBoundingClientRect();
-        if (
-          !r.width ||
-          !r.height ||
-          r.bottom <= 0 ||
-          r.top >= innerHeight ||
-          r.right <= 0 ||
-          r.left >= innerWidth
-        )
-          return [];
-        let w = r.width,
-          h = r.height;
-        const p = getComputedStyle(el, '::after');
-        if (
-          p.position === 'absolute' &&
-          p.content !== 'none' &&
-          p.pointerEvents !== 'none'
-        ) {
-          const pw = parseFloat(p.width),
-            ph = parseFloat(p.height);
-          const cx = r.left + r.width / 2,
-            cy = r.top + r.height / 2;
-          const points = [
-            [cx - pw / 2 + 1, cy],
-            [cx + pw / 2 - 1, cy],
-            [cx, cy - ph / 2 + 1],
-            [cx, cy + ph / 2 - 1],
-          ];
-          const hits = points.every(([x, y]) => {
-            if (
-              x === undefined ||
-              y === undefined ||
-              x < 0 ||
-              y < 0 ||
-              x >= innerWidth ||
-              y >= innerHeight
+      (() => {
+        let measured = 0;
+        const bad = elements.flatMap((el) => {
+          const initial = el.getBoundingClientRect();
+          if (
+            !initial.width ||
+            !initial.height ||
+            getComputedStyle(el).visibility !== 'visible' ||
+            el.closest(
+              '[aria-hidden="true"], [aria-disabled="true"], :disabled',
             )
-              return false;
-            const hit = document.elementFromPoint(x, y);
-            return hit === el || (!!hit && el.contains(hit));
-          });
-          if (hits) {
-            w = Math.max(w, pw);
-            h = Math.max(h, ph);
+          )
+            return [];
+          el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const r = el.getBoundingClientRect();
+          measured++;
+          let w = r.width,
+            h = r.height;
+          const p = getComputedStyle(el, '::after');
+          if (
+            p.position === 'absolute' &&
+            p.content !== 'none' &&
+            p.pointerEvents !== 'none'
+          ) {
+            const pw = parseFloat(p.width),
+              ph = parseFloat(p.height);
+            const cx = r.left + r.width / 2,
+              cy = r.top + r.height / 2;
+            const points = [
+              [cx - pw / 2 + 1, cy],
+              [cx + pw / 2 - 1, cy],
+              [cx, cy - ph / 2 + 1],
+              [cx, cy + ph / 2 - 1],
+            ];
+            const hits = points.every(([x, y]) => {
+              if (
+                x === undefined ||
+                y === undefined ||
+                x < 0 ||
+                y < 0 ||
+                x >= innerWidth ||
+                y >= innerHeight
+              )
+                return false;
+              const hit = document.elementFromPoint(x, y);
+              return hit === el || (!!hit && el.contains(hit));
+            });
+            if (hits) {
+              w = Math.max(w, pw);
+              h = Math.max(h, ph);
+            }
           }
-        }
-        return w < 44 || h < 44
-          ? [`${el.outerHTML.slice(0, 250)}: ${w}x${h}`]
-          : [];
-      }),
+          return w < 44 || h < 44
+            ? [`${el.outerHTML.slice(0, 250)}: ${w}x${h}`]
+            : [];
+        });
+        return { bad, measured };
+      })(),
     );
-  expect(bad).toEqual([]);
+  expect(result.bad).toEqual([]);
+  if (scope === page) expect(result.measured).toBeGreaterThanOrEqual(80);
 }
 
 test('catálogo, teclado y accesibilidad @axe', async ({ page }) => {
