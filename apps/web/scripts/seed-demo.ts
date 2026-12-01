@@ -267,12 +267,49 @@ try {
     'https://www.tiktok.com/@demo/video/12345',
   ];
   const subjects = [
-    'encuentro vecinal',
-    'jornada comunitaria',
-    'asamblea abierta',
-    'recorrido por los barrios',
-    'conversatorio ciudadano',
-    'reunión de organización',
+    { name: 'encuentro vecinal', indefinite: 'un', definite: 'el' },
+    { name: 'jornada comunitaria', indefinite: 'una', definite: 'la' },
+    { name: 'asamblea abierta', indefinite: 'una', definite: 'la' },
+    { name: 'recorrido por los barrios', indefinite: 'un', definite: 'el' },
+    { name: 'conversatorio ciudadano', indefinite: 'un', definite: 'el' },
+    { name: 'reunión de organización', indefinite: 'una', definite: 'la' },
+  ];
+  const details = [
+    {
+      paragraph:
+        'Las personas asistentes compartieron inquietudes sobre sus colonias y propusieron mantener reuniones periódicas.',
+      first: 'Abrir espacios de escucha en las colonias.',
+      second: 'Compartir los acuerdos con la comunidad.',
+      quote: 'Escuchar a las comunidades permite reconocer sus prioridades.',
+    },
+    {
+      paragraph:
+        'El intercambio permitió identificar temas comunes y organizar el seguimiento de las propuestas recibidas.',
+      first: 'Recopilar las propuestas presentadas.',
+      second: 'Informar los próximos pasos en una reunión abierta.',
+      quote: 'Los acuerdos se construyen con participación y diálogo.',
+    },
+    {
+      paragraph:
+        'Durante la actividad se revisaron iniciativas locales y se acordó mantener comunicación entre las comunidades.',
+      first: 'Dar seguimiento a las iniciativas locales.',
+      second: 'Convocar a nuevos encuentros comunitarios.',
+      quote: 'Cada comunidad conoce de cerca sus propias necesidades.',
+    },
+    {
+      paragraph:
+        'Las mesas de trabajo reunieron distintas perspectivas y señalaron asuntos que requieren atención continua.',
+      first: 'Reunir las inquietudes por tema.',
+      second: 'Presentar avances en el siguiente encuentro.',
+      quote: 'La organización permite dar continuidad a las propuestas.',
+    },
+    {
+      paragraph:
+        'Las y los participantes conversaron sobre formas de colaborar y establecieron una agenda de trabajo compartida.',
+      first: 'Mantener canales de comunicación abiertos.',
+      second: 'Revisar en conjunto los compromisos adquiridos.',
+      quote: 'Trabajar en conjunto ayuda a transformar las ideas en acuerdos.',
+    },
   ];
   const shiftedDate = (createdAt: string, days: number) =>
     new Date(new Date(createdAt).getTime() - days * 86400000).toISOString();
@@ -303,13 +340,14 @@ try {
       .first<{ id: string }>();
     const place = municipios[i % municipios.length]!;
     const subject = subjects[i % subjects.length]!;
+    const detail = details[i % details.length]!;
     const title =
       i === 29
-        ? 'Encuentro comunitario '.repeat(14).slice(0, 300)
-        : `${subject[0]!.toUpperCase()}${subject.slice(1)} en ${place} ${i + 1}`;
-    const excerpt = `En ${place}, las comunidades compartieron propuestas durante una ${subject}.`;
+        ? 'Comunidades de Mérida, Oaxaca, Puebla, Toluca, Morelia y Durango acuerdan fortalecer los espacios de diálogo, dar seguimiento a las propuestas vecinales y mantener reuniones abiertas para compartir avances sobre las prioridades locales y el trabajo colectivo en cada municipio y sus colonias cercanas'
+        : `${subject.name[0]!.toUpperCase()}${subject.name.slice(1)} en ${place} ${i + 1}`;
+    const excerpt = `En ${place}, las comunidades compartieron propuestas durante ${subject.indefinite} ${subject.name}.`;
     const paragraph = text(
-      `Durante la ${subject} en ${place}, integrantes de la comunidad compartieron sus prioridades y conversaron sobre el trabajo colectivo.`,
+      `Durante ${subject.definite} ${subject.name} en ${place}, integrantes de la comunidad compartieron sus prioridades y conversaron sobre el trabajo colectivo.`,
     );
     const content = [
       {
@@ -319,28 +357,30 @@ try {
       },
       paragraph,
       text(
-        'La reunión permitió recoger inquietudes locales y acordar próximos pasos. El equipo dará seguimiento a las propuestas compartidas.',
+        `${detail.paragraph} La agenda comunitaria de ${place} recoge estas inquietudes.`,
       ),
       {
         type: 'bulletList',
         content: [
           {
             type: 'listItem',
-            content: [text('Mantener abiertos los espacios de diálogo.')],
+            content: [
+              text(`${detail.first} Propuesta presentada en ${place}.`),
+            ],
           },
           {
             type: 'listItem',
-            content: [text('Dar seguimiento a los acuerdos comunitarios.')],
+            content: [
+              text(
+                `${detail.second} Acuerdo surgido durante ${subject.definite} ${subject.name}.`,
+              ),
+            ],
           },
         ],
       },
       {
         type: 'blockquote',
-        content: [
-          text(
-            'La participación de cada comunidad ayuda a construir acuerdos duraderos.',
-          ),
-        ],
+        content: [text(`${detail.quote} Así se expresó en ${place}.`)],
       },
       ...(i % 4 === 0
         ? [

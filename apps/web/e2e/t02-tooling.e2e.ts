@@ -56,7 +56,7 @@ test('preview entrega imágenes mediante su propia URL', async ({
   const response = await context.request.get('/api/admin/media?pageSize=1');
   expect(response.ok()).toBeTruthy();
   const data = (await response.json()) as { items: Array<{ url: string }> };
-  expect(data.items[0]?.url).toMatch(/^http:\/\/127\.0\.0\.1:5402\//);
+  expect(new URL(data.items[0]!.url).origin).toBe(new URL(baseURL!).origin);
   const image = await context.request.get(data.items[0]!.url);
   expect(image.status()).toBe(200);
 });
