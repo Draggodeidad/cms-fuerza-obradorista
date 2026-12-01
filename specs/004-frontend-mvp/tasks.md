@@ -15,7 +15,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | TA1 | Carril api: `listCategories()` en la lectura pública | — | `packages/server/src/modules/posts/public-service.ts`, `packages/server/src/modules/posts/public-repository.ts`, `packages/server/src/public/index.ts`, `packages/shared/src/schemas/public.ts` … | CA-42 | hecha | `feat/004-ta1-list-categories` | f004-ta1-impl |
 | T02 | Herramientas de prueba, datos de demostración y contexto de skills | T01 | `scripts/frontend/dev-env.sh`, `scripts/frontend/dev.sh`, `scripts/frontend/screenshots.sh`, `scripts/frontend/lighthouse.sh` … | CA-28 | hecha | `feat/004-t02-tooling` | f004-t02-impl |
 | T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02, T04 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | pendiente | `feat/004-t03-session` | |
-| T04 | Catálogo vivo `/dev/ui` y componentes base del panel | T01, T02 | `R/dev/ui/+page.svelte`, `R/dev/ui/+page.ts`, `R/dev/ui/+layout.ts`, `R/dev/ui/sections/_*.svelte` … | CA-31 | en-curso | `feat/004-t04-dev-ui` | f004-t04-impl |
+| T04 | Catálogo vivo `/dev/ui` y componentes base del panel | T01, T02 | `R/dev/ui/+page.svelte`, `R/dev/ui/+page.ts`, `R/dev/ui/+layout.ts`, `R/dev/ui/sections/_*.svelte` … | CA-31 | cambios | `feat/004-t04-dev-ui` | f004-t04-impl |
 | T05 | Shell del panel | T03, T04 | `R/admin/(session)/(panel)/+layout.svelte`, `R/admin/(session)/(panel)/+layout.ts`, `G/(solo-admin)/+layout.svelte`, `G/(solo-admin)/+layout.ts` … | CA-32 | pendiente | `feat/004-t05-admin-shell` | |
 | T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | pendiente | `feat/004-t06-public-shell` | |
 | T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | pendiente | `feat/004-t07-content-view` | |
@@ -49,6 +49,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T35 | S-09, S-10 y S-11: sitemap, robots y RSS | T06 | `R/(feeds)/**`, `W/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs` … | CA-24, CA-25, CA-26, CA-52 | pendiente | `feat/004-t35-feeds` | |
 | T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | pendiente | `feat/004-t36-admin-guide` | |
 | T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | pendiente | `feat/004-t37-hardening` | |
+| T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | en-curso | `feat/004-t38-web-lint` | f004-t38-impl |
 
 ---
 
@@ -162,7 +163,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Depende de:** T01, T02
 - **Inventario:** C-13
 - **Criterios:** CA-31, CA-56, CA-57
-- **Alcance:** `apps/web/src/routes/dev/ui/+page.svelte`, `apps/web/src/routes/dev/ui/+page.ts`, `apps/web/src/routes/dev/ui/+layout.ts`, `apps/web/src/routes/dev/ui/sections/_*.svelte`, `apps/web/src/lib/components/admin/base/**`, `packages/shared/src/ui-text/devui.ts`.
+- **Alcance:** `apps/web/src/routes/dev/ui/+page.svelte`, `apps/web/src/routes/dev/ui/+page.ts`, `apps/web/src/routes/dev/ui/+layout.ts`, `apps/web/src/routes/dev/ui/sections/_*.svelte`, `apps/web/src/lib/components/admin/base/**`, `packages/shared/src/ui-text/devui.ts`, `packages/shared/src/ui-text/common.ts` y `apps/web/e2e/fixtures/shots.ts` (ampliado 2026-11-30: textos de los componentes base y captura solo de la ventana; ninguna tarea activa los toca).
 - **Entregable:**
   - Página con tokens, tipografía, botones, campos y sus estados, badges Borrador/Publicada/Archivada (femenino y masculino), diálogos base, tabla vacía, hoja móvil, esqueletos, aviso de error con «Reintentar» y estado vacío.
   - `import.meta.glob` de `sections/t*.svelte`; 404 fuera de desarrollo.
@@ -658,6 +659,16 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Riesgos:** No corrige código de otras zonas: cada defecto se reporta y el coordinador abre una tarea `fix` (T38+) en la zona dueña.
 
 ---
+
+### T38 — `fix` serial: `@fo/web lint`
+- **Objetivo:** que la VB de todas las tareas pueda correr `pnpm --filter @fo/web lint`.
+- **Origen:** defecto de T01 encontrado en T04 (2026-11-30): el script corre Prettier dentro de `apps/web` y no ve el `.prettierignore` de la raíz, así que revisa `src/worker-configuration.d.ts`, generado.
+- **Rama:** `feat/004-t38-web-lint` · **Tamaño:** S · **Puerto:** no usa
+- **Depende de:** T01
+- **Criterios:** VB
+- **Alcance:** `apps/web/package.json` (solo el script `lint`).
+- **Skills:** no aplica (sin UI).
+- **Verificación:** `pnpm --filter @fo/web lint && pnpm lint` → verde; una falta de formato introducida a propósito en `apps/web/src` se detecta (y se revierte); `git diff --stat` con un solo archivo además del checkpoint.
 
 ## Trazabilidad
 
