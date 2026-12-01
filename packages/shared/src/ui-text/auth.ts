@@ -1,4 +1,8 @@
 export const authText = {
+  login: 'Iniciar sesión',
+  dashboard: 'Panel',
+  account: 'Cuenta',
+  changePassword: 'Cambiar contraseña',
   generic: 'No pudimos completar la operación. Inténtalo de nuevo.',
   INVALID_EMAIL_OR_PASSWORD: 'El correo o la contraseña son incorrectos.',
   BANNED_USER: 'Tu cuenta está bloqueada. Comunícate con un administrador.',
