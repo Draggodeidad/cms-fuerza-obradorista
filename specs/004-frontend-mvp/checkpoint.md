@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 10:06 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 10:10 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T04 (segunda revisión) · `f004-t04-rev` · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui` @ `ee7f324`, base `cffe32e`)
+- Despachos abiertos: T04 (cambios 6) · `f004-t04-impl` · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui`, parte de `ee7f324`, base `cffe32e`)
 - Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t04-rev`; verificar la sección `## Segunda pasada` de `T04-review.md`; sin bloqueantes: `git cherry-pick cffe32e..feat/004-t04-dev-ui`, suite integrada y despachar T03 (encargo listo, falta base).
+- **Siguiente acción:** `hc get f004-t04-impl`; al terminar, verificar que `expectTargets` recorre todo, `git cherry-pick cffe32e..feat/004-t04-dev-ui`, suite integrada y despachar T03 (encargo listo, falta base).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 10:10 CST (America/Mexico_City) — T04: segunda revisión, un bloqueante de prueba; cambios 6
+- `T04-review.md` §Segunda pasada: 5 de los 6 bloqueantes previos resueltos o descartados; el de objetivos, parcial. Confirmado leyendo `expectTargets` (omite lo que está fuera de la pantalla). Medición propia 10:10 CST con desplazamiento (sonda temporal, borrada): 99 controles a 375 y 1280, todos ≥ 44 px (tolerancia 1 px). Solo se corrige la prueba; no hace falta tercera pasada. Capturas del reviewer borradas (sin commit).
 
 ### 2026-12-01 10:06 CST (America/Mexico_City) — T04: cambios 5 verificados; segunda revisión despachada
 - `49fb3c3`, `ee7f324`: en alcance. Coordinador 10:06 CST: check, Vitest 22, tokens, E2E `t04-` 16 (con desborde y posición del selector a 375), capturas `--check`, build, preview 404, lint, typecheck y `check.sh` verdes; árbol limpio y puertos cerrados. Miré campos a 375 y 1280: los puntos de cambios 4 y 5 están.
