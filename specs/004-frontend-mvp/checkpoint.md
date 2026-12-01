@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 21:21 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 21:51 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
 - Despachos abiertos: T02 implementer (cambios 1) · terminal `f004-t02-impl` (sesión Codex `01a22f7e-dfab-7fa2-bb6c-da641340658b` retomada) · worktree `../fuerza-obradorista.worktrees/004-T02` · rama `feat/004-t02-tooling` · base `9993f92`, parte de `5b3fabd`
-- Codex: 5 h 41 % usado (se restablece 2026-12-01 01:23 CST), semanal 82 % usado (se restablece 2026-12-05 12:28 CST); lectura 21:21 CST. No se abren implementers nuevos con menos de ~15 % de cualquiera de las dos.
+- Codex: 5 h 76 % usado (se restablece 2026-12-01 01:23 CST), semanal 88 % usado (se restablece 2026-12-05 12:28 CST); lectura 21:46 CST. **Menos de 15 % semanal: no se abren implementers nuevos.** T02, ya activa, termina.
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t02-impl --timeout 600`; verificar los 12 puntos de `dispatch/T02-implementer-cambios.md`, integrar T02 y decidir con la cuota si se abre T03.
+- **Siguiente acción:** recibir el retoque de T02, integrar `9993f92..feat/004-t02-tooling`, suite integrada y pausar hasta 2026-12-05 12:28 CST.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 21:51 CST (America/Mexico_City) — T02: cambios 1 verificados; un retoque
+- `644568e`, `3b7b6f3`, `7c50f6f`, `17b9c64`, en alcance. Coordinador 21:50 CST desde `--reset`: mismos conteos al repetir, 21 fechas de publicación y 14 de evento distintas, título largo publicado, 1 destacada; Vitest 11, E2E 8 (2 solo preview), preview 5 con imagen 200 y `.dev.vars` restaurado, `budget.test` 4, lint, typecheck, `check.sh` verdes. Interrupción real con `FO_SEED_INTERRUPT=album` y reanudación correctas (álbum publicado con foto). `bundle-budget.mjs` mide 35273 bytes en `/` y falla por límite 0: esperado hasta T03/T06.
+- La API exige portada para publicar (`PUBLISH_REQUIREMENTS`): la nota sin portada queda en borrador. Se acepta.
+- Retoque por `hc send` al mismo worker: concordancia en los textos de la semilla y puerto 5402 fijo en `t02-tooling.e2e.ts`.
 
 ### 2026-11-30 21:21 CST (America/Mexico_City) — T02: revisión pide cambios
 - `T02-review.md`: 6 bloqueantes y 1 sugerencia. El coordinador los confirmó leyendo el código (semilla que omite lo existente, rama de 2FA, `csr` y regex del presupuesto, doble de Turnstile, comparación con `undefined`, modo de `writeFile`); no se reprodujeron las interrupciones en vivo. Ninguno descartado. Con los 5 del coordinador, un solo encargo: `dispatch/T02-implementer-cambios.md`. Terminal `f004-t02-rev` cerrada.
