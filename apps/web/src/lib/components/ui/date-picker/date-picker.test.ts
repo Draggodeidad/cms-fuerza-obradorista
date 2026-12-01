@@ -27,8 +27,10 @@ describe('DatePicker', () => {
     '%s does not open the calendar',
     async (state) => {
       render(DatePicker, { label: 'Fecha', [state]: true });
-      const button = screen.getByRole('button', { name: 'Fecha' });
-      expect(button.hasAttribute('disabled')).toBe(true);
+      const button = screen.getByRole('button', { name: /^Fecha:/ });
+      expect(button.hasAttribute('disabled')).toBe(state === 'disabled');
+      if (state === 'readonly')
+        expect(button.getAttribute('aria-disabled')).toBe('true');
       await fireEvent.click(button);
       expect(screen.queryByRole('dialog')).toBeNull();
     },

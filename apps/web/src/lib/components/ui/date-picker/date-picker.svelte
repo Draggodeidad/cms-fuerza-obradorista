@@ -12,7 +12,7 @@
   let {
     value = $bindable(),
     label,
-    placeholder = label ?? commonText.selectDate,
+    placeholder = commonText.selectDate,
     clearable = false,
     disabled = false,
     readonly = false,
@@ -45,22 +45,30 @@
 </script>
 
 <div class="flex items-center gap-xs">
-  <Popover.Root bind:open>
+  <Popover.Root
+    bind:open
+    onOpenChange={(next) => {
+      if (readonly || disabled) open = false;
+      else open = next;
+    }}
+  >
     <Popover.Trigger disabled={disabled || readonly}>
       {#snippet child({ props })}
         <Button
           {...props}
           variant="outline"
-          class="h-touch-target flex-1 justify-start py-0 text-left {invalid
-            ? 'border-error'
-            : ''} {readonly ? 'bg-surface-sunken disabled:opacity-100' : ''}"
+          class="h-touch-target flex-1 justify-start py-0 text-left text-body-md {formatted
+            ? 'text-ink'
+            : 'text-subtle'} {invalid ? 'border-error' : ''} {readonly
+            ? 'bg-surface-sunken'
+            : ''}"
           {id}
-          disabled={disabled || readonly}
+          {disabled}
           aria-disabled={readonly || undefined}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           aria-label={label
-            ? `${label}${formatted ? `: ${formatted}` : ''}`
+            ? `${label}: ${formatted ?? placeholder}`
             : undefined}
         >
           <CalendarIcon aria-hidden="true" />

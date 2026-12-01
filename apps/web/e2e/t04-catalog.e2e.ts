@@ -265,3 +265,63 @@ test('formato presionado conserva un borde contrastante', async ({ page }) => {
   });
   expect(ratio).toBeGreaterThanOrEqual(3);
 });
+
+test('tipografía y accesibilidad de campos de fecha y radio', async ({
+  page,
+}) => {
+  test.skip(process.env.FO_PREVIEW === '1', 'Solo desarrollo');
+  await page.goto('/dev/ui');
+  const label = page.locator('[data-slot=field-label]').first();
+  const legend = page.locator('legend[data-slot=field-legend]').first();
+  for (const property of ['font-size', 'font-weight']) {
+    await expect(legend).toHaveCSS(
+      property,
+      await label.evaluate(
+        (el, p) => getComputedStyle(el).getPropertyValue(p),
+        property,
+      ),
+    );
+  }
+  await legend.evaluate((el) => el.setAttribute('data-variant', 'legend'));
+  await expect(legend).toHaveCSS(
+    'font-weight',
+    await label.evaluate((el) => getComputedStyle(el).fontWeight),
+  );
+  const input = page.locator('#field-text-normal');
+  await expect(legend).toHaveCSS(
+    'font-size',
+    await input.evaluate((el) => getComputedStyle(el).fontSize),
+  );
+  const date = page.locator('#field-date-normal');
+  for (const property of ['font-size', 'font-weight', 'font-family']) {
+    await expect(date).toHaveCSS(
+      property,
+      await input.evaluate(
+        (el, p) => getComputedStyle(el).getPropertyValue(p),
+        property,
+      ),
+    );
+  }
+  const empty = page.locator('#field-date-help');
+  await expect(empty).toContainText('Selecciona una fecha');
+  await expect(empty).toHaveCSS(
+    'color',
+    await input.evaluate((el) => getComputedStyle(el, '::placeholder').color),
+  );
+  await expect(empty).toHaveAccessibleName(/^Fecha ·/);
+  const readonly = page.locator('#field-date-readonly');
+  await expect(readonly).toHaveAttribute('aria-disabled', 'true');
+  await readonly.focus();
+  await expect(readonly).toBeFocused();
+  for (const action of ['click', 'Enter', 'Space']) {
+    if (action === 'click') await readonly.click({ force: true });
+    else await page.keyboard.press(action);
+    await expect(page.locator('[data-slot=popover-content]')).toHaveCount(0);
+  }
+  const group = page.getByRole('radiogroup', { name: /Visibilidad.*error/i });
+  await expect(group).toHaveAttribute('aria-describedby', /error/);
+  await expect(group.getByRole('radio').nth(1)).toHaveAttribute(
+    'aria-describedby',
+    /error/,
+  );
+});

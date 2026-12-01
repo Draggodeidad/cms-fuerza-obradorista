@@ -78,7 +78,7 @@
                 {:else if kind.id === 'date'}<DatePicker.Root
                     {id}
                     label={`${kind.label} · ${state.label}`}
-                    value={state.id === 'normal'
+                    value={['normal', 'readonly', 'disabled'].includes(state.id)
                       ? parseDate('2026-11-26')
                       : undefined}
                     disabled={state.id === 'disabled'}
@@ -132,7 +132,7 @@
                     </Field.Label>
                   </div>
                 {:else if kind.id === 'switch'}<div
-                    class="flex min-h-touch-target items-center"
+                    class="flex min-h-touch-target items-center gap-sm"
                   >
                     <Switch
                       {id}
@@ -142,7 +142,10 @@
                       aria-describedby={description}
                     /><Field.Label
                       for={id}
-                      class="ml-xs min-h-touch-target items-center"
+                      class="min-h-touch-target items-center {state.id ===
+                      'disabled'
+                        ? 'opacity-50'
+                        : ''}"
                     >
                       {kind.label} · {state.label}
                     </Field.Label>
@@ -155,6 +158,7 @@
                       readonly={state.id === 'readonly'}
                       disabled={state.id === 'disabled'}
                       aria-label={`${kind.label} · ${state.label}`}
+                      aria-describedby={description}
                     >
                       <div
                         class="flex min-h-touch-target items-center gap-lg px-md"
@@ -172,6 +176,7 @@
                         <Radio.Item
                           id={`${id}-two`}
                           value="dos"
+                          aria-describedby={description}
                           aria-invalid={state.id === 'error'}
                         /><Field.Label for={`${id}-two`}>
                           {t.optionTwo}
@@ -184,7 +189,7 @@
                     class={kind.id === 'checkbox'
                       ? 'pl-2xl'
                       : kind.id === 'switch'
-                        ? 'pl-2xl'
+                        ? 'ml-touch-target pl-sm'
                         : undefined}
                   >
                     {t.help}
@@ -192,7 +197,7 @@
                     id={description}
                     class="text-body-sm text-error {kind.id === 'checkbox' ||
                     kind.id === 'switch'
-                      ? 'pl-2xl'
+                      ? 'ml-touch-target pl-sm'
                       : ''}"
                   >
                     {t.error}
