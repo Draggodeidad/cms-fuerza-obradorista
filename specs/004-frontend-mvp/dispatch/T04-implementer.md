@@ -4,7 +4,7 @@
 - ID: T04 (Catálogo vivo `/dev/ui` y componentes base del panel)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_PENDIENTE`
+- Commit base: `cffe32e372c3fed67c6a3ce663e2c85a294590d8`
 - Rama: `feat/004-t04-dev-ui`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T04`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `specs/004-frontend-mvp/plan.md` (§Diseño, `/dev/ui`, §Textos de UI, §Protocolo de diseño en tres capas), tarjeta T04 de `tasks.md` (copiada abajo), `docs/constitution.md`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (C-13 en su §2), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
@@ -25,7 +25,7 @@
   - `pnpm --filter @fo/web check && pnpm --filter @fo/web lint && pnpm --filter @fo/web test && scripts/frontend/check-tokens.sh && pnpm --filter @fo/web test:e2e t04 && scripts/frontend/screenshots.sh T04 && scripts/frontend/screenshots.sh T04 --check && grep -q '^## Skills' specs/004-frontend-mvp/checkpoints/T04.md`
   - `pnpm build && pnpm --filter @fo/web test:e2e t04 --project=preview` (404 de `/dev/ui` en el build), `pnpm lint && pnpm typecheck && scripts/sdd/check.sh`
 - Checkpoint: `specs/004-frontend-mvp/checkpoints/T04.md` (plantilla `specs/_templates/checkpoint-worker.md`, más `## Skills`)
-- Coordinador: terminal `t6g` (o la de `HC_TERMINAL_ID` que indique el mensaje de lanzamiento)
+- Coordinador: terminal `t6g`
 
 ## Tarjeta (copia literal de tasks.md)
 

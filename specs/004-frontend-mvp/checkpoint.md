@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 22:15 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 22:42 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: ninguno · sin terminales `f004-*` ni worktrees de la 004
-- Codex: **pausado por cuota**: 5 h 95 % usado (se restablece 2026-12-01 01:23 CST), semanal 91 % usado (se restablece 2026-12-05 12:28 CST), sin créditos; lectura en vivo 22:15 CST. El tope que manda es el semanal (< 15 % disponible).
+- Despachos abiertos: T04 implementer · terminal `f004-t04-impl` · worktree `../fuerza-obradorista.worktrees/004-T04` · rama `feat/004-t04-dev-ui` · base `cffe32e`
+- Codex: 5 h 0 % usado (se restablece 2026-12-01 03:42 CST), semanal 0 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 22:42 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos.
 - Bloqueo: ninguno
-- **Siguiente acción:** después de 2026-12-05 12:28 CST (o si el usuario amplía la cuota): leer la cuota (MEMORY.md), `scripts/sdd/new-worktree.sh 004-frontend-mvp T04 dev-ui`, sustituir `BASE_PENDIENTE` y la terminal en `dispatch/T04-implementer.md` y despachar T04. Después, T03.
+- **Siguiente acción:** `hc wait f004-t04-impl --timeout 600`; verificar según la tarjeta T04, mirar `evidence/T04/` y despachar al reviewer.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 22:42 CST (America/Mexico_City) — cuota restablecida; despacho de T04
+- Conciliado: nada abierto. Cuota en vivo 0 % y 0 % (la ventana semanal se restableció antes de lo previsto). Worktree verificado: rama `feat/004-t04-dev-ui`, HEAD = `cffe32e`, árbol limpio, documentos y skills presentes.
+- Camino crítico actualizado en `tasks.md` y `prompt-maestro.md` (T04 antes de T03; 28 puntos).
 
 ### 2026-11-30 22:15 CST (America/Mexico_City) — reanudación sin despachos: la cuota no cambió
 - Conciliado: raíz limpia en `b251f14`, sin worktrees, terminales `f004-*` ni servidores de la 004. Lectura en vivo con `codex app-server` (`account/rateLimits/read`): 5 h 95 %, semanal 91 %, sin créditos.

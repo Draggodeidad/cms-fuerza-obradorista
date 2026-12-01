@@ -15,7 +15,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | TA1 | Carril api: `listCategories()` en la lectura pública | — | `packages/server/src/modules/posts/public-service.ts`, `packages/server/src/modules/posts/public-repository.ts`, `packages/server/src/public/index.ts`, `packages/shared/src/schemas/public.ts` … | CA-42 | hecha | `feat/004-ta1-list-categories` | f004-ta1-impl |
 | T02 | Herramientas de prueba, datos de demostración y contexto de skills | T01 | `scripts/frontend/dev-env.sh`, `scripts/frontend/dev.sh`, `scripts/frontend/screenshots.sh`, `scripts/frontend/lighthouse.sh` … | CA-28 | hecha | `feat/004-t02-tooling` | f004-t02-impl |
 | T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02, T04 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | pendiente | `feat/004-t03-session` | |
-| T04 | Catálogo vivo `/dev/ui` y componentes base del panel | T01, T02 | `R/dev/ui/+page.svelte`, `R/dev/ui/+page.ts`, `R/dev/ui/+layout.ts`, `R/dev/ui/sections/_*.svelte` … | CA-31 | lista | `feat/004-t04-dev-ui` | |
+| T04 | Catálogo vivo `/dev/ui` y componentes base del panel | T01, T02 | `R/dev/ui/+page.svelte`, `R/dev/ui/+page.ts`, `R/dev/ui/+layout.ts`, `R/dev/ui/sections/_*.svelte` … | CA-31 | en-curso | `feat/004-t04-dev-ui` | f004-t04-impl |
 | T05 | Shell del panel | T03, T04 | `R/admin/(session)/(panel)/+layout.svelte`, `R/admin/(session)/(panel)/+layout.ts`, `G/(solo-admin)/+layout.svelte`, `G/(solo-admin)/+layout.ts` … | CA-32 | pendiente | `feat/004-t05-admin-shell` | |
 | T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | pendiente | `feat/004-t06-public-shell` | |
 | T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | pendiente | `feat/004-t07-content-view` | |
@@ -73,7 +73,7 @@ Dos tareas de la misma tanda (o sin dependencia entre sí) no comparten archivos
 
 **Integración en serie** sobre `feat/004-frontend-mvp` (`git cherry-pick <base>..<rama>`), con la suite completa después de cada una.
 
-**Camino crítico** (S=1, M=2, L=3; 26 puntos): `T01 (L) → T02 (L) → T03 (L) → T05 (M) → T09 (M) → T11 (M) → T12 (L) → T20 (L) → T36 (M) → T37 (L)`.
+**Camino crítico** (S=1, M=2, L=3; 28 puntos): `T01 (L) → T02 (L) → T04 (M) → T03 (L) → T05 (M) → T09 (M) → T11 (M) → T12 (L) → T20 (L) → T36 (M) → T37 (L)`.
 
 **Puertos:** dev 5200 + NN · `preview` 5400 + NN · raíz 5200 / 5400. TA1 no usa.
 
