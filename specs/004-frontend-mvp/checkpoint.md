@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 10:36 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 10:44 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T03 · `f004-t03-impl` (`t70`) · `../fuerza-obradorista.worktrees/004-T03` · T13 (cambios 1) · `f004-t13-impl` · `../fuerza-obradorista.worktrees/004-T13` @ `c8e8834` · base de ambas `4a3ee4e`
+- Despachos abiertos: T03 · `f004-t03-rev` · `../fuerza-obradorista.worktrees/004-T03` @ `9a99d34` · T13 (cambios 1) · `f004-t13-impl` (`t73`) · `../fuerza-obradorista.worktrees/004-T13` · base de ambas `4a3ee4e`
 - Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t13-impl` y `hc get f004-t03-impl`; verificar resultados (§7). Al integrar T03: ADR-0036 y tanda 3.
+- **Siguiente acción:** `hc get f004-t03-rev` y `hc get f004-t13-impl`; al terminar la revisión de T03, verificar hallazgos y un solo encargo de cambios con los a–g de `dispatch/T03-reviewer.md`. Al integrar T03: ADR-0036 y tanda 3.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 10:44 CST (America/Mexico_City) — T03 entregada; a revisión
+- `8983a4f..9a99d34` (7 commits), en alcance. Coordinador 10:46 CST: check, lint, Vitest 30, tokens, E2E `t03-` 18, `@csp` 2 (con `FO_TASK=T03`: sin esa variable apunta al puerto de la raíz y falla), capturas `--check`, `pnpm test` (shared 134, db 56, server 1197 + 1 omitida preexistente, deploy 117), build, typecheck y `check.sh` verdes; árbol limpio y puertos cerrados.
+- Miré listo, error y aviso (375 y 1280). Defectos a–g en el encargo del reviewer. Cuota 10:38 CST: 5 h 43 % y semanal 77 % disponibles.
 
 ### 2026-12-01 10:36 CST (America/Mexico_City) — T13: revisión pide cambios
 - `T13-review.md`: 5 bloqueantes, confirmados leyendo el código (no reproducidos en vivo). El 3 es menos grave de lo descrito: la librería oculta la sombra (`visibility: hidden`), pero el snippet sí recibe el id ficticio. Con los a–e, un solo encargo: `dispatch/T13-implementer-cambios.md`. Capturas del reviewer borradas (sin commit).
