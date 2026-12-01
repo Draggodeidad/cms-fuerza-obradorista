@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 23:25 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 23:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** `hc wait f004-t04-impl`; verificar los 14 puntos de `dispatch/T04-implementer-cambios-2.md`, integrar T04 y despachar T03 (encargo listo).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 23:27 CST (America/Mexico_City) — T04: parada sin bloqueo; reenviada por bloques
+- El worker avisó «bloqueado» con 2 de 14 puntos y «Bloqueo: ninguno» en su checkpoint (segunda vez; también en «medium»). Sin cita de límite: 5 h 45 % disponible, semanal 91 %. Se le pidió seguir en tres bloques con commit, en la misma sesión.
 
 ### 2026-11-30 23:25 CST (America/Mexico_City) — T04: revisión pide cambios
 - `T04-review.md`: 6 bloqueantes y 2 sugerencias. Confirmados leyendo el código y `DESIGN.md` (líneas 317 y 381: tablas a tarjetas en móvil): select sin ligar, tabla móvil, nivel de encabezado, prueba de objetivos, nombres en inglés y prueba de encabezado. **Descartados:** texto nativo de `type=file` (idioma del navegador; las pantallas usan el cargador de T10) y prueba aislada de `csr` (la cubre T03). Más los defectos a–i del coordinador: un solo encargo, `dispatch/T04-implementer-cambios-2.md`. Alcance ampliado a 8 carpetas de `ui/**` (plan §Propiedad, opción 1). Capturas del reviewer borradas (sin commit, en su `review/`).
