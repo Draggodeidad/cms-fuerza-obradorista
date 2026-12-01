@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 20:32 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 20:45 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T01 implementer (cambios 4, mismo worker) · terminal `f004-t01-impl` · worktree `../fuerza-obradorista.worktrees/004-T01` · rama `feat/004-t01-tokens` · base `9236c91`, parte de `00d111b`
+- Despachos abiertos: ninguno
 - Codex: 5 h 5 % usado (se restablece 2026-12-01 01:23 CST), semanal 77 % usado (se restablece 2026-12-05 12:28 CST); lectura 20:29 CST.
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t01-impl --timeout 600`; verificar `checkpoints/T01.md`, diff y navegador (375/1280); integrar T01 y despachar T02 (`tooling`).
+- **Siguiente acción:** `scripts/sdd/new-worktree.sh 004-frontend-mvp T02 tooling`, completar el commit base del encargo y despachar T02.
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 20:45 CST (America/Mexico_City) — T01 hecha
+- `cherry-pick 9236c91..feat/004-t01-tokens` → `13cbd77..6a0a4f5` (16 commits, sin conflictos). Suite integrada verde 20:45 CST en la raíz: instalación congelada, lint (con check-tokens), typecheck, shared 134, db 56, server 1197 + 1 omitida preexistente, web 8, deploy 117, build, autoprueba de tokens, auditoría y `check.sh`.
+- CA-27 y CA-43: la suite anterior. CA-56: `## Skills` en `T01.md` y `T01-review.md`.
+- Cambios 4 (`afbfd19`, `9a21ee6`) verificados por el coordinador en Chrome 375 y 1280 (ruta temporal, borrada): cierre del toast a la derecha y en español, archivo centrado, botones de mes etiquetados. Los 2 bloqueantes de la revisión están resueltos: pruebas de `cn` verdes y popover del calendario de 340px sin desborde.
+- Hubo una sola revisión independiente (sobre `1d033ac`, veredicto «cambios»); los deltas posteriores los verificó el coordinador (diff, suite y navegador), sin segunda pasada del reviewer. axe y el catálogo completo llegan con T04.
 
 ### 2026-11-30 20:32 CST (America/Mexico_City) — T01: cambios 3 verificados; quedan tres puntos cortos
 - `00d111b`: diff solo en alcance. Verificación de la tarjeta (sin `pnpm test`) verde corrida por el coordinador 20:30 CST. Chrome en 375 y 1280, ruta temporal en 5201 (borrada): switch 44×24 con círculo de 20px a 2px en ambos estados y sin encogerse, pies de diálogo, pestañas sin sombra, date-picker 44px, `readonly` hundido y `disabled`/archivo no, acción del toast con foco doble.
