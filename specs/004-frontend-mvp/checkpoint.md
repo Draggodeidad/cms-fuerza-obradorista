@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 09:58 CST (America/Mexico_City)
+- Actualizado: 2026-12-01 10:06 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T04 (cambios 5) · `f004-t04-impl` · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui`, parte de `49fb3c3`, base `cffe32e`)
+- Despachos abiertos: T04 (segunda revisión) · `f004-t04-rev` · worktree `../fuerza-obradorista.worktrees/004-T04` (`feat/004-t04-dev-ui` @ `ee7f324`, base `cffe32e`)
 - Codex: lectura en vivo 09:33 CST: 5 h 0 % usado, semanal 14 % (se restablece 2026-12-06 23:40 CST)
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get f004-t04-impl`; al terminar, verificar los 3 puntos de `dispatch/T04-implementer-cambios-5.md`, despachar la revisión del delta `2b42f31..HEAD` (`f004-t04-rev`, `dispatch/T04-reviewer-2.md`, fijar HEAD), integrar T04 y despachar T03 (encargo listo, falta base).
+- **Siguiente acción:** `hc get f004-t04-rev`; verificar la sección `## Segunda pasada` de `T04-review.md`; sin bloqueantes: `git cherry-pick cffe32e..feat/004-t04-dev-ui`, suite integrada y despachar T03 (encargo listo, falta base).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-01 10:06 CST (America/Mexico_City) — T04: cambios 5 verificados; segunda revisión despachada
+- `49fb3c3`, `ee7f324`: en alcance. Coordinador 10:06 CST: check, Vitest 22, tokens, E2E `t04-` 16 (con desborde y posición del selector a 375), capturas `--check`, build, preview 404, lint, typecheck y `check.sh` verdes; árbol limpio y puertos cerrados. Miré campos a 375 y 1280: los puntos de cambios 4 y 5 están.
 
 ### 2026-12-01 09:58 CST (America/Mexico_City) — T04: bloqueo diagnosticado; cambios 5 despachados
 - `49fb3c3`: puntos 1 y 2 de cambios 4 correctos por diff y E2E propio; el worker se declaró bloqueado por el selector móvil. Reproducido 2 veces (13/14). Causa medida por el coordinador (sonda temporal, borrada): el mismo commit desborda 29 px a 375 (`ml-touch-target` en ayuda/error); el bloqueo de scroll lo toma por barra y recoloca la página. No es `ui/select`: no se amplía el alcance.
