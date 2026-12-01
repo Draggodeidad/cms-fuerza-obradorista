@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-11-30 23:21 CST (America/Mexico_City)
+- Actualizado: 2026-11-30 23:25 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-2` (`claude-code:1df67a4b`)
-- Despachos abiertos: T04 reviewer · `f004-t04-rev` · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, revisa `2b42f31` (implementer detenido; sesión Codex `01a22fe9-b23d-73b0-a8cb-25c2dfbcf88a`)
-- Codex: 5 h 7 % usado (se restablece 2026-12-01 03:42 CST), semanal 1 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 22:49 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos. La configuración del usuario muestra ahora «Terra low» (antes «medium»).
+- Despachos abiertos: T04 implementer (cambios 2) · `f004-t04-impl` (sesión Codex `01a22fe9-b23d-73b0-a8cb-25c2dfbcf88a` retomada) · `../fuerza-obradorista.worktrees/004-T04` · `feat/004-t04-dev-ui` · base `cffe32e`, parte de `2b42f31`
+- Codex: 5 h 53 % usado (se restablece 2026-12-01 03:42 CST), semanal 8 % usado (se restablece 2026-12-06 23:40 CST); lectura en vivo 23:25 CST. Sin implementers nuevos con menos de ~15 % de cualquiera de las dos.
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc wait f004-t04-rev`; verificar hallazgos y enviar una sola ronda de cambios de T04 (los del coordinador a–i más los confirmados).
+- **Siguiente acción:** `hc wait f004-t04-impl`; verificar los 14 puntos de `dispatch/T04-implementer-cambios-2.md`, integrar T04 y despachar T03 (encargo listo).
 
 ## Registro (más reciente arriba)
+
+### 2026-11-30 23:25 CST (America/Mexico_City) — T04: revisión pide cambios
+- `T04-review.md`: 6 bloqueantes y 2 sugerencias. Confirmados leyendo el código y `DESIGN.md` (líneas 317 y 381: tablas a tarjetas en móvil): select sin ligar, tabla móvil, nivel de encabezado, prueba de objetivos, nombres en inglés y prueba de encabezado. **Descartados:** texto nativo de `type=file` (idioma del navegador; las pantallas usan el cargador de T10) y prueba aislada de `csr` (la cubre T03). Más los defectos a–i del coordinador: un solo encargo, `dispatch/T04-implementer-cambios-2.md`. Alcance ampliado a 8 carpetas de `ui/**` (plan §Propiedad, opción 1). Capturas del reviewer borradas (sin commit, en su `review/`).
+- El filtro `test:e2e tNN` coincide con la ruta `004-TNN` del worktree y corre todas las pruebas: la VB pasa a `tNN-` (tablero y encargo de T03).
 
 ### 2026-11-30 23:21 CST (America/Mexico_City) — T04: cambios 1 verificados; a revisión
 - `a74cbf1`, `2b42f31`: en alcance. Coordinador 23:20 CST: check, Vitest 16, tokens, E2E t04 12 (2 omitidas), capturas `--check`, build, preview 6 (404), lint, typecheck, `check.sh` verdes; árbol limpio y puertos cerrados. Nada de producción importa `ui-text/devui`.

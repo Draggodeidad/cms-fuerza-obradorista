@@ -37,7 +37,7 @@
 - Pruebas esperadas:
   - `pnpm install --frozen-lockfile && scripts/frontend/dev-env.sh T03`
   - `pnpm --filter @fo/web test -- api-client session csp`
-  - `pnpm --filter @fo/web check && pnpm --filter @fo/web lint && pnpm --filter @fo/web test && scripts/frontend/check-tokens.sh && pnpm --filter @fo/web test:e2e t03 && scripts/frontend/screenshots.sh T03 && scripts/frontend/screenshots.sh T03 --check && grep -q '^## Skills' specs/004-frontend-mvp/checkpoints/T03.md`
+  - `pnpm --filter @fo/web check && pnpm --filter @fo/web lint && pnpm --filter @fo/web test && scripts/frontend/check-tokens.sh && pnpm --filter @fo/web test:e2e t03- && scripts/frontend/screenshots.sh T03 && scripts/frontend/screenshots.sh T03 --check && grep -q '^## Skills' specs/004-frontend-mvp/checkpoints/T03.md`
   - `pnpm --filter @fo/web test:e2e --grep @csp` · `pnpm test` · `pnpm build` · `pnpm lint && pnpm typecheck && scripts/sdd/check.sh`
 - Checkpoint: `specs/004-frontend-mvp/checkpoints/T03.md` (plantilla `specs/_templates/checkpoint-worker.md`, más `## Skills`)
 - Coordinador: terminal `t6g`
@@ -59,13 +59,13 @@
   - Secciones de `/dev/ui` de Turnstile y toasts.
 - **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
 - **Evidencia:** `/dev/ui#t03` (toasts y Turnstile en carga, listo y error).
-- **Verificación:** `pnpm --filter @fo/web test -- api-client session csp` · `pnpm --filter @fo/web test:e2e t03` (anónimo, editor, admin, admin sin 2FA, temporal, bloqueado, sesión vencida) · `pnpm test:deploy` · VB.
+- **Verificación:** `pnpm --filter @fo/web test -- api-client session csp` · `pnpm --filter @fo/web test:e2e t03-` (anónimo, editor, admin, admin sin 2FA, temporal, bloqueado, sesión vencida) · `pnpm test:deploy` · VB.
 - **Riesgos:** `event.fetch` interno y cookies; CSP con HMR en dev; no romper `deploy-http.test.mjs`.
 
 ## Criterios de aceptación (texto de spec.md)
 
 - **CA-29 (C-21, C-22, C-25 · T03)** — Cliente `hc` tipado sin tipos a mano; un solo mapeador que cubre las dos envolturas, 429 sin `code`, cuerpo no JSON, red caída y las dos formas de `details`; códigos de Better Auth en español; toasts; widget Turnstile reiniciable. · Verificación: `pnpm --filter @fo/web test -- api-client session && pnpm --filter @fo/web test:e2e t03`.
-- **CA-30 (C-23 · T03)** — Guardia: anónimo → `/admin/login?redirectTo=`; contraseña temporal → `/admin/cuenta/contrasena`; admin sin 2FA → `/admin/cuenta`; en ese orden (S-23); con sesión completa, `/admin/login` → `/admin`. Los 403 de gate en una petición también redirigen. · Verificación: `pnpm --filter @fo/web test:e2e t03`.
+- **CA-30 (C-23 · T03)** — Guardia: anónimo → `/admin/login?redirectTo=`; contraseña temporal → `/admin/cuenta/contrasena`; admin sin 2FA → `/admin/cuenta`; en ese orden (S-23); con sesión completa, `/admin/login` → `/admin`. Los 403 de gate en una petición también redirigen. · Verificación: `pnpm --filter @fo/web test:e2e t03-`.
 - **CA-43** — Solo tokens de `DESIGN.md`. · `scripts/frontend/check-tokens.sh`.
 - **CA-44** — axe sin violaciones (WCAG 2.2 A/AA) en todas las pantallas y sus diálogos. · `pnpm --filter @fo/web test:e2e --grep @axe`.
 - **CA-53** — CSP separada para público y panel, sin `unsafe-inline` ni `unsafe-eval` en `script-src`, sin violaciones en la consola durante los E2E; `frame-ancestors 'none'`, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`; panel con `no-store`. · `pnpm --filter @fo/web test:e2e --grep @csp`.
