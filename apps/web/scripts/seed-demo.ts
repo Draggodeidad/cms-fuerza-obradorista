@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, chmod } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { getPlatformProxy } from 'wrangler';
 import { createDb } from '@fo/db';
@@ -7,6 +7,7 @@ import { parseEmbedUrl } from '@fo/shared/content/embeds';
 import { createAuth } from '@fo/server/auth/better-auth';
 import { createDeps } from '@fo/server/http/dependencies';
 import { createApp, type Env } from '@fo/server';
+import { eventDateToUtc } from '../src/lib/format/index';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const state = fileURLToPath(new URL('../.wrangler/state/v3', import.meta.url));
@@ -82,6 +83,7 @@ try {
   await writeFile(accountPath, JSON.stringify(accounts, null, 2), {
     mode: 0o600,
   });
+  await chmod(accountPath, 0o600);
   const db = createDb(env.DB);
   const auth = createAuth(
     createDeps({
@@ -174,7 +176,7 @@ try {
       (digest.readUInt32BE(offset) & 0x7fffffff) % 1000000,
     ).padStart(6, '0');
   }
-  if (!admin.totpSecret) {
+  async function enableTwoFactor(): Promise<void> {
     const response = await request('/api/auth/two-factor/enable', {
       password: admin.password,
     });
@@ -185,11 +187,32 @@ try {
     await writeFile(accountPath, JSON.stringify(accounts, null, 2), {
       mode: 0o600,
     });
+    await chmod(accountPath, 0o600);
+    if (process.env.FO_SEED_INTERRUPT === 'two-factor')
+      throw new Error('Interrupción de prueba antes de verificar 2FA.');
     await request('/api/auth/two-factor/verify-totp', { code: totp(secret) });
+  }
+  if (!admin.totpSecret) {
+    await enableTwoFactor();
   } else if (loginData.twoFactorRedirect) {
     await request('/api/auth/two-factor/verify-totp', {
       code: totp(admin.totpSecret),
     });
+  } else {
+    const state = await env.DB.prepare(
+      'SELECT two_factor_enabled AS enabled FROM user WHERE email = ?',
+    )
+      .bind(admin.email)
+      .first<{ enabled: number }>();
+    if (!state?.enabled) {
+      try {
+        await request('/api/auth/two-factor/verify-totp', {
+          code: totp(admin.totpSecret),
+        });
+      } catch {
+        await enableTwoFactor();
+      }
+    }
   }
   const photos: string[] = [];
   for (let i = 0; i < 60; i++) {
@@ -236,147 +259,219 @@ try {
     'Durango',
   ];
   const categories = ['cat_noticia', 'cat_comunicado', 'cat_actualizacion'];
+  const links = [
+    'https://www.youtube.com/watch?v=abcdefghijk',
+    'https://x.com/demo/status/12345',
+    'https://www.facebook.com/demo/posts/12345',
+    'https://www.instagram.com/p/abc123/',
+    'https://www.tiktok.com/@demo/video/12345',
+  ];
+  const subjects = [
+    'encuentro vecinal',
+    'jornada comunitaria',
+    'asamblea abierta',
+    'recorrido por los barrios',
+    'conversatorio ciudadano',
+    'reunión de organización',
+  ];
+  const shiftedDate = (createdAt: string, days: number) =>
+    new Date(new Date(createdAt).getTime() - days * 86400000).toISOString();
   for (let i = 0; i < 30; i++) {
     const slug = `actividad-demo-${i + 1}`;
-    const existing =
-      (await env.DB.prepare('SELECT id, status FROM post WHERE slug = ?')
-        .bind(i === 0 ? 'actividad-demo-1-actualizada' : slug)
-        .first<{ id: string; status: string }>()) ??
-      (await env.DB.prepare('SELECT id, status FROM post WHERE slug = ?')
-        .bind(slug)
-        .first<{ id: string; status: string }>());
-    if (existing) {
-      if (i < 20 && existing.status === 'draft') {
-        const current = (await (
-          await call(`/api/admin/posts/${existing.id}`)
-        ).json()) as { updatedAt: string };
-        await call(`/api/admin/posts/${existing.id}`, {
-          method: 'PATCH',
-          body: {
-            updatedAt: current.updatedAt,
-            coverMediaId: photos[i % 10 === 9 ? i - 1 : i],
-          },
-        });
-        await request(`/api/admin/posts/${existing.id}/publish`, {});
-      }
-      continue;
-    }
+    const existing = await env.DB.prepare(
+      'SELECT id FROM post WHERE slug IN (?, ?)',
+    )
+      .bind(slug, i === 0 ? 'actividad-demo-1-actualizada' : slug)
+      .first<{ id: string }>();
+    const place = municipios[i % municipios.length]!;
+    const subject = subjects[i % subjects.length]!;
     const title =
       i === 29
         ? 'Encuentro comunitario '.repeat(14).slice(0, 300)
-        : `Actividad comunitaria en ${municipios[i % municipios.length]} ${i + 1}`;
-    const post = (await (
-      await request('/api/admin/posts', {
-        title,
-        slug,
-        excerpt: 'Las comunidades comparten actividades e iniciativas locales.',
-        categoryId: categories[i % 3],
-        coverMediaId: i === 28 ? null : photos[i % 10 === 9 ? i - 1 : i],
-        contentJson: {
-          type: 'doc',
-          content: [
-            text(
-              'Esta es una nota de demostración sobre actividades comunitarias.',
-            ),
-          ],
-        },
-      })
-    ).json()) as { id: string };
-    if (i < 20) await request(`/api/admin/posts/${post.id}/publish`, {});
-    else if (i < 25) await request(`/api/admin/posts/${post.id}/archive`, {});
+        : `${subject[0]!.toUpperCase()}${subject.slice(1)} en ${place} ${i + 1}`;
+    const excerpt = `En ${place}, las comunidades compartieron propuestas durante una ${subject}.`;
+    const paragraph = text(
+      `Durante la ${subject} en ${place}, integrantes de la comunidad compartieron sus prioridades y conversaron sobre el trabajo colectivo.`,
+    );
+    const content = [
+      {
+        type: 'heading',
+        attrs: { level: 2 },
+        content: [{ type: 'text', text: 'Un espacio para escuchar' }],
+      },
+      paragraph,
+      text(
+        'La reunión permitió recoger inquietudes locales y acordar próximos pasos. El equipo dará seguimiento a las propuestas compartidas.',
+      ),
+      {
+        type: 'bulletList',
+        content: [
+          {
+            type: 'listItem',
+            content: [text('Mantener abiertos los espacios de diálogo.')],
+          },
+          {
+            type: 'listItem',
+            content: [text('Dar seguimiento a los acuerdos comunitarios.')],
+          },
+        ],
+      },
+      {
+        type: 'blockquote',
+        content: [
+          text(
+            'La participación de cada comunidad ayuda a construir acuerdos duraderos.',
+          ),
+        ],
+      },
+      ...(i % 4 === 0
+        ? [
+            {
+              type: 'image',
+              attrs: {
+                mediaId: photos[1],
+                caption: `Actividad comunitaria en ${place}`,
+              },
+            },
+          ]
+        : []),
+      ...(i === 0
+        ? links.map((url) => ({ type: 'embed', attrs: parseEmbedUrl(url) }))
+        : []),
+    ];
+    const created =
+      existing ??
+      ((await (
+        await request('/api/admin/posts', {
+          title,
+          slug,
+          excerpt,
+          categoryId: categories[i % 3],
+          coverMediaId: i === 28 ? null : photos[i % 10 === 9 ? i - 1 : i],
+          isFeatured: i === 0,
+          contentJson: { type: 'doc', content },
+        })
+      ).json()) as { id: string });
+    if (!existing && i === 20 && process.env.FO_SEED_INTERRUPT === 'post')
+      throw new Error('Interrupción de prueba antes de archivar.');
+    const current = (await (
+      await call(`/api/admin/posts/${created.id}`)
+    ).json()) as {
+      id: string;
+      slug: string;
+      title: string;
+      excerpt: string;
+      status: string;
+      createdAt: string;
+      updatedAt: string;
+      publishedAt: string | null;
+      coverMediaId: string | null;
+      isFeatured: boolean;
+      contentJson: unknown;
+    };
+    const cover = i === 28 ? null : photos[i % 10 === 9 ? i - 1 : i]!;
+    const doc = { type: 'doc', content };
+    const changes: Record<string, unknown> = {};
+    if (current.title !== title) changes.title = title;
+    if (current.excerpt !== excerpt) changes.excerpt = excerpt;
+    if (current.coverMediaId !== cover) changes.coverMediaId = cover;
+    if (current.isFeatured !== (i === 0)) changes.isFeatured = i === 0;
+    if (JSON.stringify(current.contentJson) !== JSON.stringify(doc))
+      changes.contentJson = doc;
+    if (Object.keys(changes).length)
+      await call(`/api/admin/posts/${current.id}`, {
+        method: 'PATCH',
+        body: { ...changes, updatedAt: current.updatedAt },
+      });
+    if ((i < 20 || i === 29) && current.status === 'draft')
+      await request(`/api/admin/posts/${current.id}/publish`, {});
+    if (i >= 20 && i < 25 && current.status === 'draft')
+      await request(`/api/admin/posts/${current.id}/archive`, {});
+    const latest = (await (
+      await call(`/api/admin/posts/${current.id}`)
+    ).json()) as {
+      status: string;
+      updatedAt: string;
+      publishedAt: string | null;
+      slug: string;
+    };
+    const date = shiftedDate(current.createdAt, (i + 1) * 4);
+    const finalChanges: Record<string, unknown> = {};
+    if (latest.publishedAt && latest.publishedAt !== date)
+      finalChanges.publishedAt = date;
+    if (
+      i === 0 &&
+      latest.status === 'published' &&
+      latest.slug !== 'actividad-demo-1-actualizada'
+    )
+      finalChanges.slug = 'actividad-demo-1-actualizada';
+    if (Object.keys(finalChanges).length)
+      await call(`/api/admin/posts/${current.id}`, {
+        method: 'PATCH',
+        body: { ...finalChanges, updatedAt: latest.updatedAt },
+      });
   }
   for (let i = 0; i < 14; i++) {
     const slug = `album-demo-${i + 1}`;
     const existing = await env.DB.prepare('SELECT id FROM album WHERE slug = ?')
       .bind(slug)
-      .first();
-    if (existing) continue;
-    const album = (await (
-      await request('/api/admin/albums', {
-        title: `Encuentro en ${municipios[i % municipios.length]} ${i + 1}`,
-        slug,
-        description: 'Galería de demostración de actividades comunitarias.',
-        location: municipios[i % municipios.length],
-        eventDate: '2026-06-15T06:00:00.000Z',
-      })
-    ).json()) as { id: string };
-    const images =
+      .first<{ id: string }>();
+    const created =
+      existing ??
+      ((await (
+        await request('/api/admin/albums', {
+          title: `Encuentro en ${municipios[i % municipios.length]} ${i + 1}`,
+          slug,
+          description:
+            'Galería de actividades comunitarias y reuniones de trabajo.',
+          location: municipios[i % municipios.length],
+        })
+      ).json()) as { id: string });
+    if (!existing && i === 1 && process.env.FO_SEED_INTERRUPT === 'album')
+      throw new Error('Interrupción de prueba antes de agregar fotos.');
+    let album = (await (
+      await call(`/api/admin/albums/${created.id}`)
+    ).json()) as {
+      id: string;
+      status: string;
+      createdAt: string;
+      updatedAt: string;
+      eventDate: string | null;
+      coverMediaId: string | null;
+      photos: Array<{ id: string }>;
+    };
+    const desired =
       i === 13
         ? []
         : i === 0
-          ? photos.slice(0, 24).filter((_, index) => index % 10 !== 9)
+          ? photos.filter((_, index) => index % 10 !== 9).slice(0, 24)
           : [photos[i % 10 === 9 ? i - 1 : i]!];
-    if (images.length)
-      await request(`/api/admin/albums/${album.id}/photos`, {
-        mediaIds: images,
-      });
-    if (i < 10 && images.length)
-      await request(`/api/admin/albums/${album.id}/publish`, {});
-    else if (i === 12)
-      await request(`/api/admin/albums/${album.id}/archive`, {});
-  }
-  const firstPost = await env.DB.prepare(
-    'SELECT id FROM post WHERE slug IN (?, ?)',
-  )
-    .bind('actividad-demo-1', 'actividad-demo-1-actualizada')
-    .first<{ id: string }>();
-  if (firstPost) {
-    const current = (await (
-      await call(`/api/admin/posts/${firstPost.id}`)
-    ).json()) as {
-      slug: string;
-      updatedAt: string;
-      contentJson: { type: string; content: Array<{ type: string }> };
-    };
-    if (
-      current.slug === 'actividad-demo-1' &&
-      current.contentJson.content.length === 1
-    ) {
-      const links = [
-        'https://www.youtube.com/watch?v=abcdefghijk',
-        'https://x.com/demo/status/12345',
-        'https://www.facebook.com/demo/posts/12345',
-        'https://www.instagram.com/p/abc123/',
-        'https://www.tiktok.com/@demo/video/12345',
-      ];
-      const paragraph = text('Las comunidades comparten sus experiencias.');
-      const contentJson = {
-        type: 'doc',
-        content: [
-          paragraph,
-          { type: 'blockquote', content: [paragraph] },
-          {
-            type: 'bulletList',
-            content: [{ type: 'listItem', content: [paragraph] }],
-          },
-          ...links.map((url) => ({ type: 'embed', attrs: parseEmbedUrl(url) })),
-        ],
-      };
-      await call(`/api/admin/posts/${firstPost.id}`, {
-        method: 'PATCH',
-        body: {
-          updatedAt: current.updatedAt,
-          slug: 'actividad-demo-1-actualizada',
-          contentJson,
-        },
-      });
-    }
-  }
-  const firstAlbum = await env.DB.prepare('SELECT id FROM album WHERE slug = ?')
-    .bind('album-demo-1')
-    .first<{ id: string }>();
-  if (firstAlbum) {
-    const album = (await (
-      await call(`/api/admin/albums/${firstAlbum.id}`)
-    ).json()) as { photos: Array<{ id: string }> };
-    const desired = photos.filter((_, index) => index % 10 !== 9).slice(0, 24);
     const missing = desired.filter(
       (id) => !album.photos.some((photo) => photo.id === id),
     );
     if (missing.length)
-      await request(`/api/admin/albums/${firstAlbum.id}/photos`, {
+      await request(`/api/admin/albums/${album.id}/photos`, {
         mediaIds: missing,
       });
+    album = (await (
+      await call(`/api/admin/albums/${created.id}`)
+    ).json()) as typeof album;
+    const date = eventDateToUtc(
+      shiftedDate(album.createdAt, (i + 1) * 7).slice(0, 10),
+    );
+    const changes: Record<string, unknown> = {};
+    if (album.eventDate !== date) changes.eventDate = date;
+    if (desired[0] && album.coverMediaId !== desired[0])
+      changes.coverMediaId = desired[0];
+    if (Object.keys(changes).length)
+      await call(`/api/admin/albums/${album.id}`, {
+        method: 'PATCH',
+        body: { ...changes, updatedAt: album.updatedAt },
+      });
+    if (i < 10 && album.status === 'draft')
+      await request(`/api/admin/albums/${album.id}/publish`, {});
+    if (i === 12 && album.status === 'draft')
+      await request(`/api/admin/albums/${album.id}/archive`, {});
   }
   const platforms = [
     'facebook',
@@ -429,19 +524,33 @@ try {
           mediaId: photos[1],
           contentJson: {
             type: 'doc',
-            content: [text('Este contenido es una demostración local.')],
+            content: [
+              text(
+                'Fuerza Obradorista comparte información sobre las actividades de sus comunidades y promueve espacios de diálogo y participación.',
+              ),
+              text(
+                'Este portal reúne noticias, comunicados y fotografías para facilitar el acceso a información pública sobre el trabajo comunitario.',
+              ),
+            ],
           },
         },
         contact: {
           email: 'contacto@demo.invalid',
           phone: '555 000 0000',
           address: 'Ciudad de México',
-          mapUrl: null,
+          mapUrl: 'https://maps.google.com/?q=Ciudad+de+Mexico',
         },
         privacy: {
           contentJson: {
             type: 'doc',
-            content: [text('Aviso de privacidad de demostración.')],
+            content: [
+              text(
+                'Este aviso de demostración explica el uso de la información en el portal. No representa un documento legal definitivo.',
+              ),
+              text(
+                'Las personas pueden comunicarse mediante los datos de contacto publicados para solicitar información sobre el tratamiento de sus datos.',
+              ),
+            ],
           },
         },
         seo: {
