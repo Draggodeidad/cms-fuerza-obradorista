@@ -28,7 +28,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T14 | Estado editorial: transiciones, requisitos y dirección | T09 | `L/components/admin/editorial/**`, `UT/editorial.ts` | CA-41 | cambios | `feat/004-t14-editorial` | f004-t14-impl2 |
 | T15 | P-01 Inicio de sesión y desafío 2FA | T03, T04 | `R/admin/login/**`, `L/components/admin/login-form/**`, `UT/login.ts` | CA-1 | hecha | `feat/004-t15-login` |  |
 | T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | hecha | `feat/004-t16-forced-password` |  |
-| T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts` | CA-3 | lista | `feat/004-t17-account` | |
+| T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | lista | `feat/004-t17-account` | |
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | lista | `feat/004-t18-dashboard` | |
 | T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | pendiente | `feat/004-t19-posts-list` | |
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | pendiente | `feat/004-t20-post-editor` | |
@@ -369,7 +369,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Depende de:** T05, T09, T16
 - **Inventario:** P-14, A-04, A-05, A-09
 - **Criterios:** CA-3, CA-56, CA-57
-- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/cuenta/**`, `apps/web/src/lib/components/admin/two-factor/**`, `packages/shared/src/ui-text/account.ts`.
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/cuenta/**`, `apps/web/src/lib/components/admin/two-factor/**`, `packages/shared/src/ui-text/account.ts`, `apps/web/scripts/seed-demo.ts` (solo añadir la cuenta `editor-2fa` para el alta real de CA-3; ajuste del coordinador 2026-12-02).
 - **Entregable:**
   - Secciones de datos, contraseña, 2FA y sesiones; flujo A-04 completo; estado forzado A-05; A-09.
 - **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
