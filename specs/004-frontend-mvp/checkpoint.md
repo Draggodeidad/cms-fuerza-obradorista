@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:47 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:53 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: ninguno (pausa por cuota)
 - Codex: cuenta plus; 5 h al 100 % (se restablece 20:14), semanal 60 %
-- Bloqueo: cuota de Codex agotada hasta las 20:14 CST. T18, T17 y T12 están `bloqueada` (cuota)
-- **Siguiente acción:** terminar la integración de T08 (suite de raíz en curso) y marcarla `hecha`. Después de las 20:14 CST, leer la cuota y retomar por ID, sin repetir pasos con evidencia: T12 `codex resume 01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico), T18 `codex resume 01a238b0-a8ba-7363-aa85-a1e5524bd161` y T17 `codex resume 01a238b0-acd8-7b51-a347-ad3180392cc6`. Tope 3 procesos.
+- Bloqueo: cuota de Codex agotada hasta las 20:14 CST. T18, T17 y T12 `bloqueada` (cuota). T08 `bloqueada`: falla `t08-table.e2e.ts:65` en integración; sus commits ya están en la rama, así que **no crear worktrees nuevos desde la rama de integración** hasta integrar su arreglo
+- **Siguiente acción:** después de las 20:14 CST, leer la cuota. Primero el arreglo de T08 (`dispatch/T08-fix-integracion.md`, retomando `codex resume 01a2389b-b4ee-7772-8e31-2f007ec320a6`): integrar solo ese commit y correr la suite de raíz. Retomar por ID, sin repetir pasos con evidencia: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico), T18 `01a238b0-a8ba-7363-aa85-a1e5524bd161`, T17 `01a238b0-acd8-7b51-a347-ad3180392cc6`. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:53 CST (America/Mexico_City) — Integración de T08: la suite falla en `t08-`
+- Cherry-pick de T08 (7 commits, `3988e98`…`74564a7`) sin conflictos. La suite de raíz falla: E2E 245 aprobadas y 2 fallidas, las dos en `t08-table.e2e.ts:65` (escritorio y móvil). Lo demás en verde, web 68.
+- Causa verificada: *strict mode violation*. `page.getByRole('option', { name: 'Borrador' })` encuentra la opción del `ui/select` de T08 y el `<option>` nativo de la demo de T14 (`t14-editorial.svelte:55`), que comparte la página `/dev/ui`. En la rama de T08 no pasa porque no tiene T14. Es un defecto de la prueba de T08 (localizador a nivel `page`), no del componente.
+- Decisión: T08 queda `bloqueada` sin `hecha`. Los commits se quedan en la rama local de integración, sin reescribir la historia, y el arreglo entra como un commit más. Encargo `dispatch/T08-fix-integracion.md`, que se despacha cuando haya cuota (rol 3: no implemento tareas del tablero).
 
 ### 2026-12-02 15:47 CST (America/Mexico_City) — Cuota de 5 h agotada otra vez; pausa de despachos
 - Los tres workers (T18, T17, T12) se cortaron en el diálogo de cambio de modelo. No elegí nada y cerré las terminales. Cuota: 5 h al 100 % (se restablece 20:14), semanal 60 %. Gasto: de 0 % (15:13) a 100 % (~15:45) en ~32 min con 3 procesos, unos 3 % por minuto.
