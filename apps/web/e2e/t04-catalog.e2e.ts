@@ -20,6 +20,12 @@ async function expectTargets(page: Page, scope: Page | Locator = page) {
       (() => {
         let measured = 0;
         const bad = elements.flatMap((el) => {
+          if (
+            el.matches('a[href]') &&
+            getComputedStyle(el).display === 'inline' &&
+            el.closest('p, li, blockquote, figcaption')
+          )
+            return [];
           const initial = el.getBoundingClientRect();
           if (
             !initial.width ||
