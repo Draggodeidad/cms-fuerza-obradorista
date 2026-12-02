@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:50 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:57 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t14-impl2` (004-T14 @ `9bd1b53`), `f004-t11-impl3` (004-T11 @ `43e1773`), `f004-t08-rev2` (004-T08 @ `a303f40`)
+- Despachos abiertos: `f004-t11-impl3` (004-T11 @ `43e1773`), `f004-t08-rev2` (004-T08 @ `a303f40`), `f004-t14-rev2` (004-T14 @ `52bb036`)
 - Codex: cuenta plus; 5 h 0 % a las 15:13 (se restablece 20:13), semanal 44 % (se restablece 12-09 00:07)
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar T14 (cambios), T11 (ronda 2) y la segunda revisión de T08. Luego T18 y T17 (encargos listos). Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:57 CST (America/Mexico_City) — T14: cambios entregados; segunda revisión
+- T14 @ `52bb036` (`7f1ba4f` corrección, `613a296` pruebas, `52bb036` cierre). Diff en el alcance. Según su checkpoint: suite completa 207 aprobadas, build, lint, typecheck y check SDD en verde.
+- Verifiqué en el diff: `onrequirements(missing)` y `[]` al publicar con éxito; panel con `warning` y `role=status`; foco al encabezado al aparecer; prefijo dentro del contenedor del campo. Dudas para la revisión: el `Input` con `border-0` puede ocultar `aria-invalid`, y el foco automático en el editor.
+- Corrido por el coordinador: Vitest 59/59, `t14-` 8/8 y tokens en verde. Terminal cerrada. Segunda revisión: `dispatch/T14-reviewer-2.md`.
 
 ### 2026-12-02 15:50 CST (America/Mexico_City) — T08: cambios entregados; segunda revisión
 - T08 @ `a303f40` (`d9559b3` corrección, `a303f40` pruebas y evidencia). Diff `820343a..a303f40` en el alcance. Según su checkpoint: suite completa 205 aprobadas, build, lint, typecheck y check SDD en verde.
