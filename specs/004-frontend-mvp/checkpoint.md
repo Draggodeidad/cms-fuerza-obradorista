@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:18 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:20 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t10-impl` (T10 cambios 2, `004-T10` @ `bc626e7`), `f004-t15-impl` (T15, `004-T15` @ `f041e47`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
+- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t15-impl` (T15, `004-T15` @ `f041e47`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** suite integrada de T05 en la raíz; en el siguiente hueco de implementer, `f004-t07-impl` con `dispatch/T07-implementer-cambios.md`. Integrar en serie: T10, T07, T15, T16. Después: T06.
+- **Siguiente acción:** cerrar la suite integrada de T05; verificar los cambios 2 de T10 (§7) e integrarla. Después, en serie: T07, T15, T16. Siguiente lista: T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:20 CST (America/Mexico_City) — T10 entrega cambios 2; T07 cambios despachados
+- T10: el implementer avisa «hecho» (cambios 2 sobre `bc626e7`). Terminal `t7s` cerrada; pendiente de verificación propia.
+- Hueco de implementer: `f004-t07-impl` con `dispatch/T07-implementer-cambios.md`; `004-T07` en `feat/004-t07-content-view` @ `fb1a573`, verificado (solo `T07-review.md` sin commit).
 
 ### 2026-12-02 05:18 CST (America/Mexico_City) — T05: cambios verificados; integrando
 - T05: `043f09d..965d4ae` (5 commits), en alcance. Leí el diff:
@@ -18,7 +22,7 @@
   - Las migas de las rutas anidadas enlazan los antecesores y dejan un solo `aria-current`.
   - `+error.svelte` muestra el `requestId` si existe y «Volver a Inicio».
   - El disparador del menú dice «Mi cuenta».
-- Coordinador 05:3x CST: check, lint, Vitest 39, tokens, E2E `t05- t03-` 68 (incluye gates de la vista previa con `editor-temporal` y `admin-sin-2fa`, migas de las tres rutas y 404), capturas `--check`, build, typecheck y `check.sh` en verde. Árbol limpio, puerto cerrado. Miré error (375), inicio de editor (1280) y menú (375).
+- Coordinador 05:16 CST: check, lint, Vitest 39, tokens, E2E `t05- t03-` 68 (incluye gates de la vista previa con `editor-temporal` y `admin-sin-2fa`, migas de las tres rutas y 404), capturas `--check`, build, typecheck y `check.sh` en verde. Árbol limpio, puerto cerrado. Miré error (375), inicio de editor (1280) y menú (375).
 - Sin segunda pasada: arreglos acotados a los dos bloqueantes confirmados y a los dos detalles, todos con prueba (§H del prompt maestro).
 
 ### 2026-12-02 05:14 CST (America/Mexico_City) — T05 entrega cambios; T10 cambios 2 despachados
