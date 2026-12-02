@@ -8,7 +8,7 @@
 - Despachos abiertos: ninguno (pausa por cuota)
 - Codex: cuenta plus; 5 h al 100 % (se restablece 20:14), semanal 60 %
 - Bloqueo: cuota de Codex agotada hasta las 20:14 CST. T18, T17 y T12 `bloqueada` (cuota). T08 `bloqueada`: falla `t08-table.e2e.ts:65` en integración; sus commits ya están en la rama, así que **no crear worktrees nuevos desde la rama de integración** hasta integrar su arreglo
-- **Siguiente acción:** después de las 20:14 CST, leer la cuota. Primero el arreglo de T08 (`dispatch/T08-fix-integracion.md`, retomando `codex resume 01a2389b-b4ee-7772-8e31-2f007ec320a6`): integrar solo ese commit y correr la suite de raíz. Retomar por ID, sin repetir pasos con evidencia: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico), T18 `01a238b0-a8ba-7363-aa85-a1e5524bd161`, T17 `01a238b0-acd8-7b51-a347-ad3180392cc6`. Tope 3 procesos.
+- **Siguiente acción:** después de las 20:14 CST, leer la cuota. Primero el arreglo de T08 (`dispatch/T08-fix-integracion.md`, retomando `codex resume 01a2389b-b4ee-7772-8e31-2f007ec320a6`): integrar solo ese commit y correr la suite de raíz. Retomar por ID, sin repetir pasos con evidencia: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico), T18 `01a238b0-a8ba-7363-aa85-a1e5524bd161`, T17 `01a238b0-acd8-7b51-a347-ad3180392cc6`. Tope 3 procesos. Al retomar T12, T18 y T17, el mensaje de reanudación incluye: acotar cada localizador E2E a la sección `#tNN` o al diálogo/listbox abierto (`MEMORY.md`, 15:53).
 
 ## Registro (más reciente arriba)
 
