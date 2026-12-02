@@ -12,6 +12,10 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-02 15:31 CST (America/Mexico_City) — T11 ronda 2 entregada; ajuste del nombre de respaldo
+- T11 @ `47b5bf7` (`dce41f9` corrección). Diff en el alcance. La intermitencia no se reprodujo: 60/60 en dos rondas en frío. La prueba ahora espera `data-role-ready` y navega una sola vez. «de» ya está en `ui-text`. Según su checkpoint, la suite completa dio 227 aprobadas y 0 fallos.
+- Mi revisión del diff: el nombre de respaldo incluye el UUID completo del medio (`t.unnamed(fecha, item.id)`), y un lector de pantalla lo deletrea. Pedí en la misma sesión (`t8v`) usar la posición en el listado («Imagen sin nombre 3 de 12 (subida el …)»), que ya proponía el encargo.
+
 ### 2026-12-02 15:29 CST (America/Mexico_City) — Segundas revisiones de T08 y T14: cambios menores
 - T08 (`a303f40`): veredicto cambios, 2 bloqueantes y 1 sugerencia. Verificados en el código:
   - la tarjeta móvil pinta `<dd>` sin `<dt>` en las dos primeras columnas;
