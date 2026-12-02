@@ -1,11 +1,29 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { JSDOM } from 'jsdom';
 import { draftKey, readDraft, saveDraft, watchDraft } from './index';
 
 beforeEach(() => {
-  const storage = new JSDOM('', { url: 'https://example.test' }).window
-    .localStorage;
+  const data = new Map<string, string>();
+  const storage: Storage = {
+    get length() {
+      return data.size;
+    },
+    clear() {
+      data.clear();
+    },
+    getItem(key) {
+      return data.get(key) ?? null;
+    },
+    key(index) {
+      return [...data.keys()][index] ?? null;
+    },
+    removeItem(key) {
+      data.delete(key);
+    },
+    setItem(key, value) {
+      data.set(key, value);
+    },
+  };
   Object.defineProperty(window, 'localStorage', {
     configurable: true,
     value: storage,
@@ -31,10 +49,7 @@ describe('drafts', () => {
     expect(readDraft('a', 'post')).toBeNull();
   });
   it('informa la cuota sin lanzar', () => {
-    vi.spyOn(
-      Object.getPrototypeOf(window.localStorage),
-      'setItem',
-    ).mockImplementation(() => {
+    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
       throw new DOMException('', 'QuotaExceededError');
     });
     expect(saveDraft('a', 'post', 'uno')).toBe('quota');
