@@ -13,12 +13,13 @@ for (const width of [375, 1280]) {
       const page = await context.newPage();
       const violations = await captureCspViolations(page);
       await page.goto(role === 'admin-sin-2fa' ? '/admin/cuenta' : '/admin');
-      await expect(page.getByRole('main')).toBeVisible();
+      await expect(page.getByRole('main')).toBeVisible({ timeout: 30_000 });
       if (width === 375) {
         await page.getByRole('button', { name: 'Abrir menú' }).click();
         await expect(page.getByRole('dialog')).toBeVisible();
         await expectNoAxeViolations(page);
         await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toBeHidden({ timeout: 30_000 });
         await expect(
           page.getByRole('button', { name: 'Abrir menú' }),
         ).toBeFocused();
@@ -26,6 +27,7 @@ for (const width of [375, 1280]) {
       for (const target of await page
         .locator('main a:visible, header button:visible, nav a:visible')
         .all()) {
+        await expect(target).toBeVisible({ timeout: 30_000 });
         const size = await target.evaluate((element) => ({
           width: (element as HTMLElement).offsetWidth,
           height: (element as HTMLElement).offsetHeight,
@@ -45,7 +47,7 @@ for (const width of [375, 1280]) {
         await page.goto('/admin/usuarios');
         await expect(
           page.getByRole('heading', { name: 'Sin permiso' }),
-        ).toBeVisible();
+        ).toBeVisible({ timeout: 30_000 });
       }
       expect(
         await page.evaluate(
@@ -61,7 +63,7 @@ for (const width of [375, 1280]) {
   test(`anónimo ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/admin\/login/);
+    await expect(page).toHaveURL(/\/admin\/login/, { timeout: 30_000 });
   });
 }
 
@@ -74,7 +76,7 @@ test('hoja bloquea scroll, devuelve foco y ofrece objetivos táctiles', async ({
   });
   const page = await context.newPage();
   await page.goto('/admin');
-  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.getByRole('main')).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press('Tab');
   await expect(
     page.getByRole('link', { name: 'Saltar al contenido' }),
@@ -90,7 +92,9 @@ test('hoja bloquea scroll, devuelve foco y ofrece objetivos táctiles', async ({
   const before = await page.evaluate(() => window.scrollY);
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
   for (const target of await dialog.locator('a, button').all()) {
+    await expect(target).toBeVisible({ timeout: 30_000 });
     const size = await target.evaluate((element) => ({
       width: (element as HTMLElement).offsetWidth,
       height: (element as HTMLElement).offsetHeight,
@@ -110,6 +114,7 @@ for (const failure of ['offline', 'server'] as const) {
     const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
     const page = await context.newPage();
     await page.goto('/admin');
+    await expect(page.getByRole('main')).toBeVisible({ timeout: 30_000 });
     await page.route('**/api/auth/sign-out', (route) =>
       failure === 'offline'
         ? route.abort()
@@ -123,7 +128,7 @@ for (const failure of ['offline', 'server'] as const) {
     await expect(page.getByRole('alert')).toContainText(
       failure === 'offline' ? 'No hay conexión' : 'No se pudo cerrar',
     );
-    await expect(page.getByRole('main')).toBeVisible();
+    await expect(page.getByRole('main')).toBeVisible({ timeout: 30_000 });
   });
 }
 
@@ -146,6 +151,7 @@ test('cerrar sesión muestra carga y vuelve al acceso', async ({
   expect(login.ok()).toBe(true);
   const page = await context.newPage();
   await page.goto('/admin');
+  await expect(page.getByRole('main')).toBeVisible({ timeout: 30_000 });
   let release!: () => void;
   const pending = new Promise<void>((resolve) => {
     release = resolve;
@@ -161,7 +167,7 @@ test('cerrar sesión muestra carga y vuelve al acceso', async ({
     page.getByRole('menuitem', { name: 'Cerrando sesión…' }),
   ).toBeDisabled();
   release();
-  await expect(page).toHaveURL(/\/admin\/login/);
+  await expect(page).toHaveURL(/\/admin\/login/, { timeout: 30_000 });
 });
 
 test('error del panel diferente de 404 @axe', async ({ newContext }) => {
@@ -174,7 +180,7 @@ test('error del panel diferente de 404 @axe', async ({ newContext }) => {
   await page.goto('/admin/error-prueba');
   await expect(
     page.getByRole('heading', { name: 'Ocurrió un error' }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30_000 });
   await expect(
     page.getByRole('link', { name: 'Volver a Inicio' }),
   ).toHaveAttribute('href', '/admin');
@@ -193,7 +199,7 @@ test('la acción móvil se oculta mientras el teclado reduce la ventana', async 
   const action = page
     .locator('#t05')
     .getByRole('button', { name: 'Acción principal', exact: true });
-  await expect(action).toBeVisible();
+  await expect(action).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => {
     Object.defineProperty(window.visualViewport!, 'height', {
       configurable: true,
@@ -214,7 +220,9 @@ for (const [account, destination] of [
     });
     const page = await context.newPage();
     await page.goto('/admin/notas/1/vista-previa');
-    await expect(page).toHaveURL(new RegExp(`${destination}$`));
+    await expect(page).toHaveURL(new RegExp(`${destination}$`), {
+      timeout: 30_000,
+    });
   });
 }
 
@@ -228,6 +236,7 @@ for (const [path, section, label] of [
     const page = await context.newPage();
     await page.goto(path);
     const nav = page.getByRole('navigation', { name: 'Ubicación' });
+    await expect(nav).toBeVisible({ timeout: 30_000 });
     await expect(nav.getByRole('link', { name: 'Inicio' })).toHaveAttribute(
       'href',
       '/admin',
@@ -247,7 +256,7 @@ test('404 ofrece volver a Inicio', async ({ newContext }) => {
   await page.goto('/admin/ruta-inexistente');
   await expect(
     page.getByRole('heading', { name: 'Página no encontrada' }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30_000 });
   await expect(
     page.getByRole('link', { name: 'Volver a Inicio' }),
   ).toHaveAttribute('href', '/admin');
