@@ -1,5 +1,5 @@
 import { getApp } from '@fo/server';
-import type { Handle } from '@sveltejs/kit/hooks';
+import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
 import { env, waitUntil } from 'cloudflare:workers';
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -45,4 +45,19 @@ export const handle: Handle = async ({ event, resolve }) => {
     statusText: response.statusText,
     headers,
   });
+};
+
+export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
+  const url = new URL(request.url);
+  const clientIp = event.request.headers.get('cf-connecting-ip');
+  if (
+    url.origin === event.url.origin &&
+    url.pathname.startsWith('/api/') &&
+    clientIp !== null &&
+    !request.headers.has('cf-connecting-ip')
+  ) {
+    // Cloudflare overwrites this header on incoming requests.
+    request.headers.set('cf-connecting-ip', clientIp);
+  }
+  return fetch(request);
 };
