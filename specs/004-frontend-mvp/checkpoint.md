@@ -5,12 +5,16 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t05-impl` (T05 cambios, `004-T05` @ `5d6d4d6`), `f004-t15-impl` (T15, `004-T15` @ `f041e47`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
+- Despachos abiertos: `f004-t10-impl` (T10 cambios 2, `004-T10` @ `bc626e7`), `f004-t15-impl` (T15, `004-T15` @ `f041e47`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** en cuanto termine un implementer (tope 3): despachar `f004-t10-impl` con `dispatch/T10-implementer-cambios-2.md` y, en el siguiente hueco, `f004-t07-impl` con `dispatch/T07-implementer-cambios.md`. Verificar e integrar en serie: T05, T10, T07, T15, T16. Después: T06.
+- **Siguiente acción:** verificar los cambios de T05 (§7) y decidir revisión o integración; en el siguiente hueco de implementer, `f004-t07-impl` con `dispatch/T07-implementer-cambios.md`. Integrar en serie: T05, T10, T07, T15, T16. Después: T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:14 CST (America/Mexico_City) — T05 entrega cambios; T10 cambios 2 despachados
+- T05: el implementer avisa «hecho» (cambios sobre `5d6d4d6`). Terminal `t7m` cerrada; pendiente de verificación propia.
+- Hueco de implementer: `f004-t10-impl` con `dispatch/T10-implementer-cambios-2.md`; `004-T10` en `feat/004-t10-uploader` @ `bc626e7`, verificado.
 
 ### 2026-12-02 05:14 CST (America/Mexico_City) — Revisiones de T10 (segunda) y T07: cambios; esperan hueco de implementer
 - T10, segunda pasada (`T10-review.md`): los cinco arreglos anteriores, confirmados. Un bloqueante, verificado en `uploader.svelte:170-192`: un 2xx cuyo cuerpo no pasa `mediaSchema` deja el archivo «Lista», sin `onuploaded` y fuera de las tres listas de `onbatchend`. La imagen queda guardada sin `id` para la pantalla. Encargo: `dispatch/T10-implementer-cambios-2.md` (estado propio sin reintento, lista `unconfirmed`, prueba de contrato, mock de capturas con un `MediaItem` válido).
