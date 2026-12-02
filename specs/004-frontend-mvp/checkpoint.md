@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:37 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:39 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t06-impl (T06), f004-t15-impl (T15), f004-t16-impl (T16)
+- Despachos abiertos: ninguno
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** correr la suite de la raíz con T07 integrada y marcarla `hecha`; esperar T06, T15 y T16. Luego T08 y T18. Tope 3 procesos.
+- **Siguiente acción:** verificar e integrar en serie T07 (suite de la raíz en curso), T06, T15 y T16 (§7; decidir segunda revisión según el diff). Escribir los encargos de T11 y T14. Después de las 15:12 CST: leer la cuota y despachar T11, T14 y T08 (tope 3); luego T18.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:39 CST (America/Mexico_City) — T06, T15 y T16 hechos; cuota de 5 h al 91 %: pausa de despachos
+- Avisaron «hecho»: T06 @ `4c5dfef` (cambios), T15 y T16 (cambios). Terminales cerradas. Pasan a `en-revision` (verifica el coordinador).
+- T09 hecha, así que T11 (depende de T09 y T10) y T14 (depende de T09) pasan a `lista`.
+- Cuota a las 10:5x: ventana de 5 h en 91 % (se restablece a las 15:12), semanal en 44 %. No despacho procesos nuevos: se cortarían al empezar. Mientras tanto hago el trabajo que no gasta cuota (verificar, integrar y escribir encargos).
 
 ### 2026-12-02 10:37 CST (America/Mexico_City) — T09 hecha; integrar T07
 - T09 integrada (cherry-pick `21be297..14e19c5`). Suite de la raíz en verde: install, lint, typecheck, test, build, `check.sh`, tokens y E2E (157 aprobadas, 7 omitidas). `T09-review.md` copiado a la raíz y worktree 004-T09 eliminado. **T09 hecha.**
