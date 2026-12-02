@@ -17,10 +17,10 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T03 | Capa de datos y sesión del panel, errores, toasts, Turnstile y CSP | T01, T02, T04 | `W/src/hooks.server.ts`, `W/vite.config.ts`, `L/server/csp.ts`, `L/server/csp.test.ts` … | CA-29, CA-30, CA-53 | hecha | `feat/004-t03-session` | f004-t03-impl |
 | T04 | Catálogo vivo `/dev/ui` y componentes base del panel | T01, T02 | `R/dev/ui/+page.svelte`, `R/dev/ui/+page.ts`, `R/dev/ui/+layout.ts`, `R/dev/ui/sections/_*.svelte` … | CA-31 | hecha | `feat/004-t04-dev-ui` | f004-t04-impl |
 | T05 | Shell del panel | T03, T04 | `R/admin/(session)/(panel)/+layout.svelte`, `R/admin/(session)/(panel)/+layout.ts`, `G/(solo-admin)/+layout.svelte`, `G/(solo-admin)/+layout.ts` … | CA-32 | hecha | `feat/004-t05-admin-shell` | |
-| T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | bloqueada | `feat/004-t06-public-shell` | f004-t06-impl |
-| T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | bloqueada | `feat/004-t07-content-view` | f004-t07-impl |
+| T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | en-curso | `feat/004-t06-public-shell` | f004-t06-impl |
+| T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | en-curso | `feat/004-t07-content-view` | f004-t07-impl |
 | T08 | Tabla con filtros y paginación | T05 | `L/components/admin/data-table/**`, `UT/data-table.ts` | CA-35 | lista | `feat/004-t08-data-table` | |
-| T09 | Diálogos, protección de cambios y sesión expirada | T05 | `L/components/admin/dialogs/**`, `L/drafts/**`, `UT/dialogs.ts` | CA-36 | bloqueada | `feat/004-t09-dialogs` | f004-t09-impl |
+| T09 | Diálogos, protección de cambios y sesión expirada | T05 | `L/components/admin/dialogs/**`, `L/drafts/**`, `UT/dialogs.ts` | CA-36 | en-curso | `feat/004-t09-dialogs` | f004-t09-impl |
 | T10 | Compresión y subida de imágenes | T03, T04 | `L/components/admin/media/**`, `UT/upload.ts` | CA-37 | hecha | `feat/004-t10-uploader` | |
 | T11 | Selector de imagen, texto alternativo y contenido por actualizar | T09, T10 | `L/components/admin/media-picker/**`, `UT/media.ts` | CA-38 | pendiente | `feat/004-t11-media-picker` | |
 | T12 | Editor de contenido Tiptap | T07, T11 | `L/components/admin/editor/**`, `UT/editor.ts` | CA-39 | pendiente | `feat/004-t12-editor` | |

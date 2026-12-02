@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:52 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:11 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno · worktrees conservados: `004-T06` (`cb7013d` + cambios sin commit), `004-T07` (`d2a9efa` + cambios sin commit), `004-T09` (`18da268` + cambios sin commit), `004-T15` @ `955d4d8` (cambios por despachar), `004-T16` @ `5b165a3` (cambios por despachar)
+- Despachos abiertos: f004-t09-impl (T09), f004-t07-impl (T07), f004-t06-impl (T06)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** después de 2026-12-02 10:09 CST: leer la cuota y la cuenta. Retomar en este orden (tope 3): T09 (`codex resume 01a2368c-56bd-7000-bfa3-ad8e3006923b` en `004-T09`), T07 (`codex resume 01a2367c-80c5-7c21-a5e5-bebc0096e6ad` en `004-T07`) y T06 (`codex resume 01a23685-4322-7f12-88d7-9780ad1963bc` en `004-T06`); si el resume no sirve, Codex nuevo con encargo, checkpoint y diff. Después: `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. No pasar de 3 procesos (implementers más revisores) mientras la cuota no lo aguante.
+- **Siguiente acción:** esperar los informes de T09, T07 y T06; verificar cada uno (§7). Al liberarse un lugar: `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18 (encargo por escribir). Tope 3 procesos en total.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:11 CST (America/Mexico_City) — Cuota restablecida; retomar T09, T07 y T06
+- Cuota leída a las 10:11: ventana de 5 h en 0 % (se restablece 15:11), semanal en 30 %; cuenta ChatGPT Plus, sin créditos.
+- Worktrees intactos: 004-T06 @ `cb7013d` (+20 archivos sin commit), 004-T07 @ `d2a9efa` (+13), 004-T09 @ `18da268` (+9).
+- Retomo las tres sesiones con `codex resume` (IDs registrados en la entrada anterior), mismo encargo y misma rama. T06, T07 y T09 pasan a `en-curso`.
 
 ### 2026-12-02 05:52 CST (America/Mexico_City) — T10 hecha; cuota de 5 h agotada: T06, T07 y T09 interrumpidas
 - **T10 hecha.** Rango integrado `cherry-pick 673a93b..feat/004-t10-uploader` → 8 commits hasta `0d7eeb0`.
