@@ -8,9 +8,18 @@
 - Despachos abiertos: f004-t14-impl (T14), f004-t08-impl (T08), f004-t11-rev (T11)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** leer la suite E2E de la raíz con T39 (4 workers): en verde, `hecha` para T16, T39 y T40. Esperar T14, T08 y la revisión de T11. Luego T18 y T17. Tope 3 procesos; la cuota de 5 h iba en 63 % a las 11:37 (se restablece a las 16:11).
+- **Siguiente acción:** esperar T14, T08 y la revisión de T11; verificar cada uno. Luego T18 y T17 (T17 ya desbloqueada). Tope 3 procesos; cuota de 5 h en 63 % a las 11:37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:36 CST (America/Mexico_City) — T16, T39 y T40 hechas
+- Suite de la raíz con T39 integrada:
+  - La corrida con 12 workers dio 11 fallos de primera navegación (5 s) con carga media de 34. Había 3 procesos Codex compilando y probando en paralelo.
+  - Esos mismos archivos (`t03-session`, `t07-content`, `t15-login`, `t13-reorder`) pasaron aislados: 63/63.
+  - E2E completa con 4 workers: 199 aprobadas, 9 omitidas y **0** «No se pudo leer la sesión».
+  - Las etapas estáticas (install, lint, typecheck, test, build, `check.sh`, tokens y `dev-headers`) ya estaban en verde en la primera corrida.
+- **T16, T39 y T40 hechas.** Worktree 004-T39 eliminado. T17 (depende de T05, T09 y T16) queda desbloqueada.
+- Pendiente de anotar en MEMORY.md: con procesos Codex activos, la suite de la raíz se valida con `--workers=4`; los 5 s por defecto en la primera navegación no aguantan carga.
 
 ### 2026-12-02 11:36 CST (America/Mexico_City) — T11 hecho por el implementer; revisión despachada
 - T11 @ `09d2050`: el diff `fd6e555..09d2050` cae dentro del alcance (`media-picker/**`, `ui-text/media.ts`, E2E, capturas y sección de `/dev/ui`). Según su checkpoint: Vitest 59, `t11-` 10/10, build, lint, typecheck, tokens y capturas 16/16. La suite completa con 12 workers tuvo 9 fallos por carga, que pasaron al repetirse con 2 workers. Volveré a correr sus pruebas antes de integrar.
