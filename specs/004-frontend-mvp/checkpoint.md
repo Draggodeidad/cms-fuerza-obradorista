@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:50 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:55 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: ninguno
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** después de las 16:11 CST (o cuando el usuario restablezca la cuota): leer la cuota. Retomar T11 con `codex resume 01a237bd-450c-7d50-826b-3c444cedfdef` en 004-T11 solo para cerrar (suite, build, lint, typecheck y checkpoint), y luego su segunda revisión. Despachar `dispatch/T14-reviewer.md`, `dispatch/T08-implementer-cambios.md`, T18 y T17. Tope 3 procesos.
+- **Siguiente acción:** después de las 16:11 CST (o cuando el usuario restablezca la cuota): retomar T11 (`codex resume 01a237bd-450c-7d50-826b-3c444cedfdef`) solo para cerrar, y luego su segunda revisión, que debe mirar el fallo intermitente de «editor ve aviso…». Despachar `dispatch/T14-reviewer.md`, `dispatch/T08-implementer-cambios.md`, T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:55 CST (America/Mexico_City) — Pruebas de T11 corridas por el coordinador durante la pausa
+- En 004-T11 @ `fec60a1`: `check` (0 errores, 1 advertencia previa), `lint`, Vitest 59 y tokens en verde.
+- `t11-` con 4 workers:
+  - primera corrida, servidor en frío: 24 aprobadas y 2 fallidas en «editor ve aviso para solicitar actualización del sitio» (escritorio en 1,1 s, móvil por tiempo);
+  - aislada: 2/2;
+  - repetida con 4 workers: 26/26;
+  - con `--repeat-each=3`: 78/78.
+  Intermitente sin causa aislada; la segunda revisión de T11 debe revisarla.
 
 ### 2026-12-02 11:50 CST (America/Mexico_City) — Cuota de 5 h agotada; T11 interrumpida casi al final
 - 11:5x: la ventana de 5 h llegó al 100 % (se restablece a las 16:11). T11 se cortó en el diálogo de cambio de modelo; no elegí nada y cerré la terminal.
