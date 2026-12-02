@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 12:19 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:16 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno
-- Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
+- Despachos abiertos: `f004-t11-impl` (004-T11 @ `fec60a1`, cierre, sesión `01a237bd-450c-7d50-826b-3c444cedfdef`), `f004-t14-rev` (004-T14 @ `9bd1b53`), `f004-t08-impl2` (004-T08 @ `820343a`)
+- Codex: cuenta plus; 5 h 0 % a las 15:13 (se restablece 20:13), semanal 44 % (se restablece 12-09 00:07)
 - Bloqueo: ninguno
-- **Siguiente acción:** después de las 15:12 CST: leer la cuota y la cuenta. Retomar T11 (`codex resume 01a237bd-450c-7d50-826b-3c444cedfdef`) solo para cerrar, y luego su segunda revisión. Despachar `dispatch/T14-reviewer.md`, `dispatch/T08-implementer-cambios.md`, T18 y T17. Tope 3 procesos.
+- **Siguiente acción:** verificar los resultados de T11 (cierre), T14 (revisión) y T08 (cambios). Al cerrar T11, su segunda revisión (`T11-reviewer-2.md`, incluye la prueba intermitente). Luego T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:16 CST (America/Mexico_City) — Cuota restablecida; tres despachos
+- 15:13: 5 h al 0 % (reinicio 20:13), semanal 44 %.
+- Verificados rama y HEAD: 004-T11 `feat/004-t11-media-picker` @ `fec60a1` (sin commit solo su checkpoint y `T11-review.md`), 004-T14 `feat/004-t14-editorial` @ `9bd1b53`, 004-T08 `feat/004-t08-data-table` @ `820343a`.
+- T11: se retoma su sesión solo para cerrar (suite, build, lint, typecheck, checkpoint). T14: revisión con `dispatch/T14-reviewer.md`. T08: Codex nuevo con `dispatch/T08-implementer-cambios.md`.
 
 ### 2026-12-02 12:19 CST (America/Mexico_City) — Cuenta de Codex cambiada: la cuota se restablece a las 15:12
 - 12:19: el usuario indica que la cuota se renueva a las 3. La lectura lo confirma: la ventana de 5 h está en 91 % con reinicio a las 15:12 y la semanal en 44 % (es la cuenta de la mañana, otra que la de las 11:10). Temporizador cambiado a las 15:13.
