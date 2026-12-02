@@ -591,6 +591,9 @@ test('informa respuestas exitosas no confirmadas sin permitir reintentar', async
   await expect(
     section.getByText('La imagen pudo guardarse', { exact: false }),
   ).toContainText('foto.webp');
+  await expect(
+    section.getByText('Búscala en Imágenes por su nombre:', { exact: false }),
+  ).toBeVisible();
   await expect(section.getByText('Lista', { exact: true })).toHaveCount(0);
   await expect(section.getByRole('button', { name: 'Reintentar' })).toHaveCount(
     0,

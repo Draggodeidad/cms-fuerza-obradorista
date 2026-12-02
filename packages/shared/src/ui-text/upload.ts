@@ -9,7 +9,7 @@ export const uploadText = {
   uploading: 'Subiendo',
   done: 'Lista',
   unconfirmed:
-    'La imagen pudo guardarse, pero no se pudo confirmar. Búscala en Medios por su nombre:',
+    'La imagen pudo guardarse, pero no se pudo confirmar. Búscala en Imágenes por su nombre:',
   cancelled: 'Cancelada',
   cancel: 'Cancelar',
   retry: 'Reintentar',
