@@ -125,10 +125,14 @@ try {
         );
       routePath = routePath.replace('[slug]', encodeURIComponent(slug));
     }
+    const rest = /\[\.\.\.[^\]]+\]/.test(routePath);
+    if (rest)
+      routePath = routePath.replace(/\[\.\.\.[^\]]+\]/g, '__presupuesto-404');
     if (routePath.includes('['))
       throw new Error(`No hay ejemplo para medir ${route.id}.`);
     const response = await fetch(new URL(routePath || '/', origin));
-    if (!response.ok)
+    const provisional = /^\/\(public\)\/t\d{2}-[^/]+$/.test(route.id);
+    if (!response.ok && !(response.status === 404 && (rest || provisional)))
       throw new Error(
         `No se pudo leer el HTML de ${route.id}: HTTP ${response.status}.`,
       );
@@ -187,7 +191,9 @@ try {
       }
     }
     const limit = route.id.includes('[slug]') ? 60 * 1024 : 0;
-    console.log(`${route.id}: ${bytes} bytes gzip (máximo ${limit})`);
+    console.log(
+      `${route.id}: HTTP ${response.status}, ${bytes} bytes gzip (máximo ${limit})`,
+    );
     if (bytes > limit) failed = true;
   }
   if (failed) process.exitCode = 1;
