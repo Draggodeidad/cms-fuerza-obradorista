@@ -5,12 +5,22 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t14-impl (T14), f004-t11-impl (T11)
+- Despachos abiertos: f004-t11-impl (T11)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** no despachar hasta que la cuota se restablezca (16:11 CST) o la restablezca el usuario. Entonces: `dispatch/T08-implementer-cambios.md` (nuevo Codex o resume de la sesión de T08), T18 y T17. Esperar T14 y los cambios de T11; si se cortan por cuota, registrar sus IDs de sesión.
+- **Siguiente acción:** esperar la cuota (16:11 CST o la que restablezca el usuario). Entonces despachar en este orden (tope 3): `dispatch/T14-reviewer.md` (f004-t14-rev), `dispatch/T08-implementer-cambios.md`, T18 y T17. Esperar los cambios de T11; si se cortan, registrar el ID de sesión.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:45 CST (America/Mexico_City) — T14 hecho por el implementer; revisión preparada, en espera de cuota
+- T14 @ `9bd1b53`: el diff `d9649be..9bd1b53` cae dentro del alcance (`editorial/**`, `ui-text/editorial.ts`, E2E, capturas y sección de `/dev/ui`). Según su checkpoint: `t14-` 4/4, capturas 16, build, lint y typecheck en verde. La suite completa tuvo 3 fallos por tiempo en T05 y T15 que pasaron con 2 workers.
+- Error mío en el encargo de T14: pedía avisar de que cambiar la dirección rompe enlaces. Para notas publicadas es falso: `docs/api/posts.md` crea `post_slug_redirect`. El implementer lo hizo bien («El enlace anterior de una nota publicada seguirá funcionando»), y lo aclaro en `dispatch/T14-reviewer.md`.
+- Miré las capturas; mis observaciones van en el encargo del reviewer:
+  - panel de requisitos con una nota publicada y requisitos mezclados de álbum;
+  - bloque rojo con mucho espacio y hueco de ~70 px;
+  - campo vacío sin etiqueta;
+  - prefijo suelto y badge pequeño.
+- T14 pasa a `en-revision`. La revisión se despacha cuando haya cuota.
 
 ### 2026-12-02 11:45 CST (America/Mexico_City) — Revisión de T08: cambios; cuota al 91 %
 - Revisión de T08 (`T08-review.md`, sin seguimiento): veredicto cambios, con 5 bloqueantes y 3 sugerencias. Verifiqué los de contrato:
