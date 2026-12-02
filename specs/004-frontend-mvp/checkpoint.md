@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 00:24 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 00:28 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T13 (cambios 3) · `f004-t13-impl` (`t7d`) · T05 · `f004-t05-impl` (`t79`) · T10 (revisión) · `f004-t10-rev` (`t7f`) · T07 · `f004-t07-impl` · `../fuerza-obradorista.worktrees/004-T07` (base `22792cd`)
+- Despachos abiertos: T05 · `f004-t05-impl` (`t79`) · T07 · `f004-t07-impl` (`t7g`) · T13 (cambios 3 entregados, en verificación) · T10 (revisión entregada)
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get` de las cuatro; verificar (§7). Encargos listos de T06, T15 y T16 (base pendiente), cuando haya hueco.
+- **Siguiente acción:** verificar T13 (`010e34b`) y los hallazgos de T10; `hc get` de T05 y T07.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 00:28 CST (America/Mexico_City) — T07: bloqueo resuelto (el encargo contradecía S-44)
+- Error del coordinador en `dispatch/T07-implementer.md`: pedía «nada se pide a terceros antes del clic» sin la excepción S-44 (miniatura de `i.ytimg.com`, que emite `render.ts`). Aclarado al worker: vale S-44; no se toca `packages/server`. Lo que no puede cargarse antes del clic son iframes y scripts.
 
 ### 2026-12-02 00:24 CST (America/Mexico_City) — despacho de T07
 - Worktree T07 verificado: rama `feat/004-t07-content-view`, HEAD = base `22792cd`, árbol limpio, documentos presentes, puerto 5207 libre. Alcance (`lib/content/**`, `ui-text/content.ts`) sin cruce con T05, T10 ni T13. Tercer implementer activo (T05, T13, T07).
