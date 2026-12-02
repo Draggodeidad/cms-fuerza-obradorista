@@ -4,7 +4,7 @@
 - ID: T12 (Editor de contenido Tiptap)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_AL_DESPACHAR`
+- Commit base: `39efee7`
 - Rama: `feat/004-t12-editor`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T12`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §CSP, §Dependencias, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos, §Riesgos «Peso del editor»), tarjeta T12 (abajo), `docs/constitution.md`, `docs/api/content.md`, `docs/api/media.md` (`GET /api/admin/media/:id`), `docs/api/posts.md` (`PUBLISH_REQUIREMENTS`), `packages/shared/src/content/schema.ts` y `embeds.ts`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-04 completa, P-10 en lo que toca al editor, §Componentes compartidos: editor, diálogo de enlace, diálogo de embed, selector de imagen), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
