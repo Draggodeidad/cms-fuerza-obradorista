@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 00:20 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 00:24 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T13 (cambios 3) · `f004-t13-impl` @ `5211e14` · T05 · `f004-t05-impl` (`t79`) · T10 · `f004-t10-impl` (`t7b`)
+- Despachos abiertos: T13 (cambios 3) · `f004-t13-impl` (`t7d`) · T05 · `f004-t05-impl` (`t79`) · T10 (revisión) · `f004-t10-rev` @ `3cedd30`
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get` de las tres; verificar (§7). T13: si el cambio es solo lo pedido, integrar sin tercera pasada. Encargos listos de T06, T07, T15 y T16 (base pendiente).
+- **Siguiente acción:** `hc get` de las tres; verificar (§7). Encargos listos de T06, T07, T15 y T16 (base pendiente); se despacha el siguiente cuando haya hueco.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 00:24 CST (America/Mexico_City) — T10 entregada; a revisión
+- `204dff5`, `c81053a`, `3cedd30`: en alcance. Coordinador 00:24 CST: check, lint, Vitest 39, tokens, E2E `t10-` 22, capturas `--check`, build, typecheck y `check.sh` verdes; árbol limpio y puerto cerrado. Contrato de subida contrastado con `mediaUploadSchema`: coincide. Miré subiendo, cola y error 413: defectos a–f en el encargo del reviewer.
 
 ### 2026-12-02 00:20 CST (America/Mexico_City) — T13: segunda revisión pide un cambio
 - `T13-review.md` §Segunda pasada: los 5 bloqueantes y los a–e resueltos; 1 bloqueante nuevo (el guardado recupera el foco aunque la persona lo haya movido), confirmado leyendo `focusOrder` (sin condición). La sugerencia del ejemplo (`save` no actualiza `items`) se acepta. Encargo: `dispatch/T13-implementer-cambios-3.md`.
