@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:22 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:25 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t39-impl (T39), f004-t11-impl (T11), f004-t14-impl (T14)
+- Despachos abiertos: f004-t11-impl (T11), f004-t14-impl (T14), f004-t08-impl (T08)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar T39 y T11. Al integrar T39, correr la suite completa de la raíz: en verde, marcar `hecha` T16, T39 y T40. Luego T08, T18 y T17. Tope 3 procesos.
+- **Siguiente acción:** leer la suite de la raíz con T39: en verde, `hecha` para T16, T39 y T40; si falla el arrastre de T13, abrir una tarea `fix` para esa prueba. Esperar T11, T14 y T08. Luego T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:25 CST (America/Mexico_City) — T39 integrada (suite en curso); despachar T08
+- T39 avisó «bloqueado», pero no es un bloqueo de T39.
+  - Su arreglo (`handleFetch` en `hooks.server.ts` @ `d0455eb`) elimina los «No se pudo leer la sesión»: 0 en tres corridas E2E completas.
+  - Las fallas que quedan son el arrastre con ratón de `t13-reorder` bajo carga (riesgo conocido) y la alineación de T06, ya resuelta por T40 (no estaba en su base).
+  - Leí el diff: solo copia `cf-connecting-ip` a peticiones del mismo origen bajo `/api/`, sin sobrescribir. La prueba en `dev-headers.test.mjs` cubre 5 casos.
+  - Integrada con cherry-pick; suite completa de la raíz en curso. T39 pasa a `integrando`.
+- Cuota a las 11:25: ventana de 5 h en 31 %, semanal en 5 %. Despacho T08 en 004-T08 @ `a23c748` (rama verificada). Pasa a `en-curso`.
 
 ### 2026-12-02 11:22 CST (America/Mexico_City) — T40 integrada; despachar T14
 - T40 @ `19b4782`: solo cambia `t06-public.e2e.ts`. Espera fila común, fuentes e imágenes completas y mide los dos títulos en una sola evaluación; la UI no cambia. Diff leído. Verificado en el worktree: `t06-public --repeat-each=10 --workers=4`, 100 aprobadas. Sin segunda revisión (cambio solo de prueba). Integrada con cherry-pick y worktree eliminado; queda en `integrando` hasta la suite completa con T39.
