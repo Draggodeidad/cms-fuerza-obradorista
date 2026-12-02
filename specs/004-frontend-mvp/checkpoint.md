@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:29 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t11-impl3` (004-T11 @ `43e1773`), `f004-t08-impl3` (004-T08 @ `a303f40`, sesión `01a2389b-b4ee-7772-8e31-2f007ec320a6`), `f004-t14-impl3` (004-T14 @ `52bb036`, sesión `01a2389e-4bde-7710-99df-a0b081c4a542`)
+- Despachos abiertos: `f004-t08-impl3` (004-T08 @ `a303f40`), `f004-t18-impl` (004-T18 @ `dd40841`), `f004-t17-impl` (004-T17 @ `dd40841`)
 - Codex: cuenta plus; 5 h 0 % a las 15:13 (se restablece 20:13), semanal 44 % (se restablece 12-09 00:07)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar las rondas 2 de T11, T08 y T14. Si los cambios son pequeños y quedan verificados por el coordinador (pruebas y diff), integrar sin tercera revisión completa. Luego T18 y T17 (encargos listos). Tope 3 procesos.
+- **Siguiente acción:** integrar en serie T14 (`c62ee8c`) y T11 (`c3eecec`) con `git cherry-pick`, suite de raíz con `--workers=4`, marcar `hecha`, copiar `TNN-review.md` y quitar worktrees. Verificar T08 (ronda 2), T18 y T17.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:37 CST (America/Mexico_City) — T14 y T11 aprobadas por el coordinador; T18 y T17 despachadas
+- T14 @ `c62ee8c` (`f590bf5`): el contenedor del campo marca `aria-invalid` con borde de error y anillo `var(--color-focus)`; el input interno no tiene contorno propio. Corrido: Vitest 59/59, `t14-` 12/12 (axe), lint y tokens en verde. Detalles menores, no bloqueantes: `aria-invalid` en un `div` sin rol (sería mejor `data-invalid`) y el anillo con `focus-within` también al hacer clic. Sin tercera revisión: el cambio es pequeño y lo verifiqué.
+- T11 @ `c3eecec`: el nombre de respaldo es «Imagen sin nombre n de total (subida el …)», con la posición absoluta según la página. Corrido: Vitest 59/59, `t11-` 28/28 en verde.
+- T18 y T17 desde `dd40841`: no comparten archivos con T08, T11 ni T14. Encargos `dispatch/T18-implementer.md` y `dispatch/T17-implementer.md`.
 
 ### 2026-12-02 15:31 CST (America/Mexico_City) — T11 ronda 2 entregada; ajuste del nombre de respaldo
 - T11 @ `47b5bf7` (`dce41f9` corrección). Diff en el alcance. La intermitencia no se reprodujo: 60/60 en dos rondas en frío. La prueba ahora espera `data-role-ready` y navega una sola vez. «de» ya está en `ui-text`. Según su checkpoint, la suite completa dio 227 aprobadas y 0 fallos.
