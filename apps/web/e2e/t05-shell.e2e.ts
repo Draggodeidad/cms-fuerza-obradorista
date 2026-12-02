@@ -33,8 +33,14 @@ for (const width of [375, 1280]) {
         expect(size.width).toBeGreaterThanOrEqual(44);
         expect(size.height).toBeGreaterThanOrEqual(44);
       }
-      if (role === 'admin-sin-2fa')
+      if (role === 'admin-sin-2fa') {
         await expect(page.getByText(/Activa la verificación/)).toBeVisible();
+        await expect(
+          page
+            .getByRole('navigation', { name: 'Ubicación' })
+            .getByText('Inicio'),
+        ).toHaveAttribute('aria-disabled', 'true');
+      }
       if (role === 'editor') {
         await page.goto('/admin/usuarios');
         await expect(

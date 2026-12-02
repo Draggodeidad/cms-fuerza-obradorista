@@ -112,12 +112,21 @@
         aria-label={text.breadcrumbs}
         class="flex flex-wrap items-center gap-sm px-md pt-md text-body-sm"
       >
-        <a
-          href={resolve('/admin/(session)/(panel)/(gated)')}
-          class="inline-flex min-h-touch-target min-w-touch-target items-center underline"
-        >
-          {text.home}
-        </a>
+        {#if gated}
+          <span
+            aria-disabled="true"
+            class="inline-flex min-h-touch-target items-center text-muted"
+          >
+            {text.home}
+          </span>
+        {:else}
+          <a
+            href={resolve('/admin/(session)/(panel)/(gated)')}
+            class="inline-flex min-h-touch-target min-w-touch-target items-center underline"
+          >
+            {text.home}
+          </a>
+        {/if}
         {#each navigation.filter((item) => resolve(item.route) !== '/admin' && (page.url.pathname === resolve(item.route) || page.url.pathname.startsWith(`${resolve(item.route)}/`))) as item (resolve(item.route))}
           <span aria-hidden="true">/</span><span aria-current="page">
             {item.label}
