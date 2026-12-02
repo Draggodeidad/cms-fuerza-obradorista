@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:16 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t11-impl` (004-T11 @ `fec60a1`, cierre, sesión `01a237bd-450c-7d50-826b-3c444cedfdef`), `f004-t14-rev` (004-T14 @ `9bd1b53`), `f004-t08-impl2` (004-T08 @ `820343a`)
+- Despachos abiertos: `f004-t08-impl2` (004-T08 @ `820343a`), `f004-t11-rev2` (004-T11 @ `43e1773`), `f004-t14-impl2` (004-T14 @ `9bd1b53`)
 - Codex: cuenta plus; 5 h 0 % a las 15:13 (se restablece 20:13), semanal 44 % (se restablece 12-09 00:07)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar los resultados de T11 (cierre), T14 (revisión) y T08 (cambios). Al cerrar T11, su segunda revisión (`T11-reviewer-2.md`, incluye la prueba intermitente). Luego T18 y T17. Tope 3 procesos.
+- **Siguiente acción:** verificar T08 (cambios), la segunda revisión de T11 y los cambios de T14. Luego T18 y T17 (encargo de T17 por escribir). Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:27 CST (America/Mexico_City) — T11 cerrada por el implementer; revisión de T14: cambios
+- T11 @ `43e1773` (solo checkpoint sobre `fec60a1`). Build, lint, typecheck y check SDD en verde. La suite completa (4 workers) dio 224 aprobadas y 1 fallida: `t06-public.e2e.ts:101` en móvil. Avisó «bloqueado» por esa falla. Comprobé que la rama no tiene el arreglo T40 (`1cdc7b8` no es ancestro); no es de T11. Terminal cerrada. Segunda revisión con `dispatch/T11-reviewer-2.md` (incluye la prueba intermitente y esta nota).
+- Revisión de T14 (`checkpoints/T14-review.md`): veredicto cambios, 4 bloqueantes y 1 sugerencia. Verifiqué en el código:
+  - demo con `missing` fijo que mezcla nota y álbum, con un solo destino;
+  - panel con `role=alert` y `bg-error-soft`, y un `<p>` vacío de 44 px reservado bajo las acciones;
+  - input de la demo solo con `aria-label`;
+  - prefijo de la dirección en un `<span>` aparte del input.
+  Añadí la observación de contrato del reviewer: `transition` solo devuelve `{ code, message }`, así que `details.missing` no llega al consumidor. Encargo: `dispatch/T14-implementer-cambios.md`.
 
 ### 2026-12-02 15:16 CST (America/Mexico_City) — Cuota restablecida; tres despachos
 - 15:13: 5 h al 0 % (reinicio 20:13), semanal 44 %.
