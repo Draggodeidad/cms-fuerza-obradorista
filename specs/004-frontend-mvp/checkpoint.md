@@ -1,16 +1,28 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:36 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:38 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07`), `f004-t06-impl` (T06, `004-T06` @ `2e76da0`); revisiones de T15 y T16 entregadas (terminales `t7x`, `t7y`)
+- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07`), `f004-t06-impl` (T06, `004-T06` @ `2e76da0`), `f004-t09-impl` (T09, `004-T09` @ `29d2f2c`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar las revisiones de T15 y T16; integrar T10 (cherry-pick y suite). Esperar T07 y T06. Recalcular la lista tras T05: T08 y T09.
+- **Siguiente acción:** integrar T10 (cherry-pick y suite). Con cada hueco de implementer: `f004-t15-impl` con `dispatch/T15-implementer-cambios.md`, luego `f004-t16-impl` con `dispatch/T16-implementer-cambios.md`, luego T08 y T18. Esperar T07, T06 y T09.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:38 CST (America/Mexico_City) — Revisiones de T15 y T16: cambios; T09 despachada
+- **T15** (`T15-review.md`): 2 bloqueantes, confirmados en `login-form.svelte`. (1) No se mueve el foco al cambiar de fase: no hay `tick()` ni `focus()`. (2) Con 1–5 dígitos, «Verificar» está activo (solo depende de `!code`) y `submitCode()` vuelve sin decir nada. El spinner pasa de sugerencia a bloqueante: P-01 pide «botón con spinner». Encargo `dispatch/T15-implementer-cambios.md`, con mis a–d (botón de icono para mostrar la contraseña, huecos, contraste y anuncio del 429).
+- **T16** (`T16-review.md`): 4 bloqueantes, confirmados en `password-form.svelte` y la ficha P-15.
+  1. `session-expired` cae en el mensaje genérico.
+  2. Si falla la relectura de la sesión tras el cambio, se reactiva «Guardar».
+  3. Faltan el nombre y el correo, que P-15 pide en «Datos que se muestran».
+  4. Los errores locales no se anuncian ni mueven el foco.
+  - Encargo `dispatch/T16-implementer-cambios.md`, con medidor, ritmo, el mismo botón de icono que T15 y ancho de formulario.
+- Terminales de revisión `t7x` y `t7y` cerradas.
+- **T08, T09 y T18 → `lista`** (dependen de T05). Encargos de T08 y T09 escritos con `brief3.py` y base `29d2f2c`. El de T09 sigue plan §Sesión y gates para A-07 (login en una pestaña nueva y relectura al volver el foco). T18 todavía sin encargo: su alcance debe incluir `(gated)/+page.svelte` y `t03-session.e2e.ts` («Probar acceso» y el enlace «Cuenta»).
+- Hueco de implementer: T09 va primero porque está en el camino crítico (prioridad del prompt maestro). Worktree `004-T09` en `feat/004-t09-dialogs` @ `29d2f2c`, verificado.
 
 ### 2026-12-02 05:36 CST (America/Mexico_City) — T05 hecha; T07 desbloqueada (CSP de Facebook); T06 retomada
 - **T05 hecha.** Suite raíz 05:49 CST con `2e76da0`: instalación, lint, `@fo/web lint`, typecheck, shared 134, db 56, server 1197 + 1 omitida, web 43, deploy 117, build, `check.sh`, tokens y E2E 111 correctas + 7 omitidas, en verde. Rango integrado: `99458c0..226f83c` y `2e76da0`. CA-32: E2E `t05-` (menú y navegación por rol, gates, vista previa, migas, error y 404, axe). CA-56: `## Skills` en `T05.md` y `T05-review.md`. CA-57: `evidence/T05`. `T05-review.md` copiado a la raíz; worktree retirado, rama conservada.
