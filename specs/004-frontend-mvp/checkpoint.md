@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:25 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: f004-t11-impl (T11), f004-t14-impl (T14), f004-t08-impl (T08)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** leer la suite de la raíz con T39: en verde, `hecha` para T16, T39 y T40; si falla el arrastre de T13, abrir una tarea `fix` para esa prueba. Esperar T11, T14 y T08. Luego T18 y T17. Tope 3 procesos.
+- **Siguiente acción:** leer la suite de la raíz con T39: en verde, `hecha` para T16, T39 y T40; si falla el arrastre de T13, abrir una tarea `fix`. Esperar T11, T14 y T08. Luego T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:27 CST (America/Mexico_City) — T08 bloqueado por un error del encargo; corregido
+- T08 se bloqueó con razón. Mi encargo pedía orden en la URL, pero las API (`posts`, `users`, `audit`, `media`) tienen orden fijo y rechazan parámetros desconocidos, y CA-35 y C-11 no piden orden.
+- Corrijo el encargo: la tabla usa el orden fijo de cada endpoint y no tiene encabezados ordenables ni ordena en el cliente. La tarjeta («orden de la API») ya era coherente con esto. T08 sigue en la misma sesión.
 
 ### 2026-12-02 11:25 CST (America/Mexico_City) — T39 integrada (suite en curso); despachar T08
 - T39 avisó «bloqueado», pero no es un bloqueo de T39.
