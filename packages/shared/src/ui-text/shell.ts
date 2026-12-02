@@ -1,1 +1,37 @@
-export const shellText = {} as const;
+export const shellText = {
+  brand: 'Fuerza Obradorista',
+  navigation: 'Navegación del panel',
+  breadcrumbs: 'Ubicación',
+  menu: 'Abrir menú',
+  skip: 'Saltar al contenido',
+  account: 'Mi cuenta',
+  signOut: 'Cerrar sesión',
+  signingOut: 'Cerrando sesión…',
+  signOutError: 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
+  networkError: 'No hay conexión. Revisa tu red e inténtalo de nuevo.',
+  gate: 'Activa la verificación en dos pasos en Mi cuenta para usar el panel.',
+  noPermission: 'Sin permiso',
+  noPermissionDescription: 'No tienes permiso para ver esta página.',
+  error: 'Ocurrió un error',
+  errorDescription: 'No se pudo mostrar esta página. Inténtalo de nuevo.',
+  notFound: 'Página no encontrada',
+  notFoundDescription: 'La página que buscas no existe.',
+  home: 'Inicio',
+  posts: 'Notas',
+  gallery: 'Galería',
+  media: 'Imágenes',
+  social: 'Redes',
+  site: 'Sitio',
+  users: 'Usuarios',
+  audit: 'Bitácora',
+  newPost: 'Nueva nota',
+  editPost: 'Editar nota',
+  editAlbum: 'Editar álbum',
+  preview: 'Vista previa',
+} as const;
+
+export const shellDemoText = {
+  title: 'Encabezado de pantalla',
+  description: 'Una descripción breve de la sección.',
+  action: 'Acción principal',
+} as const;
