@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:39 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:42 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t14-impl (T14), f004-t08-impl (T08), f004-t11-impl (T11)
+- Despachos abiertos: f004-t14-impl (T14), f004-t11-impl (T11), f004-t08-rev (T08)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar T14, T08 y los cambios de T11. Luego T18 y T17. Tope 3 procesos.
+- **Siguiente acción:** esperar T14, los cambios de T11 y la revisión de T08. Luego T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:42 CST (America/Mexico_City) — T08 hecho por el implementer; revisión despachada
+- T08 @ `820343a`: el diff `a23c748..820343a` cae dentro del alcance (`data-table/**`, `ui-text/data-table.ts`, E2E, capturas y sección de `/dev/ui`). Según su checkpoint, `t08-` da 4/4 y la suite completa falla solo en el arrastre de T13, que pasó aislado.
+- Miré las capturas; mis observaciones van en `dispatch/T08-reviewer.md`: estado sin badge, `<select>` nativos (existe `ui/select`), columna de acciones sin encabezado y tarjetas móviles con etiquetas repetidas. Pasa a `en-revision`.
 
 ### 2026-12-02 11:39 CST (America/Mexico_City) — Revisión de T11: cambios
 - Revisión de T11 (`T11-review.md`, sin seguimiento): veredicto cambios, con 7 bloqueantes. Verifiqué en el código los de contrato:
