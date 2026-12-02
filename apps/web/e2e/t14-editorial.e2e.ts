@@ -167,3 +167,22 @@ test('requisitos de álbum y publicación exitosa', async ({ page }) => {
     area.getByRole('heading', { name: 'Antes de publicar' }),
   ).toHaveCount(0);
 });
+
+for (const width of [375, 1280]) {
+  test(`dirección muestra borde inválido y foco completo a ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const slug = page.locator('#t14-slug');
+    const control = slug.locator('..');
+    await slug.fill('Dirección inválida');
+    await expect(control).toHaveCSS('border-color', 'rgb(179, 38, 30)');
+    await page.locator('#t14-field-contentJson-images-altText-2').focus();
+    await page.keyboard.press('Tab');
+    await expect(slug).toBeFocused();
+    await expect(control).toHaveCSS('outline-color', 'rgb(31, 79, 209)');
+    await expect(control).toHaveCSS('outline-width', '2px');
+    await expect(control).toHaveCSS('outline-offset', '2px');
+    await expect(slug).toHaveCSS('outline-style', 'none');
+  });
+}

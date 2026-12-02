@@ -8,6 +8,8 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: album-archivado
 // screenshot: requisitos
 // screenshot: direccion-error
+// screenshot: direccion-valida
+// screenshot: direccion-foco
 for (const width of [375, 1280] as const) {
   for (const name of [
     'nota-borrador',
@@ -18,6 +20,8 @@ for (const width of [375, 1280] as const) {
     'album-archivado',
     'requisitos',
     'direccion-error',
+    'direccion-valida',
+    'direccion-foco',
   ] as const) {
     test(`${name}-${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -57,11 +61,14 @@ for (const width of [375, 1280] as const) {
           .click();
       if (name === 'direccion-error')
         await page.getByLabel('Error de dirección').check();
+      if (name === 'direccion-foco') {
+        await page.locator('#t14-field-contentJson-images-altText-2').focus();
+        await page.keyboard.press('Tab');
+      }
       await captureShot(page, 'T14', name, width, {
-        selector:
-          name === 'direccion-error'
-            ? '#t14 > section > div:last-child'
-            : '#t14 > section',
+        selector: name.startsWith('direccion-')
+          ? '#t14 > section > div:last-child'
+          : '#t14 > section',
       });
     });
   }

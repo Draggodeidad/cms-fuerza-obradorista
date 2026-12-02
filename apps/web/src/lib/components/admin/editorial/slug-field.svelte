@@ -35,7 +35,8 @@
   <label for={id} class="text-label-md">{t.slug[kind]}</label>
   <div class="flex min-w-0 flex-wrap items-center gap-sm">
     <div
-      class="flex min-w-0 basis-full items-center rounded-md border border-subtle bg-surface focus-within:outline focus-within:outline-2 focus-within:outline-primary sm:flex-1"
+      aria-invalid={!!message}
+      class="slug-control flex min-w-0 basis-full items-center rounded-md border border-subtle aria-invalid:border-error bg-surface sm:flex-1"
     >
       <span class="pl-control-padding" aria-hidden="true">
         {kind === 'post' ? '/notas/' : '/galeria/'}
@@ -67,3 +68,13 @@
     {#if message}<CircleAlert aria-hidden="true" />{message}{/if}
   </p>
 </div>
+
+<style>
+  .slug-control:focus-within {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .slug-control :global(input:focus-visible) {
+    outline: none;
+  }
+</style>
