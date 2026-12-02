@@ -4,7 +4,7 @@
 - ID: T17 (P-14 Mi cuenta y alta de 2FA)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `dd40841`
+- Commit base: `01f29ef`
 - Rama: `feat/004-t17-account`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T17`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Sesión y gates, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T17 (abajo), `docs/constitution.md`, `docs/api/auth.md` (completo), `packages/server/src/auth/allowed-endpoints.ts`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-14, P-15, A-04, A-05, A-07, A-09 completas), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
