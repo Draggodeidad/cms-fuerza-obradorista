@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:31 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: f004-t06-impl (T06), f004-t15-impl (T15), f004-t16-impl (T16)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** integrar T09 en serie con la suite de la raíz; verificar T07 (ronda 2). Luego T08 y T18. Tope 3 procesos; la cuota de 5 h iba en 65 % a las 10:50 (se restablece a las 15:12): si se agota, pausar y retomar por ID.
+- **Siguiente acción:** correr la suite de la raíz con T07 integrada y marcarla `hecha`; esperar T06, T15 y T16. Luego T08 y T18. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:37 CST (America/Mexico_City) — T09 hecha; integrar T07
+- T09 integrada (cherry-pick `21be297..14e19c5`). Suite de la raíz en verde: install, lint, typecheck, test, build, `check.sh`, tokens y E2E (157 aprobadas, 7 omitidas). `T09-review.md` copiado a la raíz y worktree 004-T09 eliminado. **T09 hecha.**
+- T07 ronda 2 @ `0868142`: verifiqué el diff (fachada `ink` según `DESIGN.md`, ancho máximo vertical y de publicación, miniatura neutra, figura de 1200×800 y caso negativo en `t04`) y las capturas. En el worktree: `check`, Vitest, tokens y `t07- t04-` (26 aprobadas, 2 omitidas).
+- Decisión: sin tercera revisión. Los cambios son de CSS y ejemplos, verificados visualmente, y la prueba nueva cubre el hueco señalado. Riesgo menor: `--embed-*-max` se deriva de tokens ajenos (`calendar-max`, `dialog-max`). T07 pasa a `integrando`.
 
 ### 2026-12-02 10:31 CST (America/Mexico_City) — T09 cambios verificados; T07 hecho; despachar T15 y T16
 - T09 @ `586f845`: el diff `b2eacf8..586f845` resuelve los tres bloqueantes; lo leí completo. Verificado en el worktree: Vitest 48 y `FO_TASK=T09 … t09-` 18 aprobadas.
