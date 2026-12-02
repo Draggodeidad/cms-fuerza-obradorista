@@ -1,16 +1,26 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:20 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:25 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t15-impl` (T15, `004-T15` @ `f041e47`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
+- Despachos abiertos: `f004-t05-impl` (T05 cambios 2, `004-T05` @ `965d4ae`), `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** cerrar la suite integrada de T05; verificar los cambios 2 de T10 (§7) e integrarla. Después, en serie: T07, T15, T16. Siguiente lista: T06.
+- **Siguiente acción:** verificar T15 y despachar su revisión; verificar los cambios 2 de T10 (pendiente el texto «Medios»); cerrar T05 con el ajuste de E2E y la suite completa. Después: T07, T16, T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:25 CST (America/Mexico_City) — Suite de T05 en la raíz: fallos de tiempo; T07 desbloqueada; T15 entregada
+- **T05, suite raíz** (`99458c0..226f83c` integrados):
+  - 05:22 CST: instalación, lint, typecheck, shared 134, db 56, server 1197 + 1 omitida, web 43, deploy 117, build, `check.sh` y tokens en verde. E2E: 104 correctas y 7 fallos.
+  - Causa de esa primera corrida: Playwright reutilizó un servidor `dev` mío en el 5200, abierto desde las 00:38 para el diagnóstico de T13. Lo cerré.
+  - Repetición 05:24 CST con servidor nuevo: 109 correctas, 7 omitidas y 2 fallos. Los dos son `t05-shell` «editor 375» (`main` no visible en 5 s tras el `goto`), con carga 14–20 por los workers.
+  - Es el caso de T04 y T13 (primera compilación en Vite). Encargo `dispatch/T05-implementer-cambios-2.md`: esperas de 30 s, solo en el E2E. T05 vuelve a `en-curso`; sus commits ya integrados se quedan.
+- **T07, bloqueo 05:22:** `/dev/ui` carga el catálogo con `{#await}`, así que el SSR no trae la sección y no se puede probar sin JS. Desbloqueo por `hc send`: ruta nueva solo de desarrollo `routes/dev/contenido/+page.{ts,svelte}`, con SSR, `csr = true`, 404 fuera de desarrollo y `ArticleView` con el fixture de `render.ts`. `dev/ui/+page.svelte` queda intacto.
+- **T15:** el implementer avisa «hecho»; terminal `t7q` cerrada. Pendiente la verificación propia.
+- **T10, cambios 2** (`b35692b`): check, lint, Vitest 39, tokens, E2E `t10-` 28 y capturas `--check` en verde. El texto nuevo dice «Búscala en Medios», pero la sección del panel se llama «Imágenes» (`shell.ts`). El error viene de mi encargo; pendiente de corregir.
 
 ### 2026-12-02 05:20 CST (America/Mexico_City) — T10 entrega cambios 2; T07 cambios despachados
 - T10: el implementer avisa «hecho» (cambios 2 sobre `bc626e7`). Terminal `t7s` cerrada; pendiente de verificación propia.
