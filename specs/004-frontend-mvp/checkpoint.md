@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 00:16 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 00:17 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T13 (segunda revisión) · `f004-t13-rev` · `../fuerza-obradorista.worktrees/004-T13` @ `5211e14` · T05 · `f004-t05-impl` (`t79`) · T10 · `f004-t10-impl` (`t7b`)
+- Despachos abiertos: T13 (segunda revisión) · `f004-t13-rev` (`t7c`) @ `5211e14` · T05 · `f004-t05-impl` (`t79`, sin commits) · T10 · `f004-t10-impl` (`t7b`)
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get` de `f004-t13-rev`, `f004-t05-impl` y `f004-t10-impl`; verificar (§7); sin bloqueantes en T13: integrar. Encargos listos de T06, T07, T15 y T16 (base pendiente).
+- **Siguiente acción:** `hc get` de las tres; verificar (§7); sin bloqueantes en T13: integrar. Encargos listos de T06, T07, T15 y T16 (base pendiente).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 00:17 CST (America/Mexico_City) — T05 avisa bloqueo: aserción de T03 y página provisional
+- Bloqueo real: `t03-session.e2e.ts:204` fija la máscara `x-sveltekit-invalidated` `0001`; con el layout del panel pasa a `00001` sin recargar la sesión. Se autoriza cambiar la aserción a «el layout de sesión no se recarga» (posición de `(session)` en la máscara, no su longitud).
+- Alcance de T05 ampliado a `apps/web/src/routes/admin/(session)/(panel)/(gated)/+page.svelte` (provisional; nadie lo toca hasta T18): separar las dos acciones de prueba sin quitarlas.
+- Sin commits todavía en T05: se le pide trabajar por bloques con commit. Instrucción enviada por `hc send` (sin diálogo abierto; cuota 00:13 CST: 5 h 83 %).
 
 ### 2026-12-02 00:16 CST (America/Mexico_City) — T13: cambios 2 verificados; segunda revisión
 - `5211e14`, en alcance. Coordinador 00:16 CST: check, lint, Vitest 26, tokens, E2E `t13-` 19 (5 omitidas por dispositivo), capturas `--check`, typecheck y `check.sh` verdes; árbol limpio. Miré botones en móvil, guardando y rejilla: separación correcta, el aviso de guardado ya no desplaza las filas, textos de demostración en `ui-text`.
