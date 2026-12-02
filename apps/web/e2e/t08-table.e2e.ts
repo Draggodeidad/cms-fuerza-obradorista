@@ -148,6 +148,27 @@ test('tarjetas etiquetadas y fechas de bitácora en hora local', async ({
     const card = area.locator('ul > li').first();
     await expect(card.locator('dl dt')).toHaveText(['Título', 'Estado']);
     expect(await card.locator('dl dd').count()).toBe(2);
+    const auditCard = page
+      .getByRole('region', { name: 'Ejemplo de bitácora' })
+      .locator('ul > li')
+      .first();
+    for (const current of [card, auditCard]) {
+      expect(
+        await current
+          .locator('dl > div')
+          .evaluateAll(
+            (groups) =>
+              groups.length > 0 &&
+              groups.every(
+                (group) =>
+                  Array.from(group.children, (child) => child.tagName).join(
+                    ',',
+                  ) === 'DT,DD',
+              ),
+          ),
+      ).toBe(true);
+    }
+
     expect(
       await card
         .locator('dl dd')

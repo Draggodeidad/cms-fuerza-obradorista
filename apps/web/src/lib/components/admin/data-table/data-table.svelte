@@ -261,16 +261,14 @@
             class="min-w-0 rounded-md border border-rule p-md"
           >
             <div class="flex items-start justify-between gap-sm">
-              <dl class="grid min-w-0 gap-sm">
-                <div class="flex flex-wrap items-center gap-sm">
-                  {#each columns.slice(0, 2) as col (col.label)}<dt
-                      class="sr-only"
-                    >
-                      {col.label}
-                    </dt>
-                    <dd class="break-words">{@render col.cell(row)}</dd>{/each}
-                </div>
-                {#each columns.slice(2) as col (col.label)}<div>
+              <dl class="flex min-w-0 flex-wrap items-center gap-sm">
+                {#each columns.slice(0, 2) as col (col.label)}<div>
+                    <dt class="sr-only">{col.label}</dt>
+                    <dd class="break-words">{@render col.cell(row)}</dd>
+                  </div>{/each}
+                {#each columns.slice(2) as col (col.label)}<div
+                    class="basis-full"
+                  >
                     <dt class="text-label-sm text-muted">{col.label}</dt>
                     <dd class="break-words">{@render col.cell(row)}</dd>
                   </div>{/each}
