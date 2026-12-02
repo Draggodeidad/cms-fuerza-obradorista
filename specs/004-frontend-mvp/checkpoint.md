@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 00:48 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 01:04 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T10 (cambios 1) · `f004-t10-impl` (`t7h`) · sin despacho por cuota: T05 (cambios, `004-T05` @ `5d6d4d6`) y T07 (revisión, `004-T07` @ `fb1a573`)
+- Despachos abiertos: ninguno · worktrees conservados sin despacho: `004-T05` @ `5d6d4d6` (cambios), `004-T07` @ `fb1a573` (revisión), `004-T10` @ `bc626e7` (segunda revisión); en los tres, solo el `TNN-review.md` del reviewer sin commit (T07 aún no tiene)
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** no abrir procesos de Codex hasta que la cuota de 5 h pase de 15 % (se restablece 2026-12-02 05:07 CST). Al recibir T10: verificar (§7). Después de las 05:07: `dispatch.sh f004-t05-impl <wt 004-T05> dispatch/T05-implementer-cambios.md`, `dispatch.sh f004-t07-rev <wt 004-T07> dispatch/T07-reviewer.md`, revisión de T10 tras sus cambios; integrar en serie. Encargos listos de T06, T15 y T16 (base pendiente).
+- **Siguiente acción:** después de 2026-12-02 05:07 CST: leer la cuota (y la cuenta); despachar `f004-t05-impl` con `dispatch/T05-implementer-cambios.md`, `f004-t07-rev` con `dispatch/T07-reviewer.md` y `f004-t10-rev` con `dispatch/T10-reviewer-2.md` (tope 3 procesos de implementación más revisores). Integrar en serie lo que quede sin bloqueantes: T10, T05, T07. Después: T06, T15 y T16 (encargos listos, falta la base).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 01:04 CST (America/Mexico_City) — T10: cambios 1 verificados; segunda revisión escrita. Pausa por cuota
+- `14e58b4`, `cb08049`, `bc626e7`: en alcance. Coordinador 01:04 CST: check, lint, Vitest 39, tokens, E2E `t10-` 26, capturas `--check` (24), build, typecheck y `check.sh` verdes; árbol limpio y puerto cerrado. Leí el componente: modo de una imagen, `onbatchend`, `onfailure`, `onsessionexpired`, nombre original con extensión del formato, fondo del JPEG, URL de objeto revocada, `ui/progress`. Miré arrastrando (375), fin de lote (1280) y subiendo (375).
+- **Pausa por cuota** hasta 05:07 CST (5 h ~85 % usado a las 00:41; T10 consumió el resto). No hay procesos de Codex abiertos.
 
 ### 2026-12-02 00:48 CST (America/Mexico_City) — T07 entregada; revisión escrita, sin despachar por cuota
 - T07: `4bf8970`, `fb1a573`, en alcance. Coordinador 00:47 CST: check, lint, Vitest 39, tokens, E2E `t07-` 6, capturas `--check`, build, typecheck y `check.sh` verdes; árbol limpio, puerto cerrado. El HTML de fachada coincide en estructura con `render.ts`. Miré lectura y fachadas (375 y 1280): defectos de diseño a–f en `dispatch/T07-reviewer.md`. Revisión no despachada (cuota).
