@@ -1,1 +1,30 @@
-export const passwordText = {} as const;
+export const passwordText = {
+  title: 'Cambia tu contraseña',
+  intro: 'Para continuar, sustituye tu contraseña temporal por una nueva.',
+  current: 'Contraseña actual',
+  next: 'Contraseña nueva',
+  confirm: 'Confirma la contraseña nueva',
+  hint: 'Usa entre 12 y 128 caracteres.',
+  empty: 'Completa este campo.',
+  short: 'Usa al menos 12 caracteres.',
+  long: 'Usa 128 caracteres como máximo.',
+  mismatch: 'Las contraseñas no coinciden.',
+  show: 'Mostrar contraseña',
+  hide: 'Ocultar contraseña',
+  submit: 'Guardar contraseña',
+  saving: 'Guardando…',
+  logout: 'Cerrar sesión',
+  currentIncorrect: 'La contraseña actual no es correcta.',
+  rate: 'Demasiados intentos, espera un momento.',
+  network: 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.',
+  generic: 'No se pudo cambiar la contraseña. Inténtalo de nuevo.',
+  verification: 'Espera a que termine la verificación.',
+  strengthEmpty: 'Escribe una contraseña nueva.',
+  strengthShort: 'Todavía es demasiado corta.',
+  strengthValid: 'Cumple la longitud requerida.',
+};
+
+export const passwordDemoText = {
+  title: 'Cambio de contraseña',
+  description: 'Formulario reutilizable para actualizar la contraseña.',
+};

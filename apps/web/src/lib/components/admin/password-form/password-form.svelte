@@ -1,0 +1,185 @@
+<script lang="ts">
+  /** Reusable password change form. siteKey configures Turnstile; onsuccess runs after a successful change. Texts come from passwordText. */
+  import { passwordText as t } from '@fo/shared/ui-text/password';
+  import { createAuth, callAuth } from '$lib/api-client';
+  import Turnstile from '$lib/components/admin/turnstile/turnstile.svelte';
+  import { Button } from '$lib/components/ui/button';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  let {
+    siteKey,
+    onsuccess,
+  }: { siteKey: string; onsuccess: () => void | Promise<void> } = $props();
+  let current = $state('');
+  let next = $state('');
+  let confirm = $state('');
+  let token = $state('');
+  let showCurrent = $state(false);
+  let showNext = $state(false);
+  let showConfirm = $state(false);
+  let attempted = $state(false);
+  let busy = $state(false);
+  let error = $state('');
+  let widget: Turnstile;
+  let currentError = $derived(attempted && !current ? t.empty : '');
+  let nextError = $derived(
+    attempted && !next
+      ? t.empty
+      : attempted && next.length < 12
+        ? t.short
+        : attempted && next.length > 128
+          ? t.long
+          : '',
+  );
+  let confirmError = $derived(
+    attempted && !confirm
+      ? t.empty
+      : attempted && confirm !== next
+        ? t.mismatch
+        : '',
+  );
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    attempted = true;
+    error = '';
+    if (
+      !current ||
+      next.length < 12 ||
+      next.length > 128 ||
+      !confirm ||
+      confirm !== next
+    )
+      return;
+    if (!token) {
+      error = t.verification;
+      return;
+    }
+    busy = true;
+    const result = await callAuth((options) =>
+      createAuth().changePassword({
+        currentPassword: current,
+        newPassword: next,
+        revokeOtherSessions: true,
+        fetchOptions: { ...options, headers: { 'x-captcha-response': token } },
+      }),
+    );
+    widget.reset();
+    if (result.ok) {
+      try {
+        await onsuccess();
+      } catch {
+        error = t.network;
+      }
+    } else if (result.error.kind === 'auth') {
+      error =
+        result.error.code === 'INVALID_PASSWORD'
+          ? t.currentIncorrect
+          : result.error.code === 'PASSWORD_TOO_SHORT'
+            ? t.short
+            : result.error.code === 'PASSWORD_TOO_LONG'
+              ? t.long
+              : t.generic;
+    } else
+      error =
+        result.error.kind === 'rate-limited'
+          ? t.rate
+          : result.error.kind === 'network'
+            ? t.network
+            : t.generic;
+    busy = false;
+  }
+</script>
+
+<form onsubmit={submit} novalidate class="flex flex-col gap-lg">
+  <div class="flex flex-col gap-sm">
+    <label for="current-password" class="text-label-md">{t.current}</label>
+    <div class="flex gap-sm">
+      <input
+        id="current-password"
+        class="min-w-0 flex-1 rounded-md border border-subtle bg-surface p-control-padding"
+        type={showCurrent ? 'text' : 'password'}
+        autocomplete="current-password"
+        bind:value={current}
+        aria-invalid={!!currentError}
+        aria-describedby="current-error"
+      /><Button
+        variant="outline"
+        onclick={() => (showCurrent = !showCurrent)}
+        aria-label={`${showCurrent ? t.hide : t.show}: ${t.current}`}
+      >
+        {showCurrent ? t.hide : t.show}
+      </Button>
+    </div>
+    <p id="current-error" class="min-h-touch-target text-body-sm text-error">
+      {#if currentError}<CircleAlert aria-hidden="true" class="inline size-4" />
+        {currentError}{/if}
+    </p>
+  </div>
+  <div class="flex flex-col gap-sm">
+    <label for="new-password" class="text-label-md">{t.next}</label>
+    <div class="flex gap-sm">
+      <input
+        id="new-password"
+        class="min-w-0 flex-1 rounded-md border border-subtle bg-surface p-control-padding"
+        type={showNext ? 'text' : 'password'}
+        autocomplete="new-password"
+        bind:value={next}
+        aria-invalid={!!nextError}
+        aria-describedby="new-hint new-error"
+      /><Button
+        variant="outline"
+        onclick={() => (showNext = !showNext)}
+        aria-label={`${showNext ? t.hide : t.show}: ${t.next}`}
+      >
+        {showNext ? t.hide : t.show}
+      </Button>
+    </div>
+    <progress
+      aria-label={t.hint}
+      max="12"
+      value={Math.min(next.length, 12)}
+      class="w-full"
+    ></progress>
+    <p id="new-hint" class="text-body-sm text-muted">
+      {t.hint}
+      {next.length === 0
+        ? t.strengthEmpty
+        : next.length < 12
+          ? t.strengthShort
+          : t.strengthValid}
+    </p>
+    <p id="new-error" class="min-h-touch-target text-body-sm text-error">
+      {#if nextError}<CircleAlert aria-hidden="true" class="inline size-4" />
+        {nextError}{/if}
+    </p>
+  </div>
+  <div class="flex flex-col gap-sm">
+    <label for="confirm-password" class="text-label-md">{t.confirm}</label>
+    <div class="flex gap-sm">
+      <input
+        id="confirm-password"
+        class="min-w-0 flex-1 rounded-md border border-subtle bg-surface p-control-padding"
+        type={showConfirm ? 'text' : 'password'}
+        autocomplete="new-password"
+        bind:value={confirm}
+        aria-invalid={!!confirmError}
+        aria-describedby="confirm-error"
+      /><Button
+        variant="outline"
+        onclick={() => (showConfirm = !showConfirm)}
+        aria-label={`${showConfirm ? t.hide : t.show}: ${t.confirm}`}
+      >
+        {showConfirm ? t.hide : t.show}
+      </Button>
+    </div>
+    <p id="confirm-error" class="min-h-touch-target text-body-sm text-error">
+      {#if confirmError}<CircleAlert aria-hidden="true" class="inline size-4" />
+        {confirmError}{/if}
+    </p>
+  </div>
+  <Turnstile {siteKey} bind:token bind:this={widget} />
+  <p role="alert" class="min-h-touch-target text-body-sm text-error">
+    {#if error}<CircleAlert aria-hidden="true" class="inline size-4" />
+      {error}{/if}
+  </p>
+  <Button type="submit" disabled={busy}>{busy ? t.saving : t.submit}</Button>
+</form>
