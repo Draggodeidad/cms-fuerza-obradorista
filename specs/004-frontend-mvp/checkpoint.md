@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:14 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:18 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t09-impl (T09), f004-t07-impl (T07), f004-t06-impl (T06)
+- Despachos abiertos: f004-t09-impl (T09), f004-t06-impl (T06), f004-t07-rev (T07)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar los informes de T09, T07 y T06; verificar cada uno (§7). Al liberarse un lugar: `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
+- **Siguiente acción:** esperar los informes de T09, T06 y la revisión de T07; verificar cada uno (§7). Al liberarse un lugar: `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:18 CST (America/Mexico_City) — T07 hecho por el implementer; segunda revisión
+- T07 @ `ad35aea`: la excepción de `t04-catalog.e2e.ts` se limita a `a[href]` en línea dentro de texto (diff revisado). Alcance del diff `fb1a573..ad35aea` dentro de lo autorizado (incluye `dev/contenido`, `vite.config.ts` y `t03-csp.e2e.ts`).
+- Verificado por el coordinador en el worktree: `check`, `lint`, Vitest 47, `check-tokens`, `FO_TASK=T07 … t07- t04-` 24 aprobadas, 2 omitidas.
+- Capturas mías: a 1280 las fachadas verticales ocupan toda la columna (TikTok ≈ 650×1150); `demo-youtube.jpg` es una miniatura real de un videoclip comercial; figura del cuerpo muy pequeña. Van al reviewer como «ya visto».
+- Despacho `dispatch/T07-reviewer-2.md` como `f004-t07-rev`. T07 pasa a `en-revision`.
 
 ### 2026-12-02 10:14 CST (America/Mexico_City) — T07 bloqueado por la prueba de objetivos de T04; alcance ampliado
 - T07 @ `5dcc607`: bloques 1–3 con commit. Bloqueo: `t04-catalog.e2e.ts` (`expectTargets`) mide como objetivo táctil los enlaces del cuerpo del artículo (105×21) y falla en la suite completa.
