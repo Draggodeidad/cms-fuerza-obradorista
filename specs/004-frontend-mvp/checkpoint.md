@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:14 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:22 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t39-impl (T39), f004-t40-impl (T40), f004-t11-impl (T11)
+- Despachos abiertos: f004-t39-impl (T39), f004-t11-impl (T11), f004-t14-impl (T14)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar los informes de T39, T40 y T11; verificar cada uno (§7). Integrar T39 y T40, repetir la suite de la raíz y, en verde, marcar T16 `hecha`. Luego T14, T08, T18 y T17. Tope 3 procesos.
+- **Siguiente acción:** esperar T39 y T11. Al integrar T39, correr la suite completa de la raíz: en verde, marcar `hecha` T16, T39 y T40. Luego T08, T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:22 CST (America/Mexico_City) — T40 integrada; despachar T14
+- T40 @ `19b4782`: solo cambia `t06-public.e2e.ts`. Espera fila común, fuentes e imágenes completas y mide los dos títulos en una sola evaluación; la UI no cambia. Diff leído. Verificado en el worktree: `t06-public --repeat-each=10 --workers=4`, 100 aprobadas. Sin segunda revisión (cambio solo de prueba). Integrada con cherry-pick y worktree eliminado; queda en `integrando` hasta la suite completa con T39.
+- Despacho T14 en 004-T14 @ `d9649be` (rama verificada). Pasa a `en-curso`.
 
 ### 2026-12-02 11:14 CST (America/Mexico_City) — T11 cortó su turno sin causa; se le pide continuar
 - T11 avisó «interrumpido» a las 11:13 tras leer documentos y preparar el entorno, sin código ni commit. En su sesión (`01a237bd-450c-…`) no hay más mensaje de usuario que el encargo: cortó el turno por su cuenta. Se lo dije con `hc send` y debe continuar con todo el encargo; la sesión sigue abierta.

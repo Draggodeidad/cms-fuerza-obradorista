@@ -4,7 +4,7 @@
 - ID: T14 (Estado editorial: transiciones, requisitos y dirección)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_AL_DESPACHAR`
+- Commit base: `d9649be`
 - Rama: `feat/004-t14-editorial`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T14`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T14 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (§2 Componentes compartidos (estado editorial, «Antes de publicar», campo de dirección) y P-04, P-07 en lo que toca a transiciones, requisitos y slug), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
