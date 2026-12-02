@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:30 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:36 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t06-impl` (T06, `004-T06` @ `2e76da0`), `f004-t15-rev` (`004-T15` @ `955d4d8`), `f004-t16-rev` (`004-T16` @ `5b165a3`)
+- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07`), `f004-t06-impl` (T06, `004-T06` @ `2e76da0`); revisiones de T15 y T16 entregadas (terminales `t7x`, `t7y`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** suite completa de la raíz para T05; después integrar T10 (cherry-pick y suite). Esperar las revisiones de T15 y T16 y los cambios de T07.
+- **Siguiente acción:** verificar las revisiones de T15 y T16; integrar T10 (cherry-pick y suite). Esperar T07 y T06. Recalcular la lista tras T05: T08 y T09.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:36 CST (America/Mexico_City) — T05 hecha; T07 desbloqueada (CSP de Facebook); T06 retomada
+- **T05 hecha.** Suite raíz 05:49 CST con `2e76da0`: instalación, lint, `@fo/web lint`, typecheck, shared 134, db 56, server 1197 + 1 omitida, web 43, deploy 117, build, `check.sh`, tokens y E2E 111 correctas + 7 omitidas, en verde. Rango integrado: `99458c0..226f83c` y `2e76da0`. CA-32: E2E `t05-` (menú y navegación por rol, gates, vista previa, migas, error y 404, axe). CA-56: `## Skills` en `T05.md` y `T05-review.md`. CA-57: `evidence/T05`. `T05-review.md` copiado a la raíz; worktree retirado, rama conservada.
+- **T07, segundo bloqueo (05:31):** la prueba `@red` en móvil falla por `frame-src`: el plugin de Facebook redirige a `https://m.facebook.com`. Es el mismo proveedor, así que lo autorizo (`hc send`): solo esa línea de `vite.config.ts` y la lista esperada de `t03-csp.e2e.ts`. ADR-0026 actualizado por el coordinador. Si X u otra plataforma necesitan más orígenes, se anotan todos y se avisa al final.
+- **T06:** su turno de Codex terminó a las 05:35 a medias, con el checkpoint marcado «interrumpido», sin bloqueo ni límite de cuota. Retomada con `hc send` en la misma terminal (`e572c93`, `9788b71`).
+- Cuota 05:47 CST: 5 h 62 % usado (se restablece 10:09), semanal 24 % usado.
 
 ### 2026-12-02 05:30 CST (America/Mexico_City) — T15 y T16 verificadas, a revisión; T06 despachada; T10 cambios 3 entregados
 - **T15** (`6ec02c8..955d4d8`) y **T16** (`81396a1..5b165a3`): en alcance. Coordinador 05:30 CST: check, lint, Vitest 43, tokens, E2E `t15- t03-` 40 y `t16- t03-` 34, capturas `--check`, build, typecheck y `check.sh` en verde.
