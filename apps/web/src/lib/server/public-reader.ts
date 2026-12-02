@@ -1,6 +1,9 @@
 import { createDb } from '@fo/db';
 import { createDeps } from '@fo/server/http/dependencies';
-import { createNoopReadCache, createPublicReader } from '@fo/server/public/index';
+import {
+  createNoopReadCache,
+  createPublicReader,
+} from '@fo/server/public/index';
 import type { RequestEvent } from '@sveltejs/kit';
 import { env } from 'cloudflare:workers';
 
