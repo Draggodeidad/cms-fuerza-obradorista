@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:09 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:10 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t05-impl` (T05 cambios, worktree `004-T05` @ `5d6d4d6`), `f004-t07-rev` (T07 revisión, `004-T07` @ `fb1a573`), `f004-t10-rev` (T10 segunda revisión, `004-T10` @ `bc626e7`)
+- Despachos abiertos: `f004-t05-impl` (T05 cambios, `004-T05` @ `5d6d4d6`), `f004-t07-rev` (T07 revisión, `004-T07` @ `fb1a573`), `f004-t10-rev` (T10 segunda revisión, `004-T10` @ `bc626e7`), `f004-t15-impl` (T15, `004-T15` @ `f041e47`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar los tres resultados; verificar (§7) e integrar en serie lo que quede sin bloqueantes: T10, T05, T07. Después: T06, T15 y T16 (encargos listos, falta la base).
+- **Siguiente acción:** esperar los resultados; verificar (§7) e integrar en serie lo que quede sin bloqueantes: T10, T05, T07, T15, T16. Después: T06 (encargo listo, falta la base) y la tanda 4.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:10 CST (America/Mexico_City) — T15 y T16 despachadas en paralelo
+- Con T07 y T10 en revisión solo T05 implementa: hay sitio para dos implementers más (tope 3). T15 y T16 dependen de T03 y T04 (hechas) y no comparten archivos con T05 ni entre sí. T06 espera: sería el cuarto implementer.
+- Worktrees `004-T15` (`feat/004-t15-login`) y `004-T16` (`feat/004-t16-forced-password`) creados desde `f041e47` y verificados. `BASE_PENDIENTE` → `f041e47` en los dos encargos.
+- Riesgo anotado: `t02-tooling` y `t03-session` usan `/admin/login` y `/admin/cuenta/contrasena` (redirecciones y el doble de Turnstile); los encargos piden la suite E2E completa al final.
 
 ### 2026-12-02 05:09 CST (America/Mexico_City) — Reanudación tras la cuota: despacho de T05 (cambios), T07 (revisión) y T10 (segunda revisión)
 - Cuota en vivo 05:08 CST: 5 h 0 % usado (se restablece 10:08), semanal 14 % usado; es la misma cuenta que a las 00:07 (13 % a las 00:41). `config.toml`: `gpt-6.1-terra`, `medium`.

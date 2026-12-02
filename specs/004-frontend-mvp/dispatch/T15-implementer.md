@@ -4,7 +4,7 @@
 - ID: T15 (P-01 Inicio de sesión y desafío 2FA)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_PENDIENTE`
+- Commit base: `f041e47`
 - Rama: `feat/004-t15-login`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T15`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T15 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-01 completa, A-01, A-02, A-03 y A-06; secciones normativas de sesión, errores y Turnstile; `docs/api/auth.md`), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
