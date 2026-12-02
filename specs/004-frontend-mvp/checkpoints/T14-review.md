@@ -62,3 +62,48 @@ Revisar diff, contratos y diseño; ejecutar las pruebas del encargo.
 ## Estado final
 - Estado: hecho. Bloqueo: ninguno. Archivo pendiente sin commit: este checkpoint.
 - Siguiente acción: coordinador verifica los hallazgos y devuelve T14 al implementer para corrección.
+
+## Segunda revisión — 2026-12-02 15:26 CST (America/Mexico_City)
+
+Estado: en curso. Worktree y rama verificados; HEAD `52bb036`. Se revisará el diff, contrato, diseño y pruebas del encargo.
+
+Avance: diff y contrato revisados; Vitest 59/59, tokens y E2E 8/8 correctos. Se verifica foco, errores y evidencia visual propia.
+
+### Resultado
+
+Veredicto: **cambios**. Diff `9bd1b53..52bb036` y log desde `d9649be`: archivos de componentes, demo, pruebas, evidencia y checkpoint dentro del alcance T14.
+
+**Bloqueante — estado inválido y foco del campo de dirección**, `apps/web/src/lib/components/admin/editorial/slug-field.svelte:37` y `:48`. En `/dev/ui`, escribir `Mala dirección` y enfocar el campo a 375 o 1280: el input tiene `aria-invalid=true` y mensaje, pero su borde de error tiene ancho computado 0; el borde del contenedor permanece neutral. Además el contenedor usa `outline-primary` guinda, mientras `DESIGN.md` exige el token azul `focus`; el foco nativo del input deja un segundo contorno parcial. Evidencia `review-2/direccion-{375,1280}.png`. Aplicar el estado inválido al borde del contenedor y un único foco visible con token `focus`; probar estilos computados y teclado, no solo el atributo ARIA.
+
+### Revisión de puntos anteriores y encargo
+
+1. **Resuelto**: requisitos inicialmente ocultos; E2E simula 400 con faltantes de nota y álbum, comprueba foco del campo y de imagen por `mediaId`, limpieza al editar y al publicar. La prueba verifica que `onrequirements` entrega `details.missing` al consumidor; sin conexión el panel y los destinos no aparecen.
+2. **Resuelto**: `transition` acepta `details` y entrega faltantes mediante `onrequirements`; inspección de cabecera y E2E anterior. La demostración consume el callback.
+3. **Resuelto parcialmente**: aviso usa warning, `status`, lista compacta y foco inicial; cambios de `missing` no vuelven a enfocar mientras siga visible por la guarda `visible`. Es coherente al volver del botón Publicar; no se ejecutó lector de pantalla. El hueco vacío desapareció; mensajes aparecen debajo de los botones, que permanecen en su posición. E2E verifica `INVALID_TRANSITION` y diálogo `EDIT_CONFLICT`; requisitos muestran panel en lugar del mensaje.
+4. **Resuelto**: demo usa etiquetas visibles por destino, ver capturas nuevas.
+5. **No resuelto completamente**: prefijo integrado y sin desborde en ambos anchos, pero invalidación y foco del contenedor fallan como indica el hallazgo.
+6. **Resuelto**: separación de badge y acciones mediante `gap-md`, sin modificar badge compartido; capturas muestran jerarquía legible.
+
+Las pruebas nuevas de requisitos fallarían sin la conexión del callback y la demo anteriores por sus aserciones de foco y presencia; las pruebas de álbum y publicación detectan ausencia de limpieza. Esto se comprobó por inspección de aserciones y diff, sin ejecutar mutaciones sobre el código. Las pruebas actuales no detectan el borde inválido ni el token de foco.
+
+## Skills
+⚠️ DEGRADED: single-context (subagentes prohibidos por AGENTS.md)
+
+| Skill | Procedimiento | Resultado |
+|---|---|---|
+| Taste Skill | bordes, sistema, teclado, texto y responsive; capturas a 375 y 1280 | Hallazgo de foco y borde; sin desborde medido. |
+| Impeccable | context, craft-floor, mode-operate, audit y critique A/B; `detect --json` | Detector `[]`; auditoría parcial 0–4: accesibilidad 2, rendimiento 3 por inspección, tema 3, responsive 3, integridad 2. Sin medición de rendimiento ni lector de pantalla. |
+| Review animations | SKILL y STANDARDS; inspección de barra y diálogos | Sin animación propia nueva; reutiliza diálogos existentes. |
+
+- Corregido: nada; revisión sin edición de código.
+- Descartado: cambiar badge, paleta o animación por preferencia; respetan el sistema.
+- Propuestas a DESIGN.md / AGENTS.md: ninguna.
+- Questions skipped: encargo no interactivo.
+
+### Pruebas y cierre — 2026-12-02 15:27 CST (America/Mexico_City)
+
+- `pnpm --filter @fo/web test`: 22 archivos, 59 pruebas correctas.
+- `scripts/frontend/check-tokens.sh`: correcto.
+- `FO_TASK=T14 pnpm --filter @fo/web test:e2e t14- --workers=4`: 8 correctas, Chromium escritorio y móvil, incluida axe; Playwright utilizó 2 workers.
+- Capturas propias en `evidence/T14/review-2/`, inspeccionadas a 375 y 1280. Puerto 5214 cerrado.
+- Estado: hecho; sin commits ni push. Siguiente acción: coordinador verifica el hallazgo y solicita corrección.

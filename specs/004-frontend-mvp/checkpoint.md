@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:37 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:45 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,13 @@
 - **Siguiente acción:** integrar en serie T14 (`c62ee8c`) y T11 (`c3eecec`) con `git cherry-pick`, suite de raíz con `--workers=4`, marcar `hecha`, copiar `TNN-review.md` y quitar worktrees. Verificar T08 (ronda 2), T18 y T17.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:45 CST (America/Mexico_City) — T14 y T11 integradas (`hecha`); T08 a integración; T12 despachada
+- Cherry-pick en serie: T14 (7 commits, `29bbb52`…`a4fb197`) y T11 (9 commits, `af9c4c3`…`b4ed09a`). Sin conflictos; autor el usuario; sin `Co-authored-by`.
+- Suite de raíz (install, lint, lint web, typecheck, test, build, check SDD, tokens, `dev-headers`, `bundle-budget`, E2E con `--workers=4`): verde. E2E 239 aprobadas y 9 omitidas; servidor 1197, shared 134, db 56, web 59.
+- `T11-review.md` y `T14-review.md` copiadas a la raíz; worktrees 004-T11 y 004-T14 quitados (las ramas se conservan).
+- T08 @ `74564a7`: la ronda 2 agrupa cada `dt`/`dd` en su propio `div` y añade Vitest de `normalizePagination`. Corrido: web 68/68, `t08-` 8/8 y tokens en verde. Pasa a integración.
+- T12 (camino crítico) se despacha desde la base nueva con `dispatch/T12-implementer.md`.
 
 ### 2026-12-02 15:37 CST (America/Mexico_City) — T14 y T11 aprobadas por el coordinador; T18 y T17 despachadas
 - T14 @ `c62ee8c` (`f590bf5`): el contenedor del campo marca `aria-invalid` con borde de error y anillo `var(--color-focus)`; el input interno no tiene contorno propio. Corrido: Vitest 59/59, `t14-` 12/12 (axe), lint y tokens en verde. Detalles menores, no bloqueantes: `aria-invalid` en un `div` sin rol (sería mejor `data-invalid`) y el anillo con `focus-within` también al hacer clic. Sin tercera revisión: el cambio es pequeño y lo verifiqué.
