@@ -6,8 +6,14 @@
   let {
     open = $bindable(false),
     changes,
+    message,
     onreload,
-  }: { open?: boolean; changes: string; onreload: () => void } = $props();
+  }: {
+    open?: boolean;
+    changes: string;
+    message?: string;
+    onreload: () => void;
+  } = $props();
   let status = $state<'idle' | 'copied' | 'failed'>('idle');
   async function copy() {
     try {
@@ -42,7 +48,7 @@
   >
     <Dialog.Header>
       <Dialog.Title>{t.conflictTitle}</Dialog.Title><Dialog.Description>
-        {t.conflictDescription}
+        {message ?? t.conflictDescription}
       </Dialog.Description>
     </Dialog.Header>
     {#if status === 'failed'}<label class="grid gap-sm">

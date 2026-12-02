@@ -100,7 +100,54 @@ test('ofrece copia manual si falla el portapapeles', async ({ page }) => {
   );
   await page.getByRole('button', { name: 'Abrir conflicto' }).click();
   const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByText(
+      'El contenido cambió durante una actualización automática.',
+    ),
+  ).toBeVisible();
   await dialog.getByRole('button', { name: 'Copiar mis cambios' }).click();
   await expect(dialog.getByRole('textbox')).toHaveValue('Cambios para copiar');
   await expectNoAxeViolations(page);
 });
+
+for (const scenario of ['missing', 'other', 'error', 'success'] as const) {
+  test(`reintenta la sesión: ${scenario}`, async ({ page }) => {
+    await page.route('**/api/auth/get-session', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      if (scenario === 'error') return route.abort('failed');
+      if (scenario === 'missing') return route.fulfill({ json: null });
+      return route.fulfill({
+        json: {
+          user: {
+            id: scenario === 'other' ? 'otra' : 'demo',
+            name: 'Demo',
+            email: 'demo@example.test',
+            role: 'editor',
+          },
+        },
+      });
+    });
+    const field = page.getByLabel('Contenido de ejemplo');
+    await field.fill('Cambios pendientes');
+    await page.getByRole('button', { name: 'Simular sesión expirada' }).click();
+    const dialog = page.getByRole('dialog');
+    const retry = dialog.getByRole('button', { name: 'Ya inicié sesión' });
+    await retry.click();
+    await expect(dialog).toHaveAttribute('aria-busy', 'true');
+    await expect(retry).toBeDisabled();
+    const status = dialog.getByRole('status');
+    const messages = {
+      missing: 'Aún no has iniciado sesión.',
+      other: 'Inicia sesión con la misma cuenta para continuar.',
+      error: 'No se pudo comprobar la sesión. Inténtalo de nuevo.',
+      success: 'Sesión confirmada. Puedes volver a guardar.',
+    };
+    await expect(status).toHaveText(messages[scenario]);
+    if (scenario === 'success') await expect(dialog).toBeHidden();
+    else {
+      await expect(dialog).toBeVisible();
+      await expect(retry).toBeEnabled();
+    }
+    await expect(field).toHaveValue('Cambios pendientes');
+  });
+}

@@ -1,9 +1,11 @@
 <script lang="ts">
-  /** Al recibir session-expired con cambios, abrir con userId, resourceKey y el contenido actual. Al cerrar tras login se puede reintentar el guardado. */
+  /** Al recibir session-expired con cambios, abrir con userId, resourceKey y solo
+   * campos de contenido elegidos uno a uno; nunca pasar el formulario entero ni datos sensibles.
+   * Tras iniciar sesión con la misma cuenta, el formulario puede reintentar el guardado. */
   import { dialogsText as t } from '@fo/shared/ui-text/dialogs';
   import { resolve } from '$app/paths';
   import { readSession } from '$lib/session/read-session';
-  import { saveDraft } from '$lib/drafts';
+  import { saveDraft, type DraftContent } from '$lib/drafts';
   import * as Dialog from '$lib/components/ui/dialog';
   import { Button } from '$lib/components/ui/button';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
@@ -16,25 +18,34 @@
     open?: boolean;
     userId: string;
     resourceKey: string;
-    value: unknown;
+    value: DraftContent;
   } = $props();
   let draftError = $state(false);
-  let sessionError = $state(false);
-  let checking = false;
+  let checking = $state(false);
+  let result = $state<'idle' | 'missing' | 'other' | 'error' | 'success'>(
+    'idle',
+  );
   $effect(() => {
-    if (open) {
-      draftError = saveDraft(userId, resourceKey, value) !== 'saved';
-      sessionError = false;
-    }
+    if (open) draftError = saveDraft(userId, resourceKey, value) !== 'saved';
+  });
+  $effect(() => {
+    if (!open) result = 'idle';
   });
   async function checkSession() {
     if (!open || checking) return;
     checking = true;
+    result = 'idle';
     try {
       const user = await readSession(fetch);
-      if (user?.id === userId) open = false;
+      if (!user) result = 'missing';
+      else if (user.id !== userId) result = 'other';
+      else {
+        result = 'success';
+        await new Promise<void>((resolve) => setTimeout(resolve, 700));
+        open = false;
+      }
     } catch {
-      sessionError = true;
+      result = 'error';
     } finally {
       checking = false;
     }
@@ -59,22 +70,33 @@
   <Dialog.Content
     onOpenAutoFocus={rememberFocus}
     onCloseAutoFocus={restoreFocus}
+    aria-busy={checking}
   >
     <Dialog.Header>
       <Dialog.Title>{t.sessionTitle}</Dialog.Title><Dialog.Description>
         {t.sessionDescription}
       </Dialog.Description>
     </Dialog.Header>
-    {#if draftError || sessionError}<p
-        role="alert"
-        class="flex items-start gap-sm text-error"
-      >
-        <CircleAlert aria-hidden="true" />{draftError
-          ? t.draftError
-          : t.sessionError}
+    {#if draftError}<p role="alert" class="flex items-start gap-sm text-error">
+        <CircleAlert aria-hidden="true" />{t.draftError}
       </p>{/if}
+    <p role="status" class="min-h-touch-target text-body-sm">
+      {result === 'success'
+        ? t.sessionSuccess
+        : checking
+          ? t.sessionChecking
+          : result === 'missing'
+            ? t.sessionMissing
+            : result === 'other'
+              ? t.sessionOther
+              : result === 'error'
+                ? t.sessionError
+                : ''}
+    </p>
     <Dialog.Footer>
-      <Button
+      <Button variant="outline" disabled={checking} onclick={checkSession}>
+        {t.sessionRetry}
+      </Button><Button
         href={resolve('/admin/login')}
         target="_blank"
         rel="noopener noreferrer"

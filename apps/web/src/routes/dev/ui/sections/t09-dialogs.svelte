@@ -21,16 +21,16 @@
   let leave = $state(false);
   let value = $state('');
   let dirty = $state(false);
-  let stored = $state<string | null>(null);
+  let stored = $state<{ content: string } | null>(null);
   let changed = $state(false);
   let draftError = $state(false);
   let destination: URL;
   const user = 'demo';
   const key = 't09';
   onMount(() => {
-    stored = readDraft<string>(user, key);
+    stored = readDraft<{ content: string }>(user, key);
     return watchDraft(user, key, () => {
-      stored = readDraft<string>(user, key);
+      stored = readDraft<{ content: string }>(user, key);
       changed = true;
     });
   });
@@ -43,7 +43,7 @@
   );
   function update() {
     dirty = true;
-    draftError = saveDraft(user, key, value) !== 'saved';
+    draftError = saveDraft(user, key, { content: value }) !== 'saved';
   }
   function save() {
     dirty = false;
@@ -104,7 +104,7 @@
   {#if stored !== null}<Button
       variant="outline"
       onclick={() => {
-        value = stored ?? '';
+        value = stored?.content ?? '';
         dirty = true;
       }}
     >
@@ -128,8 +128,18 @@
   confirmLabel={d.delete}
   onconfirm={() => {}}
 />
-<Conflict bind:open={conflict} changes={value} onreload={() => {}} />
-<Session bind:open={session} userId={user} resourceKey={key} {value} />
+<Conflict
+  bind:open={conflict}
+  changes={value}
+  message={d.conflictMessage}
+  onreload={() => {}}
+/>
+<Session
+  bind:open={session}
+  userId={user}
+  resourceKey={key}
+  value={{ content: value }}
+/>
 <Confirm
   bind:open={leave}
   title={t.leaveTitle}

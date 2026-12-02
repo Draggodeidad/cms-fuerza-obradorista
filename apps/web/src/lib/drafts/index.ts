@@ -1,4 +1,5 @@
-/** Respaldo local aislado por usuario y recurso. El consumidor controla qué contenido guarda. */
+/** Respaldo por usuario y recurso. El consumidor selecciona uno a uno solo campos de
+ * contenido; nunca debe pasar el formulario entero ni datos sensibles. */
 const prefix = 'fo:draft:';
 const defaultTtl = 7 * 24 * 60 * 60 * 1000;
 
@@ -6,17 +7,29 @@ export function draftKey(userId: string, resourceKey: string): string {
   return `${prefix}${encodeURIComponent(userId)}:${encodeURIComponent(resourceKey)}`;
 }
 
+export type DraftContent = Record<
+  string,
+  string | number | boolean | null | string[]
+>;
+const sensitiveKey = /pass|token|secret|totp|code|otp/i;
+
 type Draft<T> = { value: T; expiresAt: number };
 export type DraftResult = 'saved' | 'quota' | 'unavailable';
 
-export function saveDraft<T>(
+export function saveDraft(
   userId: string,
   resourceKey: string,
-  value: T,
+  value: DraftContent,
   ttl = defaultTtl,
 ): DraftResult {
   try {
-    const draft: Draft<T> = { value, expiresAt: Date.now() + ttl };
+    const safe = Object.fromEntries(
+      Object.entries(value).filter(([key]) => !sensitiveKey.test(key)),
+    );
+    const draft: Draft<DraftContent> = {
+      value: safe,
+      expiresAt: Date.now() + ttl,
+    };
     window.localStorage.setItem(
       draftKey(userId, resourceKey),
       JSON.stringify(draft),
@@ -29,7 +42,10 @@ export function saveDraft<T>(
   }
 }
 
-export function readDraft<T>(userId: string, resourceKey: string): T | null {
+export function readDraft<T extends DraftContent>(
+  userId: string,
+  resourceKey: string,
+): T | null {
   try {
     const key = draftKey(userId, resourceKey);
     const raw = window.localStorage.getItem(key);

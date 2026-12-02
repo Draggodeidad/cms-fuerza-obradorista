@@ -37,14 +37,14 @@ afterEach(() => {
 describe('drafts', () => {
   it('separa usuario y recurso sin colisiones', () => {
     expect(draftKey('a:b', 'c')).not.toBe(draftKey('a', 'b:c'));
-    saveDraft('a', 'post', 'uno');
+    saveDraft('a', 'post', { content: 'uno' });
     expect(readDraft('b', 'post')).toBeNull();
     expect(readDraft('a', 'other')).toBeNull();
-    expect(readDraft('a', 'post')).toBe('uno');
+    expect(readDraft('a', 'post')).toEqual({ content: 'uno' });
   });
   it('descarta el respaldo al caducar', () => {
     vi.useFakeTimers();
-    saveDraft('a', 'post', 'uno', 100);
+    saveDraft('a', 'post', { content: 'uno' }, 100);
     vi.advanceTimersByTime(100);
     expect(readDraft('a', 'post')).toBeNull();
   });
@@ -52,7 +52,18 @@ describe('drafts', () => {
     vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
       throw new DOMException('', 'QuotaExceededError');
     });
-    expect(saveDraft('a', 'post', 'uno')).toBe('quota');
+    expect(saveDraft('a', 'post', { content: 'uno' })).toBe('quota');
+  });
+  it('excluye claves sensibles del respaldo', () => {
+    saveDraft('a', 'post', {
+      title: 'Nota',
+      password: 'privado',
+      apiToken: 'privado',
+    });
+    expect(readDraft('a', 'post')).toEqual({ title: 'Nota' });
+    expect(window.localStorage.getItem(draftKey('a', 'post'))).not.toContain(
+      'privado',
+    );
   });
   it('avisa de cambios de otra pestaña solo para la clave', () => {
     const callback = vi.fn();
