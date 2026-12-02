@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:24 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t07-impl (T07), f004-t06-rev (T06), f004-t09-impl (T09)
+- Despachos abiertos: f004-t07-impl (T07), f004-t09-impl (T09), f004-t06-impl (T06)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar T07, T09 y la revisión de T06. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos; vigilar la cuota de 5 h (35 % a las 10:37).
+- **Siguiente acción:** esperar T07, T09 y T06. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos; vigilar la cuota de 5 h.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:27 CST (America/Mexico_City) — Revisión de T06: cambios
+- Revisión de T06 (`T06-review.md`, sin seguimiento): veredicto cambios, con 4 bloqueantes. Coinciden con lo que vi en las capturas y los confirmé:
+  - el menú `<details>` no cierra con Escape (no puede hacerlo sin JS) y no es una hoja;
+  - las tarjetas sin imagen desalinean la rejilla;
+  - el pie es desproporcionado;
+  - el 404 tiene demasiado espacio y un «!» como icono.
+- Decisión para el menú: usar la API nativa de popover. Cierra con Escape, se cierra al tocar fuera y devuelve el foco sin JS, así que se mantienen los 0 KB de CA-49.
+- Encargo `dispatch/T06-implementer-cambios.md`. Retomo la sesión del implementer con `codex resume`. T06 pasa a `cambios`.
 
 ### 2026-12-02 10:24 CST (America/Mexico_City) — Revisión de T09: cambios
 - Revisión de T09 (`T09-review.md`, sin seguimiento): veredicto cambios. Verifiqué en el código los tres bloqueantes:
