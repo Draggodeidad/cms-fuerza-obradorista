@@ -21,7 +21,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | en-curso | `feat/004-t07-content-view` | f004-t07-impl |
 | T08 | Tabla con filtros y paginación | T05 | `L/components/admin/data-table/**`, `UT/data-table.ts` | CA-35 | pendiente | `feat/004-t08-data-table` | |
 | T09 | Diálogos, protección de cambios y sesión expirada | T05 | `L/components/admin/dialogs/**`, `L/drafts/**`, `UT/dialogs.ts` | CA-36 | pendiente | `feat/004-t09-dialogs` | |
-| T10 | Compresión y subida de imágenes | T03, T04 | `L/components/admin/media/**`, `UT/upload.ts` | CA-37 | en-revision | `feat/004-t10-uploader` | f004-t10-impl |
+| T10 | Compresión y subida de imágenes | T03, T04 | `L/components/admin/media/**`, `UT/upload.ts` | CA-37 | cambios | `feat/004-t10-uploader` | f004-t10-impl |
 | T11 | Selector de imagen, texto alternativo y contenido por actualizar | T09, T10 | `L/components/admin/media-picker/**`, `UT/media.ts` | CA-38 | pendiente | `feat/004-t11-media-picker` | |
 | T12 | Editor de contenido Tiptap | T07, T11 | `L/components/admin/editor/**`, `UT/editor.ts` | CA-39 | pendiente | `feat/004-t12-editor` | |
 | T13 | Lista reordenable accesible | T04 | `L/components/admin/reorder/**`, `UT/reorder.ts` | CA-40 | cambios | `feat/004-t13-reorder` | f004-t13-impl |
