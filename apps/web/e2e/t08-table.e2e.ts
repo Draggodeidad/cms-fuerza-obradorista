@@ -10,9 +10,9 @@ test('paginación, búsqueda, historial y estados @axe', async ({
   page,
   isMobile,
 }) => {
-  const area = page.locator('#t08');
+  const area = page.locator('#t08 section').first();
   await expect(area.getByText('Mostrando 1–20 de 134')).toBeVisible();
-  await expect(area.getByLabel('Resultados por página')).toHaveValue('20');
+  await expect(area.getByLabel('Resultados por página')).toContainText('20');
   await area.getByRole('button', { name: 'Siguiente' }).click();
   await expect(area.getByText('Mostrando 21–40 de 134')).toBeVisible();
   await page.goBack();
@@ -56,12 +56,13 @@ test('filtros, tamaño, menú y objetivos táctiles', async ({
   page,
   isMobile,
 }) => {
-  const area = page.locator('#t08');
+  const area = page.locator('#t08 section').first();
   if (isMobile) await area.getByRole('button', { name: 'Filtros (0)' }).click();
   const filter = isMobile
     ? page.getByRole('dialog').getByLabel('Estado', { exact: true })
     : area.getByLabel('Estado', { exact: true });
-  await filter.selectOption('Borrador');
+  await filter.click();
+  await page.getByRole('option', { name: 'Borrador' }).click();
   if (isMobile) {
     await page.getByRole('button', { name: 'Listo' }).click();
     await expect(
@@ -69,7 +70,8 @@ test('filtros, tamaño, menú y objetivos táctiles', async ({
     ).toBeVisible();
   }
   await expect(area.getByText('Mostrando 1–20 de 67')).toBeVisible();
-  await area.getByLabel('Resultados por página').selectOption('50');
+  await area.getByLabel('Resultados por página').click();
+  await page.getByRole('option', { name: '50', exact: true }).click();
   await expect(area.getByText('Mostrando 1–50 de 67')).toBeVisible();
   await area
     .getByRole('button', { name: 'Acciones para Asamblea 1', exact: true })
@@ -92,4 +94,47 @@ test('filtros, tamaño, menú y objetivos táctiles', async ({
   expect(
     sizes.every(([width, height]) => (width ?? 0) >= 44 && (height ?? 0) >= 44),
   ).toBe(true);
+});
+
+test('normaliza URL y cancela búsquedas pendientes', async ({
+  page,
+  isMobile,
+}) => {
+  for (const [query, expected] of [
+    ['page=99', 'Página 7 de 7'],
+    ['page=2abc', 'Página 1 de 7'],
+    ['pageSize=999', 'Página 1 de 7'],
+    ['pageSize=17', 'Página 1 de 8'],
+  ]) {
+    await page.goto(`/dev/ui?${query}#t08`);
+    const area = page.locator('#t08 section').first();
+    await expect(area.getByText(expected)).toBeVisible({ timeout: 30_000 });
+    if (query === 'page=99') await expect(page).toHaveURL(/page=7/);
+    if (query === 'page=2abc') await expect(page).toHaveURL(/page=1/);
+    if (query === 'pageSize=999') await expect(page).toHaveURL(/pageSize=20/);
+    if (query === 'pageSize=17')
+      await expect(area.getByLabel('Resultados por página')).toContainText(
+        '17',
+      );
+  }
+  await page.goto('/dev/ui#t08');
+  const area = page.locator('#t08 section').first();
+  await expect(area.getByLabel('Buscar notas')).toBeVisible({
+    timeout: 30_000,
+  });
+  await area.getByLabel('Buscar notas').fill('vieja');
+  await area.getByRole('button', { name: 'Siguiente' }).click();
+  await page.waitForTimeout(500);
+  await expect(page).not.toHaveURL(/q=vieja/);
+  await expect(area.getByText('Página 2 de 7')).toBeVisible();
+  await area.getByLabel('Buscar notas').fill('antigua');
+  await page.goBack();
+  await page.waitForTimeout(500);
+  await expect(page).not.toHaveURL(/q=antigua/);
+  await expect(area.getByText('Página 1 de 7')).toBeVisible();
+  const audit = page.getByRole('region', { name: 'Ejemplo de bitácora' });
+  if (isMobile) {
+    await audit.getByRole('button', { name: 'Filtros (0)' }).click();
+    await expect(page.getByRole('dialog').getByLabel('Desde')).toBeVisible();
+  } else await expect(audit.getByLabel('Desde')).toBeVisible();
 });
