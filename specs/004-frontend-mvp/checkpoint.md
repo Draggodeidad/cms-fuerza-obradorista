@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:27 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:36 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t11-impl (T11), f004-t14-impl (T14), f004-t08-impl (T08)
+- Despachos abiertos: f004-t14-impl (T14), f004-t08-impl (T08), f004-t11-rev (T11)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** leer la suite de la raíz con T39: en verde, `hecha` para T16, T39 y T40; si falla el arrastre de T13, abrir una tarea `fix`. Esperar T11, T14 y T08. Luego T18 y T17. Tope 3 procesos.
+- **Siguiente acción:** leer la suite E2E de la raíz con T39 (4 workers): en verde, `hecha` para T16, T39 y T40. Esperar T14, T08 y la revisión de T11. Luego T18 y T17. Tope 3 procesos; la cuota de 5 h iba en 63 % a las 11:37 (se restablece a las 16:11).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:36 CST (America/Mexico_City) — T11 hecho por el implementer; revisión despachada
+- T11 @ `09d2050`: el diff `fd6e555..09d2050` cae dentro del alcance (`media-picker/**`, `ui-text/media.ts`, E2E, capturas y sección de `/dev/ui`). Según su checkpoint: Vitest 59, `t11-` 10/10, build, lint, typecheck, tokens y capturas 16/16. La suite completa con 12 workers tuvo 9 fallos por carga, que pasaron al repetirse con 2 workers. Volveré a correr sus pruebas antes de integrar.
+- Miré las capturas; mis observaciones van en `dispatch/T11-reviewer.md`: diálogo estrecho, selección poco visible, botón de edición pesado, pestañas que no son `tabs` y huecos vacíos. Pasa a `en-revision`.
 
 ### 2026-12-02 11:27 CST (America/Mexico_City) — T08 bloqueado por un error del encargo; corregido
 - T08 se bloqueó con razón. Mi encargo pedía orden en la URL, pero las API (`posts`, `users`, `audit`, `media`) tienen orden fijo y rechazan parámetros desconocidos, y CA-35 y C-11 no piden orden.
