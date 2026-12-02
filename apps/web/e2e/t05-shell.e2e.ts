@@ -175,6 +175,9 @@ test('error del panel diferente de 404 @axe', async ({ newContext }) => {
   await expect(
     page.getByRole('heading', { name: 'Ocurrió un error' }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Volver a Inicio' }),
+  ).toHaveAttribute('href', '/admin');
   await expectNoAxeViolations(page);
 });
 
@@ -237,3 +240,15 @@ for (const [path, section, label] of [
     await expect(nav.locator('[aria-current="page"]')).toHaveText(label);
   });
 }
+
+test('404 ofrece volver a Inicio', async ({ newContext }) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.goto('/admin/ruta-inexistente');
+  await expect(
+    page.getByRole('heading', { name: 'Página no encontrada' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Volver a Inicio' }),
+  ).toHaveAttribute('href', '/admin');
+});

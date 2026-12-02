@@ -17,6 +17,8 @@ export const shellText = {
   notFound: 'Página no encontrada',
   notFoundDescription: 'La página que buscas no existe.',
   home: 'Inicio',
+  backHome: 'Volver a Inicio',
+  requestId: 'Identificador de la solicitud',
   posts: 'Notas',
   gallery: 'Galería',
   media: 'Imágenes',
