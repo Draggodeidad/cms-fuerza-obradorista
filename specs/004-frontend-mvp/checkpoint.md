@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 00:29 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 00:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T05 · `f004-t05-impl` (`t79`) · T07 · `f004-t07-impl` (`t7g`) · T10 (cambios 1) · `f004-t10-impl` @ `3cedd30` · T13 (cambios 3 entregados, en verificación)
+- Despachos abiertos: T05 (revisión) · `f004-t05-rev` @ `5d6d4d6` · T07 · `f004-t07-impl` (`t7g`) · T10 (cambios 1) · `f004-t10-impl` (`t7h`) · T13 **integrando** en la raíz (`35c9a4b..c795126`, sin commit de cierre)
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T13 (`010e34b`, repetir E2E completo); `hc get` de T05, T07 y T10.
+- **Siguiente acción:** resolver el E2E de la raíz con T13 (403 en el inicio de sesión de `global-setup` y `#t13-list` no visible en el primer `goto`); no abrir implementers con menos de 15 % de las 5 h (se restablecen 05:07 CST).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 00:37 CST (America/Mexico_City) — T05 entregada; a revisión. T13 integrándose: E2E de la raíz en rojo
+- T05: `8dcf34c..5d6d4d6` (7 commits), en alcance (más `(gated)/+page.svelte` y `t03-session.e2e.ts`, autorizados). Pendiente de verificación propia y revisión.
+- T13: `cherry-pick 4a3ee4e..feat/004-t13-reorder` → `35c9a4b..c795126` (7 commits, sin conflictos). Suite raíz 00:34 CST: instalación, lint, typecheck, shared, db, server 1197 + 1 omitida, web 43, deploy 117, build, `check.sh`, tokens y capturas verdes; **E2E 69 + 2 fallos**, repetido dos veces: la primera prueba de `t13-reorder` no ve `#t13-list` en 5 s en la raíz (sí pasa en el worktree, sin T03). Un tercer intento falló antes, en `global-setup`: inicio de sesión del admin con 403. En diagnóstico; T13 no se marca `hecha`.
+- Cuota 00:37 CST: 5 h 25 % disponible (se restablece 05:07), semanal 88 %.
 
 ### 2026-12-02 00:29 CST (America/Mexico_City) — T10: revisión pide cambios
 - `T10-review.md`: 3 bloqueantes (sin modo de una imagen, 401 sin salida al consumidor, nombre original perdido) y 2 sugerencias, confirmados leyendo el código (`originalName` = `image.name` en el servicio). El fondo del JPEG de respaldo pasa a bloqueante (un PNG transparente queda en negro). Con los a–f, un solo encargo: `dispatch/T10-implementer-cambios.md`.
