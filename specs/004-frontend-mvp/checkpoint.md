@@ -1,16 +1,27 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:53 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:07 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: ninguno
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** correr la suite de la raíz con T16 integrada. Después de las 15:13 CST: leer la cuota y despachar T11, T14 y T08 (tope 3), luego T18 y T17.
+- **Siguiente acción:** después de las 15:13 CST: leer la cuota y despachar T39 y T40 (fix seriales, pequeños), luego T11 y T14 (tope 3). Integrar T39 y T40, repetir la suite completa de la raíz y, en verde, marcar T16 `hecha`. Después T08, T18 y T17.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:07 CST (America/Mexico_City) — T16 integrada con fallos ajenos; T39 y T40 abiertas
+- T16 integrada (cherry-pick sin conflictos; `T16-review.md` copiado). La suite de la raíz falla, pero no por T16. Las pruebas `t16-` pasan.
+  - Con 12 workers: 2 fallos en `t05-shell` (migas de Editar álbum; gate de `editor-temporal`), 197 aprobadas.
+  - Con 4 workers: 2 fallos, `t15-login` («límite y cuenta bloqueada») y `t06-public` (alineación de tarjetas en `chromium-mobile`), 197 aprobadas.
+- **Defecto de T03 → T39.** El `fetch` del servidor de SvelteKit no reenvía `cf-connecting-ip`. Better Auth usa entonces un cubo compartido (`NO_TRUSTED_IP_KEY`, 100 cada 10 s) para todas las lecturas de sesión del SSR (`admin/(session)/+layout.server.ts` y `admin/login/+page.server.ts`).
+  - Experimento: 130 peticiones a `/admin/cuenta/__data.json`, cada una con un `cf-connecting-ip` distinto, dieron 60 «No se pudo leer la sesión» en el log del servidor.
+  - Explica los fallos de `t05-shell` y de `t15-login`. Afecta también a producción.
+  - Tarea T39 añadida al tablero y encargo `dispatch/T39-implementer.md`.
+- **Prueba intermitente de T06 → T40.** «tarjetas reservan imagen» falla 2 de cada 5 veces en `chromium-mobile` (diferencia de 52,2 px), aislada y sin carga. Tarea T40 añadida al tablero y encargo `dispatch/T40-implementer.md`.
+- Decisión: T16 se queda en `integrando` hasta que T39 y T40 estén integradas y la suite completa pase en verde. T17 (depende de T16) espera.
 
 ### 2026-12-02 10:53 CST (America/Mexico_City) — T15 hecha; integrar T16
 - T15 integrada (cherry-pick sin conflictos). Suite de la raíz en verde: Vitest web 59, E2E 189 aprobadas. `T15-review.md` copiado a la raíz y worktree 004-T15 eliminado. **T15 hecha.**

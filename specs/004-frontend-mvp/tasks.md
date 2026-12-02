@@ -50,6 +50,8 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | pendiente | `feat/004-t36-admin-guide` | |
 | T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | pendiente | `feat/004-t37-hardening` | |
 | T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | hecha | `feat/004-t38-web-lint` | f004-t38-impl |
+| T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | lista | `feat/004-t39-client-ip` | |
+| T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | lista | `feat/004-t40-cards-test` | |
 
 ---
 
@@ -669,6 +671,27 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Alcance:** `apps/web/package.json` (solo el script `lint`).
 - **Skills:** no aplica (sin UI).
 - **Verificación:** `pnpm --filter @fo/web lint && pnpm lint` → verde; una falta de formato introducida a propósito en `apps/web/src` se detecta (y se revierte); `git diff --stat` con un solo archivo además del checkpoint.
+
+### T39 — `fix` serial: IP del cliente en el `fetch` del servidor
+- **Objetivo:** que las lecturas de sesión hechas desde el servidor cuenten en el límite de peticiones de quien navega, no en un cubo compartido.
+- **Origen:** defecto de T03, encontrado al integrar T16 (2026-12-02). `readSession(fetch)` en `admin/(session)/+layout.server.ts` y `admin/login/+page.server.ts` llama a `/api/auth/get-session` con el `fetch` de SvelteKit. Esa petición interna no lleva `cf-connecting-ip`, así que Better Auth no conoce la IP y usa un único cubo por ruta (100 cada 10 s, valor por defecto; avisa en el log). Con la suite en paralelo, el cubo se llena y la lectura falla con 429. El servidor responde entonces «Ocurrió un error» y fallan `t05-shell` (404, migas, gate de `editor-temporal`). En producción, todo el panel compartiría ese cubo.
+- **Rama:** `feat/004-t39-client-ip` · **Tamaño:** S · **Puerto:** 5239
+- **Depende de:** T03
+- **Criterios:** VB
+- **Alcance:** `apps/web/src/hooks.server.ts` (solo añadir `handleFetch`), una prueba (`scripts/dev-headers.test.mjs` o `apps/web/src/hooks.server.test.ts`) y el checkpoint.
+- **Entregable:** `handleFetch` que, solo para peticiones al mismo origen bajo `/api/`, copia `cf-connecting-ip` de `event.request` a la petición interna, si existe y si la petición no lo trae ya. Nunca lo inventa ni lo toma de otra cabecera. No cambia la configuración de Better Auth ni amplía `ipAddressHeaders`.
+- **Skills:** no aplica (sin UI).
+- **Verificación:** prueba unitaria de `handleFetch`: copia la cabecera en el mismo origen bajo `/api/` y no la copia a otro origen ni fuera de `/api/`. Después, `pnpm --filter @fo/web test:e2e` con los workers por defecto, dos veces seguidas en verde y sin `No se pudo leer la sesión` en el log del servidor. Más `pnpm lint && pnpm typecheck && pnpm build`.
+
+### T40 — `fix` serial: prueba de alineación de tarjetas (T06)
+- **Objetivo:** que «tarjetas reservan imagen, conservan alt y permiten paginar» sea determinista.
+- **Origen:** encontrado al integrar T16 (2026-12-02). En `chromium-mobile`, la prueba cambia el viewport a 1280 y mide en el acto los `h2` de dos tarjetas «Noticias». Falla 2 de cada 5 veces con una diferencia de 52,2 px (siempre la misma), y pasa en escritorio.
+- **Rama:** `feat/004-t40-cards-test` · **Tamaño:** S · **Puerto:** 5240
+- **Depende de:** T06
+- **Criterios:** VB
+- **Alcance:** `apps/web/e2e/t06-public.e2e.ts`. También `apps/web/src/lib/components/public/cards/**`, solo si la causa es de la UI (un salto de diseño al cargar la imagen o la fuente); en ese caso, dilo en el checkpoint con la prueba.
+- **Skills:** no aplica, salvo que se toque la UI (entonces Taste e Impeccable, registro en `## Skills`).
+- **Verificación:** `FO_TASK=T40 pnpm --filter @fo/web test:e2e t06-public --repeat-each=20` en verde en los dos proyectos. Si se toca la UI, las capturas de T06 se regeneran y se revisan (`scripts/frontend/screenshots.sh T06 --check`).
 
 ## Trazabilidad
 
