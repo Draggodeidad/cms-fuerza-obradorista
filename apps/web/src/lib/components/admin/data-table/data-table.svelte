@@ -197,7 +197,7 @@
               >
                 {col.label}
               </th>{/each}<th scope="col" class="p-md">
-              <span class="sr-only">{t.filters}</span>
+              <span class="sr-only">{t.actionsHeading}</span>
             </th>
           </tr>
         </thead><tbody>
@@ -259,7 +259,7 @@
           onchange={(event) =>
             navigate({ pageSize: event.currentTarget.value, page: null })}
         >
-          {#each [10, 20, 50] as size (size)}<option value={size}>
+          {#each [10, 20, 50] as size (size)}<option value={String(size)}>
               {size}
             </option>{/each}
         </select>

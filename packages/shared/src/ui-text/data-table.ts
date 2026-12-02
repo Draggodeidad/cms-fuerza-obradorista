@@ -1,5 +1,6 @@
 export const dataTableText = {
   search: 'Buscar',
+  actionsHeading: 'Acciones',
   filters: 'Filtros',
   filtersDescription: 'Elige los filtros para el listado.',
   clear: 'Quitar filtros',

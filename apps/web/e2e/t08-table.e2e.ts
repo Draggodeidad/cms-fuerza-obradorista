@@ -12,6 +12,7 @@ test('paginación, búsqueda, historial y estados @axe', async ({
 }) => {
   const area = page.locator('#t08');
   await expect(area.getByText('Mostrando 1–20 de 134')).toBeVisible();
+  await expect(area.getByLabel('Resultados por página')).toHaveValue('20');
   await area.getByRole('button', { name: 'Siguiente' }).click();
   await expect(area.getByText('Mostrando 21–40 de 134')).toBeVisible();
   await page.goBack();
