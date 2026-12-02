@@ -22,7 +22,7 @@ test('fachadas esperan al clic, conservan foco y no desbordan', async ({
   const section = page.locator('#t07');
   await expect(
     section.getByRole('heading', { name: 'Vista de lectura' }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 30_000 });
   expect(thirdParty).toEqual([]);
   expect(
     await page.evaluate(

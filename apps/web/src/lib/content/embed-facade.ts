@@ -31,11 +31,12 @@ export function embedFacade(node: HTMLElement) {
       case 'facebook':
         src = `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(link.href)}`;
         break;
-      case 'instagram':
+      case 'instagram': {
         const kind =
           /^\/(p|reel|tv)\//.exec(new URL(link.href).pathname)?.[1] ?? 'p';
         src = `https://www.instagram.com/${kind}/${encodeURIComponent(id)}/embed/`;
         break;
+      }
       case 'tiktok':
         src = `https://www.tiktok.com/embed/v2/${encodeURIComponent(id)}`;
         break;

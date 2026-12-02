@@ -80,6 +80,9 @@
   .reading :global(a) {
     color: var(--color-primary);
     text-decoration: underline;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--spacing-touch-target);
   }
   .reading :global(img) {
     max-width: 100%;
