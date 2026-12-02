@@ -1,6 +1,6 @@
 <script lang="ts">
   import Reorder from '$lib/components/admin/reorder/reorder.svelte';
-  import { reorderDemoText as t } from '$lib/components/admin/reorder/demo-text';
+  import { reorderDemoText as t } from '@fo/shared/ui-text/reorder';
   import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
   import Button from '$lib/components/ui/button/button.svelte';
   let fail = $state(false);
@@ -33,10 +33,12 @@
   <label class="my-md flex min-h-touch-target items-center gap-sm">
     <Checkbox bind:checked={fail} />{t.failure}
   </label>
-  <Button variant="outline" onclick={updateItems}>{t.update}</Button>
-  <Button variant="outline" onclick={() => (showList = !showList)}>
-    {showList ? t.hide : t.show}
-  </Button>
+  <div class="mb-md flex flex-wrap gap-sm">
+    <Button variant="outline" onclick={updateItems}>{t.update}</Button>
+    <Button variant="outline" onclick={() => (showList = !showList)}>
+      {showList ? t.hide : t.show}
+    </Button>
+  </div>
   {#if showList}
     <div id="t13-list">
       <Reorder {items} {save} label={(item) => item.name}>

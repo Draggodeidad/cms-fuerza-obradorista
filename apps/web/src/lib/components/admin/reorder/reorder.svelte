@@ -16,6 +16,8 @@
   import Button from '$lib/components/ui/button/button.svelte';
   import { reorderText as t } from '@fo/shared/ui-text/reorder';
 
+  // T23 y T25: save recibe el orden completo de identificadores.
+  // El padre actualiza items al confirmar; si vuelve a pasar el orden viejo, se muestra el viejo.
   let {
     items,
     save,
@@ -215,12 +217,6 @@
   <div aria-live="polite" aria-atomic="true" class="sr-only">
     {announcement}
   </div>
-  {#if failed}<p class="mt-sm flex items-center gap-sm text-body-sm text-error">
-      <CircleAlert aria-hidden="true" />{t.failure}
-    </p>{/if}
-  {#if saving}<p class="text-body-sm text-muted" role="status">
-      {t.saving}
-    </p>{/if}
   <div
     role="list"
     class="mt-md grid gap-sm {grid ? 'md:grid-cols-3' : ''}"
@@ -275,7 +271,7 @@
             </div>
             <div class="min-w-0 flex-1">{@render children(item)}</div>
           </div>
-          <div class="flex flex-wrap gap-sm">
+          <div class="mt-sm flex flex-wrap gap-sm">
             <Button
               variant="outline"
               data-action="before"
@@ -301,6 +297,12 @@
       </div>
     {/each}
   </div>
+  {#if failed}<p class="mt-sm flex items-center gap-sm text-body-sm text-error">
+      <CircleAlert aria-hidden="true" />{t.failure}
+    </p>{/if}
+  {#if saving}<p class="text-body-sm text-muted" role="status">
+      {t.saving}
+    </p>{/if}
 </div>
 
 <style>

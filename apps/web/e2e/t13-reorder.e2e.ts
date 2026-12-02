@@ -108,8 +108,23 @@ test('pulsación larga táctil', async ({ page, isMobile }) => {
 });
 
 test('impide movimientos mientras se guarda', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const list = page.locator('#t13-list');
+  await list
+    .getByRole('button', { name: 'Mover después: Asamblea' })
+    .scrollIntoViewIfNeeded();
+  const firstTop = await list
+    .locator('[data-item-id]')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().top);
   await list.getByRole('button', { name: 'Mover después: Asamblea' }).click();
+  await expect(list.locator('[role="status"]')).toBeVisible();
+  expect(
+    await list
+      .locator('[data-item-id]')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top),
+  ).toBe(firstTop);
   await expect(
     list.getByRole('button', { name: 'Mover después: Recorrido' }),
   ).toBeDisabled();

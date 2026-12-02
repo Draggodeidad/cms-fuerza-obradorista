@@ -32,4 +32,34 @@ describe('reconcile', () => {
       [...items].reverse(),
     );
   });
+  it('restores the previous order after a failed save using the latest data', () => {
+    const previous = [
+      { id: 'a', name: 'old A' },
+      { id: 'b', name: 'old B' },
+      { id: 'removed', name: 'old' },
+    ];
+    const latest = [
+      { id: 'b', name: 'new B' },
+      { id: 'a', name: 'new A' },
+      { id: 'new', name: 'new' },
+    ];
+    expect(reconcile(previous, latest)).toEqual([
+      latest[1],
+      latest[0],
+      latest[2],
+    ]);
+  });
+
+  it('reconciles additions and removals during a drag without including the shadow or duplicates', () => {
+    const dragged = [
+      { id: 'b' },
+      { id: 'shadow' },
+      { id: 'a' },
+      { id: 'removed' },
+    ];
+    const latest = [{ id: 'a' }, { id: 'b' }, { id: 'new' }, { id: 'new' }];
+    const result = reconcile(dragged, latest);
+    expect(result.map((item) => item.id)).toEqual(['b', 'a', 'new']);
+    expect(new Set(result.map((item) => item.id)).size).toBe(result.length);
+  });
 });
