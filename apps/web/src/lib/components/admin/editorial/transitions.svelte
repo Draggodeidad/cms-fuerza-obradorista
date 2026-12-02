@@ -1,5 +1,5 @@
 <script lang="ts">
-  // T19/T20/T22/T23: status y kind controlados; transition recibe la acción y devuelve error o null; onreload recarga tras conflicto.
+  // T19/T20/T22/T23: transition devuelve error con details.missing o null; onrequirements recibe los faltantes al publicar y [] al publicar con éxito.
   import type { PostTransition } from '@fo/shared/schemas/posts';
   import { editorialText as t } from '@fo/shared/ui-text/editorial';
   import StatusBadge from '$lib/components/admin/base/status-badge.svelte';
@@ -8,7 +8,9 @@
   import ConflictDialog from '$lib/components/admin/dialogs/conflict-dialog.svelte';
   import { Button } from '$lib/components/ui/button';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  type Missing = { field: keyof typeof t.fields; mediaId?: string };
   let {
+    onrequirements = () => {},
     status,
     kind,
     transition,
@@ -16,11 +18,14 @@
     changes = '',
     name,
   }: {
+    onrequirements?: (missing: Missing[]) => void;
     status: 'draft' | 'published' | 'archived';
     kind: 'post' | 'album';
-    transition: (
-      action: PostTransition,
-    ) => Promise<{ code: string; message: string } | null>;
+    transition: (action: PostTransition) => Promise<{
+      code: string;
+      message: string;
+      details?: { missing?: Missing[] };
+    } | null>;
     onreload: () => void;
     changes?: string;
     name: string;
@@ -45,9 +50,11 @@
     try {
       const error = await transition(action);
       if (error) {
-        message = error.message;
+        if (error.code === 'PUBLISH_REQUIREMENTS')
+          onrequirements(error.details?.missing ?? []);
+        else message = error.message;
         conflict = error.code === 'EDIT_CONFLICT';
-      }
+      } else if (action === 'publish') onrequirements([]);
     } finally {
       busy = false;
     }
@@ -62,7 +69,7 @@
 </script>
 
 <div class="grid gap-sm" aria-busy={busy}>
-  <div class="flex flex-wrap items-center gap-sm">
+  <div class="flex flex-wrap items-center gap-md">
     <StatusBadge
       {status}
       gender={kind === 'post' ? 'feminine' : 'masculine'}
@@ -74,12 +81,12 @@
         {t.actions[action]}
       </Button>{/each}
   </div>
-  <p
-    class="flex min-h-touch-target items-center gap-sm text-error"
-    aria-live="polite"
-  >
-    {#if message && !conflict}<CircleAlert aria-hidden="true" />{message}{/if}
-  </p>
+  {#if message && !conflict}<p
+      class="flex items-center gap-sm text-error"
+      aria-live="polite"
+    >
+      <CircleAlert aria-hidden="true" />{message}
+    </p>{/if}
 </div>
 <ConfirmDialog
   bind:open={confirm}

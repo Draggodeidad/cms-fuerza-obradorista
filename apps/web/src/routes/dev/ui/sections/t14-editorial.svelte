@@ -4,21 +4,32 @@
   import SlugField from '$lib/components/admin/editorial/slug-field.svelte';
   import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
   import { Input } from '$lib/components/ui/input';
-  import { editorialDemoText as t } from '@fo/shared/ui-text/editorial';
+  import {
+    editorialText,
+    editorialDemoText as t,
+  } from '@fo/shared/ui-text/editorial';
   let slug = $state('asamblea-comunitaria');
   let status = $state<'draft' | 'published' | 'archived'>('draft');
   let kind = $state<'post' | 'album'>('post');
   let error = $state(false);
-  const missing = [
+  type Missing = { field: keyof typeof editorialText.fields; mediaId?: string };
+  let missing = $state<Missing[]>([]);
+  const fields: Missing[] = [
     { field: 'title' },
     { field: 'excerpt' },
     { field: 'categoryId' },
     { field: 'coverMediaId' },
-    { field: 'cover.altText' },
-    { field: 'contentJson.images.altText', mediaId: '1' },
+    { field: 'cover.altText', mediaId: '1' },
+    { field: 'contentJson.images.altText', mediaId: '2' },
     { field: 'photos' },
-    { field: 'altText', mediaId: '2' },
-  ] as const;
+    { field: 'altText', mediaId: '3' },
+  ];
+  function target(item: Missing) {
+    return `t14-field-${item.field.replaceAll('.', '-')}${item.mediaId ? `-${item.mediaId}` : ''}`;
+  }
+  function resolve(item: Missing) {
+    missing = missing.filter((entry) => target(entry) !== target(item));
+  }
 </script>
 
 <section
@@ -32,6 +43,7 @@
       <select
         class="min-h-touch-target rounded-md border border-rule px-sm"
         bind:value={kind}
+        onchange={() => (missing = [])}
       >
         <option value="post">{t.post}</option><option value="album">
           {t.album}
@@ -64,15 +76,29 @@
       });
       const result: {
         status?: typeof status;
-        error?: { code: string; message: string };
+        error?: {
+          code: string;
+          message: string;
+          details?: { missing?: Missing[] };
+        };
       } = await response.json();
       if (result.status) status = result.status;
       return result.error ?? null;
     }}
+    onrequirements={(items) => (missing = items)}
     onreload={() => {}}
   />
-  <Requirements missing={[...missing]} target={() => 't14-target'} />
-  <Input id="t14-target" aria-label={t.field} />
+  <Requirements {missing} {target} />
+  <div class="grid gap-sm">
+    {#each fields.filter( (item) => (kind === 'post' ? item.field !== 'photos' && item.field !== 'altText' : item.field === 'photos' || item.field === 'altText') ) as item (target(item))}
+      <label for={target(item)} class="grid gap-xs text-label-md">
+        {editorialText.fields[item.field]}{item.mediaId
+          ? ` (${item.mediaId})`
+          : ''}
+        <Input id={target(item)} oninput={() => resolve(item)} />
+      </label>
+    {/each}
+  </div>
   <SlugField
     id="t14-slug"
     bind:value={slug}

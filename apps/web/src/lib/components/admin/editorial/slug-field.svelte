@@ -34,8 +34,10 @@
 <div class="grid min-w-0 gap-sm">
   <label for={id} class="text-label-md">{t.slug[kind]}</label>
   <div class="flex min-w-0 flex-wrap items-center gap-sm">
-    <div class="flex min-w-0 basis-full items-center gap-sm sm:flex-1">
-      <span aria-hidden="true">
+    <div
+      class="flex min-w-0 basis-full items-center rounded-md border border-subtle bg-surface focus-within:outline focus-within:outline-2 focus-within:outline-primary sm:flex-1"
+    >
+      <span class="pl-control-padding" aria-hidden="true">
         {kind === 'post' ? '/notas/' : '/galeria/'}
       </span>
       <Input
@@ -43,7 +45,7 @@
         bind:value
         aria-invalid={!!message}
         aria-describedby={`${id}-help ${id}-error`}
-        class="min-w-0 flex-1"
+        class="min-w-0 flex-1 border-0 bg-transparent outline-none"
       />
     </div>
     <Button
