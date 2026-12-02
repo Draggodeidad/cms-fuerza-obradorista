@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:11 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:14 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: f004-t09-impl (T09), f004-t07-impl (T07), f004-t06-impl (T06)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar los informes de T09, T07 y T06; verificar cada uno (§7). Al liberarse un lugar: `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18 (encargo por escribir). Tope 3 procesos en total.
+- **Siguiente acción:** esperar los informes de T09, T07 y T06; verificar cada uno (§7). Al liberarse un lugar: `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:14 CST (America/Mexico_City) — T07 bloqueado por la prueba de objetivos de T04; alcance ampliado
+- T07 @ `5dcc607`: bloques 1–3 con commit. Bloqueo: `t04-catalog.e2e.ts` (`expectTargets`) mide como objetivo táctil los enlaces del cuerpo del artículo (105×21) y falla en la suite completa.
+- Decisión: WCAG 2.5.8 exceptúa los enlaces dentro de una frase. Amplío el alcance de T07 a `apps/web/e2e/t04-catalog.e2e.ts` solo para excluir `a[href]` con `display: inline` dentro de `p`, `li`, `blockquote` o `figcaption`. El resto de la medición queda igual.
 
 ### 2026-12-02 10:11 CST (America/Mexico_City) — Cuota restablecida; retomar T09, T07 y T06
 - Cuota leída a las 10:11: ventana de 5 h en 0 % (se restablece 15:11), semanal en 30 %; cuenta ChatGPT Plus, sin créditos.
