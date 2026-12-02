@@ -4,7 +4,7 @@
 - ID: T08 (Tabla con filtros y paginación)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `9476292`
+- Commit base: `BASE_AL_DESPACHAR`
 - Rama: `feat/004-t08-data-table`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T08`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T08 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (C-11 completa y las fichas que la usan (P-03, P-07, P-08, P-11, P-13) para sus columnas y filtros), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`

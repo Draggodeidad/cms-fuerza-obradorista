@@ -4,7 +4,7 @@
 - ID: T18 (P-02 Inicio)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `9476292`
+- Commit base: `BASE_AL_DESPACHAR`
 - Rama: `feat/004-t18-dashboard`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T18`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T18 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-02 completa y los componentes compartidos de estado y badge), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
