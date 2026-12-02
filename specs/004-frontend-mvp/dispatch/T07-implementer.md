@@ -4,7 +4,7 @@
 - ID: T07 (Contenido publicado y fachada de embeds)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_PENDIENTE`
+- Commit base: `22792cdcbccfe64db5e4e0a6cecfd0546bbfa0fb`
 - Rama: `feat/004-t07-content-view`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T07`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T07 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (C-27 en §2; S-03, P-04, P-05 y las secciones normativas de contenido y embeds), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
