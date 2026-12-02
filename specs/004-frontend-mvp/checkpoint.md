@@ -1,34 +1,43 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:57 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:29 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t11-impl3` (004-T11 @ `43e1773`), `f004-t08-rev2` (004-T08 @ `a303f40`), `f004-t14-rev2` (004-T14 @ `52bb036`)
+- Despachos abiertos: `f004-t11-impl3` (004-T11 @ `43e1773`), `f004-t08-impl3` (004-T08 @ `a303f40`, sesión `01a2389b-b4ee-7772-8e31-2f007ec320a6`), `f004-t14-impl3` (004-T14 @ `52bb036`, sesión `01a2389e-4bde-7710-99df-a0b081c4a542`)
 - Codex: cuenta plus; 5 h 0 % a las 15:13 (se restablece 20:13), semanal 44 % (se restablece 12-09 00:07)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T14 (cambios), T11 (ronda 2) y la segunda revisión de T08. Luego T18 y T17 (encargos listos). Tope 3 procesos.
+- **Siguiente acción:** verificar las rondas 2 de T11, T08 y T14. Si los cambios son pequeños y quedan verificados por el coordinador (pruebas y diff), integrar sin tercera revisión completa. Luego T18 y T17 (encargos listos). Tope 3 procesos.
 
 ## Registro (más reciente arriba)
 
-### 2026-12-02 15:57 CST (America/Mexico_City) — T14: cambios entregados; segunda revisión
+### 2026-12-02 15:29 CST (America/Mexico_City) — Segundas revisiones de T08 y T14: cambios menores
+- T08 (`a303f40`): veredicto cambios, 2 bloqueantes y 1 sugerencia. Verificados en el código:
+  - la tarjeta móvil pinta `<dd>` sin `<dt>` en las dos primeras columnas;
+  - la demo de bitácora manda `from=YYYY-MM-DD`, pero `docs/api/audit.md` exige ISO UTC con milisegundos.
+  Sumo los textos escritos en la demo y acepto la sugerencia de Vitest para `normalizePagination`. Encargo: `dispatch/T08-implementer-cambios-2.md`.
+- T14 (`52bb036`): veredicto cambios, 1 bloqueante; lo demás resuelto. Verificado: el `Input` con `border-0` oculta `aria-invalid`, y el contenedor usa `outline-primary` en vez del anillo `focus` (`#1F4FD1`, `DESIGN.md`). Encargo: `dispatch/T14-implementer-cambios-2.md`.
+- Retomo las sesiones de los implementers. Terminales de los reviewers cerradas.
+- Corregidas las horas de las cuatro entradas anteriores: las había escrito a mano sin `now.sh` (15:57/15:50/15:40/15:27/15:16 → 15:25/15:24/15:20/15:17/15:14, según los commits).
+
+### 2026-12-02 15:25 CST (America/Mexico_City) — T14: cambios entregados; segunda revisión
 - T14 @ `52bb036` (`7f1ba4f` corrección, `613a296` pruebas, `52bb036` cierre). Diff en el alcance. Según su checkpoint: suite completa 207 aprobadas, build, lint, typecheck y check SDD en verde.
 - Verifiqué en el diff: `onrequirements(missing)` y `[]` al publicar con éxito; panel con `warning` y `role=status`; foco al encabezado al aparecer; prefijo dentro del contenedor del campo. Dudas para la revisión: el `Input` con `border-0` puede ocultar `aria-invalid`, y el foco automático en el editor.
 - Corrido por el coordinador: Vitest 59/59, `t14-` 8/8 y tokens en verde. Terminal cerrada. Segunda revisión: `dispatch/T14-reviewer-2.md`.
 
-### 2026-12-02 15:50 CST (America/Mexico_City) — T08: cambios entregados; segunda revisión
+### 2026-12-02 15:24 CST (America/Mexico_City) — T08: cambios entregados; segunda revisión
 - T08 @ `a303f40` (`d9559b3` corrección, `a303f40` pruebas y evidencia). Diff `820343a..a303f40` en el alcance. Según su checkpoint: suite completa 205 aprobadas, build, lint, typecheck y check SDD en verde.
 - Corrido por el coordinador: Vitest 59/59, `t08-` 6/6 (2 workers) y tokens en verde. `pagination.ts` no tiene prueba unitaria; queda en la revisión. Terminal cerrada.
 - Segunda revisión con `dispatch/T08-reviewer-2.md`.
 
-### 2026-12-02 15:40 CST (America/Mexico_City) — Segunda revisión de T11: cambios (1 bloqueante); T17 con encargo
+### 2026-12-02 15:20 CST (America/Mexico_City) — Segunda revisión de T11: cambios (1 bloqueante); T17 con encargo
 - Revisión 2 sobre `43e1773`: 6 de 7 bloqueantes resueltos; cada uno comprobado con una prueba que falla sin la corrección. Sigue abierto el 7.º: `itemName` (`media-picker.svelte:103`) da el mismo nombre a dos medios sin nombre ni alt del mismo día. Lo verifiqué; además el `aria-label` de edición lleva «de» escrito en el componente.
 - La prueba intermitente no tiene causa demostrada. Hipótesis del reviewer: el rol se fija en `onMount` sin señal de espera, más una doble navegación. Va en `dispatch/T11-implementer-cambios-2.md` con la orden de reproducir en frío con traza.
 - Retomo la sesión del implementer de T11 (contexto completo); terminal del reviewer cerrada.
 - Escribí `dispatch/T17-implementer.md`. El alcance de T17 suma `apps/web/scripts/seed-demo.ts`, solo para la cuenta `editor-2fa`: CA-3 pide un alta real de 2FA, y las cuentas sembradas se comparten y no se reinician. La prueba desactiva en `finally`, porque `global-setup` fallaría si la cuenta queda con 2FA. Ninguna tarea abierta toca `seed-demo.ts`.
 
-### 2026-12-02 15:27 CST (America/Mexico_City) — T11 cerrada por el implementer; revisión de T14: cambios
+### 2026-12-02 15:17 CST (America/Mexico_City) — T11 cerrada por el implementer; revisión de T14: cambios
 - T11 @ `43e1773` (solo checkpoint sobre `fec60a1`). Build, lint, typecheck y check SDD en verde. La suite completa (4 workers) dio 224 aprobadas y 1 fallida: `t06-public.e2e.ts:101` en móvil. Avisó «bloqueado» por esa falla. Comprobé que la rama no tiene el arreglo T40 (`1cdc7b8` no es ancestro); no es de T11. Terminal cerrada. Segunda revisión con `dispatch/T11-reviewer-2.md` (incluye la prueba intermitente y esta nota).
 - Revisión de T14 (`checkpoints/T14-review.md`): veredicto cambios, 4 bloqueantes y 1 sugerencia. Verifiqué en el código:
   - demo con `missing` fijo que mezcla nota y álbum, con un solo destino;
@@ -37,7 +46,7 @@
   - prefijo de la dirección en un `<span>` aparte del input.
   Añadí la observación de contrato del reviewer: `transition` solo devuelve `{ code, message }`, así que `details.missing` no llega al consumidor. Encargo: `dispatch/T14-implementer-cambios.md`.
 
-### 2026-12-02 15:16 CST (America/Mexico_City) — Cuota restablecida; tres despachos
+### 2026-12-02 15:14 CST (America/Mexico_City) — Cuota restablecida; tres despachos
 - 15:13: 5 h al 0 % (reinicio 20:13), semanal 44 %.
 - Verificados rama y HEAD: 004-T11 `feat/004-t11-media-picker` @ `fec60a1` (sin commit solo su checkpoint y `T11-review.md`), 004-T14 `feat/004-t14-editorial` @ `9bd1b53`, 004-T08 `feat/004-t08-data-table` @ `820343a`.
 - T11: se retoma su sesión solo para cerrar (suite, build, lint, typecheck, checkpoint). T14: revisión con `dispatch/T14-reviewer.md`. T08: Codex nuevo con `dispatch/T08-implementer-cambios.md`.
