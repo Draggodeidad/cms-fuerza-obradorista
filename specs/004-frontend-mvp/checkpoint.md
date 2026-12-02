@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:40 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:50 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t08-impl2` (004-T08 @ `820343a`), `f004-t14-impl2` (004-T14 @ `9bd1b53`), `f004-t11-impl3` (004-T11 @ `43e1773`, sesión `01a237bd-450c-7d50-826b-3c444cedfdef`)
+- Despachos abiertos: `f004-t14-impl2` (004-T14 @ `9bd1b53`), `f004-t11-impl3` (004-T11 @ `43e1773`), `f004-t08-rev2` (004-T08 @ `a303f40`)
 - Codex: cuenta plus; 5 h 0 % a las 15:13 (se restablece 20:13), semanal 44 % (se restablece 12-09 00:07)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T08 (cambios), T14 (cambios) y T11 (ronda 2). Luego T18 (`dispatch/T18-implementer.md`) y T17 (`dispatch/T17-implementer.md`, listo). Tope 3 procesos.
+- **Siguiente acción:** verificar T14 (cambios), T11 (ronda 2) y la segunda revisión de T08. Luego T18 y T17 (encargos listos). Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:50 CST (America/Mexico_City) — T08: cambios entregados; segunda revisión
+- T08 @ `a303f40` (`d9559b3` corrección, `a303f40` pruebas y evidencia). Diff `820343a..a303f40` en el alcance. Según su checkpoint: suite completa 205 aprobadas, build, lint, typecheck y check SDD en verde.
+- Corrido por el coordinador: Vitest 59/59, `t08-` 6/6 (2 workers) y tokens en verde. `pagination.ts` no tiene prueba unitaria; queda en la revisión. Terminal cerrada.
+- Segunda revisión con `dispatch/T08-reviewer-2.md`.
 
 ### 2026-12-02 15:40 CST (America/Mexico_City) — Segunda revisión de T11: cambios (1 bloqueante); T17 con encargo
 - Revisión 2 sobre `43e1773`: 6 de 7 bloqueantes resueltos; cada uno comprobado con una prueba que falla sin la corrección. Sigue abierto el 7.º: `itemName` (`media-picker.svelte:103`) da el mismo nombre a dos medios sin nombre ni alt del mismo día. Lo verifiqué; además el `aria-label` de edición lleva «de» escrito en el componente.
