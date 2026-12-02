@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:25 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:26 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t05-impl` (T05 cambios 2, `004-T05` @ `965d4ae`), `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
+- Despachos abiertos: `f004-t05-impl` (T05 cambios 2, `004-T05` @ `965d4ae`), `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t10-impl` (T10 cambios 3, `004-T10` @ `b35692b`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T15 y despachar su revisión; verificar los cambios 2 de T10 (pendiente el texto «Medios»); cerrar T05 con el ajuste de E2E y la suite completa. Después: T07, T16, T06.
+- **Siguiente acción:** verificar T15 y T16 y despachar sus revisiones; cerrar T05 (E2E) y T10 (texto) e integrarlas. Después: T07, T15, T16, T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:26 CST (America/Mexico_City) — T16 entregada; T10 cambios 3 (texto) despachados
+- T16: el implementer avisa «hecho»; terminal `t7r` cerrada. Pendiente la verificación propia.
+- Hueco de implementer: `f004-t10-impl` con `dispatch/T10-implementer-cambios-3.md` («Medios» → «Imágenes»). `004-T10` en `feat/004-t10-uploader` @ `b35692b`, verificado.
 
 ### 2026-12-02 05:25 CST (America/Mexico_City) — Suite de T05 en la raíz: fallos de tiempo; T07 desbloqueada; T15 entregada
 - **T05, suite raíz** (`99458c0..226f83c` integrados):
