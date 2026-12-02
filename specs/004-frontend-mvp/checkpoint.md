@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:45 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:47 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t08-impl3` (004-T08 @ `a303f40`), `f004-t18-impl` (004-T18 @ `01f29ef`), `f004-t17-impl` (004-T17 @ `01f29ef`)
-- Codex: cuenta plus; 5 h 0 % a las 15:13 (se restablece 20:13), semanal 44 % (se restablece 12-09 00:07)
-- Bloqueo: ninguno
-- **Siguiente acción:** integrar en serie T14 (`c62ee8c`) y T11 (`c3eecec`) con `git cherry-pick`, suite de raíz con `--workers=4`, marcar `hecha`, copiar `TNN-review.md` y quitar worktrees. Verificar T08 (ronda 2), T18 y T17.
+- Despachos abiertos: ninguno (pausa por cuota)
+- Codex: cuenta plus; 5 h al 100 % (se restablece 20:14), semanal 60 %
+- Bloqueo: cuota de Codex agotada hasta las 20:14 CST. T18, T17 y T12 están `bloqueada` (cuota)
+- **Siguiente acción:** terminar la integración de T08 (suite de raíz en curso) y marcarla `hecha`. Después de las 20:14 CST, leer la cuota y retomar por ID, sin repetir pasos con evidencia: T12 `codex resume 01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico), T18 `codex resume 01a238b0-a8ba-7363-aa85-a1e5524bd161` y T17 `codex resume 01a238b0-acd8-7b51-a347-ad3180392cc6`. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:47 CST (America/Mexico_City) — Cuota de 5 h agotada otra vez; pausa de despachos
+- Los tres workers (T18, T17, T12) se cortaron en el diálogo de cambio de modelo. No elegí nada y cerré las terminales. Cuota: 5 h al 100 % (se restablece 20:14), semanal 60 %. Gasto: de 0 % a 100 % en ~1 h 20 min con 3 procesos.
+- Estado en disco:
+  - T18 @ `148464b` (commit de inicio y accesos rápidos), con cambios sin commit en `t03-session.e2e.ts`, `+page.svelte`, E2E, capturas y checkpoint. Sesión `01a238b0-a8ba-7363-aa85-a1e5524bd161`.
+  - T17 @ `01f29ef`, sin commits; trabajo sin commit en `seed-demo.ts`, la página, `two-factor/`, `account.ts` y E2E. Incidencia anotada: el alta real agotó 30 s en la verificación y el navegador cerró antes del `finally`; corrió `dev-env.sh T17 --reset` (solo su worktree). Sesión `01a238b0-acd8-7b51-a347-ad3180392cc6`.
+  - T12 @ `39efee7`, solo su checkpoint inicial. Sesión `01a238b8-0d0b-7300-8af6-ec4a80f516e6`.
+- T08 sigue en integración (suite de raíz en curso; no usa Codex).
 
 ### 2026-12-02 15:45 CST (America/Mexico_City) — T14 y T11 integradas (`hecha`); T08 a integración; T12 despachada
 - Cherry-pick en serie: T14 (7 commits, `29bbb52`…`a4fb197`) y T11 (9 commits, `af9c4c3`…`b4ed09a`). Sin conflictos; autor el usuario; sin `Co-authored-by`.
