@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import type { PublicAlbumSummary } from '@fo/shared/schemas/public';
   import { formatEventDate } from '$lib/format';
   import ResponsiveImage from '../media/responsive-image.svelte';
@@ -7,7 +8,7 @@
 
 <article class="min-w-0 border-b border-rule pb-lg">
   {#if album.cover}<a
-      href={`/galeria/${album.slug}`}
+      href={resolve('/(public)/[...path]', { path: `galeria/${album.slug}` })}
       tabindex="-1"
       aria-hidden="true"
       class="block aspect-video overflow-hidden"
@@ -18,7 +19,10 @@
       />
     </a>{/if}
   <h2 class="mt-md text-headline-sm">
-    <a class="break-words hover:underline" href={`/galeria/${album.slug}`}>
+    <a
+      class="inline-flex min-h-touch-target items-center break-words hover:underline"
+      href={resolve('/(public)/[...path]', { path: `galeria/${album.slug}` })}
+    >
       {album.title}
     </a>
   </h2>

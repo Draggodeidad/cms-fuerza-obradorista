@@ -1,41 +1,32 @@
 <script lang="ts">
+  import { page } from '$app/state';
+  import type { MetadataInput } from '$lib/components/public/seo/metadata';
+  import Seo from '$lib/components/public/seo/seo.svelte';
   import Header from '$lib/components/public/layout/header.svelte';
   import Footer from '$lib/components/public/layout/footer.svelte';
   let { data, children } = $props();
+  const override = $derived(
+    page.data.seo as Partial<MetadataInput> | undefined,
+  );
+  const jsonLd = $derived(page.data.jsonLd as unknown);
 </script>
 
-<svelte:head>
-  {#if data.settings}
-    <title>{data.settings.defaultSeoTitle}</title>
-    <meta name="description" content={data.settings.defaultSeoDescription} />
-    <link rel="canonical" href={data.canonical} />
-    <meta property="og:title" content={data.settings.defaultSeoTitle} />
-    <meta
-      property="og:description"
-      content={data.settings.defaultSeoDescription}
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={data.canonical} />
-    <meta property="og:site_name" content={data.settings.siteName} />
-    {#if data.settings.defaultOgMedia}<meta
-        property="og:image"
-        content={data.settings.defaultOgMedia.url}
-      />{/if}
-    <meta
-      name="twitter:card"
-      content={data.settings.defaultOgMedia ? 'summary_large_image' : 'summary'}
-    />
-    <meta name="twitter:title" content={data.settings.defaultSeoTitle} />
-    <meta
-      name="twitter:description"
-      content={data.settings.defaultSeoDescription}
-    />
-    {#if data.settings.defaultOgMedia}<meta
-        name="twitter:image"
-        content={data.settings.defaultOgMedia.url}
-      />{/if}
-  {/if}
-</svelte:head>
+{#if data.settings}
+  <Seo
+    value={{
+      title: data.settings.defaultSeoTitle,
+      description: data.settings.defaultSeoDescription,
+      canonical: data.canonical,
+      siteName: data.settings.siteName,
+      image: data.settings.defaultOgMedia?.url ?? null,
+      imageWidth: data.settings.defaultOgMedia?.width ?? null,
+      imageHeight: data.settings.defaultOgMedia?.height ?? null,
+      imageAlt: data.settings.defaultOgMedia?.altText ?? null,
+      ...override,
+    }}
+    {jsonLd}
+  />
+{/if}
 {#if data.settings}
   <div class="flex min-h-screen flex-col bg-paper text-ink">
     <Header />

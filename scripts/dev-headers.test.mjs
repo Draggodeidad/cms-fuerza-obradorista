@@ -23,7 +23,7 @@ test('Vite dev adds noindex to static, HTML, and Vite responses', async () => {
     const address = server.httpServer.address();
     assert.ok(address && typeof address !== 'string');
     const base = `http://127.0.0.1:${address.port}`;
-    for (const path of ['/robots.txt', '/', '/@vite/client']) {
+    for (const path of ['/robots.txt', '/dev/ui', '/@vite/client']) {
       const response = await fetch(`${base}${path}`);
       assert.equal(response.status, 200, path);
       assert.match(

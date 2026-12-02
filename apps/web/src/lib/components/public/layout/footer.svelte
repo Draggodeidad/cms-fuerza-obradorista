@@ -1,4 +1,6 @@
 <script lang="ts">
+  /* eslint-disable svelte/no-navigation-without-resolve -- Las URL dinámicas usan resolve o son externas. */
+  import { resolve } from '$app/paths';
   import type {
     PublicSiteSettings,
     PublicSocialLink,
@@ -20,7 +22,7 @@
       <p class="mt-sm">{settings.tagline}</p>
     </div>
     <div class="flex flex-col gap-sm">
-      {#each socialLinks as social}<a
+      {#each socialLinks as social (social.id)}<a
           class="inline-flex min-h-touch-target items-center underline"
           href={social.url}
         >
@@ -41,7 +43,7 @@
       {#if settings.contactAddress}<p>{settings.contactAddress}</p>{/if}
       <a
         class="inline-flex min-h-touch-target items-center underline"
-        href="/aviso-de-privacidad"
+        href={resolve('/(public)/[...path]', { path: 'aviso-de-privacidad' })}
       >
         {t.privacy}
       </a>

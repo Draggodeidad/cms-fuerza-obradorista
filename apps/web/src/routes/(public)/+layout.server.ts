@@ -2,8 +2,10 @@ import { getReader } from '$lib/server/public-reader';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async (event) => {
-  const reader = getReader(event);
   try {
+    if (import.meta.env.DEV && event.url.searchParams.has('__t06_no_db'))
+      throw new Error('T06 simulated failure');
+    const reader = getReader(event);
     const [settings, socialLinks] = await Promise.all([
       reader.getSiteSettings(),
       reader.listVisibleSocialLinks(),

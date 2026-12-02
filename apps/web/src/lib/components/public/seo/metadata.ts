@@ -1,3 +1,5 @@
+import type { PublicPost, PublicSiteSettings } from '@fo/shared/schemas/public';
+
 /** Serialize JSON-LD safely for inclusion in an HTML script element. */
 export function serializeJsonLd(value: unknown): string {
   const json = JSON.stringify(value);
@@ -20,6 +22,9 @@ export interface MetadataInput {
   canonical: string;
   siteName: string;
   image?: string | null;
+  imageWidth?: number | null;
+  imageHeight?: number | null;
+  imageAlt?: string | null;
   type?: 'website' | 'article';
 }
 
@@ -28,5 +33,42 @@ export function metadata(input: MetadataInput) {
     ...input,
     type: input.type ?? 'website',
     twitterCard: input.image ? 'summary_large_image' : 'summary',
+  };
+}
+
+/** Defaults and article data share one full-size, uncropped media source. */
+export function articleMetadata(
+  post: PublicPost,
+  settings: PublicSiteSettings,
+  canonical: string,
+) {
+  const image = post.cover ?? settings.defaultOgMedia;
+  const value: MetadataInput = {
+    title: post.seoTitle || post.title || settings.defaultSeoTitle,
+    description:
+      post.seoDescription || post.excerpt || settings.defaultSeoDescription,
+    canonical,
+    siteName: settings.siteName,
+    image: image?.url ?? null,
+    imageWidth: image?.width ?? null,
+    imageHeight: image?.height ?? null,
+    imageAlt: image?.altText ?? null,
+    type: 'article',
+  };
+  const organization = { '@type': 'Organization', name: settings.siteName };
+  return {
+    value,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: post.title,
+      description: value.description,
+      url: canonical,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      author: organization,
+      publisher: organization,
+      ...(image ? { image: image.url } : {}),
+    },
   };
 }

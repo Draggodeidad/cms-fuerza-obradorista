@@ -1,4 +1,7 @@
 <script lang="ts">
+  /* eslint-disable svelte/no-navigation-without-resolve -- Las URL dinámicas usan resolve o son externas. */
+  import Logo from './logo.svelte';
+  import { resolve } from '$app/paths';
   import { publicText as t } from '@fo/shared/ui-text/public';
 </script>
 
@@ -12,18 +15,11 @@
   <div
     class="mx-auto flex max-w-page-max items-center justify-between gap-md px-gutter py-md"
   >
-    <a
-      href="/"
-      aria-label={t.brand}
-      class="flex min-h-touch-target min-w-0 flex-col justify-center leading-none"
-    >
-      <span class="font-display text-headline-lg">{t.brandFirst}</span>
-      <span class="font-bold tracking-wider text-primary">{t.brandSecond}</span>
-    </a>
+    <Logo />
     <nav aria-label={t.navigation} class="hidden gap-md md:flex">
-      {#each t.links as link}<a
+      {#each t.links as link (link.href)}<a
           class="inline-flex min-h-touch-target items-center px-sm font-semibold hover:text-primary"
-          href={link.href}
+          href={resolve('/(public)') + link.href.slice(1)}
         >
           {link.label}
         </a>{/each}
@@ -38,9 +34,9 @@
         aria-label={t.navigation}
         class="absolute right-0 z-10 flex min-w-menu-min flex-col border border-rule bg-paper p-sm"
       >
-        {#each t.links as link}<a
+        {#each t.links as link (link.href)}<a
             class="flex min-h-touch-target items-center px-sm"
-            href={link.href}
+            href={resolve('/(public)') + link.href.slice(1)}
           >
             {link.label}
           </a>{/each}

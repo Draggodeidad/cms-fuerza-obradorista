@@ -1,5 +1,8 @@
 <script lang="ts">
+  /* eslint-disable svelte/no-navigation-without-resolve -- Las URL dinámicas usan resolve o son externas. */
+  import { resolve } from '$app/paths';
   import { page } from '$app/state';
+  import Logo from '$lib/components/public/layout/logo.svelte';
   import { publicText as t } from '@fo/shared/ui-text/public';
 </script>
 
@@ -11,6 +14,7 @@
   id="contenido"
   class="mx-auto flex min-h-screen max-w-reading-max flex-col items-center justify-center gap-lg bg-paper px-gutter py-4xl text-center text-ink"
 >
+  {#if !page.data.settings}<Logo />{/if}
   <span aria-hidden="true" class="text-headline-xl text-primary">!</span>
   <h1 class="text-headline-lg">
     {page.status === 404 ? t.notFound : t.errorTitle}
@@ -20,19 +24,21 @@
   </p>
   <div class="flex w-full flex-col justify-center gap-md sm:flex-row">
     {#if page.status !== 404}<a
-        href={page.url.pathname + page.url.search}
+        href={resolve('/(public)/[...path]', {
+          path: page.url.pathname.slice(1),
+        }) + page.url.search}
         class="inline-flex min-h-touch-target items-center justify-center bg-primary px-lg text-on-primary"
       >
         {t.retry}
       </a>{/if}
     <a
-      href="/"
+      href={resolve('/(public)')}
       class="inline-flex min-h-touch-target items-center justify-center bg-primary px-lg text-on-primary"
     >
       {t.home}
     </a>
     {#if page.status === 404}<a
-        href="/notas"
+        href={resolve('/(public)/[...path]', { path: 'notas' })}
         class="inline-flex min-h-touch-target items-center justify-center border border-primary px-lg text-primary"
       >
         {t.notes}

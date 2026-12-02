@@ -1,4 +1,6 @@
 <script lang="ts">
+  /* eslint-disable svelte/no-navigation-without-resolve -- Las URL dinámicas usan resolve o son externas. */
+  import { resolve } from '$app/paths';
   import { publicText as t } from '@fo/shared/ui-text/public';
   let {
     page,
@@ -9,7 +11,10 @@
     const parsed = new URL(url, 'https://local.invalid');
     if (number === 1) parsed.searchParams.delete('pagina');
     else parsed.searchParams.set('pagina', String(number));
-    return parsed.pathname + parsed.search;
+    return (
+      resolve('/(public)/[...path]', { path: parsed.pathname.slice(1) }) +
+      parsed.search
+    );
   }
 </script>
 
