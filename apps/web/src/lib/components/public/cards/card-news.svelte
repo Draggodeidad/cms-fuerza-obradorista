@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Image from '@lucide/svelte/icons/image';
   import { resolve } from '$app/paths';
   import type { PublicPostSummary } from '@fo/shared/schemas/public';
   import { formatDate } from '$lib/format';
@@ -17,7 +18,12 @@
         media={post.cover}
         sizes="(min-width: 768px) 33vw, 100vw"
       />
-    </a>{/if}
+    </a>{:else}<div
+      aria-hidden="true"
+      class="flex aspect-video items-center justify-center bg-surface-sunken text-muted"
+    >
+      <Image />
+    </div>{/if}
   <p class="mt-md font-bold uppercase text-primary">{post.category.name}</p>
   <h2 class="mt-sm text-headline-sm">
     <a

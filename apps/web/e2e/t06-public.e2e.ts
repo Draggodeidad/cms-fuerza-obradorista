@@ -51,13 +51,19 @@ test('navegación móvil y metadatos', async ({ page }) => {
   );
   await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveCount(1);
-  const summary = page.locator('header summary');
-  await summary.click();
-  await expect(page.locator('header details')).toHaveAttribute('open', '');
-  const bounds = await summary.boundingBox();
+  for (const link of await page.locator('footer a').all()) {
+    await link.scrollIntoViewIfNeeded();
+    const target = await link.boundingBox();
+    expect(target?.width).toBeGreaterThanOrEqual(44);
+    expect(target?.height).toBeGreaterThanOrEqual(44);
+  }
+  const trigger = page.getByRole('button', { name: 'Menú', exact: true });
+  await trigger.click();
+  await expect(page.locator('#public-menu:popover-open')).toBeVisible();
+  const bounds = await trigger.boundingBox();
   expect(bounds?.height).toBeGreaterThanOrEqual(44);
   await expect(
-    page.locator('header nav').last().getByRole('link', { name: 'Notas' }),
+    page.locator('#public-menu').getByRole('link', { name: 'Notas' }),
   ).toBeVisible();
 });
 
@@ -88,6 +94,11 @@ test('tarjetas reservan imagen, conservan alt y permiten paginar', async ({
     .waitFor({ timeout: 30_000 });
   const images = section.locator('img');
   await expect(images).toHaveCount(2);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const news = section.locator('article').filter({ hasText: 'Noticias' });
+  const first = await news.nth(0).locator('h2').boundingBox();
+  const second = await news.nth(1).locator('h2').boundingBox();
+  expect(Math.abs((first?.y ?? 0) - (second?.y ?? 0))).toBeLessThanOrEqual(1);
   await expect(images.first()).toHaveAttribute(
     'alt',
     'Encuentro de la comunidad',
@@ -102,4 +113,29 @@ test('tarjetas reservan imagen, conservan alt y permiten paginar', async ({
     const box = await link.boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('menú sin JavaScript abre con Enter y Escape devuelve el foco', async ({
+  newContext,
+}) => {
+  const context = await newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 375, height: 812 },
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Menú', exact: true });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#public-menu:popover-open')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#public-menu:popover-open')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Enter');
+  const close = page.getByRole('button', { name: 'Cerrar menú' });
+  const closeBox = await close.boundingBox();
+  expect(closeBox?.width).toBeGreaterThanOrEqual(44);
+  expect(closeBox?.height).toBeGreaterThanOrEqual(44);
+  await page.mouse.click(10, 790);
+  await expect(page.locator('#public-menu:popover-open')).toHaveCount(0);
 });

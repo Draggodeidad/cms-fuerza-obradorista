@@ -1,5 +1,6 @@
 <script lang="ts">
   /* eslint-disable svelte/no-navigation-without-resolve -- Las URL dinámicas usan resolve o son externas. */
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import Logo from '$lib/components/public/layout/logo.svelte';
@@ -12,10 +13,12 @@
 </svelte:head>
 <main
   id="contenido"
-  class="mx-auto flex min-h-screen max-w-reading-max flex-col items-center justify-center gap-lg bg-paper px-gutter py-4xl text-center text-ink"
+  class="mx-auto flex w-full flex-1 {!page.data.settings
+    ? 'min-h-screen'
+    : 'min-h-0'} max-w-reading-max flex-col items-center justify-center gap-lg bg-paper px-gutter py-4xl text-center text-ink"
 >
   {#if !page.data.settings}<Logo />{/if}
-  <span aria-hidden="true" class="text-headline-xl text-primary">!</span>
+  <CircleAlert aria-hidden="true" class="size-xl text-primary" />
   <h1 class="text-headline-lg">
     {page.status === 404 ? t.notFound : t.errorTitle}
   </h1>

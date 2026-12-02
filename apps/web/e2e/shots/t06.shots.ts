@@ -28,7 +28,7 @@ for (const width of [375, 1280] as const) {
       };
       await page.goto(paths[name]);
       if (name === 'menu' && width === 375)
-        await page.locator('header summary').click();
+        await page.getByRole('button', { name: 'Menú', exact: true }).click();
       if (name === 'tarjetas') {
         await page.locator('#t06').waitFor();
         for (const img of await page.locator('#t06 img').all()) {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Image from '@lucide/svelte/icons/image';
   import { resolve } from '$app/paths';
   import type { PublicAlbumSummary } from '@fo/shared/schemas/public';
   import { formatEventDate } from '$lib/format';
@@ -17,7 +18,12 @@
         media={album.cover}
         sizes="(min-width: 768px) 33vw, 100vw"
       />
-    </a>{/if}
+    </a>{:else}<div
+      aria-hidden="true"
+      class="flex aspect-video items-center justify-center bg-surface-sunken text-muted"
+    >
+      <Image />
+    </div>{/if}
   <h2 class="mt-md text-headline-sm">
     <a
       class="inline-flex min-h-touch-target items-center break-words hover:underline"

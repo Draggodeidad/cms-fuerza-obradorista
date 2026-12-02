@@ -30,7 +30,7 @@
 {#if data.settings}
   <div class="flex min-h-screen flex-col bg-paper text-ink">
     <Header />
-    <div class="flex-1">{@render children()}</div>
+    <div class="flex flex-1 flex-col">{@render children()}</div>
     <Footer settings={data.settings} socialLinks={data.socialLinks} />
   </div>
 {:else}
