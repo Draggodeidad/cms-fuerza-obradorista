@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:45 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:50 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t11-impl (T11)
+- Despachos abiertos: ninguno
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar la cuota (16:11 CST o la que restablezca el usuario). Entonces despachar en este orden (tope 3): `dispatch/T14-reviewer.md` (f004-t14-rev), `dispatch/T08-implementer-cambios.md`, T18 y T17. Esperar los cambios de T11; si se cortan, registrar el ID de sesión.
+- **Siguiente acción:** después de las 16:11 CST (o cuando el usuario restablezca la cuota): leer la cuota. Retomar T11 con `codex resume 01a237bd-450c-7d50-826b-3c444cedfdef` en 004-T11 solo para cerrar (suite, build, lint, typecheck y checkpoint), y luego su segunda revisión. Despachar `dispatch/T14-reviewer.md`, `dispatch/T08-implementer-cambios.md`, T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:50 CST (America/Mexico_City) — Cuota de 5 h agotada; T11 interrumpida casi al final
+- 11:5x: la ventana de 5 h llegó al 100 % (se restablece a las 16:11). T11 se cortó en el diálogo de cambio de modelo; no elegí nada y cerré la terminal.
+- T11 @ `fec60a1`: commits `c17b671` (correcciones de los 7 bloqueantes) y `fec60a1` (regresiones y capturas). Queda sin commit solo una entrada de su checkpoint. Faltaban la suite completa, build, lint, typecheck y el cierre del checkpoint. Sesión: `01a237bd-450c-7d50-826b-3c444cedfdef`.
+- Sin procesos Codex abiertos. T14 (revisión) y T08 (cambios) tienen encargo listo, en espera.
 
 ### 2026-12-02 11:45 CST (America/Mexico_City) — T14 hecho por el implementer; revisión preparada, en espera de cuota
 - T14 @ `9bd1b53`: el diff `d9649be..9bd1b53` cae dentro del alcance (`editorial/**`, `ui-text/editorial.ts`, E2E, capturas y sección de `/dev/ui`). Según su checkpoint: `t14-` 4/4, capturas 16, build, lint y typecheck en verde. La suite completa tuvo 3 fallos por tiempo en T05 y T15 que pasaron con 2 workers.
