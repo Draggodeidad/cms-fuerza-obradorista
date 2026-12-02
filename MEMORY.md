@@ -139,3 +139,9 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - Con un patrón (`t13-`), `playwright.config.ts` deduce `FO_TASK` y arranca la raíz en otro puerto. El `.dev.vars` de la raíz confía en el 5200, así que `global-setup` recibe 403 (origen). En la raíz, las corridas filtradas llevan `FO_TASK=T00`.
 - Seis procesos Codex a la vez gastaron el 38 % de la ventana de 5 h en ~15 minutos. Tope práctico: 3 procesos en total (implementers más revisores).
 - Los E2E esperan `{ timeout: 30_000 }` tras cada navegación: en la raíz, la primera compilación de Vite tarda 3–6 s y con carga alta más.
+
+## 2026-12-02 11:36 CST (America/Mexico_City) — Frontend 004: carga, límite de sesión y encargos
+- Con procesos Codex activos (carga media de 30 o más), la suite E2E de la raíz con 12 workers da fallos de primera navegación por el tiempo de 5 s. Se valida con `FO_TASK=T00 pnpm --filter @fo/web test:e2e --workers=4`, y los fallos se repiten aislados antes de culpar a la tarea.
+- El `fetch` del servidor de SvelteKit no reenvía `cf-connecting-ip`. Sin IP, Better Auth usa un cubo compartido (100 cada 10 s) para todas las lecturas de sesión del SSR. T39 lo resuelve con `handleFetch` en `hooks.server.ts`. Una ruta nueva que llame a `/api/` desde el servidor debe pasar por ese `fetch`.
+- Antes de pedir algo en un encargo, contrastarlo con CA, ficha del inventario y `docs/api`. T08 se bloqueó por un «orden en la URL» que no existía en la API, y T07 por una fachada clara que contradecía `DESIGN.md`.
+- Un worker puede cortar su turno sin causa y avisar «interrumpido» (T11). Antes de retomar, revisar la sesión en `~/.codex/sessions`; si no hubo mensaje externo, basta con `hc send` para que continúe.
