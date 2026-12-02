@@ -7,6 +7,7 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: credenciales-invalidas
 // screenshot: turnstile-fallido
 // screenshot: limite
+// screenshot: foco-totp
 // screenshot: totp
 // screenshot: codigo-invalido
 // screenshot: respaldo
@@ -19,6 +20,7 @@ const names = [
   'turnstile-fallido',
   'limite',
   'totp',
+  'foco-totp',
   'codigo-invalido',
   'respaldo',
   'desafio-vencido',
@@ -59,7 +61,16 @@ for (const width of [375, 1280] as const) {
                 json: { twoFactorRedirect: true, twoFactorMethods: ['totp'] },
               });
         });
-        await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+        if (name === 'foco-totp') {
+          await page
+            .getByRole('button', { name: 'Entrar', exact: true })
+            .focus();
+          await page.keyboard.press('Enter');
+        } else {
+          await page
+            .getByRole('button', { name: 'Entrar', exact: true })
+            .click();
+        }
         if (name === 'cargando')
           await page.getByRole('button', { name: 'Entrando…' }).waitFor();
         else if (name === 'credenciales-invalidas')
@@ -71,7 +82,10 @@ for (const width of [375, 1280] as const) {
             .getByText('No se pudo verificar. Inténtalo de nuevo.')
             .waitFor();
         else if (name === 'limite')
-          await page.getByText(/demasiados intentos/i).waitFor();
+          await page
+            .getByRole('paragraph')
+            .filter({ hasText: /demasiados intentos/i })
+            .waitFor();
         else if (name === 'bloqueada')
           await page
             .getByRole('heading', { name: 'Cuenta bloqueada' })

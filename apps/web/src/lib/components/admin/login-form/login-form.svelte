@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  import Eye from '@lucide/svelte/icons/eye';
+  import EyeOff from '@lucide/svelte/icons/eye-off';
   import { loginText as t } from '@fo/shared/ui-text/login';
   import { authErrorText } from '@fo/shared/ui-text/auth';
   import { callAuth, createAuth, type ApiFailure } from '$lib/api-client';
@@ -220,7 +222,7 @@
           : t.backupHelp}
     </p>
     <div
-      class="min-h-3xl py-sm"
+      class:mt-md={!!error}
       tabindex="-1"
       bind:this={errorElement}
       aria-live="polite"
@@ -235,7 +237,7 @@
       </p>{/if}
     {#if phase === 'login'}
       <form
-        class="flex flex-col gap-lg"
+        class="mt-lg flex flex-col gap-lg"
         onsubmit={(event) => {
           event.preventDefault();
           void submitLogin();
@@ -254,8 +256,9 @@
         </div>
         <div class="flex flex-col gap-sm">
           <label for="login-password" class="text-label-md">{t.password}</label>
-          <div class="flex gap-sm">
+          <div class="flex">
             <Input
+              class="rounded-r-none"
               id="login-password"
               name="password"
               type={showPassword ? 'text' : 'password'}
@@ -265,20 +268,20 @@
               disabled={busy}
             /><Button
               variant="outline"
+              size="icon"
+              class="rounded-l-none border-l-0"
+              aria-label={showPassword ? t.hidePassword : t.showPassword}
+              aria-pressed={showPassword}
               onclick={() => (showPassword = !showPassword)}
               disabled={busy}
             >
-              {showPassword ? t.hidePassword : t.showPassword}
+              {#if showPassword}<EyeOff aria-hidden="true" />{:else}<Eye
+                  aria-hidden="true"
+                />{/if}
             </Button>
           </div>
         </div>
-        <div class="relative">
-          <div aria-hidden="true" class="h-4xl"></div>
-          <div aria-hidden="true" class="h-3xl"></div>
-          <div class="absolute inset-x-0 top-0">
-            <Turnstile {siteKey} bind:token bind:this={widget} />
-          </div>
-        </div>
+        <Turnstile {siteKey} bind:token bind:this={widget} />
         <Button
           type="submit"
           class="w-full disabled:opacity-100 disabled:bg-rule disabled:text-ink"
@@ -295,7 +298,7 @@
       </form>
     {:else}
       <form
-        class="flex flex-col gap-lg"
+        class="mt-lg flex flex-col gap-lg"
         onsubmit={(event) => {
           event.preventDefault();
           void submitCode();

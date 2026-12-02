@@ -19,6 +19,19 @@ test('credenciales, reinicio de Turnstile y accesibilidad @axe', async ({
   page,
 }) => {
   await openLogin(page);
+  const passwordToggle = page.getByRole('button', {
+    name: 'Mostrar contraseña',
+  });
+  await expect(passwordToggle).toHaveAttribute('aria-pressed', 'false');
+  await passwordToggle.click();
+  await expect(page.getByLabel('Contraseña', { exact: true })).toHaveAttribute(
+    'type',
+    'text',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Ocultar contraseña' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Ocultar contraseña' }).click();
   const tokens: string[] = [];
   await page.route('**/api/auth/sign-in/email', async (route) => {
     tokens.push(route.request().headers()['x-captcha-response'] ?? '');
@@ -96,7 +109,8 @@ test('desafío, código inválido, respaldo y desafío vencido', async ({
   await mockApi(page, '**/api/auth/sign-in/email', {
     body: { twoFactorRedirect: true, twoFactorMethods: ['totp'] },
   });
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).focus();
+  await page.keyboard.press('Enter');
   await expect(
     page.getByRole('heading', { name: 'Verificación en dos pasos' }),
   ).toBeVisible();
@@ -226,9 +240,7 @@ test('reintenta la sesión sin volver a consumir el código de respaldo', async 
   expect(verifications).toBe(1);
 });
 
-test('cada intento usa un token renovado sin mover el botón', async ({
-  page,
-}) => {
+test('cada intento usa un token renovado', async ({ page }) => {
   await page.route(
     'https://challenges.cloudflare.com/turnstile/v0/api.js*',
     (route) =>
@@ -252,7 +264,6 @@ test('cada intento usa un token renovado sin mover el botón', async ({
     });
   });
   const button = page.getByRole('button', { name: 'Entrar', exact: true });
-  const before = await button.boundingBox();
   for (let i = 0; i < 2; i++) {
     await button.click();
     await expect(
@@ -261,6 +272,4 @@ test('cada intento usa un token renovado sin mover el botón', async ({
     await expect(button).toBeEnabled();
   }
   expect(tokens).toEqual(['token-1', 'token-2']);
-  const after = await button.boundingBox();
-  expect(after!.y).toBe(before!.y);
 });
