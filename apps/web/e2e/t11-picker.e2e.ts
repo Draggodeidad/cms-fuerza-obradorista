@@ -57,7 +57,7 @@ test('portada exige alt, guarda metadatos y permite actualizar contenido @axe', 
   page,
 }) => {
   await page.getByRole('button', { name: 'Elegir portada' }).click();
-  let dialog = page.getByRole('dialog', { name: 'Elegir imágenes' });
+  const dialog = page.getByRole('dialog', { name: 'Elegir imágenes' });
   await dialog.getByRole('button', { name: /primera.jpg/ }).click();
   await dialog.getByRole('button', { name: 'Confirmar selección' }).click();
   await expect(dialog.getByText(/Agrega texto alternativo/)).toBeVisible();
