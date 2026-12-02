@@ -1,6 +1,24 @@
 import { test, expect } from './fixtures/test';
 import { expectNoAxeViolations } from './fixtures/axe';
 
+const validItem = {
+  id: 'test',
+  r2Key: 'test',
+  thumbR2Key: 'thumb',
+  url: '/media/test',
+  thumbUrl: '/media/thumb',
+  originalName: 'foto.webp',
+  mimeType: 'image/webp',
+  sizeBytes: 10,
+  width: 24,
+  height: 12,
+  altText: '',
+  credit: null,
+  uploadedBy: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
 test('sube imágenes comprimidas y permite reintentar errores @axe', async ({
   page,
 }) => {
@@ -21,7 +39,7 @@ test('sube imágenes comprimidas y permite reintentar errores @axe', async ({
           },
         },
       });
-    else await route.fulfill({ status: 201, json: { id: 'test' } });
+    else await route.fulfill({ status: 201, json: validItem });
   });
   await page.goto('/dev/ui#t10');
   const section = page.locator('#t10');
@@ -136,7 +154,7 @@ test('limita la cola a tres y cancela sin iniciar el cuarto antes de tiempo', as
     started++;
     await new Promise((resolve) => setTimeout(resolve, 10000));
     await route
-      .fulfill({ status: 201, json: { id: 'test' } })
+      .fulfill({ status: 201, json: validItem })
       .catch(() => undefined);
   });
   await page.goto('/dev/ui#t10');
@@ -538,4 +556,66 @@ test('selección única informa cuando recibe varias imágenes', async ({
       page.evaluate(() => (window as unknown as { events: string[] }).events),
     )
     .toEqual(['session', 'batch']);
+});
+
+test('informa respuestas exitosas no confirmadas sin permitir reintentar', async ({
+  page,
+}) => {
+  await page.route('**/api/admin/media', (route) =>
+    route.fulfill({ status: 201, json: { id: 'test' } }),
+  );
+  await page.goto('/dev/ui#t10');
+  await page.evaluate(() => {
+    (window as unknown as { results: unknown[] }).results = [];
+    window.addEventListener('t10-result', (event) =>
+      (window as unknown as { results: unknown[] }).results.push(
+        (event as CustomEvent).detail,
+      ),
+    );
+  });
+  const bytes = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 10;
+    canvas.height = 10;
+    const blob = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((v) => resolve(v!), 'image/png'),
+    );
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  const section = page.locator('#t10');
+  await section.locator('input[type=file]').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(bytes),
+  });
+  await expect(
+    section.getByText('La imagen pudo guardarse', { exact: false }),
+  ).toContainText('foto.webp');
+  await expect(section.getByText('Lista', { exact: true })).toHaveCount(0);
+  await expect(section.getByRole('button', { name: 'Reintentar' })).toHaveCount(
+    0,
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { results: { kind: string; data: unknown }[] })
+            .results,
+      ),
+    )
+    .toEqual([
+      {
+        kind: 'batch',
+        data: {
+          uploaded: [],
+          errors: [],
+          cancelled: [],
+          unconfirmed: ['foto.webp'],
+        },
+      },
+    ]);
+  await section.getByRole('button', { name: 'Quitar' }).click();
+  await expect(
+    section.getByText('La imagen pudo guardarse', { exact: false }),
+  ).toHaveCount(0);
 });

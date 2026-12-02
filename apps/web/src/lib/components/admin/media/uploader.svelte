@@ -15,7 +15,8 @@
   import { compressImage, type CompressedImage } from './compress';
 
   /** One selection/drop is a batch. onuploaded receives each validated response;
-   * onbatchend receives its final results, and onsessionexpired lets a form
+   * onbatchend receives its final results, including unconfirmed sent names for
+   * successful responses that could not be validated; onsessionexpired lets a form
    * preserve its draft and open the session dialog. Callbacks must not throw. */
   const mediaSchema: z.ZodType<MediaItem> = z.object({
     id: z.string(),
@@ -38,6 +39,7 @@
     uploaded: MediaItem[];
     errors: { name: string; message: string }[];
     cancelled: string[];
+    unconfirmed: string[];
   };
   let {
     multiple = true,
@@ -55,7 +57,13 @@
     ) => void;
   } = $props();
   type State =
-    'queued' | 'compressing' | 'uploading' | 'done' | 'error' | 'cancelled';
+    | 'queued'
+    | 'compressing'
+    | 'uploading'
+    | 'done'
+    | 'error'
+    | 'cancelled'
+    | 'unconfirmed';
   type Entry = {
     id: number;
     file: File;
@@ -67,6 +75,7 @@
     preview?: string;
     batch: number;
     item?: MediaItem;
+    sentName?: string;
   };
   let entries = $state<Entry[]>([]);
   let input: HTMLInputElement;
@@ -85,7 +94,10 @@
       if (
         completed.has(batch) ||
         group.some(
-          (entry) => !['done', 'error', 'cancelled'].includes(entry.state),
+          (entry) =>
+            !['done', 'error', 'cancelled', 'unconfirmed'].includes(
+              entry.state,
+            ),
         )
       )
         continue;
@@ -96,6 +108,9 @@
           errors: group
             .filter((entry) => entry.state === 'error')
             .map((entry) => ({ name: entry.file.name, message: entry.error })),
+          unconfirmed: group
+            .filter((entry) => entry.state === 'unconfirmed')
+            .map((entry) => entry.sentName!),
           cancelled: group
             .filter((entry) => entry.state === 'cancelled')
             .map((entry) => entry.file.name),
@@ -158,7 +173,8 @@
         .join('')
         .trim()
         .slice(0, 180) || 'archivo';
-    form.append('image', data.image, `${base}.${ext}`);
+    entry.sentName = `${base}.${ext}`;
+    form.append('image', data.image, entry.sentName);
     const thumbExt = data.thumbnail.type === 'image/webp' ? 'webp' : 'jpg';
     form.append('thumbnail', data.thumbnail, `miniatura.${thumbExt}`);
     form.append('width', String(data.width));
@@ -180,7 +196,7 @@
         } catch {
           /* 201 already stored; never retry it. */
         }
-        entry.state = 'done';
+        entry.state = item ? 'done' : 'unconfirmed';
         entry.progress = 100;
         if (item) {
           entry.item = item;
@@ -353,7 +369,8 @@
                 aria-hidden="true"
                 class="inline size-md text-error"
               />
-              {entry.error}{:else}{t[entry.state]}{/if}
+              {entry.error}{:else if entry.state === 'unconfirmed'}{t.unconfirmed}
+              {entry.sentName}{:else}{t[entry.state]}{/if}
           </p>
           {#if entry.state === 'uploading'}
             <div class="flex items-center gap-sm">
@@ -365,7 +382,7 @@
             </div>
           {/if}
         </div>
-        {#if (entry.state === 'done' || entry.state === 'cancelled') && completed.has(entry.batch)}<Button
+        {#if (entry.state === 'done' || entry.state === 'cancelled' || entry.state === 'unconfirmed') && completed.has(entry.batch)}<Button
             variant="outline"
             type="button"
             onclick={() => {
@@ -381,7 +398,7 @@
             onclick={() => retry(entry)}
           >
             {t.retry}
-          </Button>{:else if entry.state !== 'done' && entry.state !== 'cancelled'}<Button
+          </Button>{:else if entry.state !== 'done' && entry.state !== 'cancelled' && entry.state !== 'unconfirmed'}<Button
             variant="outline"
             type="button"
             onclick={() => cancel(entry)}

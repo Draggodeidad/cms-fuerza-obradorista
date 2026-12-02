@@ -9,6 +9,7 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: cola
 // screenshot: comprimiendo
 // screenshot: subiendo
+// screenshot: no-confirmada
 // screenshot: listo
 // screenshot: error-413
 // screenshot: error-415
@@ -24,6 +25,7 @@ for (const width of [375, 1280] as const) {
     'comprimiendo',
     'subiendo',
     'listo',
+    'no-confirmada',
     'error-413',
     'error-415',
     'error-red',
@@ -82,7 +84,30 @@ for (const width of [375, 1280] as const) {
               },
             },
           });
-        else await route.fulfill({ status: 201, json: { id: 'test' } });
+        else
+          await route.fulfill({
+            status: 201,
+            json:
+              state === 'no-confirmada'
+                ? { id: 'test' }
+                : {
+                    id: 'test',
+                    r2Key: 'test',
+                    thumbR2Key: 'thumb',
+                    url: '/media/test',
+                    thumbUrl: '/media/thumb',
+                    originalName: 'fotografia.webp',
+                    mimeType: 'image/webp',
+                    sizeBytes: 10,
+                    width: 100,
+                    height: 80,
+                    altText: '',
+                    credit: null,
+                    uploadedBy: null,
+                    createdAt: '2026-01-01T00:00:00.000Z',
+                    updatedAt: '2026-01-01T00:00:00.000Z',
+                  },
+          });
       });
       await page.goto(state === 'una' ? '/dev/ui?single#t10' : '/dev/ui#t10');
       const section = page.locator('#t10');
@@ -130,6 +155,7 @@ for (const width of [375, 1280] as const) {
         comprimiendo: 'Preparando imagen',
         subiendo: 'Subiendo',
         listo: 'Lista',
+        'no-confirmada': 'La imagen pudo guardarse',
         'error-413': 'La imagen es demasiado grande.',
         'error-415': 'Este formato no es compatible.',
         'error-red': 'No hay conexión.',
