@@ -5,12 +5,16 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t06-impl (T06), f004-t07-impl (T07)
+- Despachos abiertos: f004-t07-impl (T07), f004-t09-rev (T09)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar las pruebas de T09 y despachar `dispatch/T09-reviewer.md`; esperar T06 y T07. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
+- **Siguiente acción:** verificar T06 (§7) y despachar su revisión; esperar T07 y la revisión de T09. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:21 CST (America/Mexico_City) — T09 verificado; revisión despachada. T06 hecho
+- T09 @ `b2eacf8`: el diff `29d2f2c..b2eacf8` cae dentro del alcance. Verificado en el worktree: `check`, `lint`, Vitest, tokens y `FO_TASK=T09 … t09-` (10 aprobadas). Mis observaciones de las capturas van como «ya visto» en `dispatch/T09-reviewer.md`. Pasa a `en-revision`.
+- T06 avisó «hecho» @ `f86b535`; el cambio en `bundle-budget.mjs` se limita a lo autorizado. Salida: las 4 rutas públicas con 0 bytes; 404 aceptado solo en `[...path]` y en `t06-*`.
 
 ### 2026-12-02 10:21 CST (America/Mexico_City) — Segunda revisión de T07: cambios
 - Revisión 2 de T07 (`T07-review.md`, sección «Segunda revisión»), veredicto cambios. Verifiqué los hallazgos:
