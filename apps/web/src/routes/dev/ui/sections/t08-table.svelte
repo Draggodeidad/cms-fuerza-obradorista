@@ -7,14 +7,21 @@
   import DataTable from '$lib/components/admin/data-table/data-table.svelte';
   import { normalizePagination } from '$lib/components/admin/data-table/pagination';
   import StatusBadge from '$lib/components/admin/base/status-badge.svelte';
+  import { eventDateToUtc, utcToLocal, formatDate } from '$lib/format';
   import { Input } from '$lib/components/ui/input';
   import * as Menu from '$lib/components/ui/dropdown-menu';
-  type Row = { id: string; name: string; status: 'draft' | 'published' };
+  type Row = {
+    id: string;
+    name: string;
+    status: 'draft' | 'published';
+    createdAt: string;
+  };
   let state = $state('ready');
   const items: Row[] = Array.from({ length: 134 }, (_, i) => ({
     id: String(i + 1),
     name: d.title(i + 1),
     status: i % 2 ? 'published' : 'draft',
+    createdAt: new Date(Date.UTC(2026, 11, 1 + (i % 10), 18)).toISOString(),
   }));
   let filtered = $derived(
     items.filter(
@@ -34,6 +41,28 @@
       ? []
       : filtered.slice((currentPage - 1) * size, currentPage * size),
   );
+  let auditFiltered = $derived(
+    items.filter((item) => {
+      const from = page.url.searchParams.get('from');
+      const to = page.url.searchParams.get('to');
+      return (!from || item.createdAt >= from) && (!to || item.createdAt <= to);
+    }),
+  );
+  let auditShown = $derived(
+    auditFiltered.slice((currentPage - 1) * size, currentPage * size),
+  );
+  function dateInput(iso: string): string {
+    if (!iso || !Number.isFinite(Date.parse(iso))) return '';
+    return utcToLocal(iso).slice(0, 10);
+  }
+  function dateBoundary(value: string, end: boolean): string {
+    if (!value) return '';
+    if (!end) return eventDateToUtc(value);
+    const next = new Date(Date.parse(`${value}T00:00:00Z`) + 86_400_000);
+    return new Date(
+      Date.parse(eventDateToUtc(next.toISOString().slice(0, 10))) - 1,
+    ).toISOString();
+  }
   const filters = [
     {
       key: 'status',
@@ -96,21 +125,34 @@
   />
 </section>
 
-{#snippet auditDate(field: { value: string; set: (value: string) => void })}
+{#snippet auditFrom(field: { value: string; set: (value: string) => void })}
   <label class="grid gap-xs text-label-sm">
-    Desde<Input
+    {d.from}<Input
       type="date"
-      value={field.value}
-      onchange={(event) => field.set(event.currentTarget.value)}
+      value={dateInput(field.value)}
+      onchange={(event) =>
+        field.set(dateBoundary(event.currentTarget.value, false))}
     />
   </label>
 {/snippet}
-<section class="grid gap-md py-xl" aria-label="Ejemplo de bitácora">
-  <h3 class="text-ui-section">Ejemplo de bitácora</h3>
+{#snippet auditTo(field: { value: string; set: (value: string) => void })}
+  <label class="grid gap-xs text-label-sm">
+    {d.to}<Input
+      type="date"
+      value={dateInput(field.value)}
+      onchange={(event) =>
+        field.set(dateBoundary(event.currentTarget.value, true))}
+    />
+  </label>
+{/snippet}
+{#snippet date(row: Row)}{formatDate(row.createdAt)}{/snippet}
+<section class="grid gap-md py-xl" aria-label={d.auditHeading}>
+  <h3 class="text-ui-section">{d.auditHeading}</h3>
   <DataTable
-    rows={shown}
-    total={filtered.length}
+    rows={auditShown}
+    total={auditFiltered.length}
     columns={[
+      { label: d.auditDate, cell: date },
       { label: d.name, cell: name },
       { label: d.status, cell: status },
     ]}
@@ -118,8 +160,11 @@
     rowKey={(row) => row.id}
     {actions}
     search={false}
-    filters={[{ key: 'from', label: 'Desde', field: auditDate }]}
-    emptyText="Aún no hay actividad."
-    filteredEmptyText="No hay actividad con estos filtros."
+    filters={[
+      { key: 'from', label: d.from, field: auditFrom },
+      { key: 'to', label: d.to, field: auditTo },
+    ]}
+    emptyText={d.auditEmpty}
+    filteredEmptyText={d.auditFilteredEmpty}
   />
 </section>

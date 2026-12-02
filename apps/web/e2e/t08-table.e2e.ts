@@ -138,3 +138,47 @@ test('normaliza URL y cancela búsquedas pendientes', async ({
     await expect(page.getByRole('dialog').getByLabel('Desde')).toBeVisible();
   } else await expect(audit.getByLabel('Desde')).toBeVisible();
 });
+
+test('tarjetas etiquetadas y fechas de bitácora en hora local', async ({
+  page,
+  isMobile,
+}) => {
+  const area = page.locator('#t08 section').first();
+  if (isMobile) {
+    const card = area.locator('ul > li').first();
+    await expect(card.locator('dl dt')).toHaveText(['Título', 'Estado']);
+    expect(await card.locator('dl dd').count()).toBe(2);
+    expect(
+      await card
+        .locator('dl dd')
+        .evaluateAll((values) =>
+          values.every(
+            (value) => value.previousElementSibling?.tagName === 'DT',
+          ),
+        ),
+    ).toBe(true);
+  }
+  const audit = page.getByRole('region', { name: 'Ejemplo de bitácora' });
+  if (isMobile)
+    await audit.getByRole('button', { name: 'Filtros (0)' }).click();
+  const fields = isMobile ? page.getByRole('dialog') : audit;
+  await fields.getByLabel('Desde').fill('2026-12-05');
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('from'))
+    .toBe('2026-12-05T06:00:00.000Z');
+  expect(new URL(page.url()).searchParams.get('from')).toMatch(
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
+  );
+  await expect(fields.getByLabel('Desde')).toHaveValue('2026-12-05');
+  await fields.getByLabel('Hasta').fill('2026-12-05');
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('to'))
+    .toBe('2026-12-06T05:59:59.999Z');
+  await expect(fields.getByLabel('Hasta')).toHaveValue('2026-12-05');
+  if (isMobile) await page.getByRole('button', { name: 'Listo' }).click();
+  await expect(audit.getByText('Mostrando 1–13 de 13')).toBeVisible();
+  await expect(
+    audit.getByText('5 de diciembre de 2026').filter({ visible: true }).first(),
+  ).toBeVisible();
+  await expect(audit.getByText('4 de diciembre de 2026')).toHaveCount(0);
+});

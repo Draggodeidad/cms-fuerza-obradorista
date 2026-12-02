@@ -23,6 +23,12 @@ export const dataTableText = {
 
 export const dataTableDemoText = {
   heading: 'Tabla con filtros y paginación',
+  auditHeading: 'Ejemplo de bitácora',
+  from: 'Desde',
+  to: 'Hasta',
+  auditDate: 'Fecha',
+  auditEmpty: 'Aún no hay actividad.',
+  auditFilteredEmpty: 'No hay actividad con estos filtros.',
   name: 'Título',
   status: 'Estado',
   all: 'Todos',

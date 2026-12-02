@@ -263,11 +263,12 @@
             <div class="flex items-start justify-between gap-sm">
               <dl class="grid min-w-0 gap-sm">
                 <div class="flex flex-wrap items-center gap-sm">
-                  {#each columns.slice(0, 2) as col (col.label)}<dd
-                      class="break-words"
+                  {#each columns.slice(0, 2) as col (col.label)}<dt
+                      class="sr-only"
                     >
-                      {@render col.cell(row)}
-                    </dd>{/each}
+                      {col.label}
+                    </dt>
+                    <dd class="break-words">{@render col.cell(row)}</dd>{/each}
                 </div>
                 {#each columns.slice(2) as col (col.label)}<div>
                     <dt class="text-label-sm text-muted">{col.label}</dt>
