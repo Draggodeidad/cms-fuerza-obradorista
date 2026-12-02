@@ -72,7 +72,11 @@
       </Sheet.Root>
       <Menu.Root>
         <Menu.Trigger>
-          {#snippet child({ props })}<Button variant="outline" {...props}>
+          {#snippet child({ props })}<Button
+              variant="outline"
+              class="ml-auto"
+              {...props}
+            >
               {data.user.name}
             </Button>{/snippet}
         </Menu.Trigger>
