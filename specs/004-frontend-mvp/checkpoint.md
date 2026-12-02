@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:21 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:24 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t07-impl (T07), f004-t09-rev (T09)
+- Despachos abiertos: f004-t07-impl (T07), f004-t09-rev (T09), f004-t06-rev (T06)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T06 (§7) y despachar su revisión; esperar T07 y la revisión de T09. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
+- **Siguiente acción:** esperar T07 y las revisiones de T09 y T06; verificar cada una. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos; cuota de 5 h al 35 % a las 10:37 (se restablece a las 15:12).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:24 CST (America/Mexico_City) — T06 verificado; revisión despachada
+- T06 @ `f86b535`: el diff `2e76da0..f86b535` cae dentro del alcance más la ampliación a `bundle-budget.mjs`. Verificado en el worktree: `check`, `lint`, Vitest 46, tokens, `dev-headers.test.mjs` y `FO_TASK=T06 … t06- t03-` (36 aprobadas). Miré las capturas; mis observaciones (pie, menú móvil, rejilla de tarjetas y 404) van como «ya visto» en `dispatch/T06-reviewer.md`. Pasa a `en-revision`.
+- Cuota de 5 h: 35 % en ~25 min con 3 procesos.
 
 ### 2026-12-02 10:21 CST (America/Mexico_City) — T09 verificado; revisión despachada. T06 hecho
 - T09 @ `b2eacf8`: el diff `29d2f2c..b2eacf8` cae dentro del alcance. Verificado en el worktree: `check`, `lint`, Vitest, tokens y `FO_TASK=T09 … t09-` (10 aprobadas). Mis observaciones de las capturas van como «ya visto» en `dispatch/T09-reviewer.md`. Pasa a `en-revision`.
