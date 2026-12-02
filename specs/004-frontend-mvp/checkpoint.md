@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 00:07 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 00:16 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T13 (cambios 2) · `f004-t13-impl` · `../fuerza-obradorista.worktrees/004-T13` (base `4a3ee4e`, parte de `9ea13bc`) · T05 · `f004-t05-impl` · `../fuerza-obradorista.worktrees/004-T05` · T10 · `f004-t10-impl` · `../fuerza-obradorista.worktrees/004-T10` (base de T05 y T10 `673a93b`)
+- Despachos abiertos: T13 (segunda revisión) · `f004-t13-rev` · `../fuerza-obradorista.worktrees/004-T13` @ `5211e14` · T05 · `f004-t05-impl` (`t79`) · T10 · `f004-t10-impl` (`t7b`)
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** `hc get` de las tres; verificar cada resultado (§7), revisión independiente, integrar en serie. Después: T07, T06, T16 y T15 (encargos de T06, T15 y T16 por escribir).
+- **Siguiente acción:** `hc get` de `f004-t13-rev`, `f004-t05-impl` y `f004-t10-impl`; verificar (§7); sin bloqueantes en T13: integrar. Encargos listos de T06, T07, T15 y T16 (base pendiente).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 00:16 CST (America/Mexico_City) — T13: cambios 2 verificados; segunda revisión
+- `5211e14`, en alcance. Coordinador 00:16 CST: check, lint, Vitest 26, tokens, E2E `t13-` 19 (5 omitidas por dispositivo), capturas `--check`, typecheck y `check.sh` verdes; árbol limpio. Miré botones en móvil, guardando y rejilla: separación correcta, el aviso de guardado ya no desplaza las filas, textos de demostración en `ui-text`.
 
 ### 2026-12-02 00:07 CST (America/Mexico_City) — reanudación: cuota restablecida; despacho de T13 (cambios 2), T05 y T10
 - Lectura en vivo 00:07 CST (2026-12-02): 5 h 0 % usado (se restablece 05:07) y semanal 0 % (2026-12-09 00:07). La cuenta no es la de las 09:33 del día anterior. `config.toml`: `gpt-6.1-terra`, `medium`.
