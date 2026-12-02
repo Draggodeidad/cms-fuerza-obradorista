@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:18 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:19 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t09-impl (T09), f004-t06-impl (T06), f004-t07-rev (T07)
+- Despachos abiertos: f004-t06-impl (T06), f004-t07-rev (T07)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar los informes de T09, T06 y la revisión de T07; verificar cada uno (§7). Al liberarse un lugar: `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
+- **Siguiente acción:** verificar T09 (§7) y despacharle revisión; esperar T06 y la revisión de T07. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:19 CST (America/Mexico_City) — T06 bloqueado por el verificador de presupuesto; alcance ampliado. T09 hecho
+- T06 @ `e81d1f2`: suite E2E completa 119/7 omitidas y build en verde según el checkpoint. Bloqueo: `scripts/frontend/bundle-budget.mjs` (CA-49) rechaza `/(public)/[...path]` (404 con el marco público) y las rutas provisionales `t06-error`/`t06-seo`, que responden 404 en producción.
+- Decisión: amplío el alcance de T06 a `scripts/frontend/bundle-budget.mjs` solo para (1) medir las rutas con parámetro de resto (`[...x]`) con una ruta de ejemplo inexistente y aceptar 404 en ellas; (2) aceptar 404 solo en las rutas provisionales `/(public)/tNN-*`; el resto sigue exigiendo 2xx. El límite (0 KB, 60 KB en `[slug]`) y las dependencias prohibidas se miden igual en todas, también en las 404; la línea de salida muestra el estado HTTP.
+- T09 avisó «hecho»; pendiente de verificar.
 
 ### 2026-12-02 10:18 CST (America/Mexico_City) — T07 hecho por el implementer; segunda revisión
 - T07 @ `ad35aea`: la excepción de `t04-catalog.e2e.ts` se limita a `a[href]` en línea dentro de texto (diff revisado). Alcance del diff `fb1a573..ad35aea` dentro de lo autorizado (incluye `dev/contenido`, `vite.config.ts` y `t03-csp.e2e.ts`).
