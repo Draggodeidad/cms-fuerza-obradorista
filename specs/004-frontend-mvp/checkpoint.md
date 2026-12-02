@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:36 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:39 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t14-impl (T14), f004-t08-impl (T08), f004-t11-rev (T11)
+- Despachos abiertos: f004-t14-impl (T14), f004-t08-impl (T08), f004-t11-impl (T11)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar T14, T08 y la revisión de T11; verificar cada uno. Luego T18 y T17 (T17 ya desbloqueada). Tope 3 procesos; cuota de 5 h en 63 % a las 11:37.
+- **Siguiente acción:** esperar T14, T08 y los cambios de T11. Luego T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:39 CST (America/Mexico_City) — Revisión de T11: cambios
+- Revisión de T11 (`T11-review.md`, sin seguimiento): veredicto cambios, con 7 bloqueantes. Verifiqué en el código los de contrato:
+  - `stale = content` y `stale = []` al cerrar pierden avisos;
+  - `result` no se reinicia y una tanda fallida se informa como terminada;
+  - la rejilla vieja sigue activa durante la carga o el error;
+  - el nombre accesible queda vacío sin `originalName` ni alt.
+- Los bloqueantes de diseño (pestañas, jerarquía, huecos, paginación) coinciden con lo que vi en las capturas.
+- Encargo `dispatch/T11-implementer-cambios.md`. Retomo la sesión del implementer (`01a237bd-450c-7d50-826b-3c444cedfdef`) con `codex resume`. T11 pasa a `cambios`.
 
 ### 2026-12-02 11:36 CST (America/Mexico_City) — T16, T39 y T40 hechas
 - Suite de la raíz con T39 integrada:
