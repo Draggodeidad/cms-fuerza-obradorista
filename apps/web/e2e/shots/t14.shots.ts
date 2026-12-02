@@ -66,9 +66,10 @@ for (const width of [375, 1280] as const) {
         await page.keyboard.press('Tab');
       }
       await captureShot(page, 'T14', name, width, {
-        selector: name.startsWith('direccion-')
-          ? '#t14 > section > div:last-child'
-          : '#t14 > section',
+        selector:
+          name.startsWith('direccion-') && name !== 'direccion-foco'
+            ? '#t14 > section > div:last-child'
+            : '#t14 > section',
       });
     });
   }
