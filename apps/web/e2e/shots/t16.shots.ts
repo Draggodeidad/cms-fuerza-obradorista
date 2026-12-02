@@ -8,9 +8,15 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: inicial
 // screenshot: errores
 // screenshot: actual-incorrecta
+// screenshot: sesion-fallida
 // screenshot: exito
 for (const width of [375, 1280] as const) {
-  for (const state of ['inicial', 'errores', 'actual-incorrecta'] as const) {
+  for (const state of [
+    'inicial',
+    'errores',
+    'actual-incorrecta',
+    'sesion-fallida',
+  ] as const) {
     test(`${state}-${width}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: { width, height: 900 },
@@ -32,7 +38,17 @@ for (const width of [375, 1280] as const) {
             .getByLabel('Confirma la contraseña nueva', { exact: true })
             .fill('nueva-contraseña-segura');
         }
+        if (state === 'sesion-fallida') {
+          await page.route('**/api/auth/change-password', (route) =>
+            route.fulfill({ json: { status: true } }),
+          );
+          await page.route('**/api/auth/get-session', (route) =>
+            route.fulfill({ status: 500 }),
+          );
+        }
         await page.getByRole('button', { name: 'Guardar contraseña' }).click();
+        if (state === 'sesion-fallida')
+          await page.getByText(/La contraseña ya cambió/).waitFor();
         if (state === 'errores')
           await page.getByText('Completa este campo.').first().waitFor();
         if (state === 'actual-incorrecta')

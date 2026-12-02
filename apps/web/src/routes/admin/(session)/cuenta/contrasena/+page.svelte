@@ -18,7 +18,7 @@
 
 <svelte:head><title>{t.title}</title></svelte:head>
 
-<main class="mx-auto flex max-w-reading-max flex-col gap-lg p-lg">
+<main class="mx-auto flex max-w-form-max flex-col gap-lg p-lg">
   <h1 class="text-ui-title">{t.title}</h1>
   <p class="text-body-md">{t.intro}</p>
   <p class="text-body-md break-words">

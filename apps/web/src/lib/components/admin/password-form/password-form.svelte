@@ -8,6 +8,9 @@
   import Turnstile from '$lib/components/admin/turnstile/turnstile.svelte';
   import { Button } from '$lib/components/ui/button';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  import Eye from '@lucide/svelte/icons/eye';
+  import EyeOff from '@lucide/svelte/icons/eye-off';
+  import { Progress } from '$lib/components/ui/progress';
   let {
     siteKey,
     onsuccess,
@@ -123,10 +126,10 @@
       </p>{/if}
     <div class="flex flex-col gap-sm">
       <label for="current-password" class="text-label-md">{t.current}</label>
-      <div class="flex gap-sm">
+      <div class="flex">
         <Input
           id="current-password"
-          class="flex-1"
+          class="min-w-0 flex-1 rounded-r-none"
           type={showCurrent ? 'text' : 'password'}
           autocomplete="current-password"
           bind:value={current}
@@ -134,13 +137,17 @@
           aria-describedby="current-error"
         /><Button
           variant="outline"
+          class="rounded-l-none"
           onclick={() => (showCurrent = !showCurrent)}
+          aria-pressed={showCurrent}
           aria-label={`${showCurrent ? t.hide : t.show}: ${t.current}`}
         >
-          {showCurrent ? t.hide : t.show}
+          {#if showCurrent}<EyeOff aria-hidden="true" />{:else}<Eye
+              aria-hidden="true"
+            />{/if}
         </Button>
       </div>
-      <p id="current-error" class="min-h-touch-target text-body-sm text-error">
+      <p id="current-error" class="text-body-sm text-error">
         {#if currentError}<CircleAlert
             aria-hidden="true"
             class="inline size-4"
@@ -150,10 +157,10 @@
     </div>
     <div class="flex flex-col gap-sm">
       <label for="new-password" class="text-label-md">{t.next}</label>
-      <div class="flex gap-sm">
+      <div class="flex">
         <Input
           id="new-password"
-          class="flex-1"
+          class="min-w-0 flex-1 rounded-r-none"
           type={showNext ? 'text' : 'password'}
           autocomplete="new-password"
           bind:value={next}
@@ -161,18 +168,28 @@
           aria-describedby="new-hint new-error"
         /><Button
           variant="outline"
+          class="rounded-l-none"
           onclick={() => (showNext = !showNext)}
+          aria-pressed={showNext}
           aria-label={`${showNext ? t.hide : t.show}: ${t.next}`}
         >
-          {showNext ? t.hide : t.show}
+          {#if showNext}<EyeOff aria-hidden="true" />{:else}<Eye
+              aria-hidden="true"
+            />{/if}
         </Button>
       </div>
-      <progress
+      <Progress
         aria-label={t.hint}
+        aria-valuetext={next.length === 0
+          ? t.strengthEmpty
+          : next.length < MIN_PASSWORD_LENGTH
+            ? t.strengthShort
+            : next.length > 128
+              ? t.long
+              : t.strengthValid}
         max={MIN_PASSWORD_LENGTH}
         value={Math.min(next.length, MIN_PASSWORD_LENGTH)}
-        class="w-full accent-success"
-      ></progress>
+      />
       <p id="new-hint" class="text-body-sm text-muted">
         {t.hint}
         {next.length === 0
@@ -183,17 +200,17 @@
               ? t.long
               : t.strengthValid}
       </p>
-      <p id="new-error" class="min-h-touch-target text-body-sm text-error">
+      <p id="new-error" class="text-body-sm text-error">
         {#if nextError}<CircleAlert aria-hidden="true" class="inline size-4" />
           {nextError}{/if}
       </p>
     </div>
     <div class="flex flex-col gap-sm">
       <label for="confirm-password" class="text-label-md">{t.confirm}</label>
-      <div class="flex gap-sm">
+      <div class="flex">
         <Input
           id="confirm-password"
-          class="flex-1"
+          class="min-w-0 flex-1 rounded-r-none"
           type={showConfirm ? 'text' : 'password'}
           autocomplete="new-password"
           bind:value={confirm}
@@ -201,13 +218,17 @@
           aria-describedby="confirm-error"
         /><Button
           variant="outline"
+          class="rounded-l-none"
           onclick={() => (showConfirm = !showConfirm)}
+          aria-pressed={showConfirm}
           aria-label={`${showConfirm ? t.hide : t.show}: ${t.confirm}`}
         >
-          {showConfirm ? t.hide : t.show}
+          {#if showConfirm}<EyeOff aria-hidden="true" />{:else}<Eye
+              aria-hidden="true"
+            />{/if}
         </Button>
       </div>
-      <p id="confirm-error" class="min-h-touch-target text-body-sm text-error">
+      <p id="confirm-error" class="text-body-sm text-error">
         {#if confirmError}<CircleAlert
             aria-hidden="true"
             class="inline size-4"
@@ -216,7 +237,7 @@
       </p>
     </div>
     <Turnstile {siteKey} bind:token bind:this={widget} />
-    <p role="alert" class="min-h-touch-target text-body-sm text-error">
+    <p role="alert" class="text-body-sm text-error">
       {#if error}<CircleAlert aria-hidden="true" class="inline size-4" />
         {error}{/if}
     </p>
