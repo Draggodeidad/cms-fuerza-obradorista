@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:27 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 15:40 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t08-impl2` (004-T08 @ `820343a`), `f004-t11-rev2` (004-T11 @ `43e1773`), `f004-t14-impl2` (004-T14 @ `9bd1b53`)
+- Despachos abiertos: `f004-t08-impl2` (004-T08 @ `820343a`), `f004-t14-impl2` (004-T14 @ `9bd1b53`), `f004-t11-impl3` (004-T11 @ `43e1773`, sesión `01a237bd-450c-7d50-826b-3c444cedfdef`)
 - Codex: cuenta plus; 5 h 0 % a las 15:13 (se restablece 20:13), semanal 44 % (se restablece 12-09 00:07)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T08 (cambios), la segunda revisión de T11 y los cambios de T14. Luego T18 y T17 (encargo de T17 por escribir). Tope 3 procesos.
+- **Siguiente acción:** verificar T08 (cambios), T14 (cambios) y T11 (ronda 2). Luego T18 (`dispatch/T18-implementer.md`) y T17 (`dispatch/T17-implementer.md`, listo). Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 15:40 CST (America/Mexico_City) — Segunda revisión de T11: cambios (1 bloqueante); T17 con encargo
+- Revisión 2 sobre `43e1773`: 6 de 7 bloqueantes resueltos; cada uno comprobado con una prueba que falla sin la corrección. Sigue abierto el 7.º: `itemName` (`media-picker.svelte:103`) da el mismo nombre a dos medios sin nombre ni alt del mismo día. Lo verifiqué; además el `aria-label` de edición lleva «de» escrito en el componente.
+- La prueba intermitente no tiene causa demostrada. Hipótesis del reviewer: el rol se fija en `onMount` sin señal de espera, más una doble navegación. Va en `dispatch/T11-implementer-cambios-2.md` con la orden de reproducir en frío con traza.
+- Retomo la sesión del implementer de T11 (contexto completo); terminal del reviewer cerrada.
+- Escribí `dispatch/T17-implementer.md`. El alcance de T17 suma `apps/web/scripts/seed-demo.ts`, solo para la cuenta `editor-2fa`: CA-3 pide un alta real de 2FA, y las cuentas sembradas se comparten y no se reinician. La prueba desactiva en `finally`, porque `global-setup` fallaría si la cuenta queda con 2FA. Ninguna tarea abierta toca `seed-demo.ts`.
 
 ### 2026-12-02 15:27 CST (America/Mexico_City) — T11 cerrada por el implementer; revisión de T14: cambios
 - T11 @ `43e1773` (solo checkpoint sobre `fec60a1`). Build, lint, typecheck y check SDD en verde. La suite completa (4 workers) dio 224 aprobadas y 1 fallida: `t06-public.e2e.ts:101` en móvil. Avisó «bloqueado» por esa falla. Comprobé que la rama no tiene el arreglo T40 (`1cdc7b8` no es ancestro); no es de T11. Terminal cerrada. Segunda revisión con `dispatch/T11-reviewer-2.md` (incluye la prueba intermitente y esta nota).
