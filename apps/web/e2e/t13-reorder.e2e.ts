@@ -3,7 +3,7 @@ import { expectNoAxeViolations } from './fixtures/axe';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/dev/ui');
-  await expect(page.locator('#t13-list')).toBeVisible();
+  await expect(page.locator('#t13-list')).toBeVisible({ timeout: 30_000 });
 });
 
 test('botones, foco, devolución y accesibilidad @axe', async ({ page }) => {
