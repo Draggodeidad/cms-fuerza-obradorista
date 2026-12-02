@@ -200,3 +200,15 @@ test('la acción móvil se oculta mientras el teclado reduce la ventana', async 
   });
   await expect(action).toBeHidden();
 });
+
+for (const [account, destination] of [
+  ['editor-temporal', '/admin/cuenta/contrasena'],
+  ['admin-sin-2fa', '/admin/cuenta'],
+] as const) {
+  test(`vista previa respeta gate de ${account}`, async ({ newContext }) => {
+    const context = await newContext({ storageState: `e2e/.auth/${account}.json` });
+    const page = await context.newPage();
+    await page.goto('/admin/notas/1/vista-previa');
+    await expect(page).toHaveURL(new RegExp(`${destination}$`));
+  });
+}
