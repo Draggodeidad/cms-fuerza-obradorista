@@ -7,7 +7,7 @@
 
 <svelte:head><title>{loginText.title}</title></svelte:head>
 <main
-  class="flex min-h-screen justify-center bg-surface-sunken px-gutter py-2xl text-ink"
+  class="flex min-h-screen items-start justify-center bg-surface-sunken px-gutter py-2xl text-ink"
 >
   <LoginForm
     siteKey={data.turnstileSiteKey}

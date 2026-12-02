@@ -25,6 +25,8 @@
   let token = $state('');
   let widget = $state<Turnstile>();
   let busy = $state(false);
+  let pendingSession = $state(false);
+  let pendingBackup = false;
   let error = $state('');
   let remaining = $state(0);
   let deadline = 0;
@@ -68,20 +70,30 @@
     errorElement?.focus();
   }
   async function finish(usedBackup = false) {
+    pendingBackup = usedBackup;
     try {
       const user = await readSession(fetch);
+      if (!user) throw new Error('No session');
+      pendingSession = false;
       const step = nextStep(user);
       destination = step === 'ok' ? safeRedirectTo(redirectTo) : step;
       if (usedBackup && user) phase = 'backup-used';
       else window.location.assign(destination);
     } catch {
+      pendingSession = true;
       error = t.network;
       await tick();
       errorElement?.focus();
     }
   }
   async function submitLogin() {
-    if (busy || remaining || !token) return;
+    if (busy || remaining || (!token && !pendingSession)) return;
+    if (pendingSession) {
+      busy = true;
+      await finish(pendingBackup);
+      busy = false;
+      return;
+    }
     busy = true;
     error = '';
     const freshToken = token;
@@ -110,6 +122,12 @@
     busy = false;
   }
   async function submitCode() {
+    if (pendingSession && !busy) {
+      busy = true;
+      await finish(pendingBackup);
+      busy = false;
+      return;
+    }
     if (
       busy ||
       remaining ||
@@ -135,6 +153,7 @@
     phase = next;
     code = '';
     error = '';
+    pendingSession = false;
   }
   function inputCode(event: Event) {
     code = (event.currentTarget as HTMLInputElement).value
@@ -145,7 +164,7 @@
 </script>
 
 <section
-  class="w-full max-w-reading-max rounded-md border border-rule bg-surface p-lg sm:p-xl"
+  class="w-full max-w-reading-max rounded-md border border-rule bg-surface p-md sm:p-xl"
 >
   {#if phase === 'blocked'}
     <h1 class="text-ui-title">{t.blocked}</h1>
@@ -234,13 +253,19 @@
             </Button>
           </div>
         </div>
-        <Turnstile {siteKey} bind:token bind:this={widget} />
+        <div class="relative">
+          <div aria-hidden="true" class="h-4xl"></div>
+          <div aria-hidden="true" class="h-3xl"></div>
+          <div class="absolute inset-x-0 top-0">
+            <Turnstile {siteKey} bind:token bind:this={widget} />
+          </div>
+        </div>
         <Button
           type="submit"
           class="w-full"
-          disabled={busy || remaining > 0 || !token}
+          disabled={busy || remaining > 0 || (!token && !pendingSession)}
         >
-          {busy ? t.loading : t.submit}
+          {busy ? t.loading : pendingSession ? t.retrySession : t.submit}
         </Button>
         <p class="text-body-sm text-muted">{t.help}</p>
       </form>
@@ -280,7 +305,7 @@
           class="w-full"
           disabled={busy || remaining > 0 || !code}
         >
-          {busy ? t.verifying : t.verify}
+          {busy ? t.verifying : pendingSession ? t.retrySession : t.verify}
         </Button>
         <div class="flex flex-wrap gap-sm">
           <Button

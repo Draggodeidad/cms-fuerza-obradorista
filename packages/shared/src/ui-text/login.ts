@@ -24,10 +24,14 @@ export const loginText = {
   blocked: 'Cuenta bloqueada',
   backupUsed: 'Usaste un código de respaldo. Te quedan menos códigos.',
   continue: 'Continuar',
+  retrySession: 'Reintentar acceso',
   network: 'No hay conexión. Revisa tu red e inténtalo de nuevo.',
   unexpected: 'Ocurrió un error. Inténtalo de nuevo más tarde.',
   retryAfter: (seconds: number) =>
     `Has realizado demasiados intentos. Espera ${seconds} segundos.`,
 } as const;
 
-export const loginDemoText = { title: 'Inicio de sesión' } as const;
+export const loginDemoText = {
+  title: 'Inicio de sesión',
+  open: 'Mostrar formulario',
+} as const;
