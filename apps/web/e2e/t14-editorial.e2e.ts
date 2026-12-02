@@ -24,8 +24,6 @@ test('estados, requisitos y dirección @axe', async ({ page }) => {
   await dialog.locator('#destructive-name').fill('Asamblea comunitaria');
   await expect(dialog.getByRole('button', { name: 'Archivar' })).toBeEnabled();
   await page.keyboard.press('Escape');
-  await area.getByRole('link', { name: 'Agrega un título' }).click();
-  await expect(area.getByLabel('Campo de ejemplo')).toBeFocused();
   const slug = area.getByLabel('Dirección de la nota');
   await slug.fill('Mala dirección');
   await expect(slug).toHaveAttribute('aria-invalid', 'true');
@@ -96,4 +94,76 @@ test('acciones válidas y mensajes de concurrencia', async ({ page }) => {
   await expect(
     page.getByRole('dialog').getByText('Otra persona editó el álbum.'),
   ).toBeVisible();
+});
+
+test('requisitos del servidor llevan a cada destino y se resuelven', async ({
+  page,
+}) => {
+  const area = page.locator('#t14');
+  await expect(
+    area.getByRole('status', { name: 'Antes de publicar' }),
+  ).toHaveCount(0);
+  await page.route('**/api/demo/editorial/publish', async (route) => {
+    await route.fulfill({
+      status: 400,
+      json: {
+        error: {
+          code: 'PUBLISH_REQUIREMENTS',
+          message: 'Completa los requisitos',
+          details: {
+            missing: [
+              { field: 'title' },
+              { field: 'contentJson.images.altText', mediaId: '2' },
+            ],
+          },
+        },
+      },
+    });
+  });
+  await area.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await expect(
+    area.getByRole('heading', { name: 'Antes de publicar' }),
+  ).toBeFocused();
+  await area.getByRole('link', { name: 'Agrega un título' }).click();
+  await expect(area.locator('input[id="t14-field-title"]')).toBeFocused();
+  await area.locator('input[id="t14-field-title"]').fill('Título');
+  await area
+    .getByRole('link', { name: 'Agrega texto alternativo a la imagen' })
+    .click();
+  await expect(
+    area.locator('#t14-field-contentJson-images-altText-2'),
+  ).toBeFocused();
+  await area.locator('#t14-field-contentJson-images-altText-2').fill('Imagen');
+  await expect(
+    area.getByRole('heading', { name: 'Antes de publicar' }),
+  ).toHaveCount(0);
+});
+
+test('requisitos de álbum y publicación exitosa', async ({ page }) => {
+  const area = page.locator('#t14');
+  await area.getByRole('combobox', { name: 'Tipo' }).selectOption('album');
+  await page.route('**/api/demo/editorial/publish', async (route) => {
+    await route.fulfill({
+      status: 400,
+      json: {
+        error: {
+          code: 'PUBLISH_REQUIREMENTS',
+          message: 'Falta texto',
+          details: { missing: [{ field: 'altText', mediaId: '3' }] },
+        },
+      },
+    });
+  });
+  await area.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await area
+    .getByRole('link', { name: 'Agrega texto alternativo a la foto' })
+    .click();
+  await expect(area.locator('#t14-field-altText-3')).toBeFocused();
+  await page.route('**/api/demo/editorial/publish', async (route) => {
+    await route.fulfill({ json: { status: 'published' } });
+  });
+  await area.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await expect(
+    area.getByRole('heading', { name: 'Antes de publicar' }),
+  ).toHaveCount(0);
 });
