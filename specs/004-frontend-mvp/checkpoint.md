@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 01:04 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:09 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno · worktrees conservados sin despacho: `004-T05` @ `5d6d4d6` (cambios), `004-T07` @ `fb1a573` (revisión), `004-T10` @ `bc626e7` (segunda revisión); en los tres, solo el `TNN-review.md` del reviewer sin commit (T07 aún no tiene)
-- Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
+- Despachos abiertos: `f004-t05-impl` (T05 cambios, worktree `004-T05` @ `5d6d4d6`), `f004-t07-rev` (T07 revisión, `004-T07` @ `fb1a573`), `f004-t10-rev` (T10 segunda revisión, `004-T10` @ `bc626e7`)
+- Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** después de 2026-12-02 05:07 CST: leer la cuota (y la cuenta); despachar `f004-t05-impl` con `dispatch/T05-implementer-cambios.md`, `f004-t07-rev` con `dispatch/T07-reviewer.md` y `f004-t10-rev` con `dispatch/T10-reviewer-2.md` (tope 3 procesos de implementación más revisores). Integrar en serie lo que quede sin bloqueantes: T10, T05, T07. Después: T06, T15 y T16 (encargos listos, falta la base).
+- **Siguiente acción:** esperar los tres resultados; verificar (§7) e integrar en serie lo que quede sin bloqueantes: T10, T05, T07. Después: T06, T15 y T16 (encargos listos, falta la base).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:09 CST (America/Mexico_City) — Reanudación tras la cuota: despacho de T05 (cambios), T07 (revisión) y T10 (segunda revisión)
+- Cuota en vivo 05:08 CST: 5 h 0 % usado (se restablece 10:08), semanal 14 % usado; es la misma cuenta que a las 00:07 (13 % a las 00:41). `config.toml`: `gpt-6.1-terra`, `medium`.
+- Worktrees verificados: `004-T05` en `feat/004-t05-admin-shell` @ `5d6d4d6`, `004-T07` en `feat/004-t07-content-view` @ `fb1a573`, `004-T10` en `feat/004-t10-uploader` @ `bc626e7`; solo los `TNN-review.md` sin commit en T05 y T10.
+- T05 → `en-curso` con `dispatch/T05-implementer-cambios.md`; T07 → revisión con `dispatch/T07-reviewer.md`; T10 → segunda revisión con `dispatch/T10-reviewer-2.md`.
 
 ### 2026-12-02 01:04 CST (America/Mexico_City) — T10: cambios 1 verificados; segunda revisión escrita. Pausa por cuota
 - `14e58b4`, `cb08049`, `bc626e7`: en alcance. Coordinador 01:04 CST: check, lint, Vitest 39, tokens, E2E `t10-` 26, capturas `--check` (24), build, typecheck y `check.sh` verdes; árbol limpio y puerto cerrado. Leí el componente: modo de una imagen, `onbatchend`, `onfailure`, `onsessionexpired`, nombre original con extensión del formato, fondo del JPEG, URL de objeto revocada, `ui/progress`. Miré arrastrando (375), fin de lote (1280) y subiendo (375).
