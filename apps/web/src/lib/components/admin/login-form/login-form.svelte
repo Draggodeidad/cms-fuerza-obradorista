@@ -32,6 +32,12 @@
   let deadline = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
   let errorElement = $state<HTMLDivElement>();
+  let heading = $state<HTMLHeadingElement>();
+  let announcement = $state('');
+  async function focusHeading() {
+    await tick();
+    heading?.focus();
+  }
   let destination = '/admin';
   onDestroy(() => clearInterval(timer));
 
@@ -39,6 +45,7 @@
     if (failure.kind === 'auth' && failure.code === 'BANNED_USER') {
       phase = 'blocked';
       error = '';
+      await focusHeading();
       return;
     }
     if (
@@ -52,10 +59,14 @@
       deadline = Date.now() + failure.retryAfterSeconds * 1000;
       const update = () => {
         remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-        if (!remaining) clearInterval(timer);
+        if (!remaining) {
+          clearInterval(timer);
+          announcement = t.retryReady;
+        }
       };
       clearInterval(timer);
       update();
+      announcement = t.retryAfter(remaining);
       timer = setInterval(update, 250);
       error = '';
     } else {
@@ -77,8 +88,10 @@
       pendingSession = false;
       const step = nextStep(user);
       destination = step === 'ok' ? safeRedirectTo(redirectTo) : step;
-      if (usedBackup && user) phase = 'backup-used';
-      else window.location.assign(destination);
+      if (usedBackup && user) {
+        phase = 'backup-used';
+        await focusHeading();
+      } else window.location.assign(destination);
     } catch {
       pendingSession = true;
       error = t.network;
@@ -118,6 +131,7 @@
     ) {
       phase = 'totp';
       password = '';
+      await focusHeading();
     } else await finish();
     busy = false;
   }
@@ -149,11 +163,12 @@
     else await finish(backup);
     busy = false;
   }
-  function changeState(next: 'login' | 'totp' | 'backup') {
+  async function changeState(next: 'login' | 'totp' | 'backup') {
     phase = next;
     code = '';
     error = '';
     pendingSession = false;
+    await focusHeading();
   }
   function inputCode(event: Event) {
     code = (event.currentTarget as HTMLInputElement).value
@@ -167,7 +182,7 @@
   class="w-full max-w-reading-max rounded-md border border-rule bg-surface p-md sm:p-xl"
 >
   {#if phase === 'blocked'}
-    <h1 class="text-ui-title">{t.blocked}</h1>
+    <h1 class="text-ui-title" tabindex="-1" bind:this={heading}>{t.blocked}</h1>
     <p class="mt-md flex gap-sm text-body-md text-error">
       <CircleAlert
         aria-hidden="true"
@@ -182,13 +197,15 @@
       {t.back}
     </Button>
   {:else if phase === 'backup-used'}
-    <h1 class="text-ui-title">{t.backupTitle}</h1>
+    <h1 class="text-ui-title" tabindex="-1" bind:this={heading}>
+      {t.backupTitle}
+    </h1>
     <p class="mt-md text-body-md">{t.backupUsed}</p>
     <Button class="mt-lg" onclick={() => window.location.assign(destination)}>
       {t.continue}
     </Button>
   {:else}
-    <h1 class="text-ui-title">
+    <h1 class="text-ui-title" tabindex="-1" bind:this={heading}>
       {phase === 'login'
         ? t.title
         : phase === 'totp'
@@ -208,12 +225,14 @@
       bind:this={errorElement}
       aria-live="polite"
     >
-      {#if error || remaining}<p class="flex gap-sm text-body-sm text-error">
-          <CircleAlert aria-hidden="true" class="size-4 shrink-0" />{remaining
-            ? t.retryAfter(remaining)
-            : error}
+      {#if error}<p class="flex gap-sm text-body-sm text-error">
+          <CircleAlert aria-hidden="true" class="size-4 shrink-0" />{error}
         </p>{/if}
     </div>
+    <div aria-live="polite" class="sr-only">{announcement}</div>
+    {#if remaining}<p class="text-body-sm text-error">
+        {t.retryAfter(remaining)}
+      </p>{/if}
     {#if phase === 'login'}
       <form
         class="flex flex-col gap-lg"
@@ -262,9 +281,14 @@
         </div>
         <Button
           type="submit"
-          class="w-full"
+          class="w-full disabled:opacity-100 disabled:bg-rule disabled:text-ink"
+          aria-busy={busy}
           disabled={busy || remaining > 0 || (!token && !pendingSession)}
         >
+          {#if busy}<span
+              aria-hidden="true"
+              class="mr-sm inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+            ></span>{/if}
           {busy ? t.loading : pendingSession ? t.retrySession : t.submit}
         </Button>
         <p class="text-body-sm text-muted">{t.help}</p>
@@ -288,9 +312,11 @@
               autocomplete="one-time-code"
               value={code}
               oninput={inputCode}
+              aria-describedby="totp-help"
               required
               disabled={busy}
             />
+            <p id="totp-help" class="text-body-sm text-muted">{t.codeHelp}</p>
           {:else}<Input
               id="login-code"
               name="backup-code"
@@ -302,9 +328,17 @@
         </div>
         <Button
           type="submit"
-          class="w-full"
-          disabled={busy || remaining > 0 || !code}
+          class="w-full disabled:opacity-100 disabled:bg-rule disabled:text-ink"
+          aria-busy={busy}
+          disabled={busy ||
+            remaining > 0 ||
+            (!pendingSession &&
+              (phase === 'totp' ? !/^\d{6}$/.test(code) : !code))}
         >
+          {#if busy}<span
+              aria-hidden="true"
+              class="mr-sm inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+            ></span>{/if}
           {busy ? t.verifying : pendingSession ? t.retrySession : t.verify}
         </Button>
         <div class="flex flex-wrap gap-sm">

@@ -38,6 +38,9 @@ test('credenciales, reinicio de Turnstile y accesibilidad @axe', async ({
   }
   expect(tokens).toHaveLength(2);
   expect(tokens.every(Boolean)).toBe(true);
+  await expect(
+    page.getByText('El correo o la contraseña son incorrectos.').locator('..'),
+  ).toBeFocused();
   await expectNoAxeViolations(page);
   expect(
     await page.evaluate(
@@ -63,13 +66,19 @@ test('límite y cuenta bloqueada', async ({ page }) => {
     }),
   );
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByText(/demasiados intentos/i)).toBeVisible();
+  await expect(page.getByText(/demasiados intentos/i).first()).toBeVisible();
+  await expect(page.locator('[aria-live=polite].sr-only')).toContainText(
+    'demasiados intentos',
+  );
   await expect(
     page.getByRole('button', { name: 'Entrar', exact: true }),
   ).toBeDisabled();
   await expect(
     page.getByRole('button', { name: 'Entrar', exact: true }),
   ).toBeEnabled({ timeout: 6000 });
+  await expect(page.locator('[aria-live=polite].sr-only')).toHaveText(
+    'Ya puedes intentar de nuevo.',
+  );
   await mockApi(page, '**/api/auth/sign-in/email', {
     status: 403,
     body: { code: 'BANNED_USER' },
@@ -77,7 +86,7 @@ test('límite y cuenta bloqueada', async ({ page }) => {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Cuenta bloqueada' }),
-  ).toBeVisible();
+  ).toBeFocused();
 });
 
 test('desafío, código inválido, respaldo y desafío vencido', async ({
@@ -91,6 +100,30 @@ test('desafío, código inválido, respaldo y desafío vencido', async ({
   await expect(
     page.getByRole('heading', { name: 'Verificación en dos pasos' }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Verificación en dos pasos' }),
+  ).toBeFocused();
+  await page.getByLabel('Código de verificación').fill('123');
+  await expect(
+    page.getByRole('button', { name: 'Verificar', exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByLabel('Código de verificación'),
+  ).toHaveAccessibleDescription(/automáticamente.*seis dígitos/);
+  await page
+    .getByRole('button', { name: 'Usar un código de respaldo' })
+    .focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Código de respaldo' }),
+  ).toBeFocused();
+  await page
+    .getByRole('button', { name: 'Usar código de la aplicación' })
+    .focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Verificación en dos pasos' }),
+  ).toBeFocused();
   await mockApi(page, '**/api/auth/two-factor/verify-totp', {
     status: 400,
     body: { code: 'INVALID_CODE' },
@@ -110,6 +143,11 @@ test('desafío, código inválido, respaldo y desafío vencido', async ({
     page.getByText('La verificación expiró. Inicia sesión de nuevo.'),
   ).toBeVisible();
   await expect(page.getByLabel('Correo electrónico')).toBeVisible();
+  await expect(
+    page
+      .getByText('La verificación expiró. Inicia sesión de nuevo.')
+      .locator('..'),
+  ).toBeFocused();
 });
 
 test('cuenta real con TOTP y redirección segura', async ({ page }) => {

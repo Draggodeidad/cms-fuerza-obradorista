@@ -12,6 +12,8 @@ export const loginText = {
   challengeHelp:
     'Escribe el código de seis dígitos de tu aplicación de autenticación.',
   code: 'Código de verificación',
+  codeHelp: 'El código se envía automáticamente al completar los seis dígitos.',
+  retryReady: 'Ya puedes intentar de nuevo.',
   verify: 'Verificar',
   verifying: 'Verificando…',
   backup: 'Usar un código de respaldo',
