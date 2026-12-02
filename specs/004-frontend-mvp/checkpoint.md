@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:19 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:21 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t06-impl (T06), f004-t07-rev (T07)
+- Despachos abiertos: f004-t06-impl (T06), f004-t07-impl (T07)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T09 (§7) y despacharle revisión; esperar T06 y la revisión de T07. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
+- **Siguiente acción:** esperar las pruebas de T09 y despachar `dispatch/T09-reviewer.md`; esperar T06 y T07. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos en total.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:21 CST (America/Mexico_City) — Segunda revisión de T07: cambios
+- Revisión 2 de T07 (`T07-review.md`, sección «Segunda revisión»), veredicto cambios. Verifiqué los hallazgos:
+  - Bloqueante 1, tamaño de las fachadas: confirmado con mis capturas.
+  - Bloqueante 2, la excepción de `t04` deja pasar `a[role=button]` en línea: confirmado leyendo el diff.
+  - Sugerencias aceptadas como cambio: sustituir la miniatura comercial `demo-youtube.jpg` y usar una figura de tamaño realista.
+  - ADR-0026 ya incluye `m.facebook.com` en la raíz; el worktree parte de una base anterior. Hallazgo resuelto.
+- Error mío: el punto 7(a) de `T07-implementer-cambios.md` pedía una tarjeta clara y contradecía `DESIGN.md` (`embed-facade`: fondo `ink`, texto `paper`). Lo corrijo en `T07-implementer-cambios-2.md`.
+- T07 pasa a `cambios`. Retomo la sesión del implementer con `codex resume`.
 
 ### 2026-12-02 10:19 CST (America/Mexico_City) — T06 bloqueado por el verificador de presupuesto; alcance ampliado. T09 hecho
 - T06 @ `e81d1f2`: suite E2E completa 119/7 omitidas y build en verde según el checkpoint. Bloqueo: `scripts/frontend/bundle-budget.mjs` (CA-49) rechaza `/(public)/[...path]` (404 con el marco público) y las rutas provisionales `t06-error`/`t06-seo`, que responden 404 en producción.
