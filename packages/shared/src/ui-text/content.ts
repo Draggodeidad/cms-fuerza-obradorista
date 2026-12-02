@@ -1,1 +1,12 @@
-export const contentText = {} as const;
+export const contentText = {
+  open: (platform: string) => `Abrir en ${platform}`,
+  frame: (platform: string) => `Contenido de ${platform}`,
+} as const;
+
+// Datos fijos del catálogo de desarrollo; no forman parte del contenido publicado.
+export const contentDemoText = {
+  heading: 'Vista de lectura',
+  title: 'La comunidad se organiza para transformar su entorno',
+  category: 'Comunicado',
+  body: `<p>Las comunidades se reúnen para compartir propuestas y construir soluciones.</p><h2>Trabajo en comunidad</h2><p>Una conversación <strong>colectiva</strong>, <em>abierta</em> y <u>participativa</u>.<br>Conoce más en <a href="https://example.org">este enlace</a>.</p><h3>Acuerdos</h3><ul><li><p>Escuchar a las comunidades.</p></li><li><p>Organizar el trabajo.</p></li></ul><ol><li><p>Dialogar.</p></li><li><p>Actuar.</p></li></ol><blockquote><p>La organización empieza con la palabra.</p></blockquote><hr><figure><img src="/favicon.png" width="128" height="128" alt="Imagen de ejemplo" loading="lazy"><figcaption>Una imagen de ejemplo.</figcaption></figure><figure class="embed-facade"><img src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg" width="480" height="360" alt="" loading="lazy"><a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer nofollow">Ver video de YouTube</a><button type="button" data-provider="youtube" data-id="dQw4w9WgXcQ">Ver video de YouTube</button></figure><figure class="embed-facade"><a href="https://www.facebook.com/example/posts/123" target="_blank" rel="noopener noreferrer nofollow">Ver publicación en Facebook</a><button type="button" data-provider="facebook" data-id="123">Ver publicación en Facebook</button></figure><figure class="embed-facade"><a href="https://www.instagram.com/p/ABC123/" target="_blank" rel="noopener noreferrer nofollow">Ver publicación en Instagram</a><button type="button" data-provider="instagram" data-id="ABC123">Ver publicación en Instagram</button></figure><figure class="embed-facade"><a href="https://www.tiktok.com/@example/video/123456789" target="_blank" rel="noopener noreferrer nofollow">Ver video de TikTok</a><button type="button" data-provider="tiktok" data-id="123456789">Ver video de TikTok</button></figure><figure class="embed-facade"><a href="https://x.com/example/status/123456789" target="_blank" rel="noopener noreferrer nofollow">Ver publicación en X</a><button type="button" data-provider="x" data-id="123456789">Ver publicación en X</button></figure>`,
+} as const;
