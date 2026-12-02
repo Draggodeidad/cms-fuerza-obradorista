@@ -69,6 +69,7 @@ test('exito real en ambas anchuras', async ({ browser }) => {
     .fill('nueva-contraseña-segura');
   await page.getByRole('button', { name: 'Guardar contraseña' }).click();
   await page.waitForURL('**/admin');
+  await page.getByRole('heading', { name: 'Panel' }).waitFor();
   for (const width of [375, 1280] as const)
     await captureShot(page, 'T16', 'exito', width);
   await context.close();

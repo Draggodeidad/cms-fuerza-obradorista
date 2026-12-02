@@ -1,5 +1,7 @@
 <script lang="ts">
   /** Reusable password change form. siteKey configures Turnstile; onsuccess runs after a successful change. Texts come from passwordText. */
+  import { MIN_PASSWORD_LENGTH } from '@fo/shared/limits';
+  import { Input } from '$lib/components/ui/input';
   import { passwordText as t } from '@fo/shared/ui-text/password';
   import { createAuth, callAuth } from '$lib/api-client';
   import Turnstile from '$lib/components/admin/turnstile/turnstile.svelte';
@@ -24,7 +26,7 @@
   let nextError = $derived(
     attempted && !next
       ? t.empty
-      : attempted && next.length < 12
+      : attempted && next.length < MIN_PASSWORD_LENGTH
         ? t.short
         : attempted && next.length > 128
           ? t.long
@@ -43,7 +45,7 @@
     error = '';
     if (
       !current ||
-      next.length < 12 ||
+      next.length < MIN_PASSWORD_LENGTH ||
       next.length > 128 ||
       !confirm ||
       confirm !== next
@@ -93,9 +95,9 @@
   <div class="flex flex-col gap-sm">
     <label for="current-password" class="text-label-md">{t.current}</label>
     <div class="flex gap-sm">
-      <input
+      <Input
         id="current-password"
-        class="min-w-0 flex-1 rounded-md border border-subtle bg-surface p-control-padding"
+        class="flex-1"
         type={showCurrent ? 'text' : 'password'}
         autocomplete="current-password"
         bind:value={current}
@@ -117,9 +119,9 @@
   <div class="flex flex-col gap-sm">
     <label for="new-password" class="text-label-md">{t.next}</label>
     <div class="flex gap-sm">
-      <input
+      <Input
         id="new-password"
-        class="min-w-0 flex-1 rounded-md border border-subtle bg-surface p-control-padding"
+        class="flex-1"
         type={showNext ? 'text' : 'password'}
         autocomplete="new-password"
         bind:value={next}
@@ -135,17 +137,19 @@
     </div>
     <progress
       aria-label={t.hint}
-      max="12"
-      value={Math.min(next.length, 12)}
-      class="w-full"
+      max={MIN_PASSWORD_LENGTH}
+      value={Math.min(next.length, MIN_PASSWORD_LENGTH)}
+      class="w-full accent-success"
     ></progress>
     <p id="new-hint" class="text-body-sm text-muted">
       {t.hint}
       {next.length === 0
         ? t.strengthEmpty
-        : next.length < 12
+        : next.length < MIN_PASSWORD_LENGTH
           ? t.strengthShort
-          : t.strengthValid}
+          : next.length > 128
+            ? t.long
+            : t.strengthValid}
     </p>
     <p id="new-error" class="min-h-touch-target text-body-sm text-error">
       {#if nextError}<CircleAlert aria-hidden="true" class="inline size-4" />
@@ -155,9 +159,9 @@
   <div class="flex flex-col gap-sm">
     <label for="confirm-password" class="text-label-md">{t.confirm}</label>
     <div class="flex gap-sm">
-      <input
+      <Input
         id="confirm-password"
-        class="min-w-0 flex-1 rounded-md border border-subtle bg-surface p-control-padding"
+        class="flex-1"
         type={showConfirm ? 'text' : 'password'}
         autocomplete="new-password"
         bind:value={confirm}

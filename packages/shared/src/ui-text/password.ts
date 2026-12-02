@@ -27,4 +27,6 @@ export const passwordText = {
 export const passwordDemoText = {
   title: 'Cambio de contraseña',
   description: 'Formulario reutilizable para actualizar la contraseña.',
+  show: 'Mostrar formulario',
+  hide: 'Ocultar formulario',
 };

@@ -54,3 +54,49 @@ test('contraseña actual incorrecta', async ({ newContext }) => {
   ).toBeVisible();
   await context.close();
 });
+
+test('tras guardar consulta la sesión y dirige al admin sin 2FA a cuenta', async ({
+  newContext,
+}) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/editor-temporal.json',
+  });
+  const page = await context.newPage();
+  await mockTurnstile(page);
+  await page.goto('/admin/cuenta/contrasena');
+  await page.getByText('Verificación lista.').waitFor();
+  await page.route('**/api/auth/change-password', (route) =>
+    route.fulfill({ json: { status: true } }),
+  );
+  await page.route('**/api/auth/get-session', (route) =>
+    route.fulfill({
+      json: {
+        user: {
+          id: '1',
+          name: 'Admin',
+          email: 'admin@demo.invalid',
+          role: 'admin',
+          mustChangePassword: false,
+          twoFactorEnabled: false,
+        },
+      },
+    }),
+  );
+  const destination = page.waitForRequest(
+    (request) =>
+      request.isNavigationRequest() &&
+      new URL(request.url()).pathname === '/admin/cuenta',
+  );
+  await page
+    .getByLabel('Contraseña actual', { exact: true })
+    .fill('contraseña temporal');
+  await page
+    .getByLabel('Contraseña nueva', { exact: true })
+    .fill('nueva-contraseña-segura');
+  await page
+    .getByLabel('Confirma la contraseña nueva', { exact: true })
+    .fill('nueva-contraseña-segura');
+  await page.getByRole('button', { name: 'Guardar contraseña' }).click();
+  await destination;
+  await context.close();
+});
