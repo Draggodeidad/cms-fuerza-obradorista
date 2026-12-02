@@ -1,6 +1,6 @@
 <script lang="ts">
-  /** T12/T20/T23/T24/T26: pass the selected item, current user ID and role;
-   * onupdated receives the saved item and staleContent. bind open to show it. */
+  /** T12/T20/T23/T24/T26: pass item and userId; bind open to show it.
+   * onupdated receives the saved item and staleContent; onreload refreshes it. */
   import type { MediaItem } from '@fo/shared/dto';
   import type { StaleContent } from '@fo/shared/schemas/media';
   import { mediaText as t } from '@fo/shared/ui-text/media';

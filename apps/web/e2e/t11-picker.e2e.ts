@@ -58,12 +58,12 @@ test('portada exige alt, guarda metadatos y permite actualizar contenido @axe', 
 }) => {
   await page.getByRole('button', { name: 'Elegir portada' }).click();
   const dialog = page.getByRole('dialog', { name: 'Elegir imágenes' });
-  await dialog.getByRole('button', { name: /primera.jpg/ }).click();
+  await dialog.getByRole('button', { name: /^primera\.jpg/ }).click();
   await dialog.getByRole('button', { name: 'Confirmar selección' }).click();
   await expect(dialog.getByText(/Agrega texto alternativo/)).toBeVisible();
   await dialog
     .getByRole('button', {
-      name: /Editar texto alternativo y crédito: primera/,
+      name: 'Editar texto alternativo y crédito: primera.jpg',
     })
     .click();
   const edit = page.getByRole('dialog', {
@@ -92,8 +92,8 @@ test('portada exige alt, guarda metadatos y permite actualizar contenido @axe', 
 test('selección múltiple y búsqueda sin resultados', async ({ page }) => {
   await page.getByRole('button', { name: 'Elegir varias imágenes' }).click();
   const dialog = page.getByRole('dialog', { name: 'Elegir imágenes' });
-  await dialog.getByRole('button', { name: /primera.jpg/ }).click();
-  await dialog.getByRole('button', { name: /segunda.jpg/ }).click();
+  await dialog.getByRole('button', { name: /^primera\.jpg/ }).click();
+  await dialog.getByRole('button', { name: /^segunda\.jpg/ }).click();
   await expect(dialog.getByText('Imágenes seleccionadas: 2')).toBeVisible();
   await dialog.getByLabel('Buscar imágenes').fill('nada');
   await expect(
@@ -109,9 +109,11 @@ test('exclusiones, teclado y objetivos táctiles', async ({ page }) => {
   await page.getByRole('button', { name: 'Elegir varias imágenes' }).click();
   const dialog = page.getByRole('dialog', { name: 'Elegir imágenes' });
   await expect(
-    dialog.getByRole('button', { name: /segunda.jpg/ }),
+    dialog.getByRole('button', { name: /^segunda\.jpg/ }),
   ).toBeDisabled();
-  const firstButton = dialog.getByRole('button', { name: /primera.jpg/ });
+  const firstButton = dialog.getByRole('button', {
+    name: /^primera\.jpg/,
+  });
   await firstButton.focus();
   await page.keyboard.press('Space');
   await expect(firstButton).toHaveAttribute('aria-pressed', 'true');
@@ -144,10 +146,10 @@ test('conflicto conserva el mensaje y recarga el medio', async ({ page }) => {
   });
   await page.getByRole('button', { name: 'Elegir portada' }).click();
   const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
-  await picker.getByRole('button', { name: /primera.jpg/ }).click();
+  await picker.getByRole('button', { name: /^primera\.jpg/ }).click();
   await picker
     .getByRole('button', {
-      name: /Editar texto alternativo y crédito: primera/,
+      name: 'Editar texto alternativo y crédito: primera.jpg',
     })
     .click();
   const edit = page.getByRole('dialog', {
@@ -174,7 +176,7 @@ test('la imagen subida queda seleccionada', async ({ page }) => {
   );
   await page.getByRole('button', { name: 'Elegir varias imágenes' }).click();
   const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
-  await picker.getByRole('button', { name: 'Subir nueva' }).click();
+  await picker.getByRole('tab', { name: 'Subir nueva' }).click();
   const bytes = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 20;
@@ -205,7 +207,7 @@ test('editor ve aviso para solicitar actualización del sitio', async ({
   const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
   await picker
     .getByRole('button', {
-      name: 'Editar texto alternativo y crédito',
+      name: 'Editar texto alternativo y crédito de primera.jpg',
       exact: true,
     })
     .first()

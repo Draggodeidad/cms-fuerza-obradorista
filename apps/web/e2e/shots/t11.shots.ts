@@ -100,19 +100,19 @@ for (const width of [375, 1280] as const)
           dialog.getByText('Todavía no hay imágenes.'),
         ).toBeVisible();
       else if (state === 'subir')
-        await dialog.getByRole('button', { name: 'Subir nueva' }).click();
+        await dialog.getByRole('tab', { name: 'Subir nueva' }).click();
       else {
         await expect(
-          dialog.getByRole('button', { name: /asamblea.jpg/ }),
+          dialog.getByRole('button', { name: /^asamblea\.jpg/ }),
         ).toBeVisible();
         if (state === 'multiple') {
-          await dialog.getByRole('button', { name: /asamblea.jpg/ }).click();
-          await dialog.getByRole('button', { name: /reunion.jpg/ }).click();
+          await dialog.getByRole('button', { name: /^asamblea\.jpg/ }).click();
+          await dialog.getByRole('button', { name: /^reunion\.jpg/ }).click();
         }
         if (['editar-alt', 'aviso-admin', 'aviso-editor'].includes(state)) {
           await dialog
             .getByRole('button', {
-              name: 'Editar texto alternativo y crédito',
+              name: 'Editar texto alternativo y crédito de asamblea.jpg',
               exact: true,
             })
             .first()

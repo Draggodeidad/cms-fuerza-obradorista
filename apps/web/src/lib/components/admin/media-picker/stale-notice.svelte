@@ -1,6 +1,7 @@
 <script lang="ts">
   /** T12/T20/T23/T24/T26: pass staleContent from a successful media PATCH,
-   * isAdmin for the current role, and onclose to dismiss the notice. */
+   * isAdmin for the current role, onupdated to remove only confirmed uses,
+   * onsessionexpired for A-07, and onclose to hide without discarding uses. */
   import { resolve } from '$app/paths';
   import type { StaleContent } from '@fo/shared/schemas/media';
   import { mediaText as t } from '@fo/shared/ui-text/media';
