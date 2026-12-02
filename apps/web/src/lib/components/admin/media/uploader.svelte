@@ -1,7 +1,11 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import Preview from './preview.svelte';
+  import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { Button } from '$lib/components/ui/button';
-  import { createApi, mapFailure, type ApiFailure } from '$lib/api-client';
+  import { mapFailure, type ApiFailure } from '$lib/api-client';
+  import { hc } from 'hono/client';
+  import type { AppType } from '@fo/server';
   import { uploadText as t } from '@fo/shared/ui-text/upload';
   import type { MediaItem } from '@fo/shared/dto';
   import { compressImage, type CompressedImage } from './compress';
@@ -17,6 +21,7 @@
     error: string;
     xhr?: XMLHttpRequest;
     generation: number;
+    preview?: ImageData;
   };
   let entries = $state<Entry[]>([]);
   let input: HTMLInputElement;
@@ -47,16 +52,21 @@
   }
   function upload(entry: Entry, data: CompressedImage, generation: number) {
     active++;
+    entry.preview = data.preview;
     entry.state = 'uploading';
     const xhr = new XMLHttpRequest();
     entry.xhr = xhr;
     const form = new FormData();
     const ext = data.image.type === 'image/webp' ? 'webp' : 'jpg';
     form.append('image', data.image, `imagen.${ext}`);
-    form.append('thumbnail', data.thumbnail, `miniatura.${ext}`);
+    const thumbExt = data.thumbnail.type === 'image/webp' ? 'webp' : 'jpg';
+    form.append('thumbnail', data.thumbnail, `miniatura.${thumbExt}`);
     form.append('width', String(data.width));
     form.append('height', String(data.height));
-    xhr.open('POST', createApi(fetch).api.admin.media.$url().toString());
+    xhr.open(
+      'POST',
+      hc<AppType>(window.location.origin).api.admin.media.$url().toString(),
+    );
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable)
         entry.progress = Math.round((event.loaded / event.total) * 100);
@@ -162,7 +172,7 @@
       type="file"
       accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
       multiple
-      class="sr-only"
+      hidden
       tabindex="-1"
       onchange={() => {
         if (input.files) add(input.files);
@@ -174,14 +184,20 @@
   <ul class="flex min-w-0 flex-col gap-sm">
     {#each entries as entry (entry.id)}
       <li
-        class="flex min-w-0 flex-wrap items-center justify-between gap-md rounded-md border border-rule p-md"
+        class="flex min-w-0 flex-wrap items-start justify-between gap-md rounded-md border border-rule p-md"
       >
+        {#if entry.preview}<Preview image={entry.preview} />{/if}
         <div class="min-w-0 flex-1">
           <p class="break-all text-label-md">{entry.file.name}</p>
           <p class="text-body-sm" aria-live="polite">
-            {entry.state === 'error' ? `⚠ ${entry.error}` : t[entry.state]}
+            {#if entry.state === 'error'}<TriangleAlert
+                aria-hidden="true"
+                class="inline size-md text-error"
+              />
+              {entry.error}{:else}{t[entry.state]}{/if}
           </p>
           {#if entry.state === 'uploading'}<progress
+              class="w-full max-w-full"
               aria-label={`${t.progress}: ${entry.file.name}`}
               value={entry.progress}
               max="100"

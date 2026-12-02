@@ -5,6 +5,7 @@ export interface CompressedImage {
   thumbnail: Blob;
   width: number;
   height: number;
+  preview: ImageData;
 }
 
 function dimensions(width: number, height: number, limit: number) {
@@ -41,10 +42,12 @@ export async function compressImage(file: File): Promise<CompressedImage> {
       const context = canvas.getContext('2d');
       if (!context) throw new Error('canvas');
       context.drawImage(bitmap, 0, 0, width, height);
+      const preview =
+        limit === 400 ? context.getImageData(0, 0, width, height) : undefined;
       const blob = await encode(canvas);
       canvas.width = 0;
       canvas.height = 0;
-      return { blob, width, height };
+      return { blob, width, height, preview };
     };
     const image = await render(1920);
     const thumbnail = await render(400);
@@ -53,6 +56,7 @@ export async function compressImage(file: File): Promise<CompressedImage> {
       thumbnail: thumbnail.blob,
       width: image.width,
       height: image.height,
+      preview: thumbnail.preview!,
     };
   } finally {
     bitmap.close();
