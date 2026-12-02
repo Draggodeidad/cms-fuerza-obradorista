@@ -4,7 +4,7 @@
 - ID: T40 (`fix` serial: prueba de alineación de tarjetas de T06)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_AL_DESPACHAR`
+- Commit base: `fd6e555`
 - Rama: `feat/004-t40-cards-test`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T40`
 - Documentos (solo lectura): tarjeta T40 en `specs/004-frontend-mvp/tasks.md`, `apps/web/AGENTS.md`, `DESIGN.md` (tarjetas), `specs/004-frontend-mvp/checkpoints/T06.md` y `T06-review.md`.

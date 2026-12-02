@@ -4,7 +4,7 @@
 - ID: T11 (Selector de imagen, texto alternativo y contenido por actualizar)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_AL_DESPACHAR`
+- Commit base: `fd6e555`
 - Rama: `feat/004-t11-media-picker`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T11`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T11 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (§2 Componentes compartidos: «Selector de imagen (una)», «Selector de imagen múltiple», «Edición de texto alternativo y crédito» y «Aviso de contenido por actualizar»; P-04, P-07, P-08 y P-10 donde los usan), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`

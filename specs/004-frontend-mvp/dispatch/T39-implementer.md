@@ -4,7 +4,7 @@
 - ID: T39 (`fix` serial: IP del cliente en el `fetch` del servidor)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_AL_DESPACHAR`
+- Commit base: `fd6e555`
 - Rama: `feat/004-t39-client-ip`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T39`
 - Documentos (solo lectura): tarjeta T39 en `specs/004-frontend-mvp/tasks.md`, `apps/web/AGENTS.md`, `docs/adr/0026*.md`, `docs/api/auth.md`, `packages/server/src/auth/better-auth.ts` (configuración del límite y de `ipAddressHeaders`), documentación de SvelteKit sobre `handleFetch`.

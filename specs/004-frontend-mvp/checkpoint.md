@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:07 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:11 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno
+- Despachos abiertos: f004-t39-impl (T39), f004-t40-impl (T40), f004-t11-impl (T11)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** después de las 15:13 CST: leer la cuota y despachar T39 y T40 (fix seriales, pequeños), luego T11 y T14 (tope 3). Integrar T39 y T40, repetir la suite completa de la raíz y, en verde, marcar T16 `hecha`. Después T08, T18 y T17.
+- **Siguiente acción:** esperar los informes de T39, T40 y T11; verificar cada uno (§7). Integrar T39 y T40, repetir la suite de la raíz y, en verde, marcar T16 `hecha`. Luego T14, T08, T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:11 CST (America/Mexico_City) — Cuota restablecida; despachar T39, T40 y T11
+- El usuario restableció la cuota. Lectura a las 11:10: ventana de 5 h en 0 % (siguiente reinicio a las 16:10) y semanal en 0 %. Temporizador anterior detenido.
+- Worktrees creados sobre `fd6e555`: 004-T39, 004-T40 y 004-T11. Ramas verificadas y base fijada en los encargos. Las tres tareas pasan a `en-curso`.
 
 ### 2026-12-02 11:07 CST (America/Mexico_City) — T16 integrada con fallos ajenos; T39 y T40 abiertas
 - T16 integrada (cherry-pick sin conflictos; `T16-review.md` copiado). La suite de la raíz falla, pero no por T16. Las pruebas `t16-` pasan.
