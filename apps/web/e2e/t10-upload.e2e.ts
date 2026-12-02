@@ -258,16 +258,144 @@ for (const [status, code, serverMessage, expected] of [
       );
       return Array.from(new Uint8Array(await blob.arrayBuffer()));
     });
-    await section
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'foto.png',
-        mimeType: 'image/png',
-        buffer: Buffer.from(data),
-      });
+    await section.locator('input[type=file]').setInputFiles({
+      name: 'foto.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(data),
+    });
     await expect(section.getByText(expected, { exact: false })).toBeVisible();
     await expect(
       section.getByRole('button', { name: 'Reintentar' }),
     ).toBeVisible();
   });
 }
+
+test('conserva transparencia WebP y comunica HEIC no decodificable', async ({
+  page,
+}) => {
+  test.skip(
+    process.env.FO_PREVIEW === '1',
+    'El catálogo solo existe en desarrollo',
+  );
+  await page.goto('/dev/ui#t10');
+  await page.locator('#t10 input').waitFor({ state: 'attached' });
+  const result = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 10;
+    canvas.height = 10;
+    const png = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((value) => resolve(value!), 'image/png'),
+    );
+    const modulePath = '/src/lib/components/admin/media/compress.ts';
+    const { compressImage } = await import(/* @vite-ignore */ modulePath);
+    const data = await compressImage(
+      new File([png], 'transparente.png', { type: 'image/png' }),
+    );
+    const bitmap = await createImageBitmap(data.image);
+    const output = document.createElement('canvas');
+    output.width = 10;
+    output.height = 10;
+    const context = output.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return context.getImageData(0, 0, 1, 1).data[3];
+  });
+  expect(result).toBe(0);
+  const section = page.locator('#t10');
+  await section.locator('input[type=file]').setInputFiles({
+    name: 'foto.heic',
+    mimeType: 'image/heic',
+    buffer: Buffer.from('no es una imagen'),
+  });
+  await expect(section.getByText('Si es HEIC', { exact: false })).toBeVisible();
+});
+
+test('cancela durante la preparación sin iniciar la subida', async ({
+  page,
+}) => {
+  test.skip(
+    process.env.FO_PREVIEW === '1',
+    'El catálogo solo existe en desarrollo',
+  );
+  await page.addInitScript(() => {
+    const original = window.createImageBitmap;
+    window.createImageBitmap = ((
+      ...args: Parameters<typeof createImageBitmap>
+    ) =>
+      new Promise((resolve) =>
+        setTimeout(() => resolve(original(...args)), 1000),
+      )) as typeof createImageBitmap;
+  });
+  let requests = 0;
+  await page.route('**/api/admin/media', (route) => {
+    requests++;
+    return route.abort();
+  });
+  await page.goto('/dev/ui#t10');
+  const section = page.locator('#t10');
+  const data = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 10;
+    canvas.height = 10;
+    const blob = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((value) => resolve(value!), 'image/png'),
+    );
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await section.locator('input[type=file]').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(data),
+  });
+  await expect(section.getByText('Preparando imagen')).toBeVisible();
+  await section.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(section.getByText('Cancelada')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(requests).toBe(0);
+});
+
+test('aborta la subida al desmontar el componente', async ({ page }) => {
+  test.skip(
+    process.env.FO_PREVIEW === '1',
+    'El catálogo solo existe en desarrollo',
+  );
+  await page.addInitScript(() => {
+    const abort = XMLHttpRequest.prototype.abort;
+    XMLHttpRequest.prototype.abort = function () {
+      sessionStorage.setItem('t10-abort', 'si');
+      return abort.call(this);
+    };
+  });
+  await page.route('**/api/admin/media', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    await route.abort().catch(() => undefined);
+  });
+  await page.goto('/dev/ui#t10');
+  const section = page.locator('#t10');
+  const data = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 10;
+    canvas.height = 10;
+    const blob = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((value) => resolve(value!), 'image/png'),
+    );
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await section.locator('input[type=file]').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(data),
+  });
+  await expect(section.getByText('Subiendo', { exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    const link = document.createElement('a');
+    link.href = '/';
+    link.textContent = 'Salir';
+    document.body.append(link);
+    link.click();
+  });
+  await page.waitForURL('/');
+  expect(await page.evaluate(() => sessionStorage.getItem('t10-abort'))).toBe(
+    'si',
+  );
+});
