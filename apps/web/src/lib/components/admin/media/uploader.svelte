@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { Progress } from '$lib/components/ui/progress';
   import { z } from 'zod';
   import { isoDateSchema } from '@fo/shared/dto';
@@ -76,7 +77,7 @@
   let nextBatch = 0;
   let dragging = $state(false);
   let notice = $state('');
-  const completed = new Set<number>();
+  const completed = new SvelteSet<number>();
 
   function finishBatches() {
     for (const batch of new Set(entries.map((entry) => entry.batch))) {
@@ -145,7 +146,16 @@
     const base =
       entry.file.name
         .replace(/\.[^.]*$/, '')
-        .replace(/[\/\\\x00-\x1f\x7f]/g, '_')
+        .split('')
+        .map((char) =>
+          char.charCodeAt(0) < 32 ||
+          char.charCodeAt(0) === 127 ||
+          char === '/' ||
+          char === '\\'
+            ? '_'
+            : char,
+        )
+        .join('')
         .trim()
         .slice(0, 180) || 'archivo';
     form.append('image', data.image, `${base}.${ext}`);
@@ -355,7 +365,7 @@
             </div>
           {/if}
         </div>
-        {#if entry.state === 'done' || entry.state === 'cancelled'}<Button
+        {#if (entry.state === 'done' || entry.state === 'cancelled') && completed.has(entry.batch)}<Button
             variant="outline"
             type="button"
             onclick={() => {
@@ -367,6 +377,7 @@
           </Button>{:else if entry.state === 'error'}<Button
             variant="outline"
             type="button"
+            disabled={!completed.has(entry.batch)}
             onclick={() => retry(entry)}
           >
             {t.retry}

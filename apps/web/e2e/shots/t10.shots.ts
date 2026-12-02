@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { captureShot } from '../fixtures/shots';
 
+// screenshot: una
+// screenshot: lote
+// screenshot: arrastrando
+// screenshot: sesion-401
+// screenshot: fin-lote
 // screenshot: cola
 // screenshot: comprimiendo
 // screenshot: subiendo
@@ -10,6 +15,11 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: error-red
 for (const width of [375, 1280] as const) {
   for (const state of [
+    'una',
+    'lote',
+    'arrastrando',
+    'sesion-401',
+    'fin-lote',
     'cola',
     'comprimiendo',
     'subiendo',
@@ -20,6 +30,25 @@ for (const width of [375, 1280] as const) {
   ] as const) {
     test(`${state}-${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
+      if (state === 'subiendo') {
+        await page.addInitScript(() => {
+          const send = XMLHttpRequest.prototype.send;
+          XMLHttpRequest.prototype.send = function (...args) {
+            setTimeout(
+              () =>
+                this.upload.dispatchEvent(
+                  new ProgressEvent('progress', {
+                    lengthComputable: true,
+                    loaded: 45,
+                    total: 100,
+                  }),
+                ),
+              100,
+            );
+            return send.apply(this, args);
+          };
+        });
+      }
       if (state === 'cola' || state === 'comprimiendo') {
         await page.addInitScript(() => {
           const original = window.createImageBitmap;
@@ -35,6 +64,8 @@ for (const width of [375, 1280] as const) {
         if (state === 'subiendo')
           await new Promise((resolve) => setTimeout(resolve, 30000));
         else if (state === 'error-red') await route.abort();
+        else if (state === 'sesion-401')
+          await route.fulfill({ status: 401, json: {} });
         else if (state === 'error-413' || state === 'error-415')
           await route.fulfill({
             status: state === 'error-413' ? 413 : 415,
@@ -53,7 +84,7 @@ for (const width of [375, 1280] as const) {
           });
         else await route.fulfill({ status: 201, json: { id: 'test' } });
       });
-      await page.goto('/dev/ui#t10');
+      await page.goto(state === 'una' ? '/dev/ui?single#t10' : '/dev/ui#t10');
       const section = page.locator('#t10');
       await section
         .getByRole('button', { name: 'Seleccionar imágenes' })
@@ -77,8 +108,24 @@ for (const width of [375, 1280] as const) {
       };
       await section
         .locator('input[type=file]')
-        .setInputFiles(state === 'cola' ? [file, file] : [file]);
+        .setInputFiles(
+          ['cola', 'lote', 'fin-lote'].includes(state) ? [file, file] : [file],
+        );
+      if (state === 'arrastrando') {
+        await section.getByRole('group').dispatchEvent('dragenter', {
+          dataTransfer: await page.evaluateHandle(() => {
+            const dt = new DataTransfer();
+            dt.items.add(new File(['x'], 'foto.png', { type: 'image/png' }));
+            return dt;
+          }),
+        });
+      }
       const text = {
+        una: 'Lista',
+        lote: 'Lista',
+        arrastrando: 'Lista',
+        'sesion-401': 'Tu sesión terminó',
+        'fin-lote': 'Lista',
         cola: 'En cola',
         comprimiendo: 'Preparando imagen',
         subiendo: 'Subiendo',
@@ -87,7 +134,11 @@ for (const width of [375, 1280] as const) {
         'error-415': 'Este formato no es compatible.',
         'error-red': 'No hay conexión.',
       }[state];
-      await expect(section.getByText(text, { exact: false })).toBeVisible();
+      await expect(
+        section.getByText(text, { exact: false }).first(),
+      ).toBeVisible();
+      if (state === 'subiendo')
+        await expect(section.getByText('45%')).toBeVisible();
       await section.scrollIntoViewIfNeeded();
       await captureShot(page, 'T10', state, width, { selector: '#t10' });
     });

@@ -21,7 +21,9 @@ async function encode(canvas: HTMLCanvasElement): Promise<Blob> {
       const context = canvas.getContext('2d');
       if (!context) throw new Error('canvas');
       context.globalCompositeOperation = 'destination-over';
-      context.fillStyle = '#fff';
+      context.fillStyle = getComputedStyle(document.documentElement)
+        .getPropertyValue('--color-surface')
+        .trim();
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.globalCompositeOperation = 'source-over';
     }

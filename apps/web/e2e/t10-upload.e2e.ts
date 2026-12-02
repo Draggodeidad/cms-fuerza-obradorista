@@ -418,3 +418,124 @@ test('aborta la subida al desmontar el componente', async ({ page }) => {
     'si',
   );
 });
+
+test('un lote de 30 conserva miniaturas comprimidas y entrega los resultados', async ({
+  page,
+}) => {
+  const item = {
+    id: 'uno',
+    r2Key: 'uno',
+    thumbR2Key: 'thumb',
+    url: '/media/uno',
+    thumbUrl: '/media/thumb',
+    originalName: 'asamblea.webp',
+    mimeType: 'image/webp',
+    sizeBytes: 10,
+    width: 10,
+    height: 10,
+    altText: '',
+    credit: null,
+    uploadedBy: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+  let requests = 0;
+  await page.route('**/api/admin/media', async (route) => {
+    requests++;
+    expect(route.request().postData() ?? '').toContain('asamblea.webp');
+    await route.fulfill({ status: 201, json: item });
+  });
+  await page.goto('/dev/ui?throw-callback#t10');
+  await page.evaluate(() => {
+    (window as unknown as { results: unknown[] }).results = [];
+    window.addEventListener('t10-result', (event) =>
+      (window as unknown as { results: unknown[] }).results.push(
+        (event as CustomEvent).detail,
+      ),
+    );
+  });
+  const bytes = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 10;
+    canvas.height = 10;
+    const blob = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((v) => resolve(v!), 'image/png'),
+    );
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  const file = {
+    name: 'asamblea.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(bytes),
+  };
+  await page
+    .locator('#t10 input')
+    .setInputFiles(Array.from({ length: 30 }, () => file));
+  await expect.poll(() => requests).toBe(30);
+  await expect(page.locator('#t10 img')).toHaveCount(30);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              results: { kind: string; data: { uploaded: unknown[] } }[];
+            }
+          ).results.find((x) => x.kind === 'batch')?.data.uploaded.length,
+      ),
+    )
+    .toBe(30);
+  await page
+    .locator('#t10 button')
+    .filter({ hasText: 'Quitar' })
+    .first()
+    .click();
+  await expect(page.locator('#t10 img')).toHaveCount(29);
+});
+
+test('selección única informa cuando recibe varias imágenes', async ({
+  page,
+}) => {
+  await page.route('**/api/admin/media', (route) =>
+    route.fulfill({ status: 401, json: {} }),
+  );
+  await page.goto('/dev/ui?single#t10');
+  await page.evaluate(() => {
+    (window as unknown as { events: string[] }).events = [];
+    window.addEventListener('t10-result', (event) =>
+      (window as unknown as { events: string[] }).events.push(
+        (event as CustomEvent).detail.kind,
+      ),
+    );
+  });
+  const bytes = await page.evaluate(async () => {
+    const c = document.createElement('canvas');
+    c.width = 2;
+    c.height = 2;
+    const blob = await new Promise<Blob>((resolve) =>
+      c.toBlob((v) => resolve(v!), 'image/png'),
+    );
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await page.locator('#t10 [role=group]').dispatchEvent('drop', {
+    dataTransfer: await page.evaluateHandle((data) => {
+      const dt = new DataTransfer();
+      dt.items.add(
+        new File([new Uint8Array(data)], 'foto.png', { type: 'image/png' }),
+      );
+      dt.items.add(
+        new File([new Uint8Array(data)], 'otra.png', { type: 'image/png' }),
+      );
+      return dt;
+    }, bytes),
+  });
+  await expect(
+    page.getByText('Solo se usará la primera imagen.'),
+  ).toBeVisible();
+  await expect(page.locator('#t10 li')).toHaveCount(1);
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { events: string[] }).events),
+    )
+    .toEqual(['session', 'batch']);
+});
