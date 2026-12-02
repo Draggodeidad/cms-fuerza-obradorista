@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:42 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:48 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: ninguno
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** correr la suite de la raíz con T06 integrada; luego T15 y T16 en serie. Después de las 15:13 CST: leer la cuota y despachar T11, T14 y T08 (tope 3), luego T18.
+- **Siguiente acción:** correr la suite de la raíz con T15 integrada; luego T16. Después de las 15:13 CST: leer la cuota y despachar T11, T14 y T08 (tope 3), luego T18.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:48 CST (America/Mexico_City) — T06 hecha; integrar T15
+- T06 integrada (cherry-pick sin conflictos). Suite de la raíz en verde: `dev-headers.test.mjs`, E2E 177 aprobadas y 9 omitidas, y `bundle-budget.mjs` con 0 bytes en `/`, `t06-error`, `t06-seo` y `[...path]`. `T06-review.md` copiado a la raíz y worktree 004-T06 eliminado. **T06 hecha.**
+- Riesgo abierto: CPU de SSR medida solo en local (18.5 ms por petición con D1); contrastar en staging (T37).
 
 ### 2026-12-02 10:42 CST (America/Mexico_City) — T07 hecha; integrar T06
 - T07 integrada (cherry-pick `42aa850..1fb82b7`, sin conflictos). Suite de la raíz en verde: E2E 167 aprobadas, 9 omitidas. `T07-review.md` copiado a la raíz y worktree 004-T07 eliminado (las capturas propias del reviewer no se integran). **T07 hecha.**
