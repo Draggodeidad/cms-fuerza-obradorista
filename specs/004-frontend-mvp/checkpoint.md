@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 00:37 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 00:38 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T05 (revisión) · `f004-t05-rev` @ `5d6d4d6` · T07 · `f004-t07-impl` (`t7g`) · T10 (cambios 1) · `f004-t10-impl` (`t7h`) · T13 **integrando** en la raíz (`35c9a4b..c795126`, sin commit de cierre)
+- Despachos abiertos: T05 (revisión) · `f004-t05-rev` (`t7j`) · T07 · `f004-t07-impl` (`t7g`) · T10 (cambios 1) · `f004-t10-impl` (`t7h`) · T13 (cambios 4) · `f004-t13-impl` · `../fuerza-obradorista.worktrees/004-T13` @ `010e34b`
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** resolver el E2E de la raíz con T13 (403 en el inicio de sesión de `global-setup` y `#t13-list` no visible en el primer `goto`); no abrir implementers con menos de 15 % de las 5 h (se restablecen 05:07 CST).
+- **Siguiente acción:** al terminar T13: `git cherry-pick 010e34b..feat/004-t13-reorder` en la raíz (los 7 commits anteriores ya están en `35c9a4b..c795126`) y suite integrada; marcar `hecha`. Mientras tanto, la raíz tiene el E2E en rojo (2 pruebas de `t13-reorder`); quien integre antes lo sabe.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 00:38 CST (America/Mexico_City) — T13: E2E de la raíz diagnosticado; cambios 4
+- Sonda (temporal, borrada) contra el servidor de la raíz: `#t13-list` aparece entre 3 y 6 s después del `goto` a `/dev/ui`; el `beforeEach` de `t13-reorder` espera 5 s (T04 usa 30 s). Con T03 integrado la página es más pesada. No es un defecto del componente.
+- El 403 de `global-setup` fue transitorio: el inicio de sesión respondía normal (401 con credenciales falsas) un minuto después.
+- Los commits de T13 ya integrados se quedan en la rama: el arreglo llega como un commit más. T13 vuelve a `cambios` hasta entonces.
 
 ### 2026-12-02 00:37 CST (America/Mexico_City) — T05 entregada; a revisión. T13 integrándose: E2E de la raíz en rojo
 - T05: `8dcf34c..5d6d4d6` (7 commits), en alcance (más `(gated)/+page.svelte` y `t03-session.e2e.ts`, autorizados). Pendiente de verificación propia y revisión.
