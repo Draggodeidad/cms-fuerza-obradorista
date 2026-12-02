@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 11:11 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 11:14 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** esperar los informes de T39, T40 y T11; verificar cada uno (§7). Integrar T39 y T40, repetir la suite de la raíz y, en verde, marcar T16 `hecha`. Luego T14, T08, T18 y T17. Tope 3 procesos.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 11:14 CST (America/Mexico_City) — T11 cortó su turno sin causa; se le pide continuar
+- T11 avisó «interrumpido» a las 11:13 tras leer documentos y preparar el entorno, sin código ni commit. En su sesión (`01a237bd-450c-…`) no hay más mensaje de usuario que el encargo: cortó el turno por su cuenta. Se lo dije con `hc send` y debe continuar con todo el encargo; la sesión sigue abierta.
 
 ### 2026-12-02 11:11 CST (America/Mexico_City) — Cuota restablecida; despachar T39, T40 y T11
 - El usuario restableció la cuota. Lectura a las 11:10: ventana de 5 h en 0 % (siguiente reinicio a las 16:10) y semanal en 0 %. Temporizador anterior detenido.
