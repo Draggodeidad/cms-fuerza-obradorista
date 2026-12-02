@@ -5,13 +5,16 @@
     dataTableText as t,
   } from '@fo/shared/ui-text/data-table';
   import DataTable from '$lib/components/admin/data-table/data-table.svelte';
+  import { normalizePagination } from '$lib/components/admin/data-table/pagination';
+  import StatusBadge from '$lib/components/admin/base/status-badge.svelte';
+  import { Input } from '$lib/components/ui/input';
   import * as Menu from '$lib/components/ui/dropdown-menu';
-  type Row = { id: string; name: string; status: string };
+  type Row = { id: string; name: string; status: 'draft' | 'published' };
   let state = $state('ready');
   const items: Row[] = Array.from({ length: 134 }, (_, i) => ({
     id: String(i + 1),
     name: d.title(i + 1),
-    status: i % 2 ? d.published : d.draft,
+    status: i % 2 ? 'published' : 'draft',
   }));
   let filtered = $derived(
     items.filter(
@@ -23,15 +26,9 @@
           item.status === page.url.searchParams.get('status')),
     ),
   );
-  let currentPage = $derived(
-    Math.max(1, Number(page.url.searchParams.get('page')) || 1),
-  );
-  let size = $derived(
-    Math.min(
-      50,
-      Math.max(1, Number(page.url.searchParams.get('pageSize')) || 20),
-    ),
-  );
+  let pagination = $derived(normalizePagination(page.url.searchParams));
+  let currentPage = $derived(pagination.page);
+  let size = $derived(pagination.pageSize);
   let shown = $derived(
     state === 'empty'
       ? []
@@ -43,15 +40,15 @@
       label: d.status,
       options: [
         { value: '', label: d.all },
-        { value: d.draft, label: d.draft },
-        { value: d.published, label: d.published },
+        { value: 'draft', label: d.draft },
+        { value: 'published', label: d.published },
       ],
     },
   ];
 </script>
 
 {#snippet name(row: Row)}{row.name}{/snippet}
-{#snippet status(row: Row)}{row.status}{/snippet}
+{#snippet status(row: Row)}<StatusBadge status={row.status} />{/snippet}
 {#snippet actions(row: Row)}<Menu.Item
     onclick={() => {
       void row;
@@ -95,6 +92,34 @@
         }
       : null}
     retry={() => (state = 'ready')}
-    searchLabel={d.search}
+    search={{ param: 'q', label: d.search }}
+  />
+</section>
+
+{#snippet auditDate(field: { value: string; set: (value: string) => void })}
+  <label class="grid gap-xs text-label-sm">
+    Desde<Input
+      type="date"
+      value={field.value}
+      onchange={(event) => field.set(event.currentTarget.value)}
+    />
+  </label>
+{/snippet}
+<section class="grid gap-md py-xl" aria-label="Ejemplo de bitácora">
+  <h3 class="text-ui-section">Ejemplo de bitácora</h3>
+  <DataTable
+    rows={shown}
+    total={filtered.length}
+    columns={[
+      { label: d.name, cell: name },
+      { label: d.status, cell: status },
+    ]}
+    rowTitle={(row) => row.name}
+    rowKey={(row) => row.id}
+    {actions}
+    search={false}
+    filters={[{ key: 'from', label: 'Desde', field: auditDate }]}
+    emptyText="Aún no hay actividad."
+    filteredEmptyText="No hay actividad con estos filtros."
   />
 </section>

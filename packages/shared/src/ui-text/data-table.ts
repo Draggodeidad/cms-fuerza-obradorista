@@ -14,6 +14,8 @@ export const dataTableText = {
   previous: 'Anterior',
   next: 'Siguiente',
   pageSize: 'Resultados por página',
+  page: (current: number, total: number) => `Página ${current} de ${total}`,
+
   actions: (title: string) => `Acciones para ${title}`,
   range: (start: number, end: number, total: number) =>
     `Mostrando ${start}–${end} de ${total}`,

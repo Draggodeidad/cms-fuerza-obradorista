@@ -4,10 +4,16 @@
    * ordenan en cliente. columns recibe fragmentos por fila; rowTitle identifica
    * cada menú, actions define sus opciones y filters describe la consulta.
    * loading, error y retry representan el estado de la petición del consumidor.
-   * page, pageSize, q y filtros se conservan en la URL para navegación y enlaces.
+   * page y pageSize se normalizan con normalizePagination antes de consultar.
+   * search configura parámetro y etiqueta, o false; filters acepta opciones o
+   * field (snippet con value y set). emptyText y filteredEmptyText personalizan vacíos.
+   * Los parámetros se conservan en la URL; la API mantiene su orden fijo.
    */
   import type { Snippet } from 'svelte';
-  import { goto } from '$app/navigation';
+  import { goto, beforeNavigate } from '$app/navigation';
+  import { normalizePagination } from './pagination';
+  import { Input } from '$lib/components/ui/input';
+  import * as Select from '$lib/components/ui/select';
   import { page as route } from '$app/state';
   import { onDestroy } from 'svelte';
   import { dataTableText as t } from '@fo/shared/ui-text/data-table';
@@ -19,7 +25,8 @@
   type Filter = {
     key: string;
     label: string;
-    options: { value: string; label: string }[];
+    options?: { value: string; label: string }[];
+    field?: Snippet<[{ value: string; set: (value: string) => void }]>;
   };
   let {
     rows,
@@ -32,7 +39,9 @@
     loading = false,
     error = null,
     retry = () => {},
-    searchLabel = t.search,
+    search = { param: 'q', label: t.search },
+    emptyText = t.empty,
+    filteredEmptyText = t.filteredEmpty,
   }: {
     rows: Row[];
     total: number;
@@ -44,27 +53,31 @@
     loading?: boolean;
     error?: { message: string; requestId?: string } | null;
     retry?: () => void;
-    searchLabel?: string;
+    search?: { param: string; label: string } | false;
+    emptyText?: string;
+    filteredEmptyText?: string;
   } = $props();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let urlQuery = $derived(route.url.searchParams.get('q') ?? '');
+  let urlQuery = $derived(
+    search ? (route.url.searchParams.get(search.param) ?? '') : '',
+  );
   let query = $derived(urlQuery);
-  let currentPage = $derived(
-    Math.max(
-      1,
-      Number.parseInt(route.url.searchParams.get('page') ?? '1', 10) || 1,
-    ),
-  );
-  let pageSize = $derived(
-    Math.min(
-      50,
-      Math.max(
-        1,
-        Number.parseInt(route.url.searchParams.get('pageSize') ?? '20', 10) ||
-          20,
-      ),
-    ),
-  );
+  let pagination = $derived(normalizePagination(route.url.searchParams));
+  let currentPage = $derived(pagination.page);
+  let pageSize = $derived(pagination.pageSize);
+  let pages = $derived(Math.max(1, Math.ceil(total / pageSize)));
+  beforeNavigate(() => clearTimeout(timer));
+  $effect(() => {
+    const params = route.url.searchParams;
+    const correction: Record<string, string | null> = {};
+    if (params.has('page') && params.get('page') !== String(currentPage))
+      correction.page = String(currentPage);
+    if (params.has('pageSize') && params.get('pageSize') !== String(pageSize))
+      correction.pageSize = String(pageSize);
+    if (!loading && !error && total > 0 && currentPage > pages)
+      correction.page = String(pages);
+    if (Object.keys(correction).length) navigate(correction, true);
+  });
   let filterCount = $derived(
     filters.filter((f) => route.url.searchParams.get(f.key)).length,
   );
@@ -76,6 +89,7 @@
     values: Record<string, string | null>,
     replaceState = false,
   ) {
+    clearTimeout(timer);
     const url = new URL(route.url.href);
     for (const [key, value] of Object.entries(values)) {
       if (value) url.searchParams.set(key, value);
@@ -85,20 +99,24 @@
     // eslint-disable-next-line svelte/no-navigation-without-resolve
     void goto(url, { replace: replaceState, reset: false });
   }
-  function search(value: string) {
+  function searchInput(value: string) {
     query = value;
     clearTimeout(timer);
-    timer = setTimeout(
-      () => navigate({ q: value.trim() || null, page: null }, true),
-      350,
-    );
+    timer = setTimeout(() => {
+      if (search)
+        navigate({ [search.param]: value.trim() || null, page: null }, true);
+    }, 350);
   }
   function clear() {
     clearTimeout(timer);
     query = '';
     navigate(
       Object.fromEntries(
-        ['q', 'page', ...filters.map((f) => f.key)].map((key) => [key, null]),
+        [
+          ...(search ? [search.param] : []),
+          'page',
+          ...filters.map((f) => f.key),
+        ].map((key) => [key, null]),
       ),
     );
   }
@@ -106,38 +124,52 @@
 
 {#snippet filterFields()}
   {#each filters as filter (filter.key)}
-    <label class="grid gap-xs text-label-sm">
-      {filter.label}
-      <select
-        class="min-h-touch-target min-w-touch-target rounded-md border border-subtle bg-surface px-sm"
-        aria-label={filter.label}
-        value={route.url.searchParams.get(filter.key) ?? ''}
-        onchange={(event) =>
-          navigate({
-            [filter.key]: event.currentTarget.value || null,
-            page: null,
-          })}
-      >
-        {#each filter.options as option (option.value)}<option
-            value={option.value}
-          >
-            {option.label}
-          </option>{/each}
-      </select>
-    </label>
+    {#if filter.field}
+      {@render filter.field({
+        value: route.url.searchParams.get(filter.key) ?? '',
+        set: (value) => navigate({ [filter.key]: value || null, page: null }),
+      })}
+    {:else}
+      <div class="grid gap-xs text-label-sm">
+        <span>{filter.label}</span>
+        <Select.Root
+          type="single"
+          value={route.url.searchParams.get(filter.key) || '__all'}
+          onValueChange={(value) =>
+            navigate({
+              [filter.key]: value === '__all' ? null : value,
+              page: null,
+            })}
+        >
+          <Select.Trigger aria-label={filter.label}>
+            {filter.options?.find(
+              (option) =>
+                option.value === (route.url.searchParams.get(filter.key) ?? ''),
+            )?.label}
+          </Select.Trigger>
+          <Select.Content>
+            {#each filter.options ?? [] as option (option.value)}<Select.Item
+                value={option.value || '__all'}
+                label={option.label}
+              />{/each}
+          </Select.Content>
+        </Select.Root>
+      </div>
+    {/if}
   {/each}
 {/snippet}
 <div class="grid min-w-0 gap-md">
   <div class="flex flex-wrap items-end gap-sm">
-    <label class="grid min-w-0 flex-1 gap-xs text-label-sm">
-      {searchLabel}
-      <input
-        class="min-h-touch-target min-w-0 rounded-md border border-subtle bg-surface px-sm"
-        type="search"
-        value={query}
-        oninput={(event) => search(event.currentTarget.value)}
-      />
-    </label>
+    {#if search}
+      <label class="grid min-w-0 flex-1 gap-xs text-label-sm">
+        {search.label}
+        <Input
+          type="search"
+          value={query}
+          oninput={(event) => searchInput(event.currentTarget.value)}
+        />
+      </label>
+    {/if}
     <div class="hidden flex-wrap items-end gap-sm md:flex">
       {@render filterFields()}
     </div>
@@ -182,7 +214,7 @@
       </div>
     {:else if rows.length === 0}
       <div class="grid justify-items-start gap-sm p-lg">
-        <p>{filtered ? t.filteredEmpty : t.empty}</p>
+        <p>{filtered ? filteredEmptyText : emptyText}</p>
         {#if filtered}<Button variant="outline" onclick={clear}>
             {t.clear}
           </Button>{/if}
@@ -196,8 +228,11 @@
                 class="p-md text-label-sm"
               >
                 {col.label}
-              </th>{/each}<th scope="col" class="p-md">
-              <span class="sr-only">{t.actionsHeading}</span>
+              </th>{/each}<th
+              scope="col"
+              class="w-px p-md text-right text-label-sm"
+            >
+              {t.actionsHeading}
             </th>
           </tr>
         </thead><tbody>
@@ -206,7 +241,7 @@
             >
               {#each columns as col (col.label)}<td class="p-md">
                   {@render col.cell(row)}
-                </td>{/each}<td class="p-sm">
+                </td>{/each}<td class="w-px p-sm text-right">
                 <Menu.Root>
                   <Menu.Trigger
                     class={buttonVariants({ variant: 'ghost', size: 'icon' })}
@@ -227,7 +262,14 @@
           >
             <div class="flex items-start justify-between gap-sm">
               <dl class="grid min-w-0 gap-sm">
-                {#each columns as col (col.label)}<div>
+                <div class="flex flex-wrap items-center gap-sm">
+                  {#each columns.slice(0, 2) as col (col.label)}<dd
+                      class="break-words"
+                    >
+                      {@render col.cell(row)}
+                    </dd>{/each}
+                </div>
+                {#each columns.slice(2) as col (col.label)}<div>
                     <dt class="text-label-sm text-muted">{col.label}</dt>
                     <dd class="break-words">{@render col.cell(row)}</dd>
                   </div>{/each}
@@ -252,18 +294,24 @@
       {#if !loading && !error}{t.range(start, end, total)}{/if}
     </p>
     <div class="flex flex-wrap items-end gap-sm">
-      <label class="grid gap-xs text-label-sm">
-        {t.pageSize}<select
-          class="min-h-touch-target rounded-md border border-subtle bg-surface px-sm"
+      <div class="grid gap-xs text-label-sm">
+        <span>{t.pageSize}</span>
+        <Select.Root
+          type="single"
           value={String(pageSize)}
-          onchange={(event) =>
-            navigate({ pageSize: event.currentTarget.value, page: null })}
+          onValueChange={(value) => navigate({ pageSize: value, page: null })}
         >
-          {#each [10, 20, 50] as size (size)}<option value={String(size)}>
-              {size}
-            </option>{/each}
-        </select>
-      </label><Button
+          <Select.Trigger aria-label={t.pageSize}>{pageSize}</Select.Trigger>
+          <Select.Content>
+            {#each [...new Set( [10, 20, 50, pageSize] )].sort((a, b) => a - b) as size (size)}<Select.Item
+                value={String(size)}
+                label={String(size)}
+              />{/each}
+          </Select.Content>
+        </Select.Root>
+      </div>
+      <span class="self-center text-body-sm">{t.page(currentPage, pages)}</span>
+      <Button
         variant="outline"
         disabled={currentPage <= 1 || loading}
         onclick={() => navigate({ page: String(currentPage - 1) })}
