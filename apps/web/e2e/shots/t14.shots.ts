@@ -1,0 +1,45 @@
+import { test } from '@playwright/test';
+import { captureShot } from '../fixtures/shots';
+// screenshot: nota-borrador
+// screenshot: nota-publicada
+// screenshot: nota-archivada
+// screenshot: album-borrador
+// screenshot: album-publicado
+// screenshot: album-archivado
+// screenshot: requisitos
+// screenshot: direccion-error
+for (const width of [375, 1280] as const) {
+  for (const name of [
+    'nota-borrador',
+    'nota-publicada',
+    'nota-archivada',
+    'album-borrador',
+    'album-publicado',
+    'album-archivado',
+    'requisitos',
+    'direccion-error',
+  ] as const) {
+    test(`${name}-${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/dev/ui');
+      await page.locator('#t14-title').waitFor({ timeout: 30_000 });
+      await page.addStyleTag({
+        content: '#t05 .fixed { display: none !important; }',
+      });
+      if (name.startsWith('album'))
+        await page.locator('#t14 select').first().selectOption('album');
+      if (name.includes('publicad'))
+        await page.locator('#t14 select').nth(1).selectOption('published');
+      if (name.includes('archivad'))
+        await page.locator('#t14 select').nth(1).selectOption('archived');
+      if (name === 'direccion-error')
+        await page.getByLabel('Error de dirección').check();
+      await captureShot(page, 'T14', name, width, {
+        selector:
+          name === 'direccion-error'
+            ? '#t14 > section > div:last-child'
+            : '#t14 > section',
+      });
+    });
+  }
+}

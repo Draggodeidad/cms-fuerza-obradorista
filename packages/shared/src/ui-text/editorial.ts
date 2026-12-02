@@ -36,7 +36,7 @@ export const editorialDemoText = {
   type: 'Tipo',
   state: 'Estado',
   draft: 'Borrador',
-  published: 'Publicado',
+  published: 'Estado publicado',
   archived: 'Archivado',
   simulate: 'Error de dirección',
   title: 'Estado editorial',

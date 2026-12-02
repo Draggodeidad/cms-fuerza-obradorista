@@ -66,7 +66,7 @@
     <StatusBadge
       {status}
       gender={kind === 'post' ? 'feminine' : 'masculine'}
-    />{#each actions as action}<Button
+    />{#each actions as action (action)}<Button
         variant={action === 'publish' ? 'default' : 'outline'}
         disabled={busy}
         onclick={() => choose(action)}

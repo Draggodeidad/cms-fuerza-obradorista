@@ -34,14 +34,18 @@
 <div class="grid min-w-0 gap-sm">
   <label for={id} class="text-label-md">{t.slug[kind]}</label>
   <div class="flex min-w-0 flex-wrap items-center gap-sm">
-    <span aria-hidden="true">{kind === 'post' ? '/notas/' : '/galeria/'}</span>
-    <Input
-      {id}
-      bind:value
-      aria-invalid={!!message}
-      aria-describedby={`${id}-help ${id}-error`}
-      class="min-w-0 flex-1"
-    />
+    <div class="flex min-w-0 basis-full items-center gap-sm sm:flex-1">
+      <span aria-hidden="true">
+        {kind === 'post' ? '/notas/' : '/galeria/'}
+      </span>
+      <Input
+        {id}
+        bind:value
+        aria-invalid={!!message}
+        aria-describedby={`${id}-help ${id}-error`}
+        class="min-w-0 flex-1"
+      />
+    </div>
     <Button
       variant="outline"
       onclick={() => (value = slugify(title).slice(0, 200).replace(/-+$/, ''))}
