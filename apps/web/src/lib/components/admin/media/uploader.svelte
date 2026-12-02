@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import Preview from './preview.svelte';
+  import { Progress } from '$lib/components/ui/progress';
+  import { z } from 'zod';
+  import { isoDateSchema } from '@fo/shared/dto';
+  import { imageMimeTypeSchema } from '@fo/shared/media';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { Button } from '$lib/components/ui/button';
   import { mapFailure, type ApiFailure } from '$lib/api-client';
@@ -10,7 +13,46 @@
   import type { MediaItem } from '@fo/shared/dto';
   import { compressImage, type CompressedImage } from './compress';
 
-  let { onuploaded }: { onuploaded?: (item: MediaItem) => void } = $props();
+  /** One selection/drop is a batch. onuploaded receives each validated response;
+   * onbatchend receives its final results, and onsessionexpired lets a form
+   * preserve its draft and open the session dialog. Callbacks must not throw. */
+  const mediaSchema: z.ZodType<MediaItem> = z.object({
+    id: z.string(),
+    r2Key: z.string(),
+    thumbR2Key: z.string(),
+    url: z.string(),
+    thumbUrl: z.string(),
+    originalName: z.string().nullable(),
+    mimeType: imageMimeTypeSchema,
+    sizeBytes: z.number(),
+    width: z.number(),
+    height: z.number(),
+    altText: z.string(),
+    credit: z.string().nullable(),
+    uploadedBy: z.string().nullable(),
+    createdAt: isoDateSchema,
+    updatedAt: isoDateSchema,
+  });
+  type BatchResult = {
+    uploaded: MediaItem[];
+    errors: { name: string; message: string }[];
+    cancelled: string[];
+  };
+  let {
+    multiple = true,
+    onuploaded,
+    onbatchend,
+    onsessionexpired,
+    onfailure,
+  }: {
+    multiple?: boolean;
+    onuploaded?: (item: MediaItem) => void;
+    onbatchend?: (result: BatchResult) => void;
+    onfailure?: (name: string, error: ApiFailure) => void;
+    onsessionexpired?: (
+      error: Extract<ApiFailure, { kind: 'session-expired' }>,
+    ) => void;
+  } = $props();
   type State =
     'queued' | 'compressing' | 'uploading' | 'done' | 'error' | 'cancelled';
   type Entry = {
@@ -21,7 +63,9 @@
     error: string;
     xhr?: XMLHttpRequest;
     generation: number;
-    preview?: ImageData;
+    preview?: string;
+    batch: number;
+    item?: MediaItem;
   };
   let entries = $state<Entry[]>([]);
   let input: HTMLInputElement;
@@ -29,10 +73,49 @@
   let decoding = false;
   let active = 0;
   let destroyed = false;
+  let nextBatch = 0;
+  let dragging = $state(false);
+  let notice = $state('');
+  const completed = new Set<number>();
+
+  function finishBatches() {
+    for (const batch of new Set(entries.map((entry) => entry.batch))) {
+      const group = entries.filter((entry) => entry.batch === batch);
+      if (
+        completed.has(batch) ||
+        group.some(
+          (entry) => !['done', 'error', 'cancelled'].includes(entry.state),
+        )
+      )
+        continue;
+      completed.add(batch);
+      try {
+        onbatchend?.({
+          uploaded: group.flatMap((entry) => (entry.item ? [entry.item] : [])),
+          errors: group
+            .filter((entry) => entry.state === 'error')
+            .map((entry) => ({ name: entry.file.name, message: entry.error })),
+          cancelled: group
+            .filter((entry) => entry.state === 'cancelled')
+            .map((entry) => entry.file.name),
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }
+  function revoke(entry: Entry) {
+    if (entry.preview) URL.revokeObjectURL(entry.preview);
+    delete entry.preview;
+  }
 
   function add(files: FileList | File[]) {
+    const selected = Array.from(files);
+    notice = !multiple && selected.length > 1 ? t.singleWarning : '';
+    const batch = nextBatch++;
     entries.push(
-      ...Array.from(files, (file) => ({
+      ...(multiple ? selected : selected.slice(0, 1)).map((file) => ({
+        batch,
         id: nextId++,
         file,
         state: 'queued' as const,
@@ -52,13 +135,20 @@
   }
   function upload(entry: Entry, data: CompressedImage, generation: number) {
     active++;
-    entry.preview = data.preview;
+    revoke(entry);
+    entry.preview = URL.createObjectURL(data.thumbnail);
     entry.state = 'uploading';
     const xhr = new XMLHttpRequest();
     entry.xhr = xhr;
     const form = new FormData();
     const ext = data.image.type === 'image/webp' ? 'webp' : 'jpg';
-    form.append('image', data.image, `imagen.${ext}`);
+    const base =
+      entry.file.name
+        .replace(/\.[^.]*$/, '')
+        .replace(/[\/\\\x00-\x1f\x7f]/g, '_')
+        .trim()
+        .slice(0, 180) || 'archivo';
+    form.append('image', data.image, `${base}.${ext}`);
     const thumbExt = data.thumbnail.type === 'image/webp' ? 'webp' : 'jpg';
     form.append('thumbnail', data.thumbnail, `miniatura.${thumbExt}`);
     form.append('width', String(data.width));
@@ -74,14 +164,21 @@
     xhr.onload = () => {
       if (entry.generation !== generation || destroyed) return;
       if (xhr.status >= 200 && xhr.status < 300) {
+        let item: MediaItem | undefined;
         try {
-          const item = JSON.parse(xhr.responseText) as MediaItem;
-          entry.state = 'done';
-          entry.progress = 100;
-          onuploaded?.(item);
+          item = mediaSchema.parse(JSON.parse(xhr.responseText));
         } catch {
-          entry.state = 'error';
-          entry.error = t.unexpected;
+          /* 201 already stored; never retry it. */
+        }
+        entry.state = 'done';
+        entry.progress = 100;
+        if (item) {
+          entry.item = item;
+          try {
+            onuploaded?.(item);
+          } catch (error) {
+            console.error(error);
+          }
         }
       } else {
         let body: unknown;
@@ -93,20 +190,41 @@
         const headers = new Headers();
         const retry = xhr.getResponseHeader('x-retry-after');
         if (retry) headers.set('x-retry-after', retry);
-        entry.error = message(mapFailure(xhr.status, headers, body).error);
+        const failure = mapFailure(xhr.status, headers, body).error;
+        entry.error = message(failure);
+        try {
+          onfailure?.(entry.file.name, failure);
+        } catch (error) {
+          console.error(error);
+        }
+        if (failure.kind === 'session-expired') {
+          try {
+            onsessionexpired?.(failure);
+          } catch (error) {
+            console.error(error);
+          }
+        }
         entry.state = 'error';
       }
     };
     xhr.onerror = () => {
       if (entry.generation === generation && !destroyed) {
         entry.error = t.network;
+        try {
+          onfailure?.(entry.file.name, { kind: 'network' });
+        } catch (error) {
+          console.error(error);
+        }
         entry.state = 'error';
       }
     };
     xhr.onloadend = () => {
       active--;
       delete entry.xhr;
-      if (!destroyed) pump();
+      if (!destroyed) {
+        pump();
+        finishBatches();
+      }
     };
     xhr.send(form);
   }
@@ -134,44 +252,71 @@
       .finally(() => {
         decoding = false;
         pump();
+        finishBatches();
       });
   }
   function cancel(entry: Entry) {
     entry.generation++;
     entry.state = 'cancelled';
+    revoke(entry);
     entry.xhr?.abort();
     pump();
   }
   function retry(entry: Entry) {
     entry.generation++;
+    revoke(entry);
     entry.error = '';
     entry.progress = 0;
     entry.state = 'queued';
+    entry.batch = nextBatch++;
     pump();
   }
   onDestroy(() => {
     destroyed = true;
-    for (const entry of entries) entry.xhr?.abort();
+    for (const entry of entries) {
+      entry.xhr?.abort();
+      revoke(entry);
+    }
   });
 </script>
 
 <div class="flex min-w-0 flex-col gap-md">
   <div
+    class:dragging
     class="flex flex-col items-start gap-sm rounded-md border border-rule bg-surface-sunken p-md"
-    ondragover={(event) => event.preventDefault()}
+    ondragenter={(event) => {
+      if (event.dataTransfer?.types.includes('Files')) {
+        event.preventDefault();
+        dragging = true;
+      }
+    }}
+    ondragleave={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+        dragging = false;
+    }}
+    ondragover={(event) => {
+      if (event.dataTransfer?.types.includes('Files')) {
+        event.preventDefault();
+        dragging = true;
+      }
+    }}
     ondrop={(event) => {
+      if (!event.dataTransfer?.types.includes('Files')) return;
       event.preventDefault();
-      add(event.dataTransfer?.files ?? []);
+      dragging = false;
+      add(event.dataTransfer.files);
     }}
     role="group"
     aria-label={t.title}
   >
     <p>{t.help}</p>
+    <p class="text-body-sm text-muted">{t.formats}</p>
+    {#if notice}<p role="status">{notice}</p>{/if}
     <input
       bind:this={input}
       type="file"
       accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
-      multiple
+      {multiple}
       hidden
       tabindex="-1"
       onchange={() => {
@@ -186,7 +331,11 @@
       <li
         class="flex min-w-0 flex-wrap items-start justify-between gap-md rounded-md border border-rule p-md"
       >
-        {#if entry.preview}<Preview image={entry.preview} />{/if}
+        {#if entry.preview}<img
+            src={entry.preview}
+            alt=""
+            class="h-2xl w-2xl shrink-0 rounded-md object-cover"
+          />{/if}
         <div class="min-w-0 flex-1">
           <p class="break-all text-label-md">{entry.file.name}</p>
           <p class="text-body-sm" aria-live="polite">
@@ -196,16 +345,26 @@
               />
               {entry.error}{:else}{t[entry.state]}{/if}
           </p>
-          {#if entry.state === 'uploading'}<progress
-              class="w-full max-w-full"
-              aria-label={`${t.progress}: ${entry.file.name}`}
-              value={entry.progress}
-              max="100"
-            >
-              {entry.progress}%
-            </progress>{/if}
+          {#if entry.state === 'uploading'}
+            <div class="flex items-center gap-sm">
+              <Progress
+                value={entry.progress}
+                aria-label={`${t.progress}: ${entry.file.name}`}
+                aria-valuetext={`${entry.progress}%`}
+              /><span class="text-body-sm">{entry.progress}%</span>
+            </div>
+          {/if}
         </div>
-        {#if entry.state === 'error'}<Button
+        {#if entry.state === 'done' || entry.state === 'cancelled'}<Button
+            variant="outline"
+            type="button"
+            onclick={() => {
+              revoke(entry);
+              entries = entries.filter((item) => item.id !== entry.id);
+            }}
+          >
+            {t.remove}
+          </Button>{:else if entry.state === 'error'}<Button
             variant="outline"
             type="button"
             onclick={() => retry(entry)}
@@ -222,3 +381,10 @@
     {/each}
   </ul>
 </div>
+
+<style>
+  .dragging {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+</style>
