@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:26 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:30 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t05-impl` (T05 cambios 2, `004-T05` @ `965d4ae`), `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t10-impl` (T10 cambios 3, `004-T10` @ `b35692b`)
+- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t10-impl` (T10 cambios 3, `004-T10` @ `b35692b`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T15 y T16 y despachar sus revisiones; cerrar T05 (E2E) y T10 (texto) e integrarlas. Después: T07, T15, T16, T06.
+- **Siguiente acción:** suite completa de la raíz con `31fdbe5`; marcar T05 `hecha` si sale en verde. Verificar T15 y T16 y despachar sus revisiones (encargos escritos). Siguiente lista: T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:30 CST (America/Mexico_City) — T05: ajuste de E2E entregado; integrando
+- T05 cambios 2: `31fdbe5`, solo `t05-shell.e2e.ts` y su checkpoint. Esperas de 30 s tras cada navegación y medición de objetivos tras `toBeVisible`; no cambia ninguna expectativa. Terminal `t7v` cerrada. Se integra con `cherry-pick`.
+- Revisión de T15 y T16 escrita (`dispatch/T15-reviewer.md` y `dispatch/T16-reviewer.md`). Incluye lo que vi en las capturas: el botón «Mostrar contraseña» desalineado, huecos reservados para errores y Turnstile, y el medidor de fortaleza de T16, que vacío parece lleno.
 
 ### 2026-12-02 05:26 CST (America/Mexico_City) — T16 entregada; T10 cambios 3 (texto) despachados
 - T16: el implementer avisa «hecho»; terminal `t7r` cerrada. Pendiente la verificación propia.
