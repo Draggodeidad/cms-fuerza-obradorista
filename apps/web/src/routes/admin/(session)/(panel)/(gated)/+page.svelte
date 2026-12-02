@@ -14,6 +14,11 @@
     >
       {authDemoText.demoAccess}
     </Button>
-    <a href={resolve('/admin/(session)/(panel)/cuenta')}>{authText.account}</a>
+    <a
+      class="inline-flex min-h-touch-target min-w-touch-target items-center"
+      href={resolve('/admin/(session)/(panel)/cuenta')}
+    >
+      {authText.account}
+    </a>
   </div>
 {/if}

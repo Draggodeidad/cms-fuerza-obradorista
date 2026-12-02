@@ -23,6 +23,16 @@ for (const width of [375, 1280]) {
           page.getByRole('button', { name: 'Abrir menú' }),
         ).toBeFocused();
       }
+      for (const target of await page
+        .locator('main a:visible, header button:visible, nav a:visible')
+        .all()) {
+        const size = await target.evaluate((element) => ({
+          width: (element as HTMLElement).offsetWidth,
+          height: (element as HTMLElement).offsetHeight,
+        }));
+        expect(size.width).toBeGreaterThanOrEqual(44);
+        expect(size.height).toBeGreaterThanOrEqual(44);
+      }
       if (role === 'admin-sin-2fa')
         await expect(page.getByText(/Activa la verificación/)).toBeVisible();
       if (role === 'editor') {
@@ -75,9 +85,12 @@ test('hoja bloquea scroll, devuelve foco y ofrece objetivos táctiles', async ({
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
   for (const target of await dialog.locator('a, button').all()) {
-    const box = await target.boundingBox();
-    expect(box?.width).toBeGreaterThanOrEqual(44);
-    expect(box?.height).toBeGreaterThanOrEqual(44);
+    const size = await target.evaluate((element) => ({
+      width: (element as HTMLElement).offsetWidth,
+      height: (element as HTMLElement).offsetHeight,
+    }));
+    expect(size.width).toBeGreaterThanOrEqual(44);
+    expect(size.height).toBeGreaterThanOrEqual(44);
   }
   await page.mouse.wheel(0, 500);
   expect(await page.evaluate(() => window.scrollY)).toBe(before);

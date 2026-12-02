@@ -40,7 +40,7 @@
 </a>
 <div class="min-h-screen bg-surface-sunken md:flex">
   <aside
-    class="hidden w-sidebar shrink-0 border-r border-rule bg-surface p-md md:block"
+    class="hidden w-sidebar shrink-0 border-r border-rule bg-surface p-md md:sticky md:top-0 md:block md:h-screen md:overflow-y-auto"
   >
     <p class="mb-lg text-ui-section">{text.brand}</p>
     <Navigation admin={data.user.role === 'admin'} {gated} />
@@ -100,7 +100,10 @@
       </p>{/if}
     {#if gated}<p class="bg-warning-soft p-md text-warning">
         {text.gate}
-        <a class="underline" href={resolve('/admin/(session)/(panel)/cuenta')}>
+        <a
+          class="inline-flex min-h-touch-target min-w-touch-target items-center underline"
+          href={resolve('/admin/(session)/(panel)/cuenta')}
+        >
           {text.account}
         </a>
       </p>{/if}
@@ -109,7 +112,10 @@
         aria-label={text.breadcrumbs}
         class="flex flex-wrap items-center gap-sm px-md pt-md text-body-sm"
       >
-        <a href={resolve('/admin/(session)/(panel)/(gated)')} class="underline">
+        <a
+          href={resolve('/admin/(session)/(panel)/(gated)')}
+          class="inline-flex min-h-touch-target min-w-touch-target items-center underline"
+        >
           {text.home}
         </a>
         {#each navigation.filter((item) => resolve(item.route) !== '/admin' && (page.url.pathname === resolve(item.route) || page.url.pathname.startsWith(`${resolve(item.route)}/`))) as item (resolve(item.route))}
