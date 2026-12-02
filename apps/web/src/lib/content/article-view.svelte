@@ -1,4 +1,5 @@
 <script lang="ts">
+  // La página consumidora activa CSR; sin CSR o JavaScript queda el enlace original.
   import type { PublicPost } from '@fo/shared/schemas/public';
   import type { PostDetail } from '@fo/shared/schemas/posts';
   import { formatDate } from '$lib/format';

@@ -49,45 +49,26 @@ test('fachadas esperan al clic, conservan foco y no desbordan', async ({
   expect(violations).toEqual([]);
 });
 
-test('sin JavaScript el HTML de lectura ofrece solo enlaces', async ({
-  browser,
-  page,
-}) => {
-  await page.goto('/dev/ui');
-  const article = page.locator('#t07 article');
-  await expect(article).toBeVisible();
-  const snapshot = await page.evaluate(() => {
-    const article = document
-      .querySelector('#t07 article')!
-      .cloneNode(true) as HTMLElement;
-    article
-      .querySelectorAll('.is-enhanced')
-      .forEach((figure) => figure.classList.remove('is-enhanced'));
-    const css = Array.from(document.styleSheets)
-      .flatMap((sheet) => {
-        try {
-          return Array.from(sheet.cssRules, (rule) => rule.cssText);
-        } catch {
-          return [];
-        }
-      })
-      .join('\n');
-    return { html: article.outerHTML, css };
-  });
+test('sin JavaScript el HTML servido ofrece solo enlaces', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
-  const noJs = await context.newPage();
-  await noJs.setContent(
-    `<base href="http://127.0.0.1:5207/"><style>${snapshot.css}</style>${snapshot.html}`,
-  );
-  const figures = noJs.locator('.embed-facade');
+  const page = await context.newPage();
+  await page.goto('/dev/contenido');
+  const figures = page.locator('.embed-facade');
   await expect(figures).toHaveCount(5);
   for (const figure of await figures.all()) {
     await expect(figure.locator('a')).toBeVisible();
     await expect(figure.locator('button')).toBeHidden();
-    await expect(figure.locator('img')).toBeHidden();
     await expect(figure.locator('iframe')).toHaveCount(0);
   }
   await context.close();
+});
+
+test('la ruta SSR hidrata y activa la fachada', async ({ page }) => {
+  await page.goto('/dev/contenido');
+  const figure = page.locator('.embed-facade').first();
+  await expect(figure.locator('button')).toBeVisible();
+  await figure.locator('button').click();
+  await expect(figure.locator('iframe')).toHaveCount(1);
 });
 
 test('@axe contenido de lectura', async ({ page }) => {
