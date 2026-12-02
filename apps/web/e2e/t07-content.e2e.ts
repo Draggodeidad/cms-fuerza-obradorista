@@ -44,13 +44,22 @@ test('fachadas esperan al clic, conservan foco y no desbordan', async ({
   for (let i = 0; i < 5; i++) {
     const button = buttons.first();
     await button.scrollIntoViewIfNeeded();
+    const figure = section.locator('.embed-facade').nth(i);
+    const cardBefore = await figure.boundingBox();
     const before = await button.boundingBox();
+    if (i === 3) expect(cardBefore!.width).toBeLessThanOrEqual(364);
+    if ([1, 2, 4].includes(i))
+      expect(cardBefore!.width).toBeLessThanOrEqual(552);
     expect(before!.height).toBeGreaterThanOrEqual(44);
     await button.focus();
     await page.keyboard.press('Enter');
     const frame = section.locator('iframe').nth(i);
     await expect(frame).toBeFocused();
     const after = await frame.boundingBox();
+    const cardAfter = await figure.boundingBox();
+    expect(Math.abs(cardBefore!.width - cardAfter!.width)).toBeLessThanOrEqual(
+      1,
+    );
     expect(after!.height).toBeGreaterThan(0);
     if (i < 4)
       expect(Math.abs(after!.height - before!.height)).toBeLessThanOrEqual(1);

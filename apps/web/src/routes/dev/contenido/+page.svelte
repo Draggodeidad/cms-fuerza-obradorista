@@ -1,6 +1,6 @@
 <script lang="ts">
   import { contentDemoText as t } from '@fo/shared/ui-text/content';
-  import { demoHtml } from '$lib/content/demo-fixture';
+  import { demoDisplayHtml } from '$lib/content/demo-display';
   import { demoMedia } from '$lib/content/demo-source';
   import ArticleView from '$lib/content/article-view.svelte';
   import type { PublicPost } from '@fo/shared/schemas/public';
@@ -13,7 +13,7 @@
     isFeatured: false,
     publishedAt: '2026-11-30T06:00:00.000Z',
     updatedAt: '2026-11-30T06:00:00.000Z',
-    contentHtml: demoHtml,
+    contentHtml: demoDisplayHtml,
     seoTitle: null,
     seoDescription: null,
   };

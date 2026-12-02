@@ -21,7 +21,7 @@ async function expectTargets(page: Page, scope: Page | Locator = page) {
         let measured = 0;
         const bad = elements.flatMap((el) => {
           if (
-            el.matches('a[href]') &&
+            el.matches('a[href]:not([role]), a[href][role=link]') &&
             getComputedStyle(el).display === 'inline' &&
             el.closest('p, li, blockquote, figcaption')
           )
@@ -179,6 +179,21 @@ test('catálogo, teclado y accesibilidad @axe', async ({ page }) => {
     ),
   ).toBe(true);
   await expectTargets(page);
+});
+
+test('un enlace en texto con rol de botón sí se mide', async ({ page }) => {
+  test.skip(process.env.FO_PREVIEW === '1', 'Solo desarrollo');
+  await page.goto('/dev/ui');
+  const paragraph = page.locator('#t07 .reading p').first();
+  await expect(paragraph).toBeVisible({ timeout: 30_000 });
+  await paragraph.evaluate((element) => {
+    const link = document.createElement('a');
+    link.href = '#';
+    link.setAttribute('role', 'button');
+    link.textContent = 'x';
+    element.appendChild(link);
+  });
+  await expect(expectTargets(page, paragraph)).rejects.toThrow(/button/);
 });
 
 test('movimiento reducido elimina el desplazamiento', async ({ page }) => {

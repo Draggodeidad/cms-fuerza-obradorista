@@ -27,9 +27,9 @@ for (const width of [375, 1280] as const) {
       await page.route('https://i.ytimg.com/**', (route) =>
         route.fulfill({
           path: fileURLToPath(
-            new URL('../../src/lib/content/demo-youtube.jpg', import.meta.url),
+            new URL('../../src/lib/content/demo-youtube.png', import.meta.url),
           ),
-          contentType: 'image/jpeg',
+          contentType: 'image/png',
         }),
       );
       await page.goto('/dev/ui');
