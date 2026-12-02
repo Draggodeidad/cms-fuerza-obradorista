@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 10:27 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 10:31 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t07-impl (T07), f004-t09-impl (T09), f004-t06-impl (T06)
+- Despachos abiertos: f004-t06-impl (T06), f004-t15-impl (T15), f004-t16-impl (T16)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar T07, T09 y T06. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos; vigilar la cuota de 5 h.
+- **Siguiente acción:** integrar T09 en serie con la suite de la raíz; verificar T07 (ronda 2). Luego T08 y T18. Tope 3 procesos; la cuota de 5 h iba en 65 % a las 10:50 (se restablece a las 15:12): si se agota, pausar y retomar por ID.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:31 CST (America/Mexico_City) — T09 cambios verificados; T07 hecho; despachar T15 y T16
+- T09 @ `586f845`: el diff `b2eacf8..586f845` resuelve los tres bloqueantes; lo leí completo. Verificado en el worktree: Vitest 48 y `FO_TASK=T09 … t09-` 18 aprobadas.
+- Decisión: sin segunda revisión. Los cambios son puntuales y verificables, el mismo criterio que con T05. T09 pasa a `integrando`.
+- T07 avisó «hecho» de la ronda 2; pendiente de verificar. Pasa a `en-revision` (verifica el coordinador).
+- Despacho `dispatch/T15-implementer-cambios.md` (004-T15 @ `955d4d8`) y `dispatch/T16-implementer-cambios.md` (004-T16 @ `5b165a3`). Las dos pasan a `en-curso`.
 
 ### 2026-12-02 10:27 CST (America/Mexico_City) — Revisión de T06: cambios
 - Revisión de T06 (`T06-review.md`, sin seguimiento): veredicto cambios, con 4 bloqueantes. Coinciden con lo que vi en las capturas y los confirmé:
