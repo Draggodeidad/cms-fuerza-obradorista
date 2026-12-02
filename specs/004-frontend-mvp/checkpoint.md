@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 00:38 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 00:45 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T05 (revisión) · `f004-t05-rev` (`t7j`) · T07 · `f004-t07-impl` (`t7g`) · T10 (cambios 1) · `f004-t10-impl` (`t7h`) · T13 (cambios 4) · `f004-t13-impl` · `../fuerza-obradorista.worktrees/004-T13` @ `010e34b`
+- Despachos abiertos: T07 · `f004-t07-impl` (`t7g`) · T10 (cambios 1) · `f004-t10-impl` (`t7h`) · T05 sin despacho: `../fuerza-obradorista.worktrees/004-T05` @ `5d6d4d6` (solo `T05-review.md` sin commit)
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** al terminar T13: `git cherry-pick 010e34b..feat/004-t13-reorder` en la raíz (los 7 commits anteriores ya están en `35c9a4b..c795126`) y suite integrada; marcar `hecha`. Mientras tanto, la raíz tiene el E2E en rojo (2 pruebas de `t13-reorder`); quien integre antes lo sabe.
+- **Siguiente acción:** no abrir procesos de Codex nuevos hasta que la cuota de 5 h pase de 15 % (se restablece 2026-12-02 05:07 CST). Al recibir T07 o T10: verificar (§7). Después de las 05:07: `scripts/sdd/dispatch.sh f004-t05-impl <wt 004-T05> specs/004-frontend-mvp/dispatch/T05-implementer-cambios.md`, revisiones de T07 y T10, e integrar en serie. Encargos listos de T06, T15 y T16 (base pendiente).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 00:45 CST (America/Mexico_City) — T13 hecha; T05 con cambios; pausa de despachos por cuota
+- T13: `cherry-pick 010e34b..feat/004-t13-reorder` → `e4bb93c`. Suite raíz: completa a las 00:34 CST (ver arriba) y, con este commit (solo E2E), a las 00:44 CST lint, `@fo/web lint`, typecheck, web 43, `check.sh`, tokens y E2E completo 71 correctas y 7 omitidas. Rango integrado: `35c9a4b..c795126` y `e4bb93c`. CA-40: E2E `t13-` (ratón, táctil, teclado, anuncio, orden completo). CA-56: `## Skills` en `T13.md` y en las dos pasadas de `T13-review.md`. CA-57: `evidence/T13`. Worktree retirado; rama conservada.
+- T05: verificación propia 00:41 CST: check, lint, Vitest 39, tokens, E2E `t05- t03-` 56, capturas `--check` verdes. `T05-review.md`: 2 bloqueantes confirmados leyendo el código (vista previa fuera de `(gated)` sin `nextStep`; migas que marcan el antecesor como actual). Miré «Sin permiso» (1280) y el error (375): faltan volver a Inicio y el request-id, y el menú dice «Cuenta editor». Encargo: `dispatch/T05-implementer-cambios.md`. Capturas del reviewer borradas.
+- **Pausa por cuota:** lectura 00:41 CST: 5 h **85 % usado** (se restablece 05:07), semanal 13 %. T07 y T10 siguen trabajando; no se abre nada más.
 
 ### 2026-12-02 00:38 CST (America/Mexico_City) — T13: E2E de la raíz diagnosticado; cambios 4
 - Sonda (temporal, borrada) contra el servidor de la raíz: `#t13-list` aparece entre 3 y 6 s después del `goto` a `/dev/ui`; el `beforeEach` de `t13-reorder` espera 5 s (T04 usa 30 s). Con T03 integrado la página es más pesada. No es un defecto del componente.
