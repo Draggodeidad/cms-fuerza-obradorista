@@ -5,12 +5,20 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t10-impl` (T10 cambios 3, `004-T10` @ `b35692b`)
+- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07` @ `fb1a573`), `f004-t06-impl` (T06, `004-T06` @ `2e76da0`), `f004-t15-rev` (`004-T15` @ `955d4d8`), `f004-t16-rev` (`004-T16` @ `5b165a3`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** suite completa de la raíz con `31fdbe5`; marcar T05 `hecha` si sale en verde. Verificar T15 y T16 y despachar sus revisiones (encargos escritos). Siguiente lista: T06.
+- **Siguiente acción:** suite completa de la raíz para T05; después integrar T10 (cherry-pick y suite). Esperar las revisiones de T15 y T16 y los cambios de T07.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:30 CST (America/Mexico_City) — T15 y T16 verificadas, a revisión; T06 despachada; T10 cambios 3 entregados
+- **T15** (`6ec02c8..955d4d8`) y **T16** (`81396a1..5b165a3`): en alcance. Coordinador 05:30 CST: check, lint, Vitest 43, tokens, E2E `t15- t03-` 40 y `t16- t03-` 34, capturas `--check`, build, typecheck y `check.sh` en verde.
+  - Miré de T15: inicial (375), credenciales inválidas (1280), TOTP (375) y límite (375).
+  - Miré de T16: errores (375), inicial (1280) y éxito (375).
+  - Los defectos visuales van en los encargos de revisión. Terminales `f004-t15-rev` y `f004-t16-rev`.
+- **T10 cambios 3:** `94de05e` («Imágenes» en el texto y en el E2E; capturas regeneradas). Terminal `t7w` cerrada. Ya revisada dos veces y el cambio es de texto: queda para integrar después de T05.
+- **T06:** worktree `004-T06` en `feat/004-t06-public-shell` desde `2e76da0` (incluye T05), verificado. `BASE_PENDIENTE` → `2e76da0`. Hueco de implementer: T07 y T06 activos.
 
 ### 2026-12-02 05:30 CST (America/Mexico_City) — T05: ajuste de E2E entregado; integrando
 - T05 cambios 2: `31fdbe5`, solo `t05-shell.e2e.ts` y su checkpoint. Esperas de 30 s tras cada navegación y medición de objetivos tras `toBeVisible`; no cambia ninguna expectativa. Terminal `t7v` cerrada. Se integra con `cherry-pick`.
