@@ -50,6 +50,7 @@ export default defineConfig({
           'frame-src': [
             'https://www.youtube-nocookie.com',
             'https://www.facebook.com',
+            'https://m.facebook.com',
             'https://platform.twitter.com',
             'https://www.instagram.com',
             'https://www.tiktok.com',

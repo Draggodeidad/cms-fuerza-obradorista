@@ -41,6 +41,7 @@ test('cabeceras por superficie y CSP sin violaciones @csp', async ({
       [
         'https://www.youtube-nocookie.com',
         'https://www.facebook.com',
+        'https://m.facebook.com',
         'https://www.instagram.com',
         'https://www.tiktok.com',
         'https://platform.twitter.com',
