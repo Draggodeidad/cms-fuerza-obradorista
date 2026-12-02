@@ -104,7 +104,7 @@
     return (
       item.originalName?.trim() ||
       item.altText.trim() ||
-      `${t.unnamed} ${formatDate(item.createdAt)})`
+      t.unnamed(formatDate(item.createdAt), item.id)
     );
   }
   function toggle(item: MediaItem) {
@@ -230,7 +230,7 @@
                   variant="outline"
                   size="icon"
                   class="absolute top-sm right-sm"
-                  aria-label={`${t.edit} de ${name}`}
+                  aria-label={t.editNamed(name)}
                   onclick={() => {
                     editing = item;
                     editOpen = true;

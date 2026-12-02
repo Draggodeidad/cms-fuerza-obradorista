@@ -20,7 +20,7 @@ const item = (id: string, altText = '') => ({
 });
 const first = item('primera');
 test.setTimeout(60_000);
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
   await page.route('**/api/admin/media**', async (route) => {
     const req = route.request();
     if (req.method() === 'PATCH')
@@ -50,8 +50,19 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/admin/settings/rerender', (route) =>
     route.fulfill({ json: {} }),
   );
-  await page.goto('/dev/ui#t11');
+  const editor = testInfo.title.includes('editor ve aviso');
+  await page.goto(editor ? '/dev/ui?t11-editor#t11' : '/dev/ui#t11');
   await expect(page.locator('#t11')).toBeVisible({ timeout: 30_000 });
+  if (editor)
+    await expect(page.locator('#t11 section')).toHaveAttribute(
+      'data-role',
+      'editor',
+    );
+  if (editor)
+    await expect(page.locator('#t11 section')).toHaveAttribute(
+      'data-role-ready',
+      'true',
+    );
 });
 test('portada exige alt, guarda metadatos y permite actualizar contenido @axe', async ({
   page,
@@ -201,8 +212,6 @@ test('la imagen subida queda seleccionada', async ({ page }) => {
 test('editor ve aviso para solicitar actualización del sitio', async ({
   page,
 }) => {
-  await page.goto('/dev/ui?t11-editor#t11');
-  await expect(page.locator('#t11')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Elegir portada' }).click();
   const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
   await picker

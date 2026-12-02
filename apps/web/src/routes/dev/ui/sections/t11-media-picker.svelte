@@ -7,11 +7,13 @@
   import { mediaDemoText as t } from '@fo/shared/ui-text/media';
   import type { MediaItem } from '@fo/shared/dto';
   let isAdmin = $state(true);
+  let roleReady = $state(false);
   let excluded = $state<string[]>([]);
   onMount(() => {
     const params = new URLSearchParams(window.location.search);
     isAdmin = !params.has('t11-editor');
     excluded = params.has('t11-exclude') ? ['segunda'] : [];
+    roleReady = true;
   });
   let stale = $state<StaleContent[]>([]);
   let showNotice = $state(true);
@@ -20,7 +22,11 @@
   let selected = $state<MediaItem[]>([]);
 </script>
 
-<section class="flex flex-col gap-md py-xl">
+<section
+  class="flex flex-col gap-md py-xl"
+  data-role-ready={roleReady}
+  data-role={isAdmin ? 'admin' : 'editor'}
+>
   <h3 class="text-ui-section">{t.heading}</h3>
   <div class="flex flex-wrap gap-sm">
     <Button

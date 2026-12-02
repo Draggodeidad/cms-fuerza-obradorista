@@ -35,7 +35,9 @@ export const mediaText = {
   skipped: 'Omitidas',
   unprocessed: 'Sin confirmar o procesar',
   siteUpdated: 'Textos del sitio actualizados.',
-  unnamed: 'Imagen sin nombre (subida el',
+  unnamed: (date: string, id: string) =>
+    `Imagen sin nombre (subida el ${date}, ${id})`,
+  editNamed: (name: string) => `Editar texto alternativo y crédito de ${name}`,
   rangeOf: 'de',
   rerenderFailed: 'No se pudo actualizar el contenido.',
   close: 'Cerrar',

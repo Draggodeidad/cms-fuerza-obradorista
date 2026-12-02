@@ -257,3 +257,39 @@ test('fallo de sitio no conserva el resultado anterior de notas', async ({
   await expect(picker.getByText('Falló el sitio')).toBeVisible();
   await expect(picker.getByText(/Omitidas: 1/)).toHaveCount(0);
 });
+
+test('dos imágenes sin metadatos de la misma fecha tienen nombres distintos', async ({
+  page,
+}) => {
+  await page.route('**/api/admin/media**', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          { ...item('id-primero'), originalName: null },
+          { ...item('id-segundo'), originalName: null },
+        ],
+        total: 2,
+        page: 1,
+        pageSize: 20,
+      },
+    }),
+  );
+  await page.goto('/dev/ui#t11');
+  await expect(page.locator('#t11')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Elegir varias imágenes' }).click();
+  const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
+  for (const id of ['id-primero', 'id-segundo']) {
+    await expect(
+      picker.getByRole('button', {
+        name: new RegExp(`^Imagen sin nombre.*${id}`),
+      }),
+    ).toBeVisible();
+    await expect(
+      picker.getByRole('button', {
+        name: new RegExp(
+          `^Editar texto alternativo y crédito de Imagen sin nombre.*${id}`,
+        ),
+      }),
+    ).toBeVisible();
+  }
+});
