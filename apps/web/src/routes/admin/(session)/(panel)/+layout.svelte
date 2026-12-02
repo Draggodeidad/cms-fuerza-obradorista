@@ -15,6 +15,15 @@
   let loading = $state(false);
   let failure = $state('');
   const gated = $derived(data.step !== 'ok');
+  const nestedLabel = $derived(
+    page.url.pathname === '/admin/notas/nueva'
+      ? text.newPost
+      : /^\/admin\/notas\/[^/]+$/.test(page.url.pathname)
+        ? text.editPost
+        : /^\/admin\/galeria\/[^/]+$/.test(page.url.pathname)
+          ? text.editAlbum
+          : null,
+  );
   async function signOut() {
     if (loading) return;
     loading = true;
@@ -128,9 +137,20 @@
           </a>
         {/if}
         {#each navigation.filter((item) => resolve(item.route) !== '/admin' && (page.url.pathname === resolve(item.route) || page.url.pathname.startsWith(`${resolve(item.route)}/`))) as item (resolve(item.route))}
-          <span aria-hidden="true">/</span><span aria-current="page">
-            {item.label}
-          </span>
+          <span aria-hidden="true">/</span>
+          {#if nestedLabel}
+            <a
+              href={resolve(item.route)}
+              class="inline-flex min-h-touch-target items-center underline"
+            >
+              {item.label}
+            </a>
+            <span aria-hidden="true">/</span><span aria-current="page">
+              {nestedLabel}
+            </span>
+          {:else}
+            <span aria-current="page">{item.label}</span>
+          {/if}
         {/each}
       </nav>
     {/if}

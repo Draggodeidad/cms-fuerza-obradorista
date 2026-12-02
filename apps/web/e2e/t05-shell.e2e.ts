@@ -206,9 +206,34 @@ for (const [account, destination] of [
   ['admin-sin-2fa', '/admin/cuenta'],
 ] as const) {
   test(`vista previa respeta gate de ${account}`, async ({ newContext }) => {
-    const context = await newContext({ storageState: `e2e/.auth/${account}.json` });
+    const context = await newContext({
+      storageState: `e2e/.auth/${account}.json`,
+    });
     const page = await context.newPage();
     await page.goto('/admin/notas/1/vista-previa');
     await expect(page).toHaveURL(new RegExp(`${destination}$`));
+  });
+}
+
+for (const [path, section, label] of [
+  ['/admin/notas/nueva', 'Notas', 'Nueva nota'],
+  ['/admin/notas/123', 'Notas', 'Editar nota'],
+  ['/admin/galeria/123', 'Galería', 'Editar álbum'],
+] as const) {
+  test(`migas de ${label}`, async ({ newContext }) => {
+    const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+    const page = await context.newPage();
+    await page.goto(path);
+    const nav = page.getByRole('navigation', { name: 'Ubicación' });
+    await expect(nav.getByRole('link', { name: 'Inicio' })).toHaveAttribute(
+      'href',
+      '/admin',
+    );
+    await expect(nav.getByRole('link', { name: section })).toHaveAttribute(
+      'href',
+      `/admin/${section === 'Notas' ? 'notas' : 'galeria'}`,
+    );
+    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText(label);
   });
 }
