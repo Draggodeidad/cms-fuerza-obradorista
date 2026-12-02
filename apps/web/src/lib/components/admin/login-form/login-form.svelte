@@ -1,0 +1,303 @@
+<script lang="ts">
+  import { onDestroy, tick } from 'svelte';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  import { loginText as t } from '@fo/shared/ui-text/login';
+  import { authErrorText } from '@fo/shared/ui-text/auth';
+  import { callAuth, createAuth, type ApiFailure } from '$lib/api-client';
+  import { Button } from '$lib/components/ui/button';
+  import { Input } from '$lib/components/ui/input';
+  import Turnstile from '$lib/components/admin/turnstile/turnstile.svelte';
+  import { readSession } from '$lib/session/read-session';
+  import { nextStep, safeRedirectTo } from '$lib/session/next-step';
+
+  let {
+    siteKey,
+    redirectTo = null,
+  }: { siteKey: string; redirectTo?: string | null } = $props();
+  const auth = createAuth();
+  let phase = $state<'login' | 'totp' | 'backup' | 'blocked' | 'backup-used'>(
+    'login',
+  );
+  let email = $state('');
+  let password = $state('');
+  let showPassword = $state(false);
+  let code = $state('');
+  let token = $state('');
+  let widget = $state<Turnstile>();
+  let busy = $state(false);
+  let error = $state('');
+  let remaining = $state(0);
+  let deadline = 0;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  let errorElement = $state<HTMLDivElement>();
+  let destination = '/admin';
+  onDestroy(() => clearInterval(timer));
+
+  async function showError(failure: ApiFailure) {
+    if (failure.kind === 'auth' && failure.code === 'BANNED_USER') {
+      phase = 'blocked';
+      error = '';
+      return;
+    }
+    if (
+      failure.kind === 'auth' &&
+      failure.code === 'INVALID_TWO_FACTOR_COOKIE'
+    ) {
+      phase = 'login';
+      code = '';
+    }
+    if (failure.kind === 'rate-limited') {
+      deadline = Date.now() + failure.retryAfterSeconds * 1000;
+      const update = () => {
+        remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        if (!remaining) clearInterval(timer);
+      };
+      clearInterval(timer);
+      update();
+      timer = setInterval(update, 250);
+      error = '';
+    } else {
+      error =
+        failure.kind === 'auth'
+          ? failure.message
+          : failure.kind === 'network'
+            ? t.network
+            : t.unexpected;
+    }
+    await tick();
+    errorElement?.focus();
+  }
+  async function finish(usedBackup = false) {
+    try {
+      const user = await readSession(fetch);
+      const step = nextStep(user);
+      destination = step === 'ok' ? safeRedirectTo(redirectTo) : step;
+      if (usedBackup && user) phase = 'backup-used';
+      else window.location.assign(destination);
+    } catch {
+      error = t.network;
+      await tick();
+      errorElement?.focus();
+    }
+  }
+  async function submitLogin() {
+    if (busy || remaining || !token) return;
+    busy = true;
+    error = '';
+    const freshToken = token;
+    token = '';
+    const result = await callAuth((options) =>
+      auth.signIn.email({
+        email,
+        password,
+        fetchOptions: {
+          ...options,
+          headers: { 'x-captcha-response': freshToken },
+        },
+      }),
+    );
+    if (!result.ok) {
+      widget?.reset();
+      await showError(result.error);
+    } else if (
+      result.data &&
+      'twoFactorRedirect' in result.data &&
+      result.data.twoFactorRedirect
+    ) {
+      phase = 'totp';
+      password = '';
+    } else await finish();
+    busy = false;
+  }
+  async function submitCode() {
+    if (
+      busy ||
+      remaining ||
+      !code ||
+      (phase === 'totp' && !/^\d{6}$/.test(code))
+    )
+      return;
+    busy = true;
+    error = '';
+    const backup = phase === 'backup';
+    const result = backup
+      ? await callAuth((options) =>
+          auth.twoFactor.verifyBackupCode({ code, fetchOptions: options }),
+        )
+      : await callAuth((options) =>
+          auth.twoFactor.verifyTotp({ code, fetchOptions: options }),
+        );
+    if (!result.ok) await showError(result.error);
+    else await finish(backup);
+    busy = false;
+  }
+  function changeState(next: 'login' | 'totp' | 'backup') {
+    phase = next;
+    code = '';
+    error = '';
+  }
+  function inputCode(event: Event) {
+    code = (event.currentTarget as HTMLInputElement).value
+      .replace(/\D/g, '')
+      .slice(0, 6);
+    if (code.length === 6) void submitCode();
+  }
+</script>
+
+<section
+  class="w-full max-w-reading-max rounded-md border border-rule bg-surface p-lg sm:p-xl"
+>
+  {#if phase === 'blocked'}
+    <h1 class="text-ui-title">{t.blocked}</h1>
+    <p class="mt-md flex gap-sm text-body-md text-error">
+      <CircleAlert
+        aria-hidden="true"
+        class="shrink-0"
+      />{authErrorText.BANNED_USER}
+    </p>
+    <Button
+      class="mt-lg"
+      variant="outline"
+      onclick={() => changeState('login')}
+    >
+      {t.back}
+    </Button>
+  {:else if phase === 'backup-used'}
+    <h1 class="text-ui-title">{t.backupTitle}</h1>
+    <p class="mt-md text-body-md">{t.backupUsed}</p>
+    <Button class="mt-lg" onclick={() => window.location.assign(destination)}>
+      {t.continue}
+    </Button>
+  {:else}
+    <h1 class="text-ui-title">
+      {phase === 'login'
+        ? t.title
+        : phase === 'totp'
+          ? t.challenge
+          : t.backupTitle}
+    </h1>
+    <p class="mt-sm text-body-sm text-muted">
+      {phase === 'login'
+        ? t.intro
+        : phase === 'totp'
+          ? t.challengeHelp
+          : t.backupHelp}
+    </p>
+    <div
+      class="min-h-3xl py-sm"
+      tabindex="-1"
+      bind:this={errorElement}
+      aria-live="polite"
+    >
+      {#if error || remaining}<p class="flex gap-sm text-body-sm text-error">
+          <CircleAlert aria-hidden="true" class="size-4 shrink-0" />{remaining
+            ? t.retryAfter(remaining)
+            : error}
+        </p>{/if}
+    </div>
+    {#if phase === 'login'}
+      <form
+        class="flex flex-col gap-lg"
+        onsubmit={(event) => {
+          event.preventDefault();
+          void submitLogin();
+        }}
+      >
+        <div class="flex flex-col gap-sm">
+          <label for="login-email" class="text-label-md">{t.email}</label><Input
+            id="login-email"
+            name="email"
+            type="email"
+            autocomplete="username"
+            required
+            bind:value={email}
+            disabled={busy}
+          />
+        </div>
+        <div class="flex flex-col gap-sm">
+          <label for="login-password" class="text-label-md">{t.password}</label>
+          <div class="flex gap-sm">
+            <Input
+              id="login-password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autocomplete="current-password"
+              required
+              bind:value={password}
+              disabled={busy}
+            /><Button
+              variant="outline"
+              onclick={() => (showPassword = !showPassword)}
+              disabled={busy}
+            >
+              {showPassword ? t.hidePassword : t.showPassword}
+            </Button>
+          </div>
+        </div>
+        <Turnstile {siteKey} bind:token bind:this={widget} />
+        <Button
+          type="submit"
+          class="w-full"
+          disabled={busy || remaining > 0 || !token}
+        >
+          {busy ? t.loading : t.submit}
+        </Button>
+        <p class="text-body-sm text-muted">{t.help}</p>
+      </form>
+    {:else}
+      <form
+        class="flex flex-col gap-lg"
+        onsubmit={(event) => {
+          event.preventDefault();
+          void submitCode();
+        }}
+      >
+        <div class="flex flex-col gap-sm">
+          <label for="login-code" class="text-label-md">
+            {phase === 'totp' ? t.code : t.backupCode}
+          </label>
+          {#if phase === 'totp'}<Input
+              id="login-code"
+              name="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              value={code}
+              oninput={inputCode}
+              required
+              disabled={busy}
+            />
+          {:else}<Input
+              id="login-code"
+              name="backup-code"
+              autocomplete="off"
+              bind:value={code}
+              required
+              disabled={busy}
+            />{/if}
+        </div>
+        <Button
+          type="submit"
+          class="w-full"
+          disabled={busy || remaining > 0 || !code}
+        >
+          {busy ? t.verifying : t.verify}
+        </Button>
+        <div class="flex flex-wrap gap-sm">
+          <Button
+            variant="outline"
+            onclick={() => changeState(phase === 'totp' ? 'backup' : 'totp')}
+            disabled={busy}
+          >
+            {phase === 'totp' ? t.backup : t.useTotp}
+          </Button><Button
+            variant="ghost"
+            onclick={() => changeState('login')}
+            disabled={busy}
+          >
+            {t.back}
+          </Button>
+        </div>
+      </form>
+    {/if}
+  {/if}
+</section>
