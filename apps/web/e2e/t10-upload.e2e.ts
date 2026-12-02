@@ -92,8 +92,11 @@ test('comprime una foto grande con orientación EXIF y elimina metadatos', async
       'original.jpg',
       { type: 'image/jpeg' },
     );
-    const modulePath = '/src/lib/components/admin/media/compress.ts';
-    const { compressImage } = await import(/* @vite-ignore */ modulePath);
+    const compressImage = (
+      window as unknown as {
+        t10CompressImage: typeof import('../src/lib/components/admin/media/compress').compressImage;
+      }
+    ).t10CompressImage;
     const compressed = await compressImage(file);
     const thumb = await createImageBitmap(compressed.thumbnail);
     const output = new Uint8Array(await compressed.image.arrayBuffer());
@@ -178,8 +181,11 @@ test('usa JPEG si WebP no está disponible y rechaza archivo vacío', async ({
     const png = await new Promise<Blob>((resolve) =>
       canvas.toBlob((value) => resolve(value!), 'image/png'),
     );
-    const modulePath = '/src/lib/components/admin/media/compress.ts';
-    const { compressImage } = await import(/* @vite-ignore */ modulePath);
+    const compressImage = (
+      window as unknown as {
+        t10CompressImage: typeof import('../src/lib/components/admin/media/compress').compressImage;
+      }
+    ).t10CompressImage;
     const original = HTMLCanvasElement.prototype.toBlob;
     HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
       if (type === 'image/webp') callback(null);
@@ -190,6 +196,14 @@ test('usa JPEG si WebP no está disponible y rechaza archivo vacío', async ({
         new File([png], 'pequena.png', { type: 'image/png' }),
       );
       const thumb = await createImageBitmap(compressed.thumbnail);
+      const resultBitmap = await createImageBitmap(compressed.image);
+      const check = document.createElement('canvas');
+      check.width = 20;
+      check.height = 10;
+      const resultContext = check.getContext('2d')!;
+      resultContext.drawImage(resultBitmap, 0, 0);
+      resultBitmap.close();
+      const pixel = Array.from(resultContext.getImageData(0, 0, 1, 1).data);
       let rejectsEmpty = false;
       try {
         await compressImage(new File([], 'vacia.jpg', { type: 'image/jpeg' }));
@@ -203,6 +217,7 @@ test('usa JPEG si WebP no está disponible y rechaza archivo vacío', async ({
         thumbWidth: thumb.width,
         thumbHeight: thumb.height,
         rejectsEmpty,
+        pixel,
       };
       thumb.close();
       return answer;
@@ -211,6 +226,7 @@ test('usa JPEG si WebP no está disponible y rechaza archivo vacío', async ({
     }
   });
   expect(result).toEqual({
+    pixel: [255, 255, 255, 255],
     type: 'image/jpeg',
     width: 20,
     height: 10,
@@ -286,8 +302,11 @@ test('conserva transparencia WebP y comunica HEIC no decodificable', async ({
     const png = await new Promise<Blob>((resolve) =>
       canvas.toBlob((value) => resolve(value!), 'image/png'),
     );
-    const modulePath = '/src/lib/components/admin/media/compress.ts';
-    const { compressImage } = await import(/* @vite-ignore */ modulePath);
+    const compressImage = (
+      window as unknown as {
+        t10CompressImage: typeof import('../src/lib/components/admin/media/compress').compressImage;
+      }
+    ).t10CompressImage;
     const data = await compressImage(
       new File([png], 'transparente.png', { type: 'image/png' }),
     );
