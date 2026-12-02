@@ -33,6 +33,10 @@ export const mediaText = {
     'Pide a una persona administradora que actualice los textos del sitio.',
   updated: 'Actualizadas',
   skipped: 'Omitidas',
+  unprocessed: 'Sin confirmar o procesar',
+  siteUpdated: 'Textos del sitio actualizados.',
+  unnamed: 'Imagen sin nombre (subida el',
+  rangeOf: 'de',
   rerenderFailed: 'No se pudo actualizar el contenido.',
   close: 'Cerrar',
   unconfirmed:

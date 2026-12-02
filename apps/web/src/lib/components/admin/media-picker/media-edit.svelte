@@ -101,11 +101,9 @@
           bind:value={credit}
         /><span class="text-body-sm text-muted">{credit.length}/500</span>
       </label>
-      <div class="min-h-touch-target" aria-live="polite">
-        {#if error}<p role="alert" class="flex gap-sm text-error">
-            <CircleAlert aria-hidden="true" />{error}
-          </p>{/if}
-      </div>
+      {#if error}<p role="alert" class="flex gap-sm text-error">
+          <CircleAlert aria-hidden="true" />{error}
+        </p>{/if}
       <Dialog.Footer>
         <Button variant="outline" onclick={() => (open = false)}>
           {t.cancel}

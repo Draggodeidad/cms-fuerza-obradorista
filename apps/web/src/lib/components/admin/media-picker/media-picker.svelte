@@ -1,12 +1,18 @@
 <script lang="ts">
   /** T12/T20/T23/T24/T26: bind open, provide userId/isAdmin and onselect.
    * multiple selects an array; exclude marks already-used IDs; requireAlt prevents
-   * confirming a cover without alt. onselect receives full MediaItem records. */
+   * confirming a cover without alt. onselect receives full MediaItem records.
+   * bind:stale exposes pending uses to retain and show after closing. */
   import type { MediaItem } from '@fo/shared/dto';
   import type { StaleContent } from '@fo/shared/schemas/media';
   import { mediaText as t } from '@fo/shared/ui-text/media';
   import { createApi, call } from '$lib/api-client';
   import * as Dialog from '$lib/components/ui/dialog';
+  import * as Tabs from '$lib/components/ui/tabs';
+  import Check from '@lucide/svelte/icons/check';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import { formatDate } from '$lib/format';
+  import { SvelteMap } from 'svelte/reactivity';
   import { Button } from '$lib/components/ui/button';
   import ErrorNotice from '$lib/components/admin/base/error-notice.svelte';
   import Uploader from '$lib/components/admin/media/uploader.svelte';
@@ -21,6 +27,7 @@
     userId,
     isAdmin = false,
     onselect,
+    stale = $bindable([]),
   }: {
     open?: boolean;
     multiple?: boolean;
@@ -29,8 +36,9 @@
     userId: string;
     isAdmin?: boolean;
     onselect: (items: MediaItem[]) => void;
+    stale?: StaleContent[];
   } = $props();
-  let tab = $state<'library' | 'upload'>('library');
+  let tab = $state('library');
   let search = $state('');
   let query = $state('');
   let page = $state(1);
@@ -43,7 +51,7 @@
   let unconfirmed = $state(false);
   let editing = $state<MediaItem | null>(null);
   let editOpen = $state(false);
-  let stale = $state<StaleContent[]>([]);
+  let noticeVisible = $state(false);
   let session = $state(false);
   let request = 0;
   const pageSize = 20;
@@ -54,7 +62,7 @@
       query = '';
       page = 1;
       tab = 'library';
-      stale = [];
+      noticeVisible = false;
       selectionError = '';
       unconfirmed = false;
       request++;
@@ -92,6 +100,13 @@
     items = response.data.items;
     total = response.data.total;
   }
+  function itemName(item: MediaItem) {
+    return (
+      item.originalName?.trim() ||
+      item.altText.trim() ||
+      `${t.unnamed} ${formatDate(item.createdAt)})`
+    );
+  }
   function toggle(item: MediaItem) {
     if (exclude.includes(item.id)) return;
     selectionError = '';
@@ -118,7 +133,7 @@
         query: {},
       }),
     );
-    if (response.ok) updated(response.data, stale);
+    if (response.ok) updated(response.data, []);
     else if (response.error.kind === 'session-expired') session = true;
     else
       error = response.error.kind === 'api' ? response.error.message : t.failed;
@@ -127,7 +142,15 @@
     items = items.map((entry) => (entry.id === item.id ? item : entry));
     selected = selected.map((entry) => (entry.id === item.id ? item : entry));
     editing = item;
-    stale = content;
+    if (content.length) {
+      const merged = new SvelteMap(
+        stale.map((entry) => [`${entry.type}:${entry.id}`, entry]),
+      );
+      for (const entry of content)
+        merged.set(`${entry.type}:${entry.id}`, entry);
+      stale = [...merged.values()];
+      noticeVisible = true;
+    }
     selectionError = '';
   }
 </script>
@@ -139,100 +162,131 @@
         {t.description}
       </Dialog.Description>
     </Dialog.Header>
-    <div class="flex flex-wrap gap-sm" aria-label={t.title}>
-      <Button
-        variant={tab === 'library' ? 'default' : 'outline'}
-        aria-pressed={tab === 'library'}
-        onclick={() => (tab = 'library')}
-      >
-        {t.library}
-      </Button><Button
-        variant={tab === 'upload' ? 'default' : 'outline'}
-        aria-pressed={tab === 'upload'}
-        onclick={() => (tab = 'upload')}
-      >
-        {t.upload}
-      </Button>
-    </div>
-    {#if tab === 'library'}
-      <label class="grid gap-sm">
-        <span>{t.search}</span><input
-          type="search"
-          maxlength="200"
-          class="min-h-touch-target w-full rounded-md border border-rule p-sm"
-          bind:value={search}
-        />
-      </label>
-      <div aria-live="polite" class="min-h-touch-target">
-        {#if loading}{t.loading}{:else if error}<ErrorNotice
-            message={error}
-            onRetry={() => load(query, page)}
-          />{:else if !items.length}{query ? t.noResults : t.empty}{/if}
-      </div>
-      <ul class="grid grid-cols-2 gap-md sm:grid-cols-3" aria-label={t.library}>
-        {#each items as item (item.id)}
-          {@const isSelected = selected.some(
-            (entry) => entry.id === item.id,
-          )}{@const excluded = exclude.includes(item.id)}
-          <li class="flex min-w-0 flex-col gap-sm">
-            <button
-              type="button"
-              class="min-h-touch-target min-w-0 rounded-md border border-rule p-sm text-left focus-visible:outline-focus"
-              aria-pressed={isSelected}
-              disabled={excluded}
-              onclick={() => toggle(item)}
-            >
-              <img
-                class="aspect-square w-full object-cover"
-                src={item.thumbUrl}
-                alt=""
-              /><span class="block break-all">
-                {item.originalName ?? item.altText}
-              </span>{#if excluded}<span>
-                  {t.excluded}
-                </span>{:else if isSelected}<span>{t.selected}</span>{/if}
-            </button><Button
+    <Tabs.Root bind:value={tab}>
+      <Tabs.List aria-label={t.title}>
+        <Tabs.Trigger value="library">{t.library}</Tabs.Trigger>
+        <Tabs.Trigger value="upload">{t.upload}</Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="library" class="flex min-w-0 flex-col gap-md">
+        <label class="grid gap-sm">
+          <span>{t.search}</span><input
+            type="search"
+            maxlength="200"
+            class="min-h-touch-target w-full rounded-md border border-rule p-sm"
+            bind:value={search}
+          />
+        </label>
+        {#if loading || search.trim() !== query}
+          <p role="status">{t.loading}</p>
+          <div
+            aria-hidden="true"
+            class="grid grid-cols-2 gap-md sm:grid-cols-4"
+          >
+            {#each [1, 2, 3, 4] as skeleton (skeleton)}<div
+                class="aspect-square rounded-md bg-surface-sunken"
+              ></div>{/each}
+          </div>
+        {:else if error}
+          <ErrorNotice message={error} onRetry={() => load(query, page)} />
+        {:else if !items.length}
+          <p role="status">{query ? t.noResults : t.empty}</p>
+        {:else}
+          <ul
+            class="grid grid-cols-2 gap-md sm:grid-cols-4"
+            aria-label={t.library}
+          >
+            {#each items as item (item.id)}
+              {@const isSelected = selected.some(
+                (entry) => entry.id === item.id,
+              )}
+              {@const excluded = exclude.includes(item.id)}
+              {@const name = itemName(item)}
+              <li class="relative min-w-0">
+                <button
+                  type="button"
+                  class:chosen={isSelected}
+                  class="min-h-touch-target w-full min-w-0 rounded-md border border-rule p-sm text-left focus-visible:outline-focus"
+                  aria-label={`${name}${excluded ? ` ${t.excluded}` : isSelected ? ` ${t.selected}` : ''}`}
+                  aria-pressed={isSelected}
+                  disabled={excluded}
+                  onclick={() => toggle(item)}
+                >
+                  <img
+                    class="aspect-square w-full object-cover"
+                    src={item.thumbUrl}
+                    alt=""
+                  />
+                  {#if isSelected}<span
+                      class="absolute top-sm left-sm rounded-md bg-primary p-xs text-on-primary"
+                    >
+                      <Check aria-hidden="true" />
+                    </span>{/if}
+                  <span class="block break-all">{name}</span>
+                  {#if excluded}<span>
+                      {t.excluded}
+                    </span>{:else if isSelected}<span>{t.selected}</span>{/if}
+                </button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  class="absolute top-sm right-sm"
+                  aria-label={`${t.edit} de ${name}`}
+                  onclick={() => {
+                    editing = item;
+                    editOpen = true;
+                  }}
+                >
+                  <Pencil aria-hidden="true" />
+                </Button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        {#if !loading && search.trim() === query && !error}
+          <div class="flex flex-wrap items-center gap-sm">
+            <Button
               variant="outline"
-              onclick={() => {
-                editing = item;
-                editOpen = true;
-              }}
+              disabled={page <= 1 || loading || search.trim() !== query}
+              onclick={() => page--}
             >
-              {t.edit}
+              {t.previous}
             </Button>
-          </li>
-        {/each}
-      </ul>
-      <div class="flex flex-wrap items-center gap-sm">
-        <Button
-          variant="outline"
-          disabled={page <= 1 || loading}
-          onclick={() => page--}
-        >
-          {t.previous}
-        </Button><span>{t.page} {page}</span><Button
-          variant="outline"
-          disabled={page * pageSize >= total || loading}
-          onclick={() => page++}
-        >
-          {t.next}
-        </Button>
-      </div>
-    {:else}
-      <Uploader
-        {multiple}
-        onuploaded={(item) => {
-          selected = multiple
-            ? [...selected.filter((entry) => entry.id !== item.id), item]
-            : [item];
-        }}
-        onbatchend={(batch) => {
-          unconfirmed = batch.unconfirmed.length > 0;
-        }}
-        onsessionexpired={() => (session = true)}
-      />
-      {#if unconfirmed}<p role="alert">{t.unconfirmed}</p>{/if}
-    {/if}
+            <span aria-live="polite">
+              {total ? (page - 1) * pageSize + 1 : 0}–{Math.min(
+                page * pageSize,
+                total,
+              )}
+              {t.rangeOf}
+              {total}
+            </span>
+            <Button
+              variant="outline"
+              disabled={page * pageSize >= total ||
+                loading ||
+                search.trim() !== query}
+              onclick={() => page++}
+            >
+              {t.next}
+            </Button>
+          </div>
+        {/if}
+      </Tabs.Content>
+      <Tabs.Content value="upload" class="flex min-w-0 flex-col gap-md">
+        <Uploader
+          {multiple}
+          onuploaded={(item) => {
+            selected = multiple
+              ? [...selected.filter((entry) => entry.id !== item.id), item]
+              : [item];
+          }}
+          onbatchend={(batch) => {
+            unconfirmed = batch.unconfirmed.length > 0;
+          }}
+          onsessionexpired={() => (session = true)}
+        />
+        {#if unconfirmed}<p role="alert">{t.unconfirmed}</p>{/if}
+      </Tabs.Content>
+    </Tabs.Root>
     <div aria-live="polite" class="min-h-touch-target">
       <p>{t.selection}: {selected.length}</p>
       {#if selectionError}<p role="alert" class="text-error">
@@ -247,15 +301,19 @@
               editOpen = true;
             }}
           >
-            {t.edit}: {item.originalName ?? item.altText}
+            {t.edit}: {itemName(item)}
           </Button>{/each}
       </div>{/if}
-    <StaleNotice
-      items={stale}
-      {isAdmin}
-      onclose={() => (stale = [])}
-      onsessionexpired={() => (session = true)}
-    />
+    {#if noticeVisible}<StaleNotice
+        items={stale}
+        {isAdmin}
+        onclose={() => (noticeVisible = false)}
+        onupdated={(done) => {
+          const keys = new Set(done.map((item) => `${item.type}:${item.id}`));
+          stale = stale.filter((item) => !keys.has(`${item.type}:${item.id}`));
+        }}
+        onsessionexpired={() => (session = true)}
+      />{/if}
     <Dialog.Footer>
       <Button variant="outline" onclick={() => (open = false)}>
         {t.cancel}
@@ -278,6 +336,15 @@
 />
 
 <style>
+  :global(.picker-dialog) {
+    max-width: var(--spacing-form-max);
+  }
+  :global(.picker-dialog > div) {
+    align-content: start;
+  }
+  .chosen {
+    border-color: var(--color-primary);
+  }
   @media (max-width: 40rem) {
     :global(.picker-dialog) {
       inset: 0;
