@@ -21,6 +21,9 @@
 <main class="mx-auto flex max-w-reading-max flex-col gap-lg p-lg">
   <h1 class="text-ui-title">{t.title}</h1>
   <p class="text-body-md">{t.intro}</p>
+  <p class="text-body-md break-words">
+    {data.user.name}<br />{data.user.email}
+  </p>
   <PasswordForm siteKey={data.turnstileSiteKey} onsuccess={complete} />
   <Button variant="outline" onclick={signOut}>{t.logout}</Button>
 </main>

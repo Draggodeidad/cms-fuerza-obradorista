@@ -1,5 +1,9 @@
 export const passwordText = {
   title: 'Cambia tu contraseña',
+  sessionReadFailed:
+    'La contraseña ya cambió. No pudimos comprobar tu sesión; inténtalo de nuevo.',
+  retrySession: 'Reintentar lectura de sesión',
+  validationSummary: 'Revisa los campos señalados.',
   intro: 'Para continuar, sustituye tu contraseña temporal por una nueva.',
   current: 'Contraseña actual',
   next: 'Contraseña nueva',
