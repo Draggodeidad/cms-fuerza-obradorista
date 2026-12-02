@@ -96,9 +96,36 @@ test('tarjetas reservan imagen, conservan alt y permiten paginar', async ({
   await expect(images).toHaveCount(2);
   await page.setViewportSize({ width: 1280, height: 900 });
   const news = section.locator('article').filter({ hasText: 'Noticias' });
-  const first = await news.nth(0).locator('h2').boundingBox();
-  const second = await news.nth(1).locator('h2').boundingBox();
-  expect(Math.abs((first?.y ?? 0) - (second?.y ?? 0))).toBeLessThanOrEqual(1);
+  await news.first().scrollIntoViewIfNeeded();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  await expect
+    .poll(() =>
+      news.evaluateAll((cards) => {
+        if (cards.length !== 2) return false;
+        const [first, second] = cards;
+        return (
+          first!.getBoundingClientRect().top ===
+            second!.getBoundingClientRect().top &&
+          cards.every((card) =>
+            Array.from(card.querySelectorAll('img')).every(
+              (image) => image.complete,
+            ),
+          )
+        );
+      }),
+    )
+    .toBe(true);
+  const headingOffset = await news.evaluateAll((cards) => {
+    const headings = cards.map((card) => card.querySelector('h2'));
+    if (headings.some((heading) => !heading)) return Infinity;
+    return Math.abs(
+      headings[0]!.getBoundingClientRect().top -
+        headings[1]!.getBoundingClientRect().top,
+    );
+  });
+  expect(headingOffset).toBeLessThanOrEqual(1);
   await expect(images.first()).toHaveAttribute(
     'alt',
     'Encuentro de la comunidad',
