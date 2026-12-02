@@ -13,7 +13,7 @@
 ## Registro (más reciente arriba)
 
 ### 2026-12-02 15:47 CST (America/Mexico_City) — Cuota de 5 h agotada otra vez; pausa de despachos
-- Los tres workers (T18, T17, T12) se cortaron en el diálogo de cambio de modelo. No elegí nada y cerré las terminales. Cuota: 5 h al 100 % (se restablece 20:14), semanal 60 %. Gasto: de 0 % a 100 % en ~1 h 20 min con 3 procesos.
+- Los tres workers (T18, T17, T12) se cortaron en el diálogo de cambio de modelo. No elegí nada y cerré las terminales. Cuota: 5 h al 100 % (se restablece 20:14), semanal 60 %. Gasto: de 0 % (15:13) a 100 % (~15:45) en ~32 min con 3 procesos, unos 3 % por minuto.
 - Estado en disco:
   - T18 @ `148464b` (commit de inicio y accesos rápidos), con cambios sin commit en `t03-session.e2e.ts`, `+page.svelte`, E2E, capturas y checkpoint. Sesión `01a238b0-a8ba-7363-aa85-a1e5524bd161`.
   - T17 @ `01f29ef`, sin commits; trabajo sin commit en `seed-demo.ts`, la página, `two-factor/`, `account.ts` y E2E. Incidencia anotada: el alta real agotó 30 s en la verificación y el navegador cerró antes del `finally`; corrió `dev-env.sh T17 --reset` (solo su worktree). Sesión `01a238b0-acd8-7b51-a347-ad3180392cc6`.
