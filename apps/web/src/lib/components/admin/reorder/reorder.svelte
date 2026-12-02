@@ -110,6 +110,7 @@
     };
   }
   let dragging = false;
+  let dragFocus: Element | null = null;
   let mounted = true;
   onDestroy(() => {
     mounted = false;
@@ -134,7 +135,12 @@
     });
   });
 
-  async function persist(next: T[], id: string, focusAction?: string) {
+  async function persist(
+    next: T[],
+    id: string,
+    focusAction: string,
+    initialFocus: Element | null,
+  ) {
     if (saving || disabled) return;
     const old = [...previous];
     ordered = next;
@@ -157,12 +163,24 @@
     } finally {
       saving = false;
       pendingItems = undefined;
-      if (focusAction) await focusOrder(id, focusAction);
+      await focusOrder(id, focusAction, initialFocus);
     }
   }
-  async function focusOrder(id: string, action: string) {
+  async function focusOrder(
+    id: string,
+    action: string,
+    initialFocus: Element | null,
+  ) {
     await tick();
     if (!mounted) return;
+    const active = document.activeElement;
+    if (
+      active &&
+      active !== document.body &&
+      active.isConnected &&
+      active !== initialFocus
+    )
+      return;
     const row = Array.from(
       root.querySelectorAll<HTMLElement>('[data-item-id]'),
     ).find((el) => el.dataset.itemId === id);
@@ -181,10 +199,16 @@
     const [item] = next.splice(index, 1);
     if (!item) return;
     next.splice(index + offset, 0, item);
-    void persist(next, item.id, offset < 0 ? 'before' : 'after');
+    void persist(
+      next,
+      item.id,
+      offset < 0 ? 'before' : 'after',
+      document.activeElement,
+    );
   }
   function consider(event: CustomEvent<DndEvent<T>>) {
     if (!dragging) {
+      dragFocus = document.activeElement;
       const row = Array.from(
         root.querySelectorAll<HTMLElement>('[data-item-id]'),
       ).find(
@@ -205,10 +229,10 @@
       previous.map((item) => item.id).join('|')
     ) {
       ordered = [...previous];
-      void focusOrder(String(event.detail.info.id), 'before');
+      void focusOrder(String(event.detail.info.id), 'before', dragFocus);
       return;
     }
-    void persist(next, String(event.detail.info.id), 'before');
+    void persist(next, String(event.detail.info.id), 'before', dragFocus);
   }
 </script>
 

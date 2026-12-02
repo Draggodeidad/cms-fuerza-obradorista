@@ -1,5 +1,6 @@
 <script lang="ts">
   import Reorder from '$lib/components/admin/reorder/reorder.svelte';
+  import { reconcile } from '$lib/components/admin/reorder/order';
   import { reorderDemoText as t } from '@fo/shared/ui-text/reorder';
   import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
   import Button from '$lib/components/ui/button/button.svelte';
@@ -19,6 +20,11 @@
   async function save(ids: string[]) {
     await new Promise((resolve) => setTimeout(resolve, 400));
     if (fail) throw new Error();
+    const preferred = ids.flatMap((id) => {
+      const item = items.find((entry) => entry.id === id);
+      return item ? [item] : [];
+    });
+    items = reconcile(preferred, items);
     savedIds = ids;
   }
 </script>

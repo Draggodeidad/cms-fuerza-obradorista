@@ -144,7 +144,10 @@ for (const failure of [false, true]) {
     await list.getByRole('button', { name: 'Mover después: Asamblea' }).click();
     await page.getByRole('button', { name: 'Actualizar elementos' }).click();
     await expect(list.getByText('Recorrido actualizada')).toBeVisible();
+    const update = page.getByRole('button', { name: 'Actualizar elementos' });
+    await expect(update).toBeFocused();
     await expect(list.locator('[role="status"]')).toHaveCount(0);
+    await expect(update).toBeFocused();
     await expect(list.locator('[data-item-id]')).toHaveCount(3);
     await expect(list.locator('[data-item-id]').first()).toHaveAttribute(
       'data-item-id',
