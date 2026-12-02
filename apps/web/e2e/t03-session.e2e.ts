@@ -67,7 +67,7 @@ test('un gate relee la sesión antes de redirigir', async ({ newContext }) => {
   const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
   const page = await context.newPage();
   await page.goto('/admin');
-  await page.getByRole('heading', { name: 'Panel' }).waitFor();
+  await page.getByRole('heading', { name: 'Inicio' }).waitFor();
   await page.route('**/api/auth/get-session', (route) =>
     route.fulfill({
       json: {
@@ -93,7 +93,7 @@ test('sesión vencida vuelve al login y sesión completa sale del login', async 
   const page = await context.newPage();
   await page.goto('/admin/login');
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole('heading', { name: 'Panel' }).waitFor();
+  await page.getByRole('heading', { name: 'Inicio' }).waitFor();
   await context.clearCookies();
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/login\?redirectTo=/);
@@ -102,14 +102,15 @@ test('sesión vencida vuelve al login y sesión completa sale del login', async 
 test('un 403 de petición real permite reintentar y respeta el orden de gates', async ({
   newContext,
 }) => {
-  test.skip(
-    process.env.FO_PREVIEW === '1',
-    'La acción de prueba solo está disponible en desarrollo',
-  );
   const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
   const page = await context.newPage();
+  await page.route('**/api/admin/posts**', (route) =>
+    new URL(route.request().url()).searchParams.has('status')
+      ? route.continue()
+      : route.fulfill({ status: 500 }),
+  );
   await page.goto('/admin');
-  await page.getByRole('heading', { name: 'Panel' }).waitFor();
+  await page.getByRole('heading', { name: 'Inicio' }).waitFor();
   let reads = 0;
   await page.route('**/api/auth/get-session', (route) => {
     reads++;
@@ -134,12 +135,12 @@ test('un 403 de petición real permite reintentar y respeta el orden de gates', 
       json: { error: { code: 'PASSWORD_CHANGE_REQUIRED', message: 'Cambiar' } },
     }),
   );
-  await page.getByRole('button', { name: 'Probar acceso' }).click();
+  await page.getByRole('button', { name: 'Reintentar' }).first().click();
   await expect(
     page.getByText('No se pudo comprobar tu sesión. Inténtalo de nuevo.'),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await page.getByRole('button', { name: 'Reintentar' }).last().click();
   await expect(page).toHaveURL(/\/admin\/cuenta\/contrasena/);
   expect(reads).toBeGreaterThanOrEqual(2);
 });
@@ -147,14 +148,15 @@ test('un 403 de petición real permite reintentar y respeta el orden de gates', 
 test('un 403 de 2FA relee sesión y redirige a cuenta', async ({
   newContext,
 }) => {
-  test.skip(
-    process.env.FO_PREVIEW === '1',
-    'La acción solo existe en desarrollo',
-  );
   const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
   const page = await context.newPage();
+  await page.route('**/api/admin/posts**', (route) =>
+    new URL(route.request().url()).searchParams.has('status')
+      ? route.continue()
+      : route.fulfill({ status: 500 }),
+  );
   await page.goto('/admin');
-  await page.getByRole('heading', { name: 'Panel' }).waitFor();
+  await page.getByRole('heading', { name: 'Inicio' }).waitFor();
   await page.route('**/api/auth/get-session', (route) =>
     route.fulfill({
       json: {
@@ -175,26 +177,23 @@ test('un 403 de 2FA relee sesión y redirige a cuenta', async ({
       json: { error: { code: 'TWO_FACTOR_REQUIRED', message: 'Activar' } },
     }),
   );
-  await page.getByRole('button', { name: 'Probar acceso' }).click();
+  await page.getByRole('button', { name: 'Reintentar' }).first().click();
   await expect(page).toHaveURL(/\/admin\/cuenta$/);
 });
 
 test('navegar dentro del panel no repite la lectura de sesión', async ({
   newContext,
 }) => {
-  test.skip(
-    process.env.FO_PREVIEW === '1',
-    'El enlace solo existe en desarrollo',
-  );
   const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
   const page = await context.newPage();
   await page.goto('/admin');
-  await page.getByRole('heading', { name: 'Panel' }).waitFor();
+  await page.getByRole('heading', { name: 'Inicio' }).waitFor();
   const dataRequests: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('__data.json')) dataRequests.push(request.url());
   });
-  await page.getByRole('link', { name: 'Cuenta', exact: true }).click();
+  await page.getByRole('button', { name: 'Cuenta', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Cuenta', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/cuenta$/);
   expect(dataRequests).toHaveLength(1);
   const invalidated = new URL(dataRequests[0]!).searchParams.get(
