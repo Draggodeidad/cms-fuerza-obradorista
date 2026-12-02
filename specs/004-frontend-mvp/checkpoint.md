@@ -5,12 +5,20 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t07-impl (T07), f004-t09-rev (T09), f004-t06-rev (T06)
+- Despachos abiertos: f004-t07-impl (T07), f004-t06-rev (T06), f004-t09-impl (T09)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar T07 y las revisiones de T09 y T06; verificar cada una. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos; cuota de 5 h al 35 % a las 10:37 (se restablece a las 15:12).
+- **Siguiente acción:** esperar T07, T09 y la revisión de T06. Luego `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. Tope 3 procesos; vigilar la cuota de 5 h (35 % a las 10:37).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 10:24 CST (America/Mexico_City) — Revisión de T09: cambios
+- Revisión de T09 (`T09-review.md`, sin seguimiento): veredicto cambios. Verifiqué en el código los tres bloqueantes:
+  - `conflict-dialog.svelte` no recibe el `message` del servidor;
+  - `saveDraft` acepta `unknown` sin contrato de exclusión;
+  - `session-expired-dialog.svelte` solo vuelve a comprobar la sesión con el foco: no tiene botón para reintentar y no distingue nula, otro usuario y error de red.
+- Acepto la sugerencia de nombrar el elemento en el título del destructivo de la demostración.
+- Encargo `dispatch/T09-implementer-cambios.md`. Retomo la sesión del implementer con `codex resume`. T09 pasa a `cambios`.
 
 ### 2026-12-02 10:24 CST (America/Mexico_City) — T06 verificado; revisión despachada
 - T06 @ `f86b535`: el diff `2e76da0..f86b535` cae dentro del alcance más la ampliación a `bundle-budget.mjs`. Verificado en el worktree: `check`, `lint`, Vitest 46, tokens, `dev-headers.test.mjs` y `FO_TASK=T06 … t06- t03-` (36 aprobadas). Miré las capturas; mis observaciones (pie, menú móvil, rejilla de tarjetas y 404) van como «ya visto» en `dispatch/T06-reviewer.md`. Pasa a `en-revision`.
