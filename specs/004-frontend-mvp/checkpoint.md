@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-01 12:13 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 00:07 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno · T13 sin despacho: `../fuerza-obradorista.worktrees/004-T13` (`feat/004-t13-reorder` @ `9ea13bc`, base `4a3ee4e`, solo `T13-review.md` sin commit)
+- Despachos abiertos: T13 (cambios 2) · `f004-t13-impl` · `../fuerza-obradorista.worktrees/004-T13` (base `4a3ee4e`, parte de `9ea13bc`) · T05 · `f004-t05-impl` · `../fuerza-obradorista.worktrees/004-T05` · T10 · `f004-t10-impl` · `../fuerza-obradorista.worktrees/004-T10` (base de T05 y T10 `673a93b`)
 - Codex: despachos **pausados**. Cuenta actual (desde 11:21 CST): 5 h 74 %, semanal 5 % disponible (12:08 CST; se restablece 2026-12-05 12:28). La anterior se restablece 2026-12-01 14:33 CST
 - Bloqueo: ninguno
-- **Siguiente acción:** con la cuenta anterior de Codex (restablecida 2026-12-01 14:33 CST) o permiso del usuario: leer cuota y cuenta; `scripts/sdd/dispatch.sh f004-t13-impl <wt 004-T13> specs/004-frontend-mvp/dispatch/T13-implementer-cambios-2.md`; segunda revisión de T13 (`c8e8834..HEAD`) e integrarla; preparar y despachar T05, T10 y T07 (tope 3 implementers), luego T06, T16 y T15.
+- **Siguiente acción:** `hc get` de las tres; verificar cada resultado (§7), revisión independiente, integrar en serie. Después: T07, T06, T16 y T15 (encargos de T06, T15 y T16 por escribir).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 00:07 CST (America/Mexico_City) — reanudación: cuota restablecida; despacho de T13 (cambios 2), T05 y T10
+- Lectura en vivo 00:07 CST (2026-12-02): 5 h 0 % usado (se restablece 05:07) y semanal 0 % (2026-12-09 00:07). La cuenta no es la de las 09:33 del día anterior. `config.toml`: `gpt-6.1-terra`, `medium`.
+- Conciliado: raíz limpia en `673a93b`; T13 en `9ea13bc` (solo `T13-review.md`); sin terminales `f004-*` ni servidores en 5205/5210/5213.
+- Worktrees T05 y T10 verificados: rama correcta, HEAD = base `673a93b`, árbol limpio, documentos presentes. Alcances sin cruce entre las tres: T05 `admin/(session)/(panel)/**`, shell y `t03-session.e2e.ts`; T10 `admin/media/**`; T13 `admin/reorder/**`. Tope de 3 implementers.
 
 ### 2026-12-01 12:13 CST (America/Mexico_City) — T03 hecha
 - `eeb38db` en alcance; diff leído por el coordinador. `cherry-pick 4a3ee4e..feat/004-t03-session` → `d63676f..e7ba804` (13 commits, sin conflictos).

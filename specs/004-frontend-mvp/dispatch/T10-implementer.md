@@ -4,7 +4,7 @@
 - ID: T10 (Compresión y subida de imágenes)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_PENDIENTE`
+- Commit base: `673a93bf7f45b092eab63bb7770b2a4a58fd7298`
 - Rama: `feat/004-t10-uploader`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T10`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T10 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (C-03 en §2; P-04, P-07 y P-08; secciones normativas de medios y límites), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`

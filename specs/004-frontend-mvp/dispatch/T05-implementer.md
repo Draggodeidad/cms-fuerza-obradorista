@@ -4,7 +4,7 @@
 - ID: T05 (Shell del panel)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE_PENDIENTE`
+- Commit base: `673a93bf7f45b092eab63bb7770b2a4a58fd7298`
 - Rama: `feat/004-t05-admin-shell`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T05`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T05 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/**`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (C-24 en §2; las rutas y la navegación por rol; secciones normativas de permisos, 2FA y errores), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
