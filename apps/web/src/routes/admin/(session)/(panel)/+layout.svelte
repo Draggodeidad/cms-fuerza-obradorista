@@ -86,7 +86,7 @@
               class="ml-auto"
               {...props}
             >
-              {data.user.name}
+              {text.account}
             </Button>{/snippet}
         </Menu.Trigger>
         <Menu.Content align="end">

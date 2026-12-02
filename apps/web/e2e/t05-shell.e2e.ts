@@ -118,7 +118,7 @@ for (const failure of ['offline', 'server'] as const) {
             json: { code: 'ERROR', message: 'error' },
           }),
     );
-    await page.getByRole('button', { name: 'Cuenta editor' }).click();
+    await page.getByRole('button', { name: 'Mi cuenta' }).click();
     await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
     await expect(page.getByRole('alert')).toContainText(
       failure === 'offline' ? 'No hay conexión' : 'No se pudo cerrar',
@@ -154,9 +154,9 @@ test('cerrar sesión muestra carga y vuelve al acceso', async ({
     await pending;
     await route.continue();
   });
-  await page.getByRole('button', { name: 'Cuenta editor' }).click();
+  await page.getByRole('button', { name: 'Mi cuenta' }).click();
   await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
-  await page.getByRole('button', { name: 'Cuenta editor' }).click();
+  await page.getByRole('button', { name: 'Mi cuenta' }).click();
   await expect(
     page.getByRole('menuitem', { name: 'Cerrando sesión…' }),
   ).toBeDisabled();
