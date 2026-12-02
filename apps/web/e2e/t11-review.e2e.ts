@@ -163,7 +163,9 @@ test('nombre alternativo y Escape restauran el foco', async ({ page }) => {
   await trigger.click();
   const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
   await expect(
-    picker.getByRole('button', { name: /^Imagen sin nombre \(subida el/ }),
+    picker.getByRole('button', {
+      name: /^Imagen sin nombre 1 de 1 \(subida el/,
+    }),
   ).toBeVisible();
   const editButton = picker.getByRole('button', {
     name: /^Editar texto alternativo y crédito de Imagen sin nombre/,
@@ -278,16 +280,16 @@ test('dos imágenes sin metadatos de la misma fecha tienen nombres distintos', a
   await expect(page.locator('#t11')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Elegir varias imágenes' }).click();
   const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
-  for (const id of ['id-primero', 'id-segundo']) {
+  for (const position of [1, 2]) {
     await expect(
       picker.getByRole('button', {
-        name: new RegExp(`^Imagen sin nombre.*${id}`),
+        name: new RegExp(`^Imagen sin nombre ${position} de 2`),
       }),
     ).toBeVisible();
     await expect(
       picker.getByRole('button', {
         name: new RegExp(
-          `^Editar texto alternativo y crédito de Imagen sin nombre.*${id}`,
+          `^Editar texto alternativo y crédito de Imagen sin nombre ${position} de 2`,
         ),
       }),
     ).toBeVisible();

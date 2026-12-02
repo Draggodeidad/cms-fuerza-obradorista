@@ -44,6 +44,10 @@
   let page = $state(1);
   let total = $state(0);
   let items = $state<MediaItem[]>([]);
+  const positions = new SvelteMap<
+    string,
+    { position: number; total: number }
+  >();
   let selected = $state<MediaItem[]>([]);
   let loading = $state(false);
   let error = $state('');
@@ -99,12 +103,23 @@
     }
     items = response.data.items;
     total = response.data.total;
+    items.forEach((item, index) =>
+      positions.set(item.id, {
+        position: (currentPage - 1) * pageSize + index + 1,
+        total,
+      }),
+    );
   }
   function itemName(item: MediaItem) {
     return (
       item.originalName?.trim() ||
       item.altText.trim() ||
-      t.unnamed(formatDate(item.createdAt), item.id)
+      t.unnamed(
+        positions.get(item.id)?.position ??
+          selected.findIndex((entry) => entry.id === item.id) + 1,
+        positions.get(item.id)?.total ?? selected.length,
+        formatDate(item.createdAt),
+      )
     );
   }
   function toggle(item: MediaItem) {
