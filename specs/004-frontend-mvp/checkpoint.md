@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:10 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:14 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t05-impl` (T05 cambios, `004-T05` @ `5d6d4d6`), `f004-t07-rev` (T07 revisión, `004-T07` @ `fb1a573`), `f004-t10-rev` (T10 segunda revisión, `004-T10` @ `bc626e7`), `f004-t15-impl` (T15, `004-T15` @ `f041e47`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
+- Despachos abiertos: `f004-t05-impl` (T05 cambios, `004-T05` @ `5d6d4d6`), `f004-t15-impl` (T15, `004-T15` @ `f041e47`), `f004-t16-impl` (T16, `004-T16` @ `f041e47`)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** esperar los resultados; verificar (§7) e integrar en serie lo que quede sin bloqueantes: T10, T05, T07, T15, T16. Después: T06 (encargo listo, falta la base) y la tanda 4.
+- **Siguiente acción:** en cuanto termine un implementer (tope 3): despachar `f004-t10-impl` con `dispatch/T10-implementer-cambios-2.md` y, en el siguiente hueco, `f004-t07-impl` con `dispatch/T07-implementer-cambios.md`. Verificar e integrar en serie: T05, T10, T07, T15, T16. Después: T06.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:14 CST (America/Mexico_City) — Revisiones de T10 (segunda) y T07: cambios; esperan hueco de implementer
+- T10, segunda pasada (`T10-review.md`): los cinco arreglos anteriores, confirmados. Un bloqueante, verificado en `uploader.svelte:170-192`: un 2xx cuyo cuerpo no pasa `mediaSchema` deja el archivo «Lista», sin `onuploaded` y fuera de las tres listas de `onbatchend`. La imagen queda guardada sin `id` para la pantalla. Encargo: `dispatch/T10-implementer-cambios-2.md` (estado propio sin reintento, lista `unconfirmed`, prueba de contrato, mock de capturas con un `MediaItem` válido).
+- T07 (`T07-review.md`): dos bloqueantes además de a–f.
+  1. **Activación con `csr = false`:** cierto, pero el plan (§Rutas) ya lo resuelve: `notas/[slug]` y `galeria/[slug]` llevan `csr`. Queda como contrato documentado y una prueba SSR + hidratación en `/dev/ui` con la página real, sin JS y con JS.
+  2. **Proveedores:** confirmado leyendo `embed-facade.ts:32,44`. Facebook usa `post.php` también para videos. X usa un iframe directo en lugar del script de widgets que fija ADR-0020, así que no se ajusta la altura. Se pide `video.php`, widgets de X y una prueba con red real `@red`, fuera de la suite normal.
+  - Encargo `dispatch/T07-implementer-cambios.md`, con a–f y la demostración desde un fixture del `render.ts` real, comprobado por Vitest.
+- Terminales de revisión `t7n` y `t7p` cerradas. Los `TNN-review.md` siguen sin commit en sus worktrees.
+- Hay 3 implementers activos (tope del prompt maestro), así que los cambios de T10 y T07 esperan hueco. Al integrar T31 y T33, sus encargos deben recordar `csr = true` y el montaje de `ArticleView`.
 
 ### 2026-12-02 05:10 CST (America/Mexico_City) — T15 y T16 despachadas en paralelo
 - Con T07 y T10 en revisión solo T05 implementa: hay sitio para dos implementers más (tope 3). T15 y T16 dependen de T03 y T04 (hechas) y no comparten archivos con T05 ni entre sí. T06 espera: sería el cuarto implementer.
