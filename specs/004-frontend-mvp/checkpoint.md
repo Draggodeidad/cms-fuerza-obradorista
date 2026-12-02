@@ -1,16 +1,29 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 05:38 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 05:52 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: `f004-t07-impl` (T07 cambios, `004-T07`), `f004-t06-impl` (T06, `004-T06` @ `2e76da0`), `f004-t09-impl` (T09, `004-T09` @ `29d2f2c`)
+- Despachos abiertos: ninguno · worktrees conservados: `004-T06` (`cb7013d` + cambios sin commit), `004-T07` (`d2a9efa` + cambios sin commit), `004-T09` (`18da268` + cambios sin commit), `004-T15` @ `955d4d8` (cambios por despachar), `004-T16` @ `5b165a3` (cambios por despachar)
 - Codex: cuenta de las 00:07 CST; 5 h 0 % usado a las 05:08 (se restablece 10:08), semanal 14 % usado
 - Bloqueo: ninguno
-- **Siguiente acción:** integrar T10 (cherry-pick y suite). Con cada hueco de implementer: `f004-t15-impl` con `dispatch/T15-implementer-cambios.md`, luego `f004-t16-impl` con `dispatch/T16-implementer-cambios.md`, luego T08 y T18. Esperar T07, T06 y T09.
+- **Siguiente acción:** después de 2026-12-02 10:09 CST: leer la cuota y la cuenta. Retomar en este orden (tope 3): T09 (`codex resume 01a2368c-56bd-7000-bfa3-ad8e3006923b` en `004-T09`), T07 (`codex resume 01a2367c-80c5-7c21-a5e5-bebc0096e6ad` en `004-T07`) y T06 (`codex resume 01a23685-4322-7f12-88d7-9780ad1963bc` en `004-T06`); si el resume no sirve, Codex nuevo con encargo, checkpoint y diff. Después: `dispatch/T15-implementer-cambios.md`, `dispatch/T16-implementer-cambios.md`, T08 y T18. No pasar de 3 procesos (implementers más revisores) mientras la cuota no lo aguante.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 05:52 CST (America/Mexico_City) — T10 hecha; cuota de 5 h agotada: T06, T07 y T09 interrumpidas
+- **T10 hecha.** Rango integrado `cherry-pick 673a93b..feat/004-t10-uploader` → 8 commits hasta `0d7eeb0`.
+  - Suite raíz 05:41 CST: instalación, lint, `@fo/web lint`, typecheck, shared 134, db 56, server 1197 + 1 omitida, web 43, deploy 117, build, `check.sh` y tokens en verde. E2E: 138 correctas y 1 fallo (`t13-reorder` «arrastrar con ratón», con carga 14–20).
+  - Repetida a las 05:51 CST sin workers: E2E completo 139 correctas + 7 omitidas, y `t13-` ×3 con 57 correctas. El arrastre con ratón de T13 falla solo con la máquina saturada: riesgo anotado para T37.
+  - CA-37: E2E `t10-` (una imagen y lote, compresión, 401, 413/415, lote de 30, sin confirmación). CA-56: `## Skills` en `T10.md` y en las dos pasadas de `T10-review.md`. CA-57: `evidence/T10`.
+  - `T10-review.md` copiado a la raíz; las capturas del reviewer (`evidence/T10/review/`) no se integran. Worktree retirado, rama conservada.
+- **Diagnóstico del 403 de `global-setup`:** con un patrón como `t13-`, `playwright.config.ts` deduce `FO_TASK=T13` y arranca la raíz en el 5213. El `.dev.vars` de la raíz confía en el 5200 y Better Auth rechaza el origen con 403. En la raíz, las corridas filtradas llevan `FO_TASK=T00`. El «403 transitorio» de T13 (00:38) era lo mismo. Nota en MEMORY.md.
+- **Cuota agotada:** 5 h al **100 %** a las 05:49 CST (62 % a las 05:47). Se restablece a las 10:09; la semanal va en 30 %. Los implementers de T07, T06 y T09 quedaron en el diálogo de cambio de modelo. No elegí nada en el diálogo y cerré las terminales. Las tres tareas quedan `bloqueada` (motivo: cuota), con su trabajo en el worktree:
+  - T07: `5178eeb` (ruta SSR), `d2a9efa` (proveedores) y, sin commit, `article-view.svelte`, E2E, capturas y `demo-youtube.jpg`. Sesión Codex `01a2367c-80c5-7c21-a5e5-bebc0096e6ad`.
+  - T06: `daf77ff`, `e572c93`, `9788b71`, `cb7013d` y, sin commit, marco, SEO, rutas de prueba `t06-*`, E2E y capturas. Sesión `01a23685-4322-7f12-88d7-9780ad1963bc`.
+  - T09: `18da268` (borradores) y, sin commit, diálogos, `unsaved-guard.ts`, E2E y capturas. Sesión `01a2368c-56bd-7000-bfa3-ad8e3006923b`.
+- Lección: seis procesos Codex a la vez gastaron el 38 % de la ventana en unos 15 minutos. Al reanudar, como mucho 3 procesos en total.
 
 ### 2026-12-02 05:38 CST (America/Mexico_City) — Revisiones de T15 y T16: cambios; T09 despachada
 - **T15** (`T15-review.md`): 2 bloqueantes, confirmados en `login-form.svelte`. (1) No se mueve el foco al cambiar de fase: no hay `tick()` ni `focus()`. (2) Con 1–5 dígitos, «Verificar» está activo (solo depende de `!code`) y `submitCode()` vuelve sin decir nada. El spinner pasa de sugerencia a bloqueante: P-01 pide «botón con spinner». Encargo `dispatch/T15-implementer-cambios.md`, con mis a–d (botón de icono para mostrar la contraseña, huecos, contraste y anuncio del 429).
