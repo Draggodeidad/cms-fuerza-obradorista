@@ -8,10 +8,12 @@
 <h1>{authText.dashboard}</h1>
 
 {#if import.meta.env.DEV}
-  <Button
-    onclick={() => call(createApi(fetch).api.admin.posts.$get({ query: {} }))}
-  >
-    {authDemoText.demoAccess}
-  </Button>
-  <a href={resolve('/admin/(session)/(panel)/cuenta')}>{authText.account}</a>
+  <div class="flex flex-wrap items-center gap-sm">
+    <Button
+      onclick={() => call(createApi(fetch).api.admin.posts.$get({ query: {} }))}
+    >
+      {authDemoText.demoAccess}
+    </Button>
+    <a href={resolve('/admin/(session)/(panel)/cuenta')}>{authText.account}</a>
+  </div>
 {/if}

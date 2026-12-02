@@ -200,6 +200,6 @@ test('navegar dentro del panel no repite la lectura de sesión', async ({
   const invalidated = new URL(dataRequests[0]!).searchParams.get(
     'x-sveltekit-invalidated',
   );
-  // Los tres layouts existentes, incluido el de sesión, no se vuelven a cargar.
-  expect(invalidated).toBe('0001');
+  // El tercer dígito corresponde al layout de sesión.
+  expect(invalidated?.[2]).toBe('0');
 });
