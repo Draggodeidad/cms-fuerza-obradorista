@@ -145,3 +145,8 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - El `fetch` del servidor de SvelteKit no reenvía `cf-connecting-ip`. Sin IP, Better Auth usa un cubo compartido (100 cada 10 s) para todas las lecturas de sesión del SSR. T39 lo resuelve con `handleFetch` en `hooks.server.ts`. Una ruta nueva que llame a `/api/` desde el servidor debe pasar por ese `fetch`.
 - Antes de pedir algo en un encargo, contrastarlo con CA, ficha del inventario y `docs/api`. T08 se bloqueó por un «orden en la URL» que no existía en la API, y T07 por una fachada clara que contradecía `DESIGN.md`.
 - Un worker puede cortar su turno sin causa y avisar «interrumpido» (T11). Antes de retomar, revisar la sesión en `~/.codex/sessions`; si no hubo mensaje externo, basta con `hc send` para que continúe.
+
+## 2026-12-02 15:53 CST (America/Mexico_City) — Frontend 004: `/dev/ui` compartido y cuota
+- Todas las demos viven en la misma página `/dev/ui`, que carga las secciones `t*.svelte` por glob. Un E2E con localizador a nivel `page` (`page.getByRole('option', …)`) pasa en la rama y falla al integrar otra tarea con un control homónimo: T08 chocó con el `<select>` «Estado» de T14. Los encargos piden acotar cada localizador a la sección `#tNN` o al diálogo o listbox abierto, sin `.first()`.
+- Con 3 procesos Codex, la ventana de 5 h pasó de 0 % a 100 % en ~32 min (unos 3 % por minuto). Conviene empezar cada ventana por el camino crítico y por los cierres pequeños (arreglos, rondas de cambios) antes que por tareas L.
+- Los cambios pequeños tras una segunda revisión (pocas líneas, verificados por el coordinador con diff y pruebas) se integran sin tercera revisión completa; queda anotado en el checkpoint.
