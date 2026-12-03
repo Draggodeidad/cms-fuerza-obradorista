@@ -20,7 +20,6 @@
     type Missing,
   } from '$lib/components/admin/posts-list/publish-handoff';
   import { buttonVariants } from '$lib/components/ui/button';
-  import { Badge } from '$lib/components/ui/badge';
   import * as Menu from '$lib/components/ui/dropdown-menu';
   import { formatRelativeDate } from '$lib/format';
   import { postsListText as t } from '@fo/shared/ui-text/posts-list';
@@ -31,6 +30,8 @@
     PostTransition,
   } from '@fo/shared/schemas/posts';
   import Star from '@lucide/svelte/icons/star';
+  import ImageIcon from '@lucide/svelte/icons/image';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
 
   let rows = $state<PostSummary[]>([]),
     categories = $state<CategoryItem[]>([]),
@@ -245,25 +246,28 @@
       {t.newPost}
     </a>
   </div>
-  {#snippet note(row: PostSummary)}<div
-      class="flex min-w-0 items-center gap-sm"
-    >
+  {#snippet note(row: PostSummary)}<div class="flex min-w-0 items-start gap-sm">
       <div
-        class="h-3xl w-3xl shrink-0 overflow-hidden rounded-md bg-surface-sunken"
+        class="flex h-3xl w-3xl shrink-0 items-center justify-center overflow-hidden rounded-md border border-rule bg-surface-sunken"
       >
         {#if row.cover?.thumbUrl}<img
             class="h-full w-full object-cover"
             src={row.cover.thumbUrl}
             alt=""
-          />{/if}
+          />{:else}<ImageIcon aria-hidden="true" class="text-muted" />{/if}
       </div>
       <a
-        class="inline-flex min-h-touch-target min-w-touch-target items-center break-words text-primary underline"
+        class="group inline-flex min-h-touch-target min-w-touch-target min-w-0 items-center gap-xs text-label-md text-ink"
+        title={title(row)}
         href={resolve('/admin/(session)/(panel)/(gated)/notas/[id]', {
           id: row.id,
         })}
       >
-        {title(row)}
+        <span
+          class="line-clamp-2 break-words group-hover:underline group-focus-visible:underline"
+        >
+          {title(row)}
+        </span><ChevronRight aria-hidden="true" class="size-md shrink-0" />
       </a>{#if row.isFeatured}<Star
           aria-label={t.featured}
           class="shrink-0"
@@ -272,15 +276,13 @@
   {#snippet state(row: PostSummary)}<div
       class="flex flex-wrap items-center gap-xs"
     >
-      <StatusBadge status={row.status} /><Badge
-        variant="outline"
-        class="h-auto max-w-full whitespace-normal break-words"
-      >
+      <StatusBadge status={row.status} /><span class="text-body-sm text-muted">
         {row.category.name}
-      </Badge>
+      </span>
     </div>{/snippet}
-  {#snippet author(row: PostSummary)}{row.author?.name ||
-      t.unknownAuthor}{/snippet}
+  {#snippet author(row: PostSummary)}<span class="md:whitespace-nowrap">
+      {row.author?.name || t.unknownAuthor}
+    </span>{/snippet}
   {#snippet updated(row: PostSummary)}{formatRelativeDate(
       row.updatedAt,
     )}{/snippet}

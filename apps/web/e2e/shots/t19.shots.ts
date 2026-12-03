@@ -10,6 +10,9 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: archivar
 // screenshot: eliminar
 // screenshot: requisitos
+// screenshot: titulo-largo
+// screenshot: sin-portada
+// screenshot: con-portada
 const names = [
   'editor',
   'admin',
@@ -21,6 +24,9 @@ const names = [
   'archivar',
   'eliminar',
   'requisitos',
+  'titulo-largo',
+  'sin-portada',
+  'con-portada',
 ] as const;
 for (const width of [375, 1280] as const)
   for (const name of names) {
@@ -67,7 +73,7 @@ for (const width of [375, 1280] as const)
           }),
         );
       await page.goto(
-        `/admin/notas${name === 'vacio-filtrado' ? '?q=sin-resultados' : name === 'requisitos' ? '?q=Jornada%20comunitaria%20en%20Oaxaca%2026' : ['menu', 'archivar', 'eliminar'].includes(name) ? '?q=Comunidades%20de%20M%C3%A9rida' : ''}`,
+        `/admin/notas${name === 'vacio-filtrado' ? '?q=sin-resultados' : name === 'sin-portada' ? '?q=Conversatorio%20ciudadano%20en%20Morelia%2029' : name === 'con-portada' || name === 'requisitos' ? '?q=Jornada%20comunitaria%20en%20Oaxaca%2026' : name === 'titulo-largo' ? '?q=Comunidades%20de%20M%C3%A9rida' : ['menu', 'archivar', 'eliminar'].includes(name) ? '?q=Comunidades%20de%20M%C3%A9rida' : ''}`,
       );
       const main = page.getByRole('main');
       await expect(main.getByRole('heading', { name: 'Notas' })).toBeVisible({

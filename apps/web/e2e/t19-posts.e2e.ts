@@ -391,3 +391,39 @@ test('categoría usa ID y un filtro inválido se limpia', async ({
   if (mobile) await region.getByRole('button', { name: 'Listo' }).click();
   await expect(main.getByText(/Mostrando/)).toBeVisible({ timeout: 30_000 });
 });
+
+test('título largo y marcador conservan legibilidad', async ({
+  newContext,
+}, testInfo) => {
+  const mobile = testInfo.project.name.includes('mobile');
+  const context = await newContext({
+    storageState: 'e2e/.auth/editor.json',
+    viewport: mobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const page = await context.newPage();
+  await page.goto('/admin/notas?q=Comunidades%20de%20M%C3%A9rida');
+  const main = page.getByRole('main');
+  const link = main.getByRole('link', { name: /^Comunidades de Mérida/ });
+  await expect(link).toBeVisible({ timeout: 30_000 });
+  const fullTitle = await link.textContent();
+  await expect(link).toHaveAttribute('title', fullTitle!);
+  const lines = await link.locator('span').evaluate((el) => ({
+    height: el.getBoundingClientRect().height,
+    lineHeight: parseFloat(getComputedStyle(el).lineHeight),
+    clamp: getComputedStyle(el).webkitLineClamp,
+  }));
+  expect(lines.clamp).toBe('2');
+  expect(lines.height).toBeLessThanOrEqual(lines.lineHeight * 2 + 1);
+  await page.goto(
+    '/admin/notas?q=Conversatorio%20ciudadano%20en%20Morelia%2029',
+  );
+  const row = mobile
+    ? main
+        .locator('li')
+        .filter({ hasText: 'Conversatorio ciudadano en Morelia 29' })
+    : main.getByRole('row', { name: /Conversatorio ciudadano en Morelia 29/ });
+  await expect(row).toBeVisible({ timeout: 30_000 });
+  await expect(row.locator('svg.lucide-image')).toBeVisible();
+});
