@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { shellText } from '@fo/shared/ui-text/shell';
+  import { page } from '$app/state';
+  import PostEditor from '$lib/components/admin/post-editor/post-editor.svelte';
 </script>
 
-<h1 class="text-ui-title">{shellText.editPost}</h1>
+<PostEditor id={page.params.id} />

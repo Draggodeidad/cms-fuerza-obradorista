@@ -1,1 +1,20 @@
-export const postEditorText = {} as const;
+export const postEditorText = {
+  newTitle: 'Nueva nota',
+  editTitle: 'Editar nota',
+  title: 'Título',
+  excerpt: 'Resumen',
+  body: 'Contenido',
+  details: 'Detalles',
+  category: 'Categoría',
+  save: 'Guardar',
+  saving: 'Guardando…',
+  saved: 'Guardado',
+  unsaved: 'Cambios sin guardar',
+  created: 'Borrador creado.',
+  updated: 'Cambios guardados.',
+  loading: 'Cargando nota…',
+  loadError: 'No pudimos cargar la nota.',
+  retry: 'Reintentar',
+  back: 'Volver a notas',
+  genericError: 'No se pudo completar la operación. Intenta de nuevo.',
+} as const;
