@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 08:26 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 08:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: ninguno (pausa por cuota)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** con cuota (12:50 o al cambiar de cuenta): verificar T22 (`e4122d2`) y despachar `dispatch/T22-reviewer-2.md`; retomar T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) para cerrar suite y entregar; retomar T23 (`01a23c45-4353-7853-9272-a6600dbfa30c`) con `dispatch/T23-implementer.md`. Después T24, T27, T25, T26 y públicas.
+- **Siguiente acción:** con cuota (12:50 o al cambiar de cuenta): `dispatch/T22-reviewer-2.md`; retomar T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) para cerrar suite y entregar; retomar T23 (`01a23c45-4353-7853-9272-a6600dbfa30c`) con `dispatch/T23-implementer.md`. Después T24 y T27 (encargos listos), T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 08:27 CST — Encargos de T24 y T27 listos
+- `dispatch/T24-implementer.md` (rejilla de medios, detalle con usos, `?media={id}`, eliminar admin) y `dispatch/T27-implementer.md` (data-table de T08, contraseña temporal con `crypto`, fila propia, `LAST_ADMIN`). Base `BASE` a fijar al crear cada worktree. Suite completa del worker con `--workers=2` para no saturar la máquina (T20 vio señal 143 con carga).
 
 ### 2026-12-03 08:26 CST — T44 `hecha`
 - Suite raíz con T44 integrada (`6976ea9`): server 1197, web 75, build, `check.sh`, tokens, cabeceras, presupuesto y E2E 359 passed, 11 skipped, sin fallos (incluido `t13-reorder`). Worktree `004-T44` retirado; rama conservada.
