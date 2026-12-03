@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:19 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:20 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: f004-t20-rev (T20 reviewer), f004-t23-impl (T23 implementer), f004-t27-impl (T27 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** esperar a T20, T22 (ronda 2) y T23; después T24 y T27 (encargos listos), T25, T26 y públicas.
+- **Siguiente acción:** esperar a T20 (revisión), T23 y T27; después T24 (encargo listo), T25, T26 y públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:20 CST — T22 `hecha`
+- Suite raíz con T22 integrada (`154df52`): db 56, server 1197, web 75, build, `check.sh`, tokens, cabeceras, presupuesto y E2E 389 passed, 11 skipped, sin fallos. `T22-review.md` copiado; worktree `004-T22` retirado; rama conservada.
 
 ### 2026-12-03 11:19 CST — T20 entregada por el implementer; a revisión
 - `f1bc254` (sobre `cceb9e0`): editor de nota completo; suite por particiones con 2 workers, todo T20 en verde; fallos solo en `t13-reorder` (arrastre) y `t18-dashboard` (ruta), que el worker marcó «bloqueado» por estar fuera de alcance: no es bloqueo, su base es anterior a T42 (`8ebcd93`), que los corrigió en la integración. Build, lint, typecheck, `check.sh`, tokens, presupuesto y capturas `--check` correctos. Chunk Tiptap 121 KB gzip.
