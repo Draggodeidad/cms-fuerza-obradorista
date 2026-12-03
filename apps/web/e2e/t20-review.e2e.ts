@@ -164,3 +164,132 @@ for (const kind of ['category-path', 'category-fields', 'cover'] as const) {
     }
   });
 }
+
+test('al archivar con cambios muestra un solo aviso de éxito', async ({
+  newContext,
+  isMobile,
+}) => {
+  const editor = await newContext({
+    storageState: 'e2e/.auth/editor.json',
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const admin = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const created = await editor.request.post('/api/admin/posts', {
+    data: { title: 'T20 aviso' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  try {
+    const page = await editor.newPage();
+    await page.goto(`/admin/notas/${id}`);
+    const main = page.getByRole('main');
+    const title = main.getByLabel('Título', { exact: true });
+    await expect(title).toBeVisible({ timeout: 30_000 });
+    await title.fill('T20 aviso editado');
+    if (isMobile)
+      await main.getByRole('button', { name: 'Detalles', exact: true }).click();
+    const panel = isMobile
+      ? page.getByRole('dialog', { name: 'Detalles' })
+      : main.locator('aside');
+    await panel.getByRole('button', { name: 'Archivar', exact: true }).click();
+    const confirm = page.getByRole('alertdialog');
+    await confirm.getByLabel(/Nombre exacto/).fill('T20 aviso editado');
+    await confirm.getByRole('button', { name: 'Archivar' }).click();
+    const toasts = page
+      .getByRole('region', { name: /Notificaciones/ })
+      .locator('[data-sonner-toast]');
+    await expect(toasts).toHaveCount(1, { timeout: 30_000 });
+    await expect(toasts).toContainText('Nota archivada.');
+    await expect(panel.getByText('Archivada', { exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(toasts).toHaveCount(1);
+  } finally {
+    expect(
+      (await admin.request.delete(`/api/admin/posts/${id}`)).status(),
+    ).toBe(204);
+  }
+});
+
+test('tras fallar transición conserva versión guardada y permite otro guardado', async ({
+  newContext,
+  isMobile,
+}) => {
+  const editor = await newContext({
+    storageState: 'e2e/.auth/editor.json',
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const admin = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const created = await editor.request.post('/api/admin/posts', {
+    data: { title: 'T20 fallo transición' },
+  });
+  const { id } = (await created.json()) as { id: string };
+  try {
+    expect(
+      (
+        await editor.request.post(`/api/admin/posts/${id}/archive`, {
+          data: {},
+        })
+      ).status(),
+    ).toBe(200);
+    const page = await editor.newPage();
+    await page.route(`**/api/admin/posts/${id}/restore`, (route) =>
+      route.fulfill({
+        status: 500,
+        json: {
+          error: {
+            code: 'INTERNAL_ERROR',
+            message: 'No se pudo restaurar la nota.',
+          },
+        },
+      }),
+    );
+    await page.goto(`/admin/notas/${id}`);
+    const main = page.getByRole('main');
+    const title = main.getByLabel('Título', { exact: true });
+    await expect(title).toBeVisible({ timeout: 30_000 });
+    await title.fill('T20 guardado previo');
+    if (isMobile)
+      await main.getByRole('button', { name: 'Detalles', exact: true }).click();
+    const panel = isMobile
+      ? page.getByRole('dialog', { name: 'Detalles' })
+      : main.locator('aside');
+    await panel
+      .getByRole('button', { name: 'Restaurar a borrador', exact: true })
+      .click();
+    await expect(panel.getByText('No se pudo restaurar la nota.')).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(
+      main.getByText('Guardando…').filter({ visible: true }),
+    ).toHaveCount(0);
+    expect(
+      await (await editor.request.get(`/api/admin/posts/${id}`)).json(),
+    ).toMatchObject({ title: 'T20 guardado previo', status: 'archived' });
+    if (isMobile) await page.keyboard.press('Escape');
+    await expect(title).toHaveValue('T20 guardado previo');
+    await title.fill('T20 segunda edición');
+    await main
+      .getByRole('button', { name: 'Guardar', exact: true })
+      .filter({ visible: true })
+      .click();
+    await expect(
+      page
+        .getByRole('region', { name: /Notificaciones/ })
+        .getByText('Cambios guardados.'),
+    ).toBeVisible({ timeout: 30_000 });
+    expect(
+      await (await editor.request.get(`/api/admin/posts/${id}`)).json(),
+    ).toMatchObject({ title: 'T20 segunda edición' });
+    await expect(
+      page.getByRole('dialog', { name: 'Hay cambios más recientes' }),
+    ).toHaveCount(0);
+  } finally {
+    expect(
+      (await admin.request.delete(`/api/admin/posts/${id}`)).status(),
+    ).toBe(204);
+  }
+});

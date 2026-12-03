@@ -362,7 +362,7 @@
       viewport?.removeEventListener('scroll', updateSaveBar);
     };
   });
-  async function save() {
+  async function save({ silent = false }: { silent?: boolean } = {}) {
     if (busy || !valid) return false;
     busy = true;
     error = '';
@@ -378,7 +378,7 @@
         apply(result.data);
         success = true;
         removeDraft(page.data.user.id, resourceKey());
-        toast.success(t.created);
+        if (!silent) toast.success(t.created);
         await goto(
           resolve('/admin/(session)/(panel)/(gated)/notas/[id]', {
             id: result.data.id,
@@ -434,7 +434,7 @@
         apply(result.data);
         success = true;
         removeDraft(page.data.user.id, resourceKey());
-        toast.success(t.updated);
+        if (!silent) toast.success(t.updated);
       } else handleFailure(result.error);
     }
     busy = false;
@@ -442,7 +442,7 @@
   }
   async function transition(action: PostTransition) {
     if (!post) return { code: 'NOT_FOUND', message: t.genericError };
-    if (dirty && !(await save()))
+    if (dirty && !(await save({ silent: true })))
       return { code: 'SAVE_FAILED', message: error || t.genericError };
     const result = await call(
       createApi(fetch).api.admin.posts[':id'][action].$post({
@@ -728,7 +728,7 @@ ${JSON.stringify(content)}`}
       <div class="hidden items-center gap-md lg:flex">
         <span role="status">
           {busy ? t.saving : dirty ? t.unsaved : t.saved}
-        </span><Button disabled={busy || !valid} onclick={save}>
+        </span><Button disabled={busy || !valid} onclick={() => void save()}>
           {t.save}
         </Button>
       </div>
@@ -848,7 +848,9 @@ ${JSON.stringify(content)}`}
     >
       <span role="status">
         {busy ? t.saving : dirty ? t.unsaved : t.saved}
-      </span><Button disabled={busy || !valid} onclick={save}>{t.save}</Button>
+      </span><Button disabled={busy || !valid} onclick={() => void save()}>
+        {t.save}
+      </Button>
     </div>
   </div>
 {/if}
