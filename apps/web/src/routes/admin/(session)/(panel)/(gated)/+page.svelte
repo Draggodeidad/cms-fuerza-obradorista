@@ -96,7 +96,6 @@
           : failureMessage(error, request.getRequestId());
       if (error.kind !== 'gate' && error.kind !== 'session-expired')
         toast.error(text, { duration: Infinity });
-      else if (error.kind === 'session-expired') message(error);
     }
     albumBusy = false;
     if (!result.ok) {
@@ -143,13 +142,19 @@
         </div>
         <div class="mt-md grid">
           <div
-            class="col-start-1 row-start-1"
-            class:invisible={!card.state.loading}
+            class={card.state.loading
+              ? 'col-start-1 row-start-1'
+              : 'invisible col-start-1 row-start-1 md:hidden'}
             aria-hidden={!card.state.loading}
           >
             <div role="status" aria-label={t.loading}><ListSkeleton /></div>
           </div>
-          <div class="col-start-1 row-start-1">
+          <div
+            class="col-start-1 row-start-1 flex flex-col"
+            class:justify-center={!card.state.loading &&
+              !card.state.error &&
+              card.state.items.length === 0}
+          >
             {#if !card.state.loading}
               {#if card.state.error}
                 <ErrorNotice

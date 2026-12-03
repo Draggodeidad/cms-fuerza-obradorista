@@ -46,7 +46,15 @@ for (const width of [375, 1280] as const) {
           .waitFor({ timeout: 30_000 });
       if (name === 'error')
         await page.getByText(/t18/).waitFor({ timeout: 30_000 });
-      await captureShot(page, 'T18', name, width, { fullPage: false });
+      if (name === 'datos' || name === 'error')
+        await page
+          .locator('section')
+          .filter({
+            has: page.getByRole('heading', { name: 'Borradores pendientes' }),
+          })
+          .getByRole('status')
+          .waitFor({ state: 'hidden', timeout: 30_000 });
+      await captureShot(page, 'T18', name, width, { fullPage: true });
       await context.close();
     });
   }
