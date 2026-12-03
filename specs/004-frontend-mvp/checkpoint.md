@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 20:29 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 20:40 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12, T17, T18 cambios
+- Despachos abiertos: T12, T17, T18 reviewer 2
 - Codex: cuenta plus; 5 h al 0 % (ventana hasta 01:15 del 03-12), semanal 60 %
 - Bloqueo: ninguno. Tope de 3 procesos ocupado (T12, T17, T18 cambios)
 - **Siguiente acción:** al liberarse un hueco, despachar en este orden: T19 (lista de notas, depende de T08), luego T22, T24, T27, T28 y el resto sin bloqueo (T21, T25, T29–T35), siempre desde la punta de la rama de integración. Verificar informes de T12, T17 y T18 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 20:40 CST (America/Mexico_City) — T18 ronda 2 entregada; a segunda revisión
+- T18 @ `dd39c08` (`b455778`, `dd39c08`). Cambios:
+  - una sola captura de `x-request-id` para listado y álbum;
+  - error de álbum en toast, con el foco devuelto al botón;
+  - esqueleto propio de cinco filas (`dashboard/list-skeleton.svelte`), superpuesto en la misma celda de la cuadrícula;
+  - filas de `h-4xl` con título a dos líneas; `items-start` en escritorio; `Reintentar` de `t03-` acotados.
+- Informe del implementer: T18 y T03 50/50, suite E2E 221 aprobadas y 9 omitidas, globales en verde.
+- Vista `datos-375`: la tarjeta inferior conserva su sitio. Dudas para el reviewer: recorte de metadatos con `nowrap` y `overflow-hidden` a 320 px y con zoom, anuncio del esqueleto oculto, toast persistente. Encargo `dispatch/T18-reviewer-2.md`.
 
 ### 2026-12-02 20:29 CST (America/Mexico_City) — T08 `hecha`
 - Suite de raíz con el arreglo (`3301da2`) en verde: E2E 247 aprobadas y 9 omitidas; servidor 1197, shared 134, db 56, web 68; arquitectura, SDD, tokens, `dev-headers` y `bundle-budget` OK.
