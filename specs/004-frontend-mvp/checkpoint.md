@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 20:43 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 20:44 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: T12, T17, T18 cambios 2
-- Codex: cuenta plus; 5 h al 0 % (ventana hasta 01:15 del 03-12), semanal 60 %
-- Bloqueo: ninguno. Tope de 3 procesos ocupado (T12, T17, T18 cambios)
-- **Siguiente acción:** al liberarse un hueco, despachar en este orden: T19 (lista de notas, depende de T08), luego T22, T24, T27, T28 y el resto sin bloqueo (T21, T25, T29–T35), siempre desde la punta de la rama de integración. Verificar informes de T12, T17 y T18 al llegar.
+- Codex: cuenta plus; 5 h al 98 % (se restablece 01:15 del 03-12), semanal por leer
+- Bloqueo: cuota de 5 h casi agotada (98 % a las 20:44). Sin despachos nuevos; T19 `lista` espera la ventana de las 01:15
+- **Siguiente acción:** si los workers (T12, T17, T18 ronda 3) se cortan por cuota, no elegir modelo: cerrar las terminales y anotar el estado en disco. Al restablecerse (01:15 CST), retomar por ID: T18 `01a238b0-a8ba-7363-aa85-a1e5524bd161` (ronda 3, cierre pequeño), T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico), T17 `01a238b0-acd8-7b51-a347-ad3180392cc6`; luego despachar T19 (`dispatch/T19-implementer.md`, worktree 004-T19 @ `78a3763`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 20:44 CST (America/Mexico_City) — Cuota al 98 %; pausa de despachos nuevos
+- De 0 % (20:15) a 98 % (20:44) en ~29 min con 3 procesos, el mismo ritmo de antes (~3 %/min).
+- Siguen trabajando T12, T17 y T18 (ronda 3). T19 queda `lista` sin despachar.
 
 ### 2026-12-02 20:43 CST (America/Mexico_City) — T18 revisión 2: cambios; ronda 3
 - Reviewer 2: los bloqueantes de la ronda 1 están resueltos. Encontró dos nuevos:
