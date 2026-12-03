@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 20:22 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 20:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 (retoma `01a238b8…`), T18 reviewer, T17 (retoma `01a238b0-acd8…`)
+- Despachos abiertos: T12, T17, T18 cambios
 - Codex: cuenta plus; 5 h al 0 % (ventana hasta 01:15 del 03-12), semanal 60 %
 - Bloqueo: T08 `bloqueada` hasta integrar su arreglo de `t08-table.e2e.ts:65`; **no crear worktrees nuevos desde la rama de integración** antes de eso. T17 espera hueco (tope 3 procesos)
 - **Siguiente acción:** cuando termine la suite de raíz, si pasa, T08 `hecha` (copiar `T08-review.md`, quitar worktree) y se levanta la restricción de worktrees nuevos. Después: verificar el informe de T18 reviewer; seguir T12 y T17.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 20:27 CST (America/Mexico_City) — T18 revisión: cambios; vuelve al implementer
+- Reviewer (sesión `01a239b4-e07a-7163-a003-17ac5cbbbf03`): veredicto **cambios**. Corrió Vitest 59/59 y E2E `t18-` + `t03-` 42/42, con tokens y capturas aprobados.
+- Verificado por el coordinador en `+page.svelte`: (1) `createAlbum` no captura `x-request-id`, el listado sí; (2) el error de álbum se inserta sobre las tarjetas, y la reserva `min-h-sidebar` (token de ancho, 248 px) es menor que cinco filas, así que la tarjeta inferior baja en móvil. Ambos bloqueantes se aceptan. Se aceptan también tres sugerencias: `items-start`, límite de dos líneas y acotar los `Reintentar` de `t03-`.
+- Encargo `dispatch/T18-implementer-cambios.md`: el error de álbum pasa a toast; esqueleto de cinco filas propio y título a dos líneas. Se retoma la sesión del implementer `01a238b0-a8ba-7363-aa85-a1e5524bd161`.
 
 ### 2026-12-02 20:22 CST (America/Mexico_City) — Arreglo de T08 recibido y en integración; T18 entregada; despacho de T18 reviewer y T17
 - T08 @ `cf3b5af`: solo `t08-table.e2e.ts` y su checkpoint. Opciones acotadas a `listbox`, hoja a `dialog` «Filtros», menú a `menu` y región de bitácora a `#t08`; sin `.first()` nuevo. El worker lo probó 8/8 sin T14 y 8/8 contra un servidor con T14 (archivo temporal retirado). Árbol limpio. Cherry-pick en la rama de integración (`3301da2`); suite de raíz en curso.
