@@ -1,6 +1,7 @@
 # Encargo T20 — implementer (cambios, ronda 2)
 
-- Rama: `feat/004-t20-post-editor` · HEAD de partida: `230cc55`
+- Rama: `feat/004-t20-post-editor`
+- HEAD de partida: `230cc55`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T20`
 - Revisión: `specs/004-frontend-mvp/checkpoints/T20-review.md` (§Ronda 2; sin seguimiento)
 - Alcance: el de `dispatch/T20-implementer.md`.
