@@ -95,8 +95,17 @@
     $state<
       typeof import('$lib/components/admin/editor/node-views').imageNodeId
     >();
+  let saveBar = $state<HTMLDivElement>();
   let detailsOpen = $state(false),
     mobile = $state(false);
+  function updateSaveBar() {
+    const viewport = window.visualViewport;
+    if (saveBar)
+      saveBar.style.bottom = `${viewport && mobile ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0}px`;
+  }
+  $effect(() => {
+    if (saveBar) updateSaveBar();
+  });
   function previewUrl() {
     return post
       ? resolve('/admin/(session)/(sin-marco)/notas/[id]/vista-previa', {
@@ -262,6 +271,11 @@
     seoTitle: seoTitle || null,
     seoDescription: seoDescription || null,
   });
+  let bodyError = $derived(
+    Object.entries(errors).find(([key]) =>
+      key.startsWith('contentJson'),
+    )?.[1] ?? '',
+  );
   let dirty = $derived(
     JSON.stringify(values()) !== baseline ||
       (!!post?.publishedAt && publishedAt !== utcToLocal(post.publishedAt)),
@@ -319,6 +333,9 @@
       if (!mobile) detailsOpen = false;
     };
     updateMobile();
+    const viewport = window.visualViewport;
+    viewport?.addEventListener('resize', updateSaveBar);
+    viewport?.addEventListener('scroll', updateSaveBar);
     mq.addEventListener('change', updateMobile);
     void load().then(() => {
       recovery = readDraft(page.data.user.id, resourceKey());
@@ -330,6 +347,8 @@
     return () => {
       window.clearInterval(timer);
       mq.removeEventListener('change', updateMobile);
+      viewport?.removeEventListener('resize', updateSaveBar);
+      viewport?.removeEventListener('scroll', updateSaveBar);
     };
   });
   async function save() {
@@ -666,7 +685,9 @@ ${JSON.stringify(content)}`}
 {#if loading}
   <p role="status">{t.loading}</p>
 {:else if error && id && !post}
-  <div role="alert">{error || t.loadError}</div>
+  <div role="alert" class="flex items-center gap-sm text-error">
+    <CircleAlert aria-hidden="true" />{error || t.loadError}
+  </div>
   <Button onclick={load}>{t.retry}</Button>
   <a href={resolve('/admin/(session)/(panel)/(gated)/notas')}>{t.back}</a>
 {:else}
@@ -768,18 +789,27 @@ ${JSON.stringify(content)}`}
         {#key editorRevision}<Editor
             id="post-content"
             label={t.body}
+            describedby="post-content-error"
             userId={page.data.user.id}
             isAdmin={page.data.user.role === 'admin'}
             bind:value={content}
             bind:valid
             bind:stale
           />{/key}
+        <p
+          id="post-content-error"
+          aria-live="polite"
+          class="flex items-center gap-sm text-error"
+        >
+          {#if bodyError}<CircleAlert aria-hidden="true" />{bodyError}{/if}
+        </p>
       </div>
       {#if !mobile}<aside class="hidden min-w-0 content-start gap-md lg:grid">
           {@render details()}
         </aside>{/if}
     </div>
     <div
+      bind:this={saveBar}
       class="save-bar fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-sm border-t border-rule bg-surface p-md lg:hidden"
     >
       <span role="status">
@@ -892,7 +922,15 @@ ${JSON.stringify(content)}`}
       bottom: var(--spacing-4xl) !important;
     }
     .post-editor :global(.toolbar-visible .editor-toolbar) {
-      transform: translateY(calc(-1 * var(--spacing-3xl)));
+      transform: translateY(
+        calc(
+          -1 *
+            (
+              var(--spacing-touch-target) + 2 * var(--spacing-md) +
+                var(--spacing-xs)
+            )
+        )
+      );
     }
   }
 </style>
