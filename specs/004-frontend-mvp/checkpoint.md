@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 03:10 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 03:12 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T42 implementer, T20 implementer, T43 implementer
+- Despachos abiertos: T20 implementer, T43 implementer
 - Codex: **otra cuenta** (plus) desde las 02:47; 5 h al 0 % (hasta 07:47), semanal 0 % (se renueva 10-12 02:47)
 - Bloqueo: ninguno
 - **Siguiente acción:** terminar la suite con T19 y T12; si pasa (salvo el arrastre de T13, que cubre T42), marcar las dos `hecha` y despachar T20 (camino crítico). Luego T43.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 03:12 CST (America/Mexico_City) — T42 entregada; espera su turno de integración
+- T42 @ `11b42b4` (`dc89579` más 2 commits de checkpoint). Solo toca `t18-dashboard.e2e.ts` y `t13-reorder.e2e.ts`. Verificado en el diff:
+  - T18: `waitForResponse` de las dos peticiones antes de medir, y `unrouteAll({ behavior: 'ignoreErrors' })` antes de cada `close`;
+  - T13: espera la sombra de destino antes de soltar y el `data-saved-ids` de la demo después; tolerancia subpíxel en la posición.
+- Informe: `t18-` + `t13-` con `--repeat-each=10` y carga simultánea: 510 aprobadas y 50 omitidas.
+- Como `fix` S, se integra sin reviewer (precedente T39–T41), después de la suite en curso (T19, T12 y T28).
 
 ### 2026-12-03 03:10 CST (America/Mexico_City) — Suite con T19 y T12: solo el fallo conocido de T18; se suma T28
 - Suite de raíz con T19 y T12: estáticos, unitarias (servidor 1197, shared 134, db 56, web 75), build, `bundle-budget` y comprobaciones en verde. E2E: 330 aprobadas, 11 omitidas y 1 fallo: `t18-dashboard.e2e.ts:258` en móvil (`route.fetch: Request context disposed`), la carrera que corrige T42 (en curso).
