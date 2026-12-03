@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:23 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:24 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 reviewer, T19 implementer, T17 reviewer 2
+- Despachos abiertos: T12 reviewer, T19 implementer
 - Codex: **cuenta nueva** (plus) desde las 21:08; 5 h al 0 % (ventana hasta 02:08), semanal 16 %
 - Bloqueo: ninguno. T19 `lista` espera hueco (tope 3 procesos)
-- **Siguiente acción:** integrar T18 (6 commits `148464b`…`f327c57`) y correr la suite de raíz; si pasa, T18 `hecha`. Verificar los informes de T17 y T12 al llegar.
+- **Siguiente acción:** al terminar la suite de T18: si pasa, T18 `hecha`; luego cherry-pick de T17 (`fbd5fa9`, `3c7d1ca`, `60edf17`, `f314b45`) y suite de raíz. Verificar los informes de T12 y T19.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:24 CST (America/Mexico_City) — T17 aprobada en segunda revisión; espera la integración
+- Reviewer 2: **aprobado**. Corrió Vitest 59, `t17-` 13 aprobadas y 1 omitida, alta real con limpieza y tokens.
+- Observación menor, verificada por lectura: tras un `INVALID_PASSWORD`/`INVALID_CODE`, un 429 posterior deja el error anterior y el campo marcado inválido (`enrollment.svelte:62`, `cuenta/+page.svelte:112`). No bloquea. Pasa a T37 como seguimiento: limpiar el error al iniciar cada intento.
+- Integración después de la suite de T18, en serie.
+- Cuota de la cuenta nueva: 65 % a los 14 min. No despacho tareas nuevas en esta ventana; quedan el T12 reviewer y T19.
 
 ### 2026-12-02 21:23 CST (America/Mexico_City) — T17 cambios entregados; a segunda revisión
 - T17 @ `f314b45` (`60edf17`, `f314b45`). Verificado en el diff:
