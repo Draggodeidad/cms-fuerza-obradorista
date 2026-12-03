@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 20:40 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 20:43 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12, T17, T18 reviewer 2
+- Despachos abiertos: T12, T17, T18 cambios 2
 - Codex: cuenta plus; 5 h al 0 % (ventana hasta 01:15 del 03-12), semanal 60 %
 - Bloqueo: ninguno. Tope de 3 procesos ocupado (T12, T17, T18 cambios)
 - **Siguiente acción:** al liberarse un hueco, despachar en este orden: T19 (lista de notas, depende de T08), luego T22, T24, T27, T28 y el resto sin bloqueo (T21, T25, T29–T35), siempre desde la punta de la rama de integración. Verificar informes de T12, T17 y T18 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 20:43 CST (America/Mexico_City) — T18 revisión 2: cambios; ronda 3
+- Reviewer 2: los bloqueantes de la ronda 1 están resueltos. Encontró dos nuevos:
+  - con una categoría larga la fila mide 422 px a 320 y 375 px (`nowrap` y `overflow-hidden` con alto fijo `h-4xl`), y con texto al 200 % se solapa;
+  - el toast de error con `duration: Infinity` no tiene botón de cierre.
+- Verificado por el coordinador en el código. `ui/sonner` ya trae `closeButtonAriaLabel` en español: basta `closeButton: true` en el toast.
+- Encargo `dispatch/T18-implementer-cambios-2.md`. Son cambios pequeños: si los verifico con diff y pruebas, se integran sin tercera revisión (`MEMORY.md`).
 
 ### 2026-12-02 20:40 CST (America/Mexico_City) — T18 ronda 2 entregada; a segunda revisión
 - T18 @ `dd39c08` (`b455778`, `dd39c08`). Cambios:
