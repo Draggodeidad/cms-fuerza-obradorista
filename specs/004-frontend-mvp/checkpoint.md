@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:30 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:34 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T28 implementer, T19 cambios, T12 reviewer 2
+- Despachos abiertos: T28 implementer, T19 cambios, T12 cambios 2
 - Codex: plus; 5 h al 0 % (ventana hasta 07:09), semanal 0 % (se renueva 10-12 02:09)
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar las entregas de T12 (ronda 2 de revisión), T28 (revisión) y T19 (ronda 2). Con hueco: T42 y T43 (`fix` S), luego T22, T24, T27 y las públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:34 CST (America/Mexico_City) — T12 revisión 2: un bloqueante pequeño; ronda 3
+- Reviewer 2: los 5 bloqueantes y las sugerencias de la ronda 1 están resueltos. Comprobó fachadas con contraste correcto y nombres distintos, barra de escritorio `sticky` sin corte, estado activo con borde y reintento.
+  - Lo de la barra a media página en `completo-1280` es la posición `sticky` durante la captura de un elemento largo, no un defecto.
+- Queda un bloqueante: la etiqueta está dentro del borde de `.editor-shell`, y en móvil el `padding-bottom` de 64 px va fuera de `.tiptap` y parece área de escritura. Corrió Vitest 64 y `t12-` + `t04-` 33 aprobadas.
+- Encargo `dispatch/T12-implementer-cambios-2.md`. Es un cambio pequeño: lo verifico yo e integro sin tercera revisión (`MEMORY.md`). Se retoma la sesión `01a238b8-0d0b-7300-8af6-ec4a80f516e6`.
 
 ### 2026-12-03 02:30 CST (America/Mexico_City) — T12 cambios entregados; a segunda revisión
 - T12 @ `7a07512` (`aa62a60`, `a25c170`, `7a07512`). Informe:
