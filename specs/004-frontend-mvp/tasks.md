@@ -30,7 +30,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | hecha | `feat/004-t16-forced-password` |  |
 | T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | hecha | `feat/004-t17-account` | f004-t17-rev |
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | hecha | `feat/004-t18-dashboard` | f004-t18-impl |
-| T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | en-revision | `feat/004-t19-posts-list` | f004-t19-rev |
+| T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | cambios | `feat/004-t19-posts-list` | f004-t19-impl |
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | pendiente | `feat/004-t20-post-editor` | |
 | T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | pendiente | `feat/004-t21-preview` | |
 | T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | pendiente | `feat/004-t22-albums-list` | |
@@ -54,6 +54,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
 | T41 | `fix`: el aviso de límite (429) de Mi cuenta limpia el error anterior | T17 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `W/e2e/t17-account.e2e.ts` | VB | integrando | `feat/004-t41-account-429` | f004-t41-impl |
 | T42 | `fix`: pruebas intermitentes de T18 (rutas en vuelo) y T13 (arrastre con ratón) | T13, T18 | `W/e2e/t18-dashboard.e2e.ts`, `W/e2e/t13-reorder.e2e.ts` | VB | pendiente | `feat/004-t42-flaky-tests` |  |
+| T43 | `fix`: tarjetas móviles de la tabla sin contenedor con borde (T08) | T08 | `L/components/admin/data-table/**`, `W/e2e/t08-table.e2e.ts`, `W/e2e/shots/t08.shots.ts`, `E/T08/**` | CA-35 | pendiente | `feat/004-t43-table-cards` |  |
 
 ---
 
@@ -721,6 +722,21 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
   - T13: arrastrar por pasos (`steps`), esperar a que el destino se marque y a que termine el reordenamiento (no un tiempo fijo) antes de soltar y de comprobar.
 - **Skills:** no aplica.
 - **Verificación:** `FO_TASK=T42 pnpm --filter @fo/web test:e2e t18- t13- --repeat-each=10 --workers=4` en verde en los dos proyectos, con carga (corre a la vez `FO_TASK=T42 pnpm --filter @fo/web test:e2e t08- t11-`).
+
+### T43 — `fix` serial: tarjetas móviles de la tabla (T08)
+- **Objetivo:** una sola superficie por tarjeta en móvil.
+- **Origen:** revisión de T19 (2026-12-03). En `data-table.svelte`, el contenedor `min-h-4xl rounded-md border border-rule` (~línea 199) envuelve también la lista móvil (`<ul class="grid gap-sm p-sm md:hidden">`, ~línea 259), cuyas tarjetas (`<li>`) ya tienen `rounded-md border border-rule p-md`. A 375 se ven dos bordes anidados (`evidence/T19/editor-375.jpg`). Afecta a todos los consumidores: T19, T22, T24, T27 y T28.
+- **Rama:** `feat/004-t43-table-cards` · **Tamaño:** S · **Puerto:** 5243
+- **Depende de:** T08
+- **Criterios:** CA-35
+- **Alcance:** `apps/web/src/lib/components/admin/data-table/**`, `apps/web/e2e/t08-table.e2e.ts`, `apps/web/e2e/shots/t08.shots.ts`, `specs/004-frontend-mvp/evidence/T08/**`.
+- **Entregable:**
+  - El borde del contenedor solo existe desde `md` (tabla). En móvil, las tarjetas quedan sueltas con su borde y separación.
+  - Los estados de carga, vacío y error en móvil conservan una superficie clara, sin doble borde.
+  - Las tarjetas alinean su contenido al inicio.
+  - E2E a 375: ninguna tarjeta tiene un ancestro con borde dentro de la región de la tabla.
+- **Skills:** Taste Skill e Impeccable (cambio visual), con registro en `## Skills`.
+- **Verificación:** `FO_TASK=T43 pnpm --filter @fo/web test:e2e t08- --workers=2` y `scripts/frontend/screenshots.sh T08 --check`, con las capturas de T08 a 375 regeneradas y revisadas.
 
 ## Trazabilidad
 

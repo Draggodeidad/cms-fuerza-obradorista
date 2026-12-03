@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:23 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:24 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 cambios, T28 implementer, T19 reviewer
+- Despachos abiertos: T12 cambios, T28 implementer, T19 cambios
 - Codex: plus; 5 h al 0 % (ventana hasta 07:09), semanal 0 % (se renueva 10-12 02:09)
 - Bloqueo: ninguno
 - **Siguiente acción:** terminar la suite con T41; si pasa, T41 `hecha`. Verificar T12 y T19 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:24 CST (America/Mexico_City) — T19 revisión: cambios; se abre T43
+- Reviewer: veredicto **cambios**. Corrió Vitest 70, `t19-` 20 con axe, tokens y capturas. El contrato (filtros, roles, confirmaciones, errores, toasts y `publish-handoff.ts`) concuerda.
+- Bloqueantes, verificados por el coordinador en el código:
+  1. título en `text-primary underline` sin límite de líneas (`notas/+page.svelte:260`);
+  2. marcador sin portada que se confunde con el fondo (`:251`);
+  3. tarjeta dentro de tarjeta en móvil y miniatura centrada.
+- La anidación del punto 3 viene de `data-table.svelte` de T08, que pone un contenedor con borde alrededor de la lista móvil cuyas `<li>` ya tienen borde, y afecta a todos los consumidores. Se abre el `fix` T43 en la zona de T08. T19 corrige lo suyo: título, marcador, `items-start`, ancho de autor y badge de categoría.
+- Encargo `dispatch/T19-implementer-cambios.md`. Se retoma la sesión `01a239e9-e89d-7702-a8bb-400c480c57eb`.
 
 ### 2026-12-03 02:23 CST (America/Mexico_City) — Suite con T41: un fallo intermitente de una prueba de T18; se abre T42
 - Suite de raíz con T41: estáticos, unitarias y build en verde. E2E: 291 aprobadas, 10 omitidas y 1 fallo.
