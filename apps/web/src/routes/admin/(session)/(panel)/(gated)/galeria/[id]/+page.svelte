@@ -66,8 +66,9 @@
   let queue = Promise.resolve();
   let session = $state(false);
   let slugError = $state('');
+  let fieldErrors = $state<Record<string, string>>({});
   let detailsOpen = $state(true);
-  let uploadRegion: HTMLElement | undefined;
+  let uploadRegion = $state<HTMLElement>();
   let stale = $state<StaleContent[]>([]);
   const fields = () =>
     JSON.stringify({ title, slug, description, date, location });
@@ -136,6 +137,30 @@
       return true;
     }
     error = message(result.error);
+    if (
+      result.error.kind === 'api' &&
+      result.error.code === 'VALIDATION_ERROR' &&
+      Array.isArray(result.error.details)
+    ) {
+      const issues = result.error.details.filter(
+        (issue): issue is { path: string[]; message: string } =>
+          typeof issue === 'object' &&
+          issue !== null &&
+          Array.isArray(issue.path) &&
+          typeof issue.path[0] === 'string' &&
+          typeof issue.message === 'string',
+      );
+      fieldErrors = Object.fromEntries(
+        issues.map((issue) => [issue.path[0], issue.message]),
+      );
+      const key = issues[0]?.path[0];
+      if (key) {
+        detailsOpen = true;
+        await tick();
+        document.getElementById(`album-${key}`)?.focus();
+      }
+      if (fieldErrors.slug) slugError = fieldErrors.slug;
+    }
     if (result.error.kind === 'api' && result.error.code === 'SLUG_TAKEN') {
       slugError = result.error.message;
       detailsOpen = true;
@@ -152,6 +177,7 @@
     return serial(async () => {
       if (!album) return;
       slugError = '';
+      fieldErrors = {};
       const old = JSON.parse(baseline) as {
         title: string;
         slug: string;
@@ -243,10 +269,16 @@
     });
   }
   function remove() {
+    const mediaId = removing;
     void serial(async () => {
+      if (!album || !album.photos.some((photo) => photo.id === mediaId)) return;
+      if (album.status === 'published' && album.photos.length === 1) {
+        error = t.lastPhoto;
+        return;
+      }
       const result = await call(
         api.api.admin.albums[':id'].photos[':mediaId'].$delete({
-          param: { id, mediaId: removing },
+          param: { id, mediaId },
           query: {},
           json: {},
         }),
@@ -363,10 +395,17 @@
       <div class="mt-md grid gap-md">
         <label class="grid gap-sm">
           {t.title}<input
+            id="album-title"
+            aria-invalid={!!fieldErrors.title}
+            aria-describedby="album-title-error"
             class="min-h-touch-target rounded-md border border-rule p-sm"
             bind:value={title}
             maxlength="300"
-          />
+          /><span id="album-title-error" class="text-error">
+            {#if fieldErrors.title}<CircleAlert
+                aria-hidden="true"
+              />{fieldErrors.title}{/if}
+          </span>
         </label>
         <SlugField
           error={slugError}
@@ -378,23 +417,47 @@
         />
         <label class="grid gap-sm">
           {t.description}<textarea
+            id="album-description"
+            aria-invalid={!!fieldErrors.description}
+            aria-describedby="album-description-error"
             class="rounded-md border border-rule p-sm"
             bind:value={description}
-            maxlength="10000"></textarea>
+            maxlength="10000"></textarea><span
+            id="album-description-error"
+            class="text-error"
+          >
+            {#if fieldErrors.description}<CircleAlert
+                aria-hidden="true"
+              />{fieldErrors.description}{/if}
+          </span>
         </label>
         <label class="grid gap-sm">
           {t.date}<input
             type="date"
+            id="album-eventDate"
+            aria-invalid={!!fieldErrors.eventDate}
+            aria-describedby="album-date-error"
             class="min-h-touch-target rounded-md border border-rule p-sm"
             bind:value={date}
-          />
+          /><span id="album-date-error" class="text-error">
+            {#if fieldErrors.eventDate}<CircleAlert
+                aria-hidden="true"
+              />{fieldErrors.eventDate}{/if}
+          </span>
         </label>
         <label class="grid gap-sm">
           {t.location}<input
+            id="album-location"
+            aria-invalid={!!fieldErrors.location}
+            aria-describedby="album-location-error"
             class="min-h-touch-target rounded-md border border-rule p-sm"
             bind:value={location}
             maxlength="500"
-          />
+          /><span id="album-location-error" class="text-error">
+            {#if fieldErrors.location}<CircleAlert
+                aria-hidden="true"
+              />{fieldErrors.location}{/if}
+          </span>
         </label>
         <Button disabled={!dirty || busy} onclick={() => void saveData()}>
           {t.save}
