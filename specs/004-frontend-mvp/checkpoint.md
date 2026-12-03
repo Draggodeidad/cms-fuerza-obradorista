@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:35 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:43 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,11 @@
 - **Siguiente acción:** terminar la suite con T17; si pasa, T17 `hecha` y escribir la ficha del `fix` T41. Con cuota (01:15 cuenta anterior, 02:09 la nueva; la que esté activa), retomar por ID: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico, con `dispatch/T12-implementer-cambios.md`) y T19 `01a239e9-e89d-7702-a8bb-400c480c57eb` (con `dispatch/T19-implementer.md`). Después, revisiones de T12 (ronda 2) y T19.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:43 CST (America/Mexico_City) — T17 `hecha`; se abre el `fix` T41
+- Suite de raíz con T17 en verde: E2E 292 aprobadas y 10 omitidas (el alta real de 2FA corrió y limpió `editor-2fa`); servidor 1197, shared 134, db 56, web 68; arquitectura, SDD, tokens, `dev-headers` y `bundle-budget` OK.
+- `T17-review.md` copiada a la raíz; worktree 004-T17 quitado (la rama se conserva).
+- Nueva tarjeta T41 (`fix` serial, S) en la zona de T17: el error anterior sigue visible tras un 429. Queda `pendiente` hasta que haya cuota.
 
 ### 2026-12-02 21:35 CST (America/Mexico_City) — Cuota de la cuenta nueva agotada; T12 y T19 cortadas
 - La cuenta nueva llegó al 100 % a las ~21:34: unos 26 min desde las 21:08, al mismo ritmo de antes. Se restablece a las 02:09. T12 y T19 mostraron el diálogo de cambio de modelo; no elegí nada y cerré las terminales.

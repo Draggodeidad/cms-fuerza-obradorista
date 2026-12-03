@@ -28,7 +28,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T14 | Estado editorial: transiciones, requisitos y dirección | T09 | `L/components/admin/editorial/**`, `UT/editorial.ts` | CA-41 | hecha | `feat/004-t14-editorial` | |
 | T15 | P-01 Inicio de sesión y desafío 2FA | T03, T04 | `R/admin/login/**`, `L/components/admin/login-form/**`, `UT/login.ts` | CA-1 | hecha | `feat/004-t15-login` |  |
 | T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | hecha | `feat/004-t16-forced-password` |  |
-| T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | integrando | `feat/004-t17-account` | f004-t17-rev |
+| T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | hecha | `feat/004-t17-account` | f004-t17-rev |
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | hecha | `feat/004-t18-dashboard` | f004-t18-impl |
 | T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | bloqueada | `feat/004-t19-posts-list` | f004-t19-impl |
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | pendiente | `feat/004-t20-post-editor` | |
@@ -52,6 +52,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | hecha | `feat/004-t38-web-lint` | f004-t38-impl |
 | T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | hecha | `feat/004-t39-client-ip` |  |
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
+| T41 | `fix`: el aviso de límite (429) de Mi cuenta limpia el error anterior | T17 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `W/e2e/t17-account.e2e.ts` | VB | pendiente | `feat/004-t41-account-429` |  |
 
 ---
 
@@ -692,6 +693,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Alcance:** `apps/web/e2e/t06-public.e2e.ts`. También `apps/web/src/lib/components/public/cards/**`, solo si la causa es de la UI (un salto de diseño al cargar la imagen o la fuente); en ese caso, dilo en el checkpoint con la prueba.
 - **Skills:** no aplica, salvo que se toque la UI (entonces Taste e Impeccable, registro en `## Skills`).
 - **Verificación:** `FO_TASK=T40 pnpm --filter @fo/web test:e2e t06-public --repeat-each=20` en verde en los dos proyectos. Si se toca la UI, las capturas de T06 se regeneran y se revisan (`scripts/frontend/screenshots.sh T06 --check`).
+
+### T41 — `fix` serial: error anterior tras un 429 en Mi cuenta (T17)
+- **Objetivo:** que un aviso de límite no conviva con el error del intento anterior.
+- **Origen:** segunda revisión de T17 (2026-12-02). Tras un `INVALID_PASSWORD` o `INVALID_CODE`, un intento posterior que recibe 429 muestra la cuenta atrás (`role="status"`), pero conserva el error anterior y el campo sigue con `aria-invalid="true"` (`two-factor/enrollment.svelte:62`, `cuenta/+page.svelte:112`).
+- **Rama:** `feat/004-t41-account-429` · **Tamaño:** S · **Puerto:** 5241
+- **Depende de:** T17
+- **Criterios:** VB
+- **Alcance:** `apps/web/src/routes/admin/(session)/(panel)/cuenta/**`, `apps/web/src/lib/components/admin/two-factor/**`, `apps/web/e2e/t17-account.e2e.ts`.
+- **Entregable:** limpiar el error del campo al iniciar cada intento (alta, verificación y desactivación). E2E con `page.route`: un error de contraseña seguido de un 429 deja solo la cuenta atrás y el campo sin `aria-invalid`.
+- **Skills:** no aplica (sin cambio visual).
+- **Verificación:** `FO_TASK=T41 pnpm --filter @fo/web test:e2e t17- --workers=2` en verde en los dos proyectos.
 
 ## Trazabilidad
 
