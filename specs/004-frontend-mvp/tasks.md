@@ -38,7 +38,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T24 | P-08 Biblioteca de medios | T08, T11 | `G/medios/**`, `L/components/admin/media-library/**`, `UT/media-library.ts` | CA-10 | pendiente | `feat/004-t24-media-library` | |
 | T25 | P-09 Redes sociales | T09, T13, T05 | `G/(solo-admin)/redes/**`, `L/components/admin/social/**`, `UT/social.ts` | CA-11 | pendiente | `feat/004-t25-social` | |
 | T26 | P-10 Datos del sitio y P-12 Categorías | T09, T11, T12 | `G/(solo-admin)/sitio/**`, `L/components/admin/settings/**`, `L/components/admin/categories/**`, `UT/settings.ts` … | CA-12, CA-13 | pendiente | `feat/004-t26-site-settings` | |
-| T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | en-revision | `feat/004-t27-users` | f004-t27-rev |
+| T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | cambios | `feat/004-t27-users` | f004-t27-impl |
 | T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | hecha | `feat/004-t28-audit` | f004-t28-rev |
 | T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts` | CA-16, CA-47, CA-48, CA-50 | pendiente | `feat/004-t29-home` | |
 | T30 | S-02 Listado de notas | T06, TA1 | `R/(public)/notas/+page.*`, `L/components/public/posts/**`, `UT/public-posts.ts` | CA-17, CA-50, CA-51 | pendiente | `feat/004-t30-public-posts` | |
@@ -56,6 +56,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T42 | `fix`: pruebas intermitentes de T18 (rutas en vuelo) y T13 (arrastre con ratón) | T13, T18 | `W/e2e/t18-dashboard.e2e.ts`, `W/e2e/t13-reorder.e2e.ts` | VB | hecha | `feat/004-t42-flaky-tests` | f004-t42-impl |
 | T43 | `fix`: tarjetas móviles de la tabla sin contenedor con borde (T08) | T08 | `L/components/admin/data-table/**`, `W/e2e/t08-table.e2e.ts`, `W/e2e/shots/t08.shots.ts`, `E/T08/**` | CA-35 | hecha | `feat/004-t43-table-cards` |  |
 | T44 | `fix`: prueba intermitente del selector móvil en el catálogo (T04) | T04 | `W/e2e/t04-catalog.e2e.ts` | VB | hecha | `feat/004-t44-catalog-select-test` |  |
+| T45 | `fix`: diálogos a pantalla completa en móvil (opción `fullscreen`) | T09, T27 | `L/components/ui/dialog/**`, `L/components/ui/alert-dialog/**`, `L/components/admin/dialogs/**`, `R/admin/(session)/(panel)/(gated)/(solo-admin)/usuarios/**`, `W/e2e/t45-*.e2e.ts`, `W/e2e/shots/t45.shots.ts`, `E/T45/**` | VB | pendiente | `feat/004-t45-fullscreen-dialogs` |  |
 
 ---
 
@@ -751,6 +752,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** antes de medir, esperar a que el diseño de `/dev/ui` sea estable (fuentes cargadas con `document.fonts.ready` y dos `requestAnimationFrame` sin cambio de posición). Comparar con tolerancia subpíxel explícita (< 1 px), que sigue detectando un desplazamiento real.
 - **Skills:** no aplica.
 - **Verificación:** `FO_TASK=T44 pnpm --filter @fo/web test:e2e t04-catalog --repeat-each=20 --workers=4` en verde en los dos proyectos.
+
+### T45 — `fix` serial: diálogos a pantalla completa en móvil
+- **Objetivo:** cumplir «los diálogos se abren a pantalla completa» en móvil (inventario P-08, P-09, P-11) sin cambiar los demás diálogos.
+- **Origen:** revisión de T27 (hallazgo 2, 2026-12-03): a 375 px el diálogo de «Nueva cuenta» y las confirmaciones dejan márgenes y el contenido detrás. `ui/dialog` y los diálogos de T09 no tienen esa variante.
+- **Rama:** `feat/004-t45-fullscreen-dialogs` · **Tamaño:** S · **Puerto:** 5245
+- **Depende de:** T09, T27 (integrada)
+- **Criterios:** VB
+- **Alcance:** `apps/web/src/lib/components/ui/dialog/**`, `apps/web/src/lib/components/ui/alert-dialog/**`, `apps/web/src/lib/components/admin/dialogs/**`, `apps/web/src/routes/admin/(session)/(panel)/(gated)/(solo-admin)/usuarios/**` (solo activar la opción), `apps/web/e2e/t45-*.e2e.ts`, `apps/web/e2e/shots/t45.shots.ts`, `specs/004-frontend-mvp/evidence/T45/**`.
+- **Entregable:** opción `fullscreen` (por defecto `false`) en el contenido de `dialog` y `alert-dialog`, y propagada por `confirm-dialog` y `destructive-dialog`: por debajo de `md` ocupa todo el viewport (`dvh`, sin radio ni márgenes, cuerpo con desplazamiento propio, pie fijo con los botones, respeta `safe-area`); desde `md` no cambia. Activarla en todos los diálogos de P-11. Los demás consumidores no cambian (P-08 y P-09 la activan en su tarea).
+- **Skills:** Taste Skill e Impeccable · **Emil Kowalski**.
+- **Verificación:** E2E a 375 (el diálogo mide el viewport, foco atrapado, Escape cierra, sin desborde) y a 1280 (sin cambio); axe; capturas 375/1280; suite completa.
 
 ## Trazabilidad
 

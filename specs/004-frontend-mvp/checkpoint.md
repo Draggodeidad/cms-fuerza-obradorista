@@ -1,16 +1,26 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 12:51 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 12:55 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t27-rev (T27 revisión), f004-t20-impl (T20 cambios ronda 2), f004-t23-impl (T23 cierre)
+- Despachos abiertos: f004-t20-impl (T20 cambios ronda 2), f004-t23-impl (T23 cierre), f004-t27-impl (T27 cambios ronda 1)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** esperar resultados; T20: verificar y, si está bien, integrar sin tercera revisión; T27: verificar hallazgos; T23: despachar revisión al entregar. Luego T24 (encargo listo), T25, T26 y públicas.
+- **Siguiente acción:** esperar resultados; T20: verificar e integrar sin tercera revisión; T23: despachar revisión; T27: verificar cambios (sin segunda revisión si son acotados) e integrar; luego T45, T24, T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 12:55 CST — T27 revisión: cambios (3 de 5 hallazgos aceptados)
+
+- `f004-t27-rev` (sesión 01a23d3f-83f2-7253-bd3f-12dadb9e3a2e) entregó `T27-review.md` (sin commit en el worktree): veredicto cambios; reporta E2E t27- 28/28 y capturas --check correctas.
+- Verificación del coordinador:
+  - H1 (respuesta tardía en crear/restablecer): **confirmado** en `usuarios/+page.svelte` (`bind:open` sin guardia durante `busy`; `saved` y `mode` se aplican tras cerrar). Se pide.
+  - H4 (capturas de datos solo simuladas, sin fila propia) y H5 (menú «⋯» vacío en la fila propia): se piden; H5 con un elemento explicativo dentro del alcance de T27, sin tocar T08.
+  - H2 (diálogo móvil no es de pantalla completa, inventario P-11): válido pero compartido (`ui/dialog`, T09; también P-08 y P-09). Se abre **T45** (`fix`, opción `fullscreen`), tras integrar T27.
+  - H3 (Superforms + Formsnap): ninguna pantalla integrada (T15–T22, T28) los usa; desviación de toda la feature respecto de `apps/web/AGENTS.md` §2 y `plan.md`. No se pide a T27. **Decisión pendiente** para el informe final: documentar la excepción o abrir migración.
+- Encargo: `dispatch/T27-implementer-cambios.md`; se retoma la sesión 01a23ce2-62ad-7ce3-bb9d-54e0b864a08c. Encargos de T25 y T26 escritos (9fe654b), base al crear sus worktrees.
 
 ### 2026-12-03 12:51 CST — Cuota restablecida: despacho de T27 reviewer, T20 (ronda 2) y T23
 
