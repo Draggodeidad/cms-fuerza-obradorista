@@ -1,7 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { page } from '$app/state';
   import { beforeNavigate, goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  import type { StaleContent } from '@fo/shared/schemas/media';
+  import StaleNotice from '$lib/components/admin/media-picker/stale-notice.svelte';
+  import SessionExpiredDialog from '$lib/components/admin/dialogs/session-expired-dialog.svelte';
   import { createApi, call, type ApiFailure } from '$lib/api-client';
   import type {
     AlbumDetail,
@@ -54,6 +59,10 @@
   let captions = $state<Record<string, string>>({});
   let captionStates = $state<Record<string, string>>({});
   let queue = Promise.resolve();
+  let session = $state(false);
+  let detailsOpen = $state(true);
+  let uploadRegion: HTMLElement | undefined;
+  let stale = $state<StaleContent[]>([]);
   const fields = () =>
     JSON.stringify({ title, slug, description, date, location });
   let dirty = $derived(fields() !== baseline && !!album);
@@ -72,6 +81,7 @@
     );
   }
   function message(failure: ApiFailure) {
+    if (failure.kind === 'session-expired') session = true;
     if (failure.kind === 'api') return failure.message;
     if (failure.kind === 'unexpected' && failure.requestId)
       return `${t.error} (${failure.requestId})`;
@@ -233,25 +243,53 @@
   }
   async function deleteAlbum() {
     const result = await call(
-      api.api.admin.albums[':id'].$delete({ param: { id }, query: {}, json: {} }),
+      api.api.admin.albums[':id'].$delete({
+        param: { id },
+        query: {},
+        json: {},
+      }),
     );
     if (result.ok) {
       baseline = fields();
       toast.success(t.deleted);
-      await goto('/admin/galeria');
+      await goto(resolve('/admin/(session)/(panel)/(gated)/galeria'));
     } else error = message(result.error);
   }
   beforeNavigate((navigation) => {
     if (dirty && !confirm(t.unsaved)) navigation.cancel();
   });
+  async function openUpload() {
+    uploading = true;
+    await tick();
+    uploadRegion?.querySelector<HTMLInputElement>('input[type=file]')?.click();
+  }
   onMount(() => {
+    detailsOpen = !window.matchMedia('(max-width: 47.999rem)').matches;
+    const requirementsClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest('a[href^="#alt-"]');
+      if (!link) return;
+      const mediaId = link.getAttribute('href')?.slice(5);
+      const photo = album?.photos.find((entry) => entry.id === mediaId);
+      if (photo) {
+        event.preventDefault();
+        event.stopPropagation();
+        editing = photo;
+        editOpen = true;
+      }
+    };
+    document.addEventListener('click', requirementsClick, true);
     missing = takePublishMissing(id);
     void load();
     const unload = (event: BeforeUnloadEvent) => {
       if (dirty) event.preventDefault();
     };
     window.addEventListener('beforeunload', unload);
-    return () => window.removeEventListener('beforeunload', unload);
+    return () => {
+      window.removeEventListener('beforeunload', unload);
+      document.removeEventListener('click', requirementsClick, true);
+    };
   });
 </script>
 
@@ -261,7 +299,9 @@
   </p>
   <Button onclick={() => void load()}>{t.retry}</Button>{:else}
   <div class="grid gap-lg pb-2xl">
-    {#if error}<p role="alert" class="text-error">{error}</p>{/if}
+    {#if error}<p role="alert" class="flex items-center gap-sm text-error">
+        <CircleAlert aria-hidden="true" />{error}
+      </p>{/if}
     <Requirements
       {missing}
       target={(item) =>
@@ -276,7 +316,7 @@
       onreload={() => void load(false)}
       changes={fields()}
     />
-    <details class="rounded-md border border-rule p-md" open>
+    <details class="rounded-md border border-rule p-md" bind:open={detailsOpen}>
       <summary class="cursor-pointer text-ui-section">{t.data}</summary>
       <div class="mt-md grid gap-md">
         <label class="grid gap-sm">
@@ -319,84 +359,90 @@
       </div>
     </details>
     <UnsavedBar {dirty} />
+    <div class="fixed-upload">
+      <Button onclick={() => void openUpload()}>{t.upload}</Button>
+    </div>
     <section id="album-photos" tabindex="-1" class="grid gap-md">
       <h2 class="text-ui-section">{t.photos}</h2>
       <div class="flex flex-wrap gap-sm">
-        <Button onclick={() => (uploading = !uploading)}>
+        <Button onclick={() => void openUpload()}>
           {t.upload}
         </Button><Button variant="outline" onclick={() => (picker = true)}>
           {t.library}
         </Button>
       </div>
       {#if uploading}<Uploader
+          onsessionexpired={() => (session = true)}
           onbatchend={(batch) => add(batch.uploaded.map((item) => item.id))}
         />{/if}
       {#if !album.photos.length}<p>{t.empty}</p>{:else}
-        <Reorder
-          items={album.photos}
-          save={reorder}
-          label={(photo) => photo.altText || photo.originalName || t.photos}
-          grid
-        >
-          {#snippet children(photo)}
-            <div class="grid min-w-0 gap-sm">
-              <img
-                src={photo.thumbUrl}
-                alt={photo.altText}
-                class="aspect-square w-full object-cover"
-                loading="lazy"
-              />
-              {#if album?.coverMediaId === photo.id}<span>
-                  {t.currentCover}
-                </span>{/if}
-              <label class="grid gap-sm">
-                {t.caption}<textarea
-                  class="w-full rounded-md border border-rule p-sm"
-                  maxlength="2000"
-                  bind:value={captions[photo.id]}
-                  onblur={() => caption(photo)}></textarea>
-              </label>
-              <Button variant="outline" onclick={() => caption(photo)}>
-                {t.saveCaption}
-              </Button><span role="status">
-                {captionStates[photo.id] ?? ''}
-              </span>
-              <Button
-                variant="outline"
-                onclick={() => cover(photo.id)}
-                disabled={album?.coverMediaId === photo.id}
-              >
-                {t.cover}
-              </Button>
-              <Button
-                id={`alt-${photo.id}`}
-                variant="outline"
-                onclick={() => {
-                  editing = photo;
-                  editOpen = true;
-                }}
-              >
-                {t.editAlt}
-              </Button>
-              <Button
-                variant="outline"
-                disabled={album?.status === 'published' &&
-                  album.photos.length === 1}
-                onclick={() => {
-                  removing = photo.id;
-                  removeOpen = true;
-                }}
-              >
-                {t.remove}
-              </Button>
-              {#if album?.status === 'published' && album.photos.length === 1}<p
-                  class="text-body-sm"
+        <div class="album-grid">
+          <Reorder
+            items={album.photos}
+            save={reorder}
+            label={(photo) => photo.altText || photo.originalName || t.photos}
+            grid
+          >
+            {#snippet children(photo)}
+              <div class="grid min-w-0 gap-sm">
+                <img
+                  src={photo.thumbUrl}
+                  alt={photo.altText}
+                  class="aspect-square w-full object-cover"
+                  loading="lazy"
+                />
+                {#if album?.coverMediaId === photo.id}<span>
+                    {t.currentCover}
+                  </span>{/if}
+                <label class="grid gap-sm">
+                  {t.caption}<textarea
+                    class="w-full rounded-md border border-rule p-sm"
+                    maxlength="2000"
+                    bind:value={captions[photo.id]}
+                    onblur={() => caption(photo)}></textarea>
+                </label>
+                <Button variant="outline" onclick={() => caption(photo)}>
+                  {t.saveCaption}
+                </Button><span role="status">
+                  {captionStates[photo.id] ?? ''}
+                </span>
+                <Button
+                  variant="outline"
+                  onclick={() => cover(photo.id)}
+                  disabled={album?.coverMediaId === photo.id}
                 >
-                  {t.lastPhoto}
-                </p>{/if}
-            </div>
-          {/snippet}
-        </Reorder>
+                  {t.cover}
+                </Button>
+                <Button
+                  id={`alt-${photo.id}`}
+                  variant="outline"
+                  onclick={() => {
+                    editing = photo;
+                    editOpen = true;
+                  }}
+                >
+                  {t.editAlt}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={album?.status === 'published' &&
+                    album.photos.length === 1}
+                  onclick={() => {
+                    removing = photo.id;
+                    removeOpen = true;
+                  }}
+                >
+                  {t.remove}
+                </Button>
+                {#if album?.status === 'published' && album.photos.length === 1}<p
+                    class="text-body-sm"
+                  >
+                    {t.lastPhoto}
+                  </p>{/if}
+              </div>
+            {/snippet}
+          </Reorder>
+        </div>
       {/if}
     </section>
     {#if page.data.user.role === 'admin'}<Button
@@ -418,7 +464,10 @@
       bind:open={editOpen}
       item={editing}
       userId={page.data.user.id}
-      onupdated={() => void load(false)}
+      onupdated={(_item, uses) => {
+        stale = uses;
+        void load(false);
+      }}
       onreload={() => void load(false)}
     />{/if}
   <ConfirmDialog
@@ -436,9 +485,51 @@
     confirmLabel={t.delete}
     onconfirm={() => void deleteAlbum()}
   />
+  {#if stale.length}<StaleNotice
+      items={stale}
+      isAdmin={page.data.user.role === 'admin'}
+      onclose={() => (stale = [])}
+      onsessionexpired={() => (session = true)}
+      onupdated={(items) =>
+        (stale = stale.filter(
+          (item) =>
+            !items.some(
+              (updated) => updated.id === item.id && updated.type === item.type,
+            ),
+        ))}
+    />{/if}
+  <SessionExpiredDialog
+    bind:open={session}
+    userId={page.data.user.id}
+    resourceKey={`album-${id}`}
+    value={{ title, slug, description, date, location }}
+  />
   <ConflictDialog
     bind:open={conflict}
     changes={fields()}
     onreload={() => void load(false)}
   />
 {/if}
+
+<style>
+  .fixed-upload {
+    display: none;
+  }
+  @media (max-width: 47.999rem) {
+    .fixed-upload {
+      display: block;
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      z-index: 20;
+      padding: var(--spacing-md);
+      background: var(--color-surface);
+    }
+    .album-grid :global([role='list']) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .album-grid :global([role='listitem'] > div:first-child) {
+      display: block;
+    }
+  }
+</style>
