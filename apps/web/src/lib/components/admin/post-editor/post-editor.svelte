@@ -9,10 +9,23 @@
     PostDetail,
     CreatePostInput,
     UpdatePostInput,
+    PostTransition,
   } from '@fo/shared/schemas/posts';
   import type { ContentDocument } from '@fo/shared/content/schema';
   import { postEditorText as t } from '@fo/shared/ui-text/post-editor';
-  import { createApi, call, type ApiFailure } from '$lib/api-client';
+  import {
+    createApi,
+    call,
+    missingRequirements,
+    type ApiFailure,
+  } from '$lib/api-client';
+  import { editorialText } from '@fo/shared/ui-text/editorial';
+  import { utcToLocal, localToUtc } from '$lib/format';
+  import Transitions from '$lib/components/admin/editorial/transitions.svelte';
+  import Requirements from '$lib/components/admin/editorial/requirements.svelte';
+  import SlugField from '$lib/components/admin/editorial/slug-field.svelte';
+  import { takePublishMissing } from '$lib/components/admin/posts-list/publish-handoff';
+  import { imageNodeId } from '$lib/components/admin/editor/node-views';
   import Editor from '$lib/components/admin/editor/editor.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
@@ -23,6 +36,13 @@
   let title = $state(''),
     excerpt = $state(''),
     categoryId = $state('cat_noticia');
+  type Missing = { field: keyof typeof editorialText.fields; mediaId?: string };
+  let missing = $state<Missing[]>([]);
+  let slug = $state(''),
+    seoTitle = $state(''),
+    seoDescription = $state(''),
+    publishedAt = $state('');
+  let featured = $state(false);
   let content = $state<ContentDocument>({ type: 'doc', content: [] });
   let valid = $state(true),
     loading = $state(true),
@@ -34,14 +54,26 @@
     excerpt,
     categoryId,
     contentJson: content,
+    ...(slug ? { slug } : {}),
+    isFeatured: featured,
+    seoTitle: seoTitle || null,
+    seoDescription: seoDescription || null,
   });
-  let dirty = $derived(JSON.stringify(values()) !== baseline);
+  let dirty = $derived(
+    JSON.stringify(values()) !== baseline ||
+      (!!post?.publishedAt && publishedAt !== utcToLocal(post.publishedAt)),
+  );
   function apply(value: PostDetail) {
     post = value;
     title = value.title;
     excerpt = value.excerpt;
     categoryId = value.categoryId;
     content = value.contentJson;
+    slug = value.slug;
+    featured = value.isFeatured;
+    seoTitle = value.seoTitle ?? '';
+    seoDescription = value.seoDescription ?? '';
+    publishedAt = value.publishedAt ? utcToLocal(value.publishedAt) : '';
     baseline = JSON.stringify(values());
   }
   function failure(f: ApiFailure) {
@@ -68,6 +100,7 @@
         return;
       }
       apply(result.data);
+      missing = takePublishMissing(id);
     } else baseline = JSON.stringify(values());
     loading = false;
   }
@@ -75,7 +108,7 @@
     void load();
   });
   async function save() {
-    if (busy || !valid) return;
+    if (busy || !valid) return false;
     busy = true;
     error = '';
     const api = createApi(fetch);
@@ -101,11 +134,21 @@
         'excerpt',
         'categoryId',
         'contentJson',
+        'slug',
+        'isFeatured',
+        'seoTitle',
+        'seoDescription',
       ] as const) {
         if (JSON.stringify(current[key]) !== JSON.stringify(previous[key])) {
           Object.assign(changes, { [key]: current[key] });
         }
       }
+      if (
+        publishedAt &&
+        post.publishedAt &&
+        publishedAt !== utcToLocal(post.publishedAt)
+      )
+        changes.publishedAt = localToUtc(publishedAt);
       const result = await call(
         api.api.admin.posts[':id'].$patch({
           param: { id: post.id },
@@ -119,6 +162,57 @@
       } else error = failure(result.error);
     }
     busy = false;
+    return !error;
+  }
+  async function transition(action: PostTransition) {
+    if (!post) return { code: 'NOT_FOUND', message: t.genericError };
+    if (action === 'publish' && dirty && !(await save()))
+      return { code: 'SAVE_FAILED', message: error || t.genericError };
+    const result = await call(
+      createApi(fetch).api.admin.posts[':id'][action].$post({
+        param: { id: post.id },
+        query: {},
+        json: {},
+      }),
+    );
+    if (!result.ok) {
+      if (result.error.kind === 'api') {
+        if (result.error.code === 'INVALID_TRANSITION') void load();
+        return {
+          code: result.error.code,
+          message: result.error.message,
+          details: {
+            missing: missingRequirements(result.error.details).filter(
+              (item): item is Missing =>
+                Object.hasOwn(editorialText.fields, item.field),
+            ),
+          },
+        };
+      }
+      return { code: 'ERROR', message: failure(result.error) };
+    }
+    apply(result.data);
+    toast.success(
+      action === 'publish'
+        ? t.published
+        : action === 'unpublish'
+          ? t.unpublished
+          : action === 'archive'
+            ? t.archived
+            : t.restored,
+    );
+    return null;
+  }
+  function target(item: Missing) {
+    if (item.field === 'contentJson.images.altText' && item.mediaId)
+      return imageNodeId('post-content', item.mediaId);
+    if (item.field === 'cover.altText' || item.field === 'coverMediaId')
+      return 'post-cover';
+    return item.field === 'categoryId'
+      ? 'post-category'
+      : item.field === 'excerpt'
+        ? 'post-excerpt'
+        : 'post-title';
   }
 </script>
 
@@ -143,6 +237,7 @@
     {#if error}<p role="alert" class="text-error">{error}</p>{/if}
     <div class="grid gap-lg lg:grid-cols-2">
       <div class="grid min-w-0 content-start gap-lg">
+        <Requirements {missing} {target} />
         <label class="grid gap-sm" for="post-title">
           {t.title}<Input id="post-title" bind:value={title} maxlength={300} />
         </label>
@@ -165,6 +260,26 @@
       </div>
       <aside class="grid min-w-0 content-start gap-md">
         <h2 class="text-ui-section">{t.details}</h2>
+        {#if post}<Transitions
+            status={post.status}
+            kind="post"
+            {transition}
+            onreload={load}
+            changes={`${title}
+
+${excerpt}
+
+${JSON.stringify(content)}`}
+            name={title}
+            onrequirements={(items) => (missing = items)}
+          />{/if}
+        <SlugField
+          id="post-slug"
+          bind:value={slug}
+          {title}
+          kind="post"
+          published={post?.status === 'published'}
+        />
         <label class="grid gap-sm" for="post-category">
           {t.category}<select
             id="post-category"
@@ -178,6 +293,29 @@
               </option>{/each}
           </select>
         </label>
+        <label class="flex items-center gap-sm">
+          <input type="checkbox" bind:checked={featured} />{t.featured}
+        </label>
+        <details>
+          <summary class="min-h-touch-target">{t.seo}</summary>
+          <div class="grid gap-md">
+            <label class="grid gap-sm">
+              {t.seoTitle}<Input bind:value={seoTitle} maxlength={300} />
+            </label><label class="grid gap-sm">
+              {t.seoDescription}<textarea
+                bind:value={seoDescription}
+                maxlength={2000}
+                class="min-h-touch-target rounded-md border border-rule p-sm"
+              ></textarea>
+            </label>
+          </div>
+        </details>
+        {#if post?.publishedAt}<label class="grid gap-sm">
+            {t.publishedAt}<Input
+              type="datetime-local"
+              bind:value={publishedAt}
+            />
+          </label>{/if}
       </aside>
     </div>
   </div>
