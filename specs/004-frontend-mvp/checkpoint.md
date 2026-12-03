@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:21 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer, cambios), f004-t23-impl (T23 implementer), f004-t27-impl (T27 implementer)
+- Despachos abiertos: f004-t20-rev (T20 reviewer, ronda 2), f004-t23-impl (T23 implementer), f004-t27-impl (T27 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar a T20 (revisión), T23 y T27; después T24 (encargo listo), T25, T26 y públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:27 CST — T20 cambios entregados; ronda 2 de revisión
+- `230cc55` (sobre `f1bc254`): transiciones guardan antes, portada inexistente visible, mapa de foco, hoja sin repetición, `ui/select`, detalles sobre superficie. Worker: t20- 26/26, capturas 28/28, build/lint/typecheck/check/presupuesto correctos. Capturas borrador 375 y 1280 revisadas por el coordinador. Revisor: `dispatch/T20-reviewer-2.md`.
 
 ### 2026-12-03 11:21 CST — T20: revisión con cambios
 - Revisor: 5 bloqueantes, verificados en el código por el coordinador: (1) archivar, despublicar y restaurar descartan cambios locales (solo publicar guarda antes); (2) portada inexistente solo con `aria-invalid`; (3) foco de `categoryId` busca `post-categoryId`; (4) «Detalles» repetido tres veces en la hoja; (5) captura móvil sin esperar la portada. Aceptadas como cambios: `ui/select` en categoría y columna de detalles sobre superficie. Encargo `dispatch/T20-implementer-cambios.md`; se retoma `01a23b22-f70b-7201-9bde-39a8ba3d0296`.
