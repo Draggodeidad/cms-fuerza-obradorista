@@ -276,7 +276,10 @@
       );
     else if (!handleSession(result.error))
       createError = {
-        message: failureMessage(result.error),
+        message:
+          result.error.kind === 'api' || result.error.kind === 'auth'
+            ? result.error.message
+            : t.createError,
         ...(id() ? { requestId: id()! } : {}),
       };
     creating = false;

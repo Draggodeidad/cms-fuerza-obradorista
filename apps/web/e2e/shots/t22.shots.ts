@@ -106,6 +106,17 @@ for (const width of [375, 1280] as const) {
               .click();
           }
         }
+        if (name === 'datos' || name === 'nuevo') {
+          await page
+            .locator('main img')
+            .evaluateAll((images) =>
+              Promise.all(
+                images.map((image) =>
+                  (image as HTMLImageElement).decode().catch(() => {}),
+                ),
+              ),
+            );
+        }
         await captureShot(page, 'T22', name, width, { fullPage: false });
       } finally {
         await admin.request.delete(`/api/admin/albums/${id}`, { data: {} });

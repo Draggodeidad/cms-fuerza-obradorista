@@ -28,6 +28,7 @@ for (const role of ['editor', 'admin'] as const) {
     const name = title;
     expect(name).toBeTruthy();
     await main
+      .getByRole('region', { name: 'Listado de álbumes' })
       .getByRole('button', { name: `Acciones para ${name}`, exact: true })
       .click();
     const menu = page.getByRole('menu');
@@ -217,7 +218,11 @@ test('publicación incompleta entrega requisitos al editor', async ({
   }
 });
 
-for (const code of ['INVALID_TRANSITION', 'NOT_FOUND'] as const) {
+for (const code of [
+  'INVALID_TRANSITION',
+  'EDIT_CONFLICT',
+  'NOT_FOUND',
+] as const) {
   test(`${code} avisa y recarga`, async ({ newContext }) => {
     const editor = await newContext({ storageState: 'e2e/.auth/editor.json' });
     const admin = await newContext({ storageState: 'e2e/.auth/admin.json' });
@@ -427,4 +432,41 @@ test('corrige filtros y paginación inválidos', async ({
     .getByRole('option', { name: 'Publicado', exact: true })
     .click();
   await expect(page).toHaveURL(/status=published/);
+});
+
+test('creación evita doble envío y muestra error con identificador', async ({
+  newContext,
+}) => {
+  const editor = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await editor.newPage();
+  let requests = 0;
+  let release: (() => void) | undefined;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/admin/albums', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    requests++;
+    await pending;
+    await route.fulfill({
+      status: 500,
+      headers: { 'x-request-id': 't22-create' },
+      json: { error: { code: 'INTERNAL_ERROR', message: 'No se pudo crear.' } },
+    });
+  });
+  await page.goto('/admin/galeria');
+  const main = page.getByRole('main');
+  await expect(
+    main.getByRole('heading', { name: 'Álbumes', exact: true }),
+  ).toBeVisible({ timeout: 30_000 });
+  await main.getByRole('button', { name: 'Nuevo álbum' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nuevo álbum' });
+  await dialog.getByLabel('Título').fill('Prueba');
+  await dialog.getByRole('button', { name: 'Crear álbum' }).click();
+  await expect(dialog.getByRole('button', { name: 'Creando…' })).toBeDisabled();
+  expect(requests).toBe(1);
+  release?.();
+  await expect(dialog.getByRole('alert')).toContainText('t22-create', {
+    timeout: 30_000,
+  });
 });
