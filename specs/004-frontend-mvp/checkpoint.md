@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 08:27 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:07 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno (pausa por cuota)
+- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-rev (T22 reviewer, ronda 2), f004-t23-impl (T23 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** con cuota (12:50 o al cambiar de cuenta): `dispatch/T22-reviewer-2.md`; retomar T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) para cerrar suite y entregar; retomar T23 (`01a23c45-4353-7853-9272-a6600dbfa30c`) con `dispatch/T23-implementer.md`. Después T24 y T27 (encargos listos), T25, T26 y públicas.
+- **Siguiente acción:** esperar a T20, T22 (ronda 2) y T23; después T24 y T27 (encargos listos), T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:07 CST — Nueva cuenta Codex; reanudar
+- El usuario cambió de cuenta (cuota 0 %, semanal 16 %). Se despacha `dispatch/T22-reviewer-2.md` (HEAD `e4122d2`) y se retoman T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) y T23 (`01a23c45-4353-7853-9272-a6600dbfa30c`).
 
 ### 2026-12-03 08:27 CST — Encargos de T24 y T27 listos
 - `dispatch/T24-implementer.md` (rejilla de medios, detalle con usos, `?media={id}`, eliminar admin) y `dispatch/T27-implementer.md` (data-table de T08, contraseña temporal con `crypto`, fila propia, `LAST_ADMIN`). Base `BASE` a fijar al crear cada worktree. Suite completa del worker con `--workers=2` para no saturar la máquina (T20 vio señal 143 con carga).
