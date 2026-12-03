@@ -196,7 +196,12 @@
       </div>
     {/if}
   </div>
-  <div class="min-h-4xl rounded-md border border-rule">
+  <div
+    class:rounded-md={loading || error || rows.length === 0}
+    class:border={loading || error || rows.length === 0}
+    class:border-rule={loading || error || rows.length === 0}
+    class="min-h-4xl md:rounded-md md:border md:border-rule"
+  >
     {#if loading}
       <div role="status" class="grid gap-md p-lg">
         <span>{t.loading}</span>{#each [1, 2, 3] as item (item)}<div
@@ -256,9 +261,9 @@
             </tr>{/each}
         </tbody>
       </table>
-      <ul class="grid gap-sm p-sm md:hidden">
+      <ul class="grid gap-sm md:hidden">
         {#each rows as row (rowKey(row))}<li
-            class="min-w-0 rounded-md border border-rule p-md"
+            class="min-w-0 rounded-md border border-rule p-md text-left"
           >
             <div class="flex items-start justify-between gap-sm">
               <dl class="flex min-w-0 flex-wrap items-center gap-sm">
@@ -288,11 +293,11 @@
       </ul>
     {/if}
   </div>
-  <div class="flex flex-wrap items-end justify-between gap-md">
-    <p aria-live="polite" aria-atomic="true" class="text-body-sm">
-      {#if !loading && !error}{t.range(start, end, total)}{/if}
-    </p>
-    <div class="flex flex-wrap items-end gap-sm">
+  <div class="grid gap-sm md:flex md:items-end md:justify-between md:gap-md">
+    <div class="flex items-end justify-between gap-sm md:contents">
+      <p aria-live="polite" aria-atomic="true" class="text-body-sm">
+        {#if !loading && !error}{t.range(start, end, total)}{/if}
+      </p>
       <div class="grid gap-xs text-label-sm">
         <span>{t.pageSize}</span>
         <Select.Root
@@ -309,7 +314,9 @@
           </Select.Content>
         </Select.Root>
       </div>
-      <span class="self-center text-body-sm">{t.page(currentPage, pages)}</span>
+    </div>
+    <div class="flex items-center justify-between gap-sm md:justify-start">
+      <span class="text-body-sm">{t.page(currentPage, pages)}</span>
       <Button
         variant="outline"
         disabled={currentPage <= 1 || loading}

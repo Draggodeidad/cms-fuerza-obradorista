@@ -10,7 +10,9 @@ test('paginación, búsqueda, historial y estados @axe', async ({
   page,
   isMobile,
 }) => {
-  const area = page.locator('#t08 section').first();
+  const area = page
+    .locator('#t08')
+    .getByRole('region', { name: 'Tabla con filtros y paginación' });
   await expect(area.getByText('Mostrando 1–20 de 134')).toBeVisible();
   await expect(area.getByLabel('Resultados por página')).toContainText('20');
   await area.getByRole('button', { name: 'Siguiente' }).click();
@@ -61,7 +63,9 @@ test('filtros, tamaño, menú y objetivos táctiles', async ({
   page,
   isMobile,
 }) => {
-  const area = page.locator('#t08 section').first();
+  const area = page
+    .locator('#t08')
+    .getByRole('region', { name: 'Tabla con filtros y paginación' });
   if (isMobile) await area.getByRole('button', { name: 'Filtros (0)' }).click();
   const filter = isMobile
     ? page
@@ -123,7 +127,9 @@ test('normaliza URL y cancela búsquedas pendientes', async ({
     ['pageSize=17', 'Página 1 de 8'],
   ]) {
     await page.goto(`/dev/ui?${query}#t08`);
-    const area = page.locator('#t08 section').first();
+    const area = page
+      .locator('#t08')
+      .getByRole('region', { name: 'Tabla con filtros y paginación' });
     await expect(area.getByText(expected)).toBeVisible({ timeout: 30_000 });
     if (query === 'page=99') await expect(page).toHaveURL(/page=7/);
     if (query === 'page=2abc') await expect(page).toHaveURL(/page=1/);
@@ -134,7 +140,9 @@ test('normaliza URL y cancela búsquedas pendientes', async ({
       );
   }
   await page.goto('/dev/ui#t08');
-  const area = page.locator('#t08 section').first();
+  const area = page
+    .locator('#t08')
+    .getByRole('region', { name: 'Tabla con filtros y paginación' });
   await expect(area.getByLabel('Buscar notas')).toBeVisible({
     timeout: 30_000,
   });
@@ -165,7 +173,9 @@ test('tarjetas etiquetadas y fechas de bitácora en hora local', async ({
   page,
   isMobile,
 }) => {
-  const area = page.locator('#t08 section').first();
+  const area = page
+    .locator('#t08')
+    .getByRole('region', { name: 'Tabla con filtros y paginación' });
   if (isMobile) {
     const card = area.locator('ul > li').first();
     await expect(card.locator('dl dt')).toHaveText(['Título', 'Estado']);
@@ -234,3 +244,72 @@ test('tarjetas etiquetadas y fechas de bitácora en hora local', async ({
   ).toBeVisible();
   await expect(audit.getByText('4 de diciembre de 2026')).toHaveCount(0);
 });
+
+for (const width of [320, 375]) {
+  test(`tarjetas y paginación móvil a ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    const area = page
+      .locator('#t08')
+      .getByRole('region', { name: 'Tabla con filtros y paginación' });
+    const cards = area.locator('ul > li');
+    await expect(cards).toHaveCount(20);
+    expect(
+      await cards.evaluateAll((items) =>
+        items.every((item) => {
+          let parent = item.parentElement;
+          const region = item.closest('section');
+          while (parent && parent !== region) {
+            const style = getComputedStyle(parent);
+            if (
+              ['Top', 'Right', 'Bottom', 'Left'].some(
+                (side) =>
+                  parseFloat(
+                    style.getPropertyValue(
+                      `border-${side.toLowerCase()}-width`,
+                    ),
+                  ) > 0,
+              )
+            )
+              return false;
+            parent = parent.parentElement;
+          }
+          return getComputedStyle(item).textAlign === 'left';
+        }),
+      ),
+    ).toBe(true);
+    const previous = area.getByRole('button', { name: 'Anterior' });
+    const next = area.getByRole('button', { name: 'Siguiente' });
+    const pageLabel = area.getByText('Página 1 de 7');
+    const boxes = await Promise.all([
+      previous.boundingBox(),
+      next.boundingBox(),
+      pageLabel.boundingBox(),
+    ]);
+    expect(boxes.every((box) => box !== null)).toBe(true);
+    expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeLessThan(1);
+    expect(boxes[2]!.y).toBeGreaterThanOrEqual(boxes[0]!.y);
+    expect(boxes[2]!.y + boxes[2]!.height).toBeLessThanOrEqual(
+      boxes[0]!.y + boxes[0]!.height,
+    );
+    for (const state of ['loading', 'empty', 'error']) {
+      await area.getByLabel('Estado de demostración').selectOption(state);
+      const surface =
+        state === 'loading'
+          ? area.getByRole('status')
+          : state === 'error'
+            ? area.getByRole('alert')
+            : area.getByText('Aún no hay resultados.').locator('..');
+      await expect(surface).toBeVisible();
+      expect(
+        await surface.evaluate((el) => {
+          const parent = el.parentElement;
+          return (
+            parent !== null &&
+            parseFloat(getComputedStyle(parent).borderTopWidth) > 0 &&
+            parseFloat(getComputedStyle(el).borderTopWidth) === 0
+          );
+        }),
+      ).toBe(true);
+    }
+  });
+}
