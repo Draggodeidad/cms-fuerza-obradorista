@@ -325,3 +325,65 @@ test('fila propia sin acciones y desbloqueo y restablecimiento de otra cuenta', 
     dialog.getByText('Contraseña temporal lista para compartir'),
   ).toBeVisible();
 });
+
+test('objetivos táctiles y vacío sin filtros', async ({ newContext }) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    viewport: { width: 375, height: 900 },
+  });
+  const page = await context.newPage();
+  await page.route('**/api/admin/users?**', (route) =>
+    route.fulfill({ json: list([]) }),
+  );
+  await page.goto('/admin/usuarios');
+  const region = page.getByRole('region', { name: 'Usuarios' });
+  await expect(
+    region.getByText('No hay cuentas.', { exact: true }),
+  ).toBeVisible({ timeout: 30_000 });
+  for (const target of await page
+    .locator('main button:visible, main input:visible')
+    .all()) {
+    await expect
+      .poll(async () => {
+        const box = await target.boundingBox();
+        return box ? Math.min(box.width, box.height) : 0;
+      })
+      .toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole('button', { name: 'Nueva cuenta' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nueva cuenta' });
+  for (const target of await dialog
+    .locator('button:visible, input:visible, select:visible')
+    .all()) {
+    await expect
+      .poll(async () => {
+        const box = await target.boundingBox();
+        return box ? Math.min(box.width, box.height) : 0;
+      })
+      .toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('403 del listado muestra referencia y oculta crear', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  await page.route('**/api/admin/users?**', (route) =>
+    route.fulfill({
+      status: 403,
+      headers: { 'x-request-id': 't27-prohibido' },
+      json: { error: { code: 'FORBIDDEN', message: 'Prohibido' } },
+    }),
+  );
+  await page.goto('/admin/usuarios');
+  await expect(
+    page
+      .getByRole('alert')
+      .getByText('Solo un administrador puede gestionar cuentas.'),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/t27-prohibido/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Nueva cuenta' })).toHaveCount(
+    0,
+  );
+});

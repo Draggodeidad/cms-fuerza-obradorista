@@ -21,7 +21,7 @@
   import ConfirmDialog from '$lib/components/admin/dialogs/confirm-dialog.svelte';
   import DestructiveDialog from '$lib/components/admin/dialogs/destructive-dialog.svelte';
   import { toast } from '$lib/components/admin/toaster';
-  import { Button } from '$lib/components/ui/button';
+  import { Button, buttonVariants } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
   import { Badge } from '$lib/components/ui/badge';
   import * as Dialog from '$lib/components/ui/dialog';
@@ -32,6 +32,7 @@
     total = $state(0),
     loading = $state(true),
     forbidden = $state(false);
+  let forbiddenId = $state<string | null>(null);
   let error = $state<{ message: string; requestId?: string } | null>(null),
     formRequestId = $state<string | null>(null);
   let mutationError = $state<{ message: string; requestId?: string } | null>(
@@ -92,6 +93,7 @@
     loading = true;
     error = null;
     forbidden = false;
+    forbiddenId = null;
     let requestId: string | null = null;
     if (!parsed.success) {
       error = { message: t.validation };
@@ -115,9 +117,13 @@
     if (result.ok) {
       rows = result.data.items;
       total = result.data.total;
-    } else if (result.error.kind === 'api' && result.error.code === 'FORBIDDEN')
+    } else if (
+      result.error.kind === 'api' &&
+      result.error.code === 'FORBIDDEN'
+    ) {
       forbidden = true;
-    else
+      forbiddenId = requestId;
+    } else
       error = {
         message: failureMessage(result.error),
         ...(requestId ? { requestId } : {}),
@@ -138,6 +144,7 @@
       saved = false;
       fields = {};
       formError = '';
+      formRequestId = null;
     }
   });
   function openForm(next: 'create' | 'reset', row?: UserItem) {
@@ -259,9 +266,11 @@
   }
 </script>
 
-{#snippet headerActions()}<Button onclick={() => openForm('create')}>
-    {t.newAccount}
-  </Button>{/snippet}
+{#snippet headerActions()}{#if !forbidden}<Button
+      onclick={() => openForm('create')}
+    >
+      {t.newAccount}
+    </Button>{/if}{/snippet}
 {#snippet person(row: UserItem)}<span class="font-semibold break-words">
     {row.name}
   </span>{/snippet}
@@ -320,9 +329,12 @@
       />{mutationError.message}{#if mutationError.requestId}
         ({t.requestId}: {mutationError.requestId}){/if}
     </p>{/if}
-  {#if forbidden}<p role="alert">{t.forbidden}</p>{:else}<section
-      aria-label={t.title}
-    >
+  {#if forbidden}<div role="alert">
+      <p>{t.forbidden}</p>
+      {#if forbiddenId}<p class="text-body-sm">
+          {t.requestId}: {forbiddenId}
+        </p>{/if}
+    </div>{:else}<section aria-label={t.title}>
       <DataTable
         {rows}
         {total}
@@ -413,7 +425,7 @@
     {#if saved}<p>{t.savedPassword}</p>
       <div class="break-all font-mono">{password}</div>
       <Button variant="outline" onclick={copy}>{t.copy}</Button><Dialog.Close
-        class="min-h-touch-target"
+        class={buttonVariants({ variant: 'outline' })}
       >
         {t.close}
       </Dialog.Close>
@@ -429,8 +441,14 @@
               bind:value={name}
               aria-invalid={!!fields.name}
               aria-describedby={fields.name ? 'name-error' : undefined}
-            />{#if fields.name}<span id="name-error" class="text-error">
-                {fields.name}
+            />{#if fields.name}<span
+                id="name-error"
+                class="flex gap-xs text-error"
+              >
+                <CircleAlert
+                  aria-hidden="true"
+                  class="size-md shrink-0"
+                />{fields.name}
               </span>{/if}
           </label><label class="grid gap-xs">
             {t.email}<Input
@@ -438,8 +456,14 @@
               bind:value={email}
               aria-invalid={!!fields.email}
               aria-describedby={fields.email ? 'email-error' : undefined}
-            />{#if fields.email}<span id="email-error" class="text-error">
-                {fields.email}
+            />{#if fields.email}<span
+                id="email-error"
+                class="flex gap-xs text-error"
+              >
+                <CircleAlert
+                  aria-hidden="true"
+                  class="size-md shrink-0"
+                />{fields.email}
               </span>{/if}
           </label><label class="grid gap-xs">
             {t.role}<select
@@ -456,9 +480,20 @@
             bind:value={password}
             aria-invalid={!!fields.password}
             aria-describedby="password-help"
-          /><span id="password-help" class="text-body-sm text-muted">
-            {fields.password || t.passwordHelp}
-          </span>
+          />{#if fields.password}<span
+              id="password-help"
+              class="flex gap-xs text-error"
+            >
+              <CircleAlert
+                aria-hidden="true"
+                class="size-md shrink-0"
+              />{fields.password}
+            </span>{:else}<span
+              id="password-help"
+              class="text-body-sm text-muted"
+            >
+              {t.passwordHelp}
+            </span>{/if}
         </label>
         <div class="flex flex-wrap gap-sm">
           <Button type="button" variant="outline" onclick={generate}>
