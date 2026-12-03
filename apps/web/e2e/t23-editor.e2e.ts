@@ -299,3 +299,61 @@ test('dos contextos detectan conflicto sin perder los datos locales', async ({
     ).toBe(true);
   }
 });
+
+test('conflicto en foto recarga sin perder datos sin guardar', async ({
+  page,
+  isMobile,
+}) => {
+  await page.route(`**/api/admin/albums/${id}**`, (route) => {
+    if (route.request().method() === 'PATCH')
+      return route.fulfill({
+        status: 409,
+        headers: { 'x-request-id': 't23-conflicto' },
+        json: {
+          error: {
+            code: 'EDIT_CONFLICT',
+            message: 'Otra persona modificó este contenido.',
+          },
+        },
+      });
+    return route.fulfill({ json: album });
+  });
+  await page.goto(`/admin/galeria/${id}`);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Editar álbum' })).toBeVisible(
+    { timeout: 30_000 },
+  );
+  if (isMobile)
+    await main.getByText('Datos del álbum', { exact: true }).click();
+  await main.getByLabel('Título', { exact: true }).fill('Datos pendientes');
+  await main.getByRole('button', { name: 'Usar como portada' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(main.getByLabel('Título', { exact: true })).toHaveValue(
+    'Datos pendientes',
+  );
+});
+
+test('carga fallida permite reintentar', async ({ page }) => {
+  let attempts = 0;
+  await page.route(`**/api/admin/albums/${id}*`, (route) => {
+    attempts++;
+    return attempts === 1
+      ? route.fulfill({
+          status: 500,
+          headers: { 'x-request-id': 't23-carga' },
+          json: {
+            error: { code: 'INTERNAL_ERROR', message: 'Error al cargar.' },
+          },
+        })
+      : route.fulfill({ json: album });
+  });
+  await page.goto(`/admin/galeria/${id}`);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('alert')).toContainText('t23-carga', {
+    timeout: 30_000,
+  });
+  await main.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(
+    main.getByRole('heading', { name: 'Fotos del álbum' }),
+  ).toBeVisible();
+});
