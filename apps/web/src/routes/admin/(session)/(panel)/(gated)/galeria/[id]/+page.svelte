@@ -35,7 +35,12 @@
   } from '$lib/components/admin/posts-list/publish-handoff';
   import { toast } from '$lib/components/admin/toaster';
 
-  const api = createApi(fetch);
+  let requestId: string | null = null;
+  const api = createApi(async (input, init) => {
+    const response = await fetch(input, init);
+    requestId = response.headers.get('x-request-id');
+    return response;
+  });
   const id = page.params.id ?? '';
   let album = $state<AlbumDetail | null>(null);
   let loading = $state(true),
@@ -100,7 +105,8 @@
   }
   function message(failure: ApiFailure) {
     if (failure.kind === 'session-expired') session = true;
-    if (failure.kind === 'api') return failure.message;
+    if (failure.kind === 'api')
+      return requestId ? `${failure.message} (${requestId})` : failure.message;
     if (failure.kind === 'unexpected' && failure.requestId)
       return `${t.error} (${failure.requestId})`;
     return t.error;
@@ -262,7 +268,7 @@
       else if (result.error.kind === 'api')
         failure = {
           code: result.error.code,
-          message: result.error.message,
+          message: message(result.error),
           details: result.error.details as { missing?: Missing[] },
         };
       else failure = { code: 'ERROR', message: message(result.error) };
@@ -326,7 +332,7 @@
     {error || t.failed}
   </p>
   <Button onclick={() => void load()}>{t.retry}</Button>{:else}
-  <div class="grid gap-lg pb-2xl">
+  <div class="grid gap-lg pb-4xl">
     {#if error}<p role="alert" class="flex items-center gap-sm text-error">
         <CircleAlert aria-hidden="true" />{error}
       </p>{/if}
