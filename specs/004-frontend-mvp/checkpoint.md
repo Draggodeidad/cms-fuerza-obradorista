@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 03:29 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 07:49 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno (pausa por cuota)
+- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t43-impl (T43 implementer), f004-t22-impl (T22 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** con cuota (07:48 o al cambiar de cuenta): T20, retomando `01a23b22-f70b-7201-9bde-39a8ba3d0296` con `dispatch/T20-implementer.md`; T43, retomando `01a23b27-d320-72e1-8f27-9d7640bcafe9` con `dispatch/T43-implementer-cambios.md`; T22 (encargo listo; fijar la base al crear el worktree). Después T44, T24, T27 y las públicas (T21, T29–T35).
+- **Siguiente acción:** esperar a T20, T43 y T22; verificar cada resultado; T43 se integra sin revisor (fix S); T20 y T22 pasan a revisión. Después T44, T24, T27 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 07:49 CST — Cuota restablecida; reanudar T20 y T43, despachar T22
+- Cuota Codex 0 % (ventana hasta 12:49; semanal 16 %). Se retoma T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) y T43 (`01a23b27-d320-72e1-8f27-9d7640bcafe9`) con sus encargos; worktree `004-T22` creado en `84549b2` (rama `feat/004-t22-albums-list`), base fijada en el encargo. Tres procesos Codex.
 
 ### 2026-12-03 03:29 CST (America/Mexico_City) — T12, T19, T28 y T42 `hecha`
 - Suite de raíz con T19, T12, T28 y T42, en verde: E2E 353 aprobadas, 11 omitidas, sin fallos; servidor 1197, shared 134, db 56, web 75; arquitectura, SDD, tokens, `dev-headers` y `bundle-budget` OK.

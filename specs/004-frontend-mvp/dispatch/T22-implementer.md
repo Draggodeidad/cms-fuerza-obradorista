@@ -4,7 +4,7 @@
 - ID: T22 (P-06 Listado de álbumes)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `84549b2`
 - Rama: `feat/004-t22-albums-list`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T22`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T22 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/albums.md`, `packages/shared/src/schemas/albums.ts`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-06 completa y §3 gates), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`, `MEMORY.md` (sección «Frontend 004»). Como referencia de una pantalla ya aprobada del mismo tipo: `routes/admin/(session)/(panel)/(gated)/notas/+page.svelte` (T19) y sus revisiones `specs/004-frontend-mvp/checkpoints/T19-review.md`.
