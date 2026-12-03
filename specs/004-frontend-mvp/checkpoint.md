@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:32 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: ninguno (pausa por cuota)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** con cuota (12:50 con la primera cuenta, 16:07 con la segunda, o al cambiar de cuenta): retomar T20 con `dispatch/T20-implementer-cambios-2.md`; retomar T23 para cerrar validación y entregar; retomar T27 para cerrar y entregar (después revisión). Luego T24 (encargo listo), T25, T26 y públicas.
+- **Siguiente acción:** con cuota (12:50 o al cambiar de cuenta): despachar `dispatch/T27-reviewer.md`; retomar T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) con `dispatch/T20-implementer-cambios-2.md`; retomar T23 (`01a23c45-4353-7853-9272-a6600dbfa30c`) para cerrar validación y entregar. Luego T24 (encargo listo), T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:37 CST — T27 verificada en estático por el coordinador
+- En `004-T27` @ `6ae67ee`: `check`, lint web y raíz, typecheck, Vitest, tokens, build, `check.sh` y `screenshots.sh T27 --check` correctos. t27- 28/28 según el worker. Capturas revisadas. No se retoma el implementer: pasa directo a revisión con `dispatch/T27-reviewer.md` (suite completa al integrar).
 
 ### 2026-12-03 11:32 CST — Cuota de la segunda cuenta agotada; pausa
 - 100 % (esta cuenta se restablece 16:07; la primera cuenta, a las 12:50). Terminales cerradas sin elegir modelo.
