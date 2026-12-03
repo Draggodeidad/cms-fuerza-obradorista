@@ -65,6 +65,7 @@ try {
     'admin',
     'admin-sin-2fa',
     'editor',
+    'editor-2fa',
     'editor-temporal',
     'editor-bloqueado',
   ];
