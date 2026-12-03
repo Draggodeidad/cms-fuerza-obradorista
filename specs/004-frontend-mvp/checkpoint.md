@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 13:10 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 13:15 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t23-impl (T23 cierre), f004-t24-impl (T24), f004-t46-impl (T46)
+- Despachos abiertos: ninguno (pausa por cuota)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** suite raíz con T27; integrar T46 y repetir la suite; marcar T20 y T27 hechas si queda verde; T23 a revisión al entregar; T45 tras T27 (encargo listo); luego T25, T26 y públicas (encargos listos).
+- **Siguiente acción:** a las 17:52 (o al cambiar de cuenta): retomar T46, T23 y T24 por ID con un mensaje de continuación; integrar T46 y repetir la suite; marcar T20 y T27 hechas si queda verde; T23 a revisión; luego T45, T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 13:15 CST — Pausa por cuota de Codex (reinicia 17:51)
+
+- Cuota de 5 h agotada (100 %; semanal 47 %). Los tres workers mostraron el diálogo de cambio de modelo; no se eligió. Terminales t10t, t10w y t10x cerradas. Tablero: T23, T24 y T46 → bloqueada.
+- Sesiones para retomar:
+  - T23 `01a23c45-4353-7853-9272-a6600dbfa30c`: HEAD 7a348cb; ya recibió la aclaración del request-id (ver encargo); pendiente cerrar `t23-`, checks y entregar.
+  - T24 `01a23d45-0cf5-7fc1-aa56-303037b13b96`: commits a03c7e7 y 2cc704a; cambios sin commit en `medios/+page.svelte`, `t24-media.e2e.ts`, capturas y checkpoint.
+  - T46 `01a23d50-cc68-7f93-afac-5f215332243a`: cambio sin commit en `t19-posts.e2e.ts` (espera el panel «Antes de publicar» con «Agrega un título» y la clave borrada); falta correr las pruebas y hacer commit.
+- Suite raíz con T27 (3bcc71a) en curso.
 
 ### 2026-12-03 13:10 CST — Suite tras T20: 418 ok, 1 fallo (T19 vs T20); T27 integrada; T46 abierta
 
