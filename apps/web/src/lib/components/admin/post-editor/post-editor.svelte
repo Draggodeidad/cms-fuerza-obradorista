@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { z } from 'zod';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -13,12 +14,17 @@
   } from '@fo/shared/schemas/posts';
   import type { MediaItem } from '@fo/shared/dto';
   import type { StaleContent } from '@fo/shared/schemas/media';
-  import type { ContentDocument } from '@fo/shared/content/schema';
+  import {
+    contentDocumentSchema,
+    type ContentDocument,
+  } from '@fo/shared/content/schema';
   import { postEditorText as t } from '@fo/shared/ui-text/post-editor';
   import {
     createApi,
     call,
     missingRequirements,
+    fieldErrors,
+    mediaErrors,
     type ApiFailure,
   } from '$lib/api-client';
   import { editorialText } from '@fo/shared/ui-text/editorial';
@@ -31,6 +37,19 @@
   import MediaPicker from '$lib/components/admin/media-picker/media-picker.svelte';
   import MediaEdit from '$lib/components/admin/media-picker/media-edit.svelte';
   import StaleNotice from '$lib/components/admin/media-picker/stale-notice.svelte';
+  import {
+    saveDraft,
+    readDraft,
+    removeDraft,
+    type DraftContent,
+  } from '$lib/drafts';
+  import { unsavedGuard } from '$lib/drafts/unsaved-guard';
+  import ConflictDialog from '$lib/components/admin/dialogs/conflict-dialog.svelte';
+  import SessionExpiredDialog from '$lib/components/admin/dialogs/session-expired-dialog.svelte';
+  import ConfirmDialog from '$lib/components/admin/dialogs/confirm-dialog.svelte';
+  import DestructiveDialog from '$lib/components/admin/dialogs/destructive-dialog.svelte';
+  import UnsavedBar from '$lib/components/admin/dialogs/unsaved-bar.svelte';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import Editor from '$lib/components/admin/editor/editor.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
@@ -60,6 +79,141 @@
     busy = $state(false),
     error = $state('');
   let baseline = $state('');
+  let session = $state(false),
+    conflict = $state(false),
+    conflictMessage = $state('');
+  let errors = $state<Record<string, string>>({}),
+    missingMedia = $state<string[]>([]);
+  let recovery = $state<DraftContent | null>(null),
+    leaveOpen = $state(false),
+    deleteOpen = $state(false),
+    previewOpen = $state(false);
+  let destination: URL | null = null;
+  const resourceKey = () => id ?? 'nueva';
+  const draft = (): DraftContent => ({
+    title,
+    excerpt,
+    categoryId,
+    slug,
+    contentJson: JSON.stringify(content),
+    coverMediaId: cover?.id ?? null,
+    isFeatured: featured,
+    seoTitle,
+    seoDescription,
+    publishedAt,
+  });
+  unsavedGuard(
+    () => !loading && dirty,
+    (url) => {
+      destination = url;
+      leaveOpen = true;
+    },
+  );
+  function handleFailure(f: ApiFailure) {
+    if (f.kind === 'session-expired') {
+      session = true;
+      return;
+    }
+    if (f.kind === 'api') {
+      if (f.code === 'EDIT_CONFLICT') {
+        conflictMessage = f.message;
+        conflict = true;
+        return;
+      }
+      errors = fieldErrors(f.details, f.message);
+      missingMedia = mediaErrors(f.details);
+      if (f.code === 'SLUG_TAKEN') errors.slug = f.message;
+      void tick().then(() => {
+        const key = Object.keys(errors)[0];
+        const targetId = key?.startsWith('contentJson')
+          ? 'post-content'
+          : key === 'coverMediaId'
+            ? 'post-cover'
+            : key
+              ? `post-${key}`
+              : missingMedia[0]
+                ? cover?.id === missingMedia[0]
+                  ? 'post-cover'
+                  : imageNodeId('post-content', missingMedia[0])
+                : '';
+        if (targetId) document.getElementById(targetId)?.focus();
+      });
+    }
+    error = failure(f);
+  }
+  async function recover() {
+    const schema = z.object({
+      title: z.string(),
+      excerpt: z.string(),
+      categoryId: z.string(),
+      slug: z.string(),
+      contentJson: z.string(),
+      coverMediaId: z.string().nullable(),
+      isFeatured: z.boolean(),
+      seoTitle: z.string(),
+      seoDescription: z.string(),
+      publishedAt: z.string(),
+    });
+    const parsed = schema.safeParse(recovery);
+    if (!parsed.success) {
+      recovery = null;
+      return;
+    }
+    let value: unknown;
+    try {
+      value = JSON.parse(parsed.data.contentJson);
+    } catch {
+      recovery = null;
+      return;
+    }
+    const doc = contentDocumentSchema.safeParse(value);
+    if (!doc.success) {
+      recovery = null;
+      return;
+    }
+    const saved = parsed.data;
+    title = saved.title;
+    excerpt = saved.excerpt;
+    categoryId = saved.categoryId;
+    slug = saved.slug;
+    content = doc.data;
+    featured = saved.isFeatured;
+    seoTitle = saved.seoTitle;
+    seoDescription = saved.seoDescription;
+    publishedAt = saved.publishedAt;
+    if (saved.coverMediaId) {
+      const result = await call(
+        createApi(fetch).api.admin.media[':id'].$get({
+          param: { id: saved.coverMediaId },
+          query: {},
+        }),
+      );
+      if (result.ok) cover = result.data;
+      else {
+        cover = null;
+        missingMedia = [saved.coverMediaId];
+      }
+    } else cover = null;
+    recovery = null;
+  }
+  async function remove() {
+    if (!post) return;
+    const result = await call(
+      createApi(fetch).api.admin.posts[':id'].$delete({
+        param: { id: post.id },
+        query: {},
+      }),
+    );
+    if (!result.ok) {
+      handleFailure(result.error);
+      return;
+    }
+    removeDraft(page.data.user.id, resourceKey());
+    baseline = JSON.stringify(values());
+    toast.success(t.deleted);
+    await goto(resolve('/admin/(session)/(panel)/(gated)/notas'));
+  }
+
   const values = (): CreatePostInput => ({
     title,
     excerpt,
@@ -118,26 +272,38 @@
     loading = false;
   }
   onMount(() => {
-    void load();
+    void load().then(() => {
+      recovery = readDraft(page.data.user.id, resourceKey());
+    });
+    const timer = window.setInterval(() => {
+      if (!loading && dirty)
+        saveDraft(page.data.user.id, resourceKey(), draft());
+    }, 3000);
+    return () => window.clearInterval(timer);
   });
   async function save() {
     if (busy || !valid) return false;
     busy = true;
     error = '';
+    errors = {};
+    missingMedia = [];
     const api = createApi(fetch);
+    let success = false;
     if (!post) {
       const result = await call(
         api.api.admin.posts.$post({ json: values(), query: {} }),
       );
       if (result.ok) {
         apply(result.data);
+        success = true;
+        removeDraft(page.data.user.id, resourceKey());
         toast.success(t.created);
         await goto(
           resolve('/admin/(session)/(panel)/(gated)/notas/[id]', {
             id: result.data.id,
           }),
         );
-      } else error = failure(result.error);
+      } else handleFailure(result.error);
     } else {
       const current = values();
       const previous = JSON.parse(baseline) as CreatePostInput;
@@ -172,11 +338,13 @@
       );
       if (result.ok) {
         apply(result.data);
+        success = true;
+        removeDraft(page.data.user.id, resourceKey());
         toast.success(t.updated);
-      } else error = failure(result.error);
+      } else handleFailure(result.error);
     }
     busy = false;
-    return !error;
+    return success;
   }
   async function transition(action: PostTransition) {
     if (!post) return { code: 'NOT_FOUND', message: t.genericError };
@@ -203,6 +371,7 @@
           },
         };
       }
+      handleFailure(result.error);
       return { code: 'ERROR', message: failure(result.error) };
     }
     apply(result.data);
@@ -227,7 +396,7 @@
     if (result.ok) {
       editingMedia = result.data;
       mediaEdit = true;
-    } else error = failure(result.error);
+    } else handleFailure(result.error);
   }
   function requirementClick(event: MouseEvent) {
     const link =
@@ -275,7 +444,32 @@
         </Button>
       </div>
     </header>
-    {#if error}<p role="alert" class="text-error">{error}</p>{/if}
+    <UnsavedBar {dirty} />
+    {#if recovery}<div
+        class="grid gap-sm rounded-md border border-warning bg-warning-soft p-md"
+      >
+        <p>{t.recoverHelp}</p>
+        <div class="flex flex-wrap gap-sm">
+          <Button onclick={recover}>{t.recover}</Button><Button
+            variant="outline"
+            onclick={() => {
+              removeDraft(page.data.user.id, resourceKey());
+              recovery = null;
+            }}
+          >
+            {t.discard}
+          </Button>
+        </div>
+      </div>{/if}
+    {#if error}<p role="alert" class="flex items-center gap-sm text-error">
+        <CircleAlert aria-hidden="true" />{error}
+      </p>{/if}
+    {#if missingMedia.length}<p
+        role="alert"
+        class="flex items-center gap-sm text-error"
+      >
+        <CircleAlert aria-hidden="true" />{t.missingImages}
+      </p>{/if}
     <div class="grid gap-lg lg:grid-cols-2">
       <div class="grid min-w-0 content-start gap-lg">
         <div
@@ -286,15 +480,30 @@
           <Requirements {missing} {target} />
         </div>
         <label class="grid gap-sm" for="post-title">
-          {t.title}<Input id="post-title" bind:value={title} maxlength={300} />
+          {t.title}<Input
+            id="post-title"
+            bind:value={title}
+            maxlength={300}
+            aria-invalid={!!errors.title}
+            aria-describedby={errors.title ? 'post-title-error' : undefined}
+          />{#if errors.title}<span id="post-title-error" class="text-error">
+              <CircleAlert aria-hidden="true" />{errors.title}
+            </span>{/if}
         </label>
         <label class="grid gap-sm" for="post-excerpt">
           {t.excerpt}<textarea
             id="post-excerpt"
             bind:value={excerpt}
             maxlength={2000}
+            aria-invalid={!!errors.excerpt}
+            aria-describedby={errors.excerpt ? 'post-excerpt-error' : undefined}
             class="min-h-touch-target w-full rounded-md border border-rule p-md"
-          ></textarea>
+          ></textarea>{#if errors.excerpt}<span
+              id="post-excerpt-error"
+              class="text-error"
+            >
+              <CircleAlert aria-hidden="true" />{errors.excerpt}
+            </span>{/if}
         </label>
         <Editor
           id="post-content"
@@ -326,11 +535,13 @@ ${JSON.stringify(content)}`}
           {title}
           kind="post"
           published={post?.status === 'published'}
+          error={errors.slug ?? ''}
         />
         <label class="grid gap-sm" for="post-category">
           {t.category}<select
             id="post-category"
             bind:value={categoryId}
+            aria-invalid={!!errors.categoryId}
             class="min-h-touch-target rounded-md border border-rule p-sm"
           >
             {#each categories as category (category.id)}<option
@@ -356,6 +567,7 @@ ${JSON.stringify(content)}`}
               {t.removeCover}
             </Button>{/if}
           <Button
+            aria-invalid={missingMedia.includes(cover?.id ?? '')}
             id="post-cover"
             variant="outline"
             onclick={() => (picker = true)}
@@ -380,6 +592,12 @@ ${JSON.stringify(content)}`}
             </label>
           </div>
         </details>
+        {#if post && page.data.user.role === 'admin'}<Button
+            variant="destructive"
+            onclick={() => (deleteOpen = true)}
+          >
+            {t.delete}
+          </Button>{/if}
         {#if post?.publishedAt}<label class="grid gap-sm">
             {t.publishedAt}<Input
               type="datetime-local"
@@ -417,6 +635,43 @@ ${JSON.stringify(content)}`}
     items={stale}
     isAdmin={page.data.user.role === 'admin'}
     onclose={() => (staleVisible = false)}
-    onsessionexpired={() => {}}
+    onsessionexpired={() => (session = true)}
     onupdated={(items) => (stale = items)}
   />{/if}
+
+<ConflictDialog
+  bind:open={conflict}
+  message={conflictMessage}
+  changes={`${title}\n\n${excerpt}\n\n${JSON.stringify(content)}`}
+  onreload={() => {
+    removeDraft(page.data.user.id, resourceKey());
+    void load();
+  }}
+/>
+<SessionExpiredDialog
+  bind:open={session}
+  userId={page.data.user.id}
+  resourceKey={resourceKey()}
+  value={draft()}
+/>
+<ConfirmDialog
+  bind:open={leaveOpen}
+  title={t.leaveTitle}
+  description={t.leaveHelp}
+  confirmLabel={t.leave}
+  onconfirm={() => {
+    if (destination) {
+      baseline = JSON.stringify(values());
+      publishedAt = post?.publishedAt ? utcToLocal(post.publishedAt) : '';
+      void goto(destination);
+    }
+  }}
+/>
+<DestructiveDialog
+  bind:open={deleteOpen}
+  title={t.delete}
+  description={t.deleteHelp}
+  name={title}
+  confirmLabel={t.delete}
+  onconfirm={() => void remove()}
+/>
