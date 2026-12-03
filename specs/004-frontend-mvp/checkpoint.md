@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 03:15 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 03:20 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T20 implementer, T43 cambio
-- Codex: **otra cuenta** (plus) desde las 02:47; 5 h al 0 % (hasta 07:47), semanal 0 % (se renueva 10-12 02:47)
-- Bloqueo: ninguno
-- **Siguiente acción:** terminar la suite con T19 y T12; si pasa (salvo el arrastre de T13, que cubre T42), marcar las dos `hecha` y despachar T20 (camino crítico). Luego T43.
+- Despachos abiertos: ninguno (pausa por cuota)
+- Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
+- Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
+- **Siguiente acción:** terminar la suite de raíz con T19, T12, T28 y T42. Si solo falla `t04-catalog.e2e.ts:212` (intermitente previo, T44), repetir el E2E. En verde, marcar T19, T12, T28 y T42 `hecha`. Con cuota: T20, retomando `01a23b22-f70b-7201-9bde-39a8ba3d0296` con `dispatch/T20-implementer.md` (le faltan verificación visual, E2E y capturas); T43, retomando `01a23b27-d320-72e1-8f27-9d7640bcafe9` con `dispatch/T43-implementer-cambios.md`; T22 (encargo listo) y T44.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 03:20 CST (America/Mexico_City) — Suite con T19, T12 y T28; T42 integrada; cuota agotada
+- Suite de raíz con T19, T12 y T28: estáticos, unitarias (web 75), build y comprobaciones en verde. E2E: 352 aprobadas, 11 omitidas y 1 fallo: `t04-catalog.e2e.ts:212` (desplazamiento de 0.3125 px del selector).
+- Con `--repeat-each=10`, ese fallo aparece en 2/20 corridas en la rama integrada y en 4/20 en el worktree de T42 (sin T12). Es un intermitente previo, no causado por estas tareas. Se abre el `fix` T44.
+- T42 integrada (cherry-pick `8ebcd93`, `1c13850`, `16df504`). Corre la suite de raíz con todo.
+- Cuota: 5 h al 100 % a las ~03:19 (desde las 02:47). Cerré las terminales de T20 y T43 sin elegir modelo.
+  - **T20** @ `38218a3`, 5 commits: carga y guardado, transiciones y requisitos, portada y alt, respaldo y conflictos, móvil y vista previa. Sin commit: un ajuste en `post-editor.svelte`, la E2E, las capturas y la evidencia. Faltan la verificación visual, la E2E y el cierre. Su checkpoint ya está limpio, sin registros del servidor.
+  - **T43** @ `0fb5a10`, con el ajuste de paginación en escritorio a medias (sin commit en `data-table.svelte`, `t08-table.e2e.ts` y su checkpoint).
 
 ### 2026-12-03 03:15 CST (America/Mexico_City) — T43 entregada con una regresión en escritorio; ajuste
 - T43 @ `0fb5a10` (`83ec907` más el checkpoint).

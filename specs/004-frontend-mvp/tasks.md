@@ -31,7 +31,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | hecha | `feat/004-t17-account` | f004-t17-rev |
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | hecha | `feat/004-t18-dashboard` | f004-t18-impl |
 | T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | integrando | `feat/004-t19-posts-list` | f004-t19-rev |
-| T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | en-curso | `feat/004-t20-post-editor` | f004-t20-impl |
+| T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | bloqueada | `feat/004-t20-post-editor` | f004-t20-impl |
 | T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | pendiente | `feat/004-t21-preview` | |
 | T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | lista | `feat/004-t22-albums-list` | |
 | T23 | P-07 Editor de álbum | T11, T13, T14 | `G/galeria/[id]/**`, `L/components/admin/album-editor/**`, `UT/album-editor.ts` | CA-9 | pendiente | `feat/004-t23-album-editor` | |
@@ -54,7 +54,8 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
 | T41 | `fix`: el aviso de límite (429) de Mi cuenta limpia el error anterior | T17 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `W/e2e/t17-account.e2e.ts` | VB | hecha | `feat/004-t41-account-429` | f004-t41-impl |
 | T42 | `fix`: pruebas intermitentes de T18 (rutas en vuelo) y T13 (arrastre con ratón) | T13, T18 | `W/e2e/t18-dashboard.e2e.ts`, `W/e2e/t13-reorder.e2e.ts` | VB | integrando | `feat/004-t42-flaky-tests` | f004-t42-impl |
-| T43 | `fix`: tarjetas móviles de la tabla sin contenedor con borde (T08) | T08 | `L/components/admin/data-table/**`, `W/e2e/t08-table.e2e.ts`, `W/e2e/shots/t08.shots.ts`, `E/T08/**` | CA-35 | cambios | `feat/004-t43-table-cards` | f004-t43-impl |
+| T43 | `fix`: tarjetas móviles de la tabla sin contenedor con borde (T08) | T08 | `L/components/admin/data-table/**`, `W/e2e/t08-table.e2e.ts`, `W/e2e/shots/t08.shots.ts`, `E/T08/**` | CA-35 | bloqueada | `feat/004-t43-table-cards` | f004-t43-impl |
+| T44 | `fix`: prueba intermitente del selector móvil en el catálogo (T04) | T04 | `W/e2e/t04-catalog.e2e.ts` | VB | pendiente | `feat/004-t44-catalog-select-test` |  |
 
 ---
 
@@ -739,6 +740,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
   - Paginación móvil (añadido tras la revisión de T28, 2026-12-03): a 375, «Siguiente» queda solo en una tercera línea (`data-table.svelte` ~línea 291; `evidence/T28/datos-375.jpg`). Ordénala en dos filas estables: rango y tamaño arriba; «Página n de m» con Anterior/Siguiente abajo, en la misma fila. E2E a 320 y 375 con los dos botones en la misma línea.
 - **Skills:** Taste Skill e Impeccable (cambio visual), con registro en `## Skills`.
 - **Verificación:** `FO_TASK=T43 pnpm --filter @fo/web test:e2e t08- --workers=2` y `scripts/frontend/screenshots.sh T08 --check`, con las capturas de T08 a 375 regeneradas y revisadas.
+
+### T44 — `fix` serial: prueba intermitente del selector móvil (T04)
+- **Objetivo:** que «los campos móviles no desbordan ni desplazan el selector» sea determinista.
+- **Origen:** suite integrada del 2026-12-03 (T19, T12 y T28). `t04-catalog.e2e.ts:212`: tras `select.click()`, `y` cambia 0.3125 px (`toBeCloseTo(…, 1)` exige < 0.05). Con `--repeat-each=10` falla 2/20 en la rama integrada y 4/20 en el worktree de T42 (sin T12), siempre en las primeras corridas en frío. Es previo a T12, T19 y T28.
+- **Rama:** `feat/004-t44-catalog-select-test` · **Tamaño:** S · **Puerto:** 5244
+- **Depende de:** T04
+- **Criterios:** VB
+- **Alcance:** `apps/web/e2e/t04-catalog.e2e.ts`. Solo la prueba. Si la causa es un salto real de la UI (fuente, imagen o sección que monta después), se reporta y el coordinador decide.
+- **Entregable:** antes de medir, esperar a que el diseño de `/dev/ui` sea estable (fuentes cargadas con `document.fonts.ready` y dos `requestAnimationFrame` sin cambio de posición). Comparar con tolerancia subpíxel explícita (< 1 px), que sigue detectando un desplazamiento real.
+- **Skills:** no aplica.
+- **Verificación:** `FO_TASK=T44 pnpm --filter @fo/web test:e2e t04-catalog --repeat-each=20 --workers=4` en verde en los dos proyectos.
 
 ## Trazabilidad
 
