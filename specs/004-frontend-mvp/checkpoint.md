@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:31 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:32 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer, cambios 2), f004-t23-impl (T23 implementer), f004-t27-impl (T27 implementer)
+- Despachos abiertos: ninguno (pausa por cuota)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** esperar a T20 (revisión), T23 y T27; después T24 (encargo listo), T25, T26 y públicas (T21, T29–T35).
+- **Siguiente acción:** con cuota (12:50 con la primera cuenta, 16:07 con la segunda, o al cambiar de cuenta): retomar T20 con `dispatch/T20-implementer-cambios-2.md`; retomar T23 para cerrar validación y entregar; retomar T27 para cerrar y entregar (después revisión). Luego T24 (encargo listo), T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:32 CST — Cuota de la segunda cuenta agotada; pausa
+- 100 % (esta cuenta se restablece 16:07; la primera cuenta, a las 12:50). Terminales cerradas sin elegir modelo.
+- T20 `230cc55` (sesión `01a23b22-f70b-7201-9bde-39a8ba3d0296`): no llegó a empezar `dispatch/T20-implementer-cambios-2.md`.
+- T23 `426a7b2` + `t23-editor.e2e.ts` sin commit (sesión `01a23c45-4353-7853-9272-a6600dbfa30c`): implementación avanzada; suite completa y controles pendientes.
+- T27 `6ae67ee` (sesión `01a23ce2-62ad-7ce3-bb9d-54e0b864a08c`): implementación y `## Skills` hechos; falta su aviso de cierre.
 
 ### 2026-12-03 11:31 CST — T20 ronda 2: un cambio pequeño
 - Revisor (ronda 2): cambios. Verificado: con cambios, `transition` llama a `save()` y salen dos toasts («Cambios guardados.» y el de la transición). Resto de cambios de la ronda 1 confirmados. Encargo `dispatch/T20-implementer-cambios-2.md` (guardado silencioso y E2E de toast único y de transición fallida tras guardar). Al volver, verificación del coordinador sin tercera revisión (MEMORY).
