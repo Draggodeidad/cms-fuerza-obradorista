@@ -1,16 +1,27 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:26 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:30 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 cambios, T28 implementer, T19 cambios
+- Despachos abiertos: T28 implementer, T19 cambios, T12 reviewer 2
 - Codex: plus; 5 h al 0 % (ventana hasta 07:09), semanal 0 % (se renueva 10-12 02:09)
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar las entregas de T12 (ronda 2 de revisión), T28 (revisión) y T19 (ronda 2). Con hueco: T42 y T43 (`fix` S), luego T22, T24, T27 y las públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:30 CST (America/Mexico_City) — T12 cambios entregados; a segunda revisión
+- T12 @ `7a07512` (`aa62a60`, `a25c170`, `7a07512`). Informe:
+  - suite E2E 254 aprobadas y 10 omitidas; `t12-` + `t04-` + `t13-` 52 aprobadas y 6 omitidas;
+  - Vitest 64; 22 capturas; globales en verde.
+  - El arrastre de T13 también falló intermitente sin T12 en el DOM, lo que confirma T42.
+- Vi `completo-1280` y `barra-movil-375`. Las fachadas ya siguen a T07. Dudas para el reviewer:
+  - en escritorio la barra aparece a media página tapando un embed;
+  - hay ~60 px vacíos bajo la etiqueta, que además queda dentro del borde;
+  - en móvil queda una franja vacía dentro del borde.
+- Encargo `dispatch/T12-reviewer-2.md`.
 
 ### 2026-12-03 02:26 CST (America/Mexico_City) — T41 `hecha`
 - Repetición del E2E completo con T41: 292 aprobadas, 10 omitidas, sin fallos. Lo demás de la suite de raíz ya estaba en verde.
