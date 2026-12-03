@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 08:18 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 08:20 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-impl (T22 implementer, cambios), f004-t23-impl (T23 implementer)
+- Despachos abiertos: ninguno (pausa por cuota)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** esperar a T20, T22 y T44; T44 se integra sin revisor (fix S); T20 y T22 pasan a revisión. Después T24, T27, T23 y públicas (T21, T29–T35).
+- **Siguiente acción:** con cuota (12:50 o al cambiar de cuenta): verificar T22 (`e4122d2`) y despachar `dispatch/T22-reviewer-2.md`; retomar T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) para cerrar suite y entregar; retomar T23 (`01a23c45-4353-7853-9272-a6600dbfa30c`) con `dispatch/T23-implementer.md`. Después T24, T27, T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 08:20 CST — Cuota Codex agotada; pausa de despachos
+- 100 % de la ventana (se restablece 12:50; semanal 31 %). Terminales cerradas sin elegir modelo.
+- T20 `351219d` (sesión `01a23b22-f70b-7201-9bde-39a8ba3d0296`): suite completa en particiones, 1/4 correcta; con carga alta la suite entera terminó por señal 143 y `t13-reorder` «arrastrar con ratón» volvió a fallar (vigilar en la suite raíz).
+- T22 `e4122d2` (sesión `01a23c2b-3768-7232-ad69-0a695713031e`): cambios aplicados (recarga conserva tarjetas, paginación agrupada, `## Skills` actualizado); falta su aviso y la segunda revisión.
+- T23 sin commits (sesión `01a23c45-4353-7853-9272-a6600dbfa30c`): solo checkpoint inicial.
+- T44 integrada; suite raíz en curso.
 
 ### 2026-12-03 08:18 CST — T23 despachada
 - Worktree `004-T23` en `6976ea9` (rama `feat/004-t23-album-editor`); encargo `dispatch/T23-implementer.md` (composición con uploader y picker de T11, reorder de T13, editorial de T14, handoff de T19; cola de operaciones de fotos; S-36 y S-37). Ocupa el hueco de T44 (suite raíz en curso).
