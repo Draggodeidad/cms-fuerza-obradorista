@@ -26,6 +26,7 @@ export const albumsListText = {
   restored: 'Álbum restaurado como borrador.',
   deleted: 'Álbum eliminado.',
   grid: 'Listado de álbumes',
+  refreshing: 'Actualizando álbumes…',
   updated: 'Actualizado',
   titleTooLong: 'El título debe tener como máximo 300 caracteres.',
 } as const;

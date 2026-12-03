@@ -13,14 +13,14 @@
   import { Button } from '$lib/components/ui/button';
   import * as Select from '$lib/components/ui/select';
   import * as Sheet from '$lib/components/ui/sheet';
-  import * as Dialog from '$lib/components/ui/dialog';
+  import AlbumCard from '$lib/components/admin/albums-list/album-card.svelte';
+  import CreateAlbumDialog from '$lib/components/admin/albums-list/create-album-dialog.svelte';
   import ErrorNotice from '$lib/components/admin/base/error-notice.svelte';
   import EmptyState from '$lib/components/admin/base/empty-state.svelte';
   import { dataTableText as dt } from '@fo/shared/ui-text/data-table';
   import { createAlbumSchema } from '@fo/shared/schemas/albums';
   import { onDestroy } from 'svelte';
   import { normalizePagination } from '$lib/components/admin/data-table/pagination';
-  import StatusBadge from '$lib/components/admin/base/status-badge.svelte';
   import ConfirmDialog from '$lib/components/admin/dialogs/confirm-dialog.svelte';
   import DestructiveDialog from '$lib/components/admin/dialogs/destructive-dialog.svelte';
   import { toast } from '$lib/components/admin/toaster';
@@ -29,18 +29,16 @@
     type Missing,
   } from '$lib/components/admin/posts-list/publish-handoff';
   import { buttonVariants } from '$lib/components/ui/button';
-  import * as Menu from '$lib/components/ui/dropdown-menu';
-  import { formatRelativeDate, formatEventDate } from '$lib/format';
   import { albumsListText as t } from '@fo/shared/ui-text/albums-list';
   import { editorialText as editorial } from '@fo/shared/ui-text/editorial';
   import type {
     AlbumSummary,
     AlbumTransition,
   } from '@fo/shared/schemas/albums';
-  import ImageIcon from '@lucide/svelte/icons/image';
 
   let rows = $state<AlbumSummary[]>([]),
     total = $state(0);
+  let hasLoaded = $state(false);
   let loading = $state(true),
     error = $state<{ message: string; requestId?: string } | null>(null);
   let busy = $state<string[]>([]),
@@ -133,6 +131,7 @@
     }
     rows = result.data.items;
     total = result.data.total;
+    hasLoaded = true;
     loading = false;
   }
   function reload() {
@@ -355,12 +354,18 @@
       </Sheet.Root>
     </div>
   </div>
-  <section aria-label={t.grid} class="min-w-0">
-    {#if loading}
+  <section aria-label={t.grid} aria-busy={loading} class="relative min-w-0">
+    {#if loading && hasLoaded}<span
+        role="status"
+        class="absolute right-0 top-0 z-10 rounded-md border border-rule bg-surface p-xs text-body-sm"
+      >
+        {t.refreshing}
+      </span>{/if}
+    {#if loading && !hasLoaded}
       <div role="status" class="grid gap-md">
         <span class="sr-only">{dt.loading}</span>
         <div class="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
-          {#each [1, 2, 3] as n (n)}<div
+          {#each Array.from({ length: Math.min(pagination.pageSize, 6) }, (_, i) => i) as n (n)}<div
               class="overflow-hidden rounded-md border border-rule bg-surface"
               aria-hidden="true"
             >
@@ -393,165 +398,77 @@
     {:else}
       <ul class="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
         {#each rows as row (row.id)}
-          <li
-            class="min-w-0 overflow-hidden rounded-md border border-rule bg-surface"
-          >
-            <a
-              href={resolve('/admin/(session)/(panel)/(gated)/galeria/[id]', {
-                id: row.id,
-              })}
-              aria-label={title(row)}
-              class="block focus-visible:outline-focus"
-            >
-              <div
-                class="flex aspect-video items-center justify-center overflow-hidden border-b border-rule bg-surface-sunken"
-              >
-                {#if row.cover?.thumbUrl}<img
-                    src={row.cover.thumbUrl}
-                    alt=""
-                    class="h-full w-full object-cover"
-                  />{:else}<ImageIcon
-                    aria-hidden="true"
-                    class="text-muted"
-                  />{/if}
-              </div>
-            </a>
-            <div class="grid gap-sm p-md">
-              <div class="flex min-w-0 items-start justify-between gap-sm">
-                <a
-                  href={resolve(
-                    '/admin/(session)/(panel)/(gated)/galeria/[id]',
-                    { id: row.id },
-                  )}
-                  title={title(row)}
-                  class="flex min-h-touch-target min-w-touch-target min-w-0 items-center text-label-md text-ink hover:underline focus-visible:underline"
-                >
-                  <span class="line-clamp-2 break-words">{title(row)}</span>
-                </a>
-                <Menu.Root>
-                  <Menu.Trigger
-                    class={buttonVariants({ variant: 'ghost', size: 'icon' })}
-                    aria-label={dt.actions(title(row))}
-                  >
-                    ⋯
-                  </Menu.Trigger><Menu.Content>
-                    <Menu.Item
-                      onSelect={() =>
-                        goto(
-                          resolve(
-                            '/admin/(session)/(panel)/(gated)/galeria/[id]',
-                            { id: row.id },
-                          ),
-                        )}
-                    >
-                      {t.edit}
-                    </Menu.Item>
-                    {#each row.status === 'draft' ? ['publish', 'archive'] : row.status === 'published' ? ['unpublish', 'archive'] : ['restore'] as action (action)}<Menu.Item
-                        disabled={busy.includes(row.id)}
-                        onSelect={() => choose(row, action as AlbumTransition)}
-                      >
-                        {editorial.actions[action as AlbumTransition]}
-                      </Menu.Item>{/each}
-                    {#if page.data.user.role === 'admin'}<Menu.Item
-                        disabled={busy.includes(row.id)}
-                        onSelect={() => choose(row, 'delete')}
-                      >
-                        {t.remove}
-                      </Menu.Item>{/if}
-                  </Menu.Content>
-                </Menu.Root>
-              </div>
-              <div><StatusBadge status={row.status} gender="masculine" /></div>
-              {#if row.eventDate || row.location}<p
-                  class="break-words text-body-sm text-muted"
-                >
-                  {row.eventDate
-                    ? formatEventDate(row.eventDate)
-                    : ''}{row.eventDate && row.location
-                    ? ' · '
-                    : ''}{row.location ?? ''}
-                </p>{/if}
-              <p class="text-body-sm text-muted">
-                {t.updated}: {formatRelativeDate(row.updatedAt)}
-              </p>
-            </div>
-          </li>
+          <AlbumCard
+            {row}
+            isAdmin={page.data.user.role === 'admin'}
+            {loading}
+            busy={busy.includes(row.id)}
+            onchoose={choose}
+          />
         {/each}
       </ul>
     {/if}
   </section>
-  <div class="flex flex-wrap items-end justify-between gap-md">
-    <p aria-live="polite" class="text-body-sm">
-      {#if !loading && !error}{dt.range(
-          rows.length ? (pagination.page - 1) * pagination.pageSize + 1 : 0,
-          rows.length
-            ? (pagination.page - 1) * pagination.pageSize + rows.length
-            : 0,
-          total,
-        )}{/if}
-    </p>
-    <div class="flex flex-wrap items-end gap-sm">
-      <div class="grid gap-xs text-label-sm">
-        <span>{dt.pageSize}</span><Select.Root
-          type="single"
-          value={String(pagination.pageSize)}
-          onValueChange={(value) => navigate({ pageSize: value, page: null })}
+  {#if total > 0 && !error}
+    <div class="grid gap-sm md:flex md:items-end md:gap-sm">
+      <div class="flex items-end justify-between gap-sm md:contents">
+        <p
+          aria-live="polite"
+          aria-atomic="true"
+          class="text-body-sm md:mr-auto"
         >
-          <Select.Trigger aria-label={dt.pageSize}>
-            {pagination.pageSize}
-          </Select.Trigger><Select.Content>
-            {#each [...new Set( [10, 20, 50, pagination.pageSize] )].sort((a, b) => a - b) as size (size)}<Select.Item
-                value={String(size)}
-                label={String(size)}
-              />{/each}
-          </Select.Content>
-        </Select.Root>
+          {dt.range(
+            rows.length ? (pagination.page - 1) * pagination.pageSize + 1 : 0,
+            rows.length
+              ? (pagination.page - 1) * pagination.pageSize + rows.length
+              : 0,
+            total,
+          )}
+        </p>
+        <div class="grid gap-xs text-label-sm">
+          <span>{dt.pageSize}</span><Select.Root
+            type="single"
+            value={String(pagination.pageSize)}
+            onValueChange={(value) => navigate({ pageSize: value, page: null })}
+          >
+            <Select.Trigger aria-label={dt.pageSize} disabled={loading}>
+              {pagination.pageSize}
+            </Select.Trigger><Select.Content>
+              {#each [...new Set( [10, 20, 50, pagination.pageSize] )].sort((a, b) => a - b) as size (size)}<Select.Item
+                  value={String(size)}
+                  label={String(size)}
+                />{/each}
+            </Select.Content>
+          </Select.Root>
+        </div>
       </div>
-      <span class="self-center text-body-sm">
-        {dt.page(pagination.page, pages)}
-      </span><Button
-        variant="outline"
-        disabled={pagination.page <= 1 || loading}
-        onclick={() => navigate({ page: String(pagination.page - 1) })}
-      >
-        {dt.previous}
-      </Button><Button
-        variant="outline"
-        disabled={pagination.page * pagination.pageSize >= total || loading}
-        onclick={() => navigate({ page: String(pagination.page + 1) })}
-      >
-        {dt.next}
-      </Button>
-    </div>
-  </div>
-</div>
-<Dialog.Root bind:open={createOpen}>
-  <Dialog.Content>
-    <Dialog.Header>
-      <Dialog.Title>{t.newAlbum}</Dialog.Title><Dialog.Description>
-        {t.create}
-      </Dialog.Description>
-    </Dialog.Header>
-    <form
-      class="grid gap-md"
-      onsubmit={(event) => {
-        event.preventDefault();
-        void create();
-      }}
-    >
-      <label class="grid gap-xs text-label-sm">
-        {t.albumTitle}<Input bind:value={newTitle} maxlength={300} />
-      </label>{#if createError}<p role="alert" class="text-error">
-          {createError.message}{#if createError.requestId}
-            ({t.requestId}: {createError.requestId}){/if}
-        </p>{/if}<Dialog.Footer>
-        <Button type="submit" disabled={creating}>
-          {creating ? t.creating : t.create}
+      <div class="flex items-center justify-between gap-sm md:justify-start">
+        <span class="text-body-sm">
+          {dt.page(pagination.page, pages)}
+        </span><Button
+          variant="outline"
+          disabled={pagination.page <= 1 || loading}
+          onclick={() => navigate({ page: String(pagination.page - 1) })}
+        >
+          {dt.previous}
+        </Button><Button
+          variant="outline"
+          disabled={pagination.page * pagination.pageSize >= total || loading}
+          onclick={() => navigate({ page: String(pagination.page + 1) })}
+        >
+          {dt.next}
         </Button>
-      </Dialog.Footer>
-    </form>
-  </Dialog.Content>
-</Dialog.Root>
+      </div>
+    </div>
+  {/if}
+</div>
+<CreateAlbumDialog
+  bind:open={createOpen}
+  bind:title={newTitle}
+  error={createError}
+  busy={creating}
+  oncreate={() => void create()}
+/>
 {#if selected}
   <ConfirmDialog
     bind:open={confirm}
