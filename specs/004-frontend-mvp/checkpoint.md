@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:26 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:31 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,12 @@
 - **Siguiente acción:** al terminar la suite de T18: si pasa, T18 `hecha`; luego cherry-pick de T17 (`fbd5fa9`, `3c7d1ca`, `60edf17`, `f314b45`) y suite de raíz. Verificar los informes de T12 y T19.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:31 CST (America/Mexico_City) — Suite con T18: un fallo intermitente de T13
+- Suite de raíz con T18 integrada: estáticos, unitarias (servidor 1197, shared 134, db 56, web 68), build y comprobaciones en verde.
+- E2E: 278 aprobadas, 9 omitidas y 1 fallo, `t13-reorder.e2e.ts:60` («arrastrar con ratón», escritorio). El elemento no llegó al final tras `mouse.up`.
+- T18 no toca `/dev/ui` ni T13. Al repetir `t13-` 5 veces en la rama integrada (`--repeat-each=5`): 95/95 aprobadas. Es intermitente con carga alta (load ~9-10 con dos workers Codex corriendo pruebas). T12 había visto lo mismo.
+- Repito el E2E completo antes de marcar T18. Si vuelve a fallar, abro un `fix` de la prueba de T13 (esperar a que termine la animación o el reordenamiento antes de soltar).
 
 ### 2026-12-02 21:26 CST (America/Mexico_City) — T12 revisión: cambios; vuelve al implementer
 - Reviewer: veredicto **cambios**. Corrió Vitest 63, `t12-` + `t04-` + `t13-` 47 aprobadas y 5 omitidas, tokens y `bundle-budget`. Estimación aislada de `engine.ts`: 603 541 B minificados y 164 241 B gzip (sin consumidor real todavía).
