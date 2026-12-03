@@ -4,7 +4,7 @@
 - ID: T46 (`fix`: prueba de entrega de requisitos de T19 con el editor de T20)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `a08ec2c`
 - Rama: `feat/004-t46-handoff-test`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T46`
 - Documentos (solo lectura): tarjeta T46 (abajo), `apps/web/src/lib/components/admin/posts-list/publish-handoff.ts`, `apps/web/src/lib/components/admin/post-editor/post-editor.svelte`, `apps/web/src/lib/components/admin/editorial/requirements.svelte`, `apps/web/AGENTS.md`.

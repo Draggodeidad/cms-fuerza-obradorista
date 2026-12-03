@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 13:00 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 13:10 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t23-impl (T23 cierre), f004-t27-impl (T27 cambios ronda 1), f004-t24-impl (T24)
+- Despachos abiertos: f004-t23-impl (T23 cierre), f004-t24-impl (T24), f004-t46-impl (T46)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** esperar resultados; T20: verificar e integrar sin tercera revisión; T23: despachar revisión; T27: verificar cambios (sin segunda revisión si son acotados) e integrar; luego T45, T24, T25, T26 y públicas.
+- **Siguiente acción:** suite raíz con T27; integrar T46 y repetir la suite; marcar T20 y T27 hechas si queda verde; T23 a revisión al entregar; T45 tras T27 (encargo listo); luego T25, T26 y públicas (encargos listos).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 13:10 CST — Suite tras T20: 418 ok, 1 fallo (T19 vs T20); T27 integrada; T46 abierta
+
+- Suite raíz tras T20 (6a8f43f): todo verde salvo `t19-posts.e2e.ts:197` (chromium-desktop): espera `sessionStorage['fo:publish-missing:{id}']` en el editor y llega `null` porque T20 la consume con `takePublishMissing` (contrato de T19). Defecto de la prueba, no del código. Se abre **T46** (`fix`, solo la prueba); T20 queda en validación integrada hasta que T46 entre y la suite esté verde.
+- T27 ronda 1 (`f004-t27-impl`, 640c83d + 4e7dbd0): diálogo no se cierra ni edita durante la petición, operación con token y copias de modo/fila/contraseña; elemento explicativo en el menú de la fila propia; capturas `datos` con la semilla real y la fila propia. Worker: t27- 30/30, suite 419 ok. Verificado por el coordinador leyendo el diff; nota menor: el `return` por operación obsoleta omite `busy = false`, inalcanzable con las guardas de cierre. Sin segunda revisión. Cherry-pick 154df52..4e7dbd0 → a08ec2c. `T27-review.md` copiado a la raíz.
+- Codex: 9 % de la cuota de 5 h (reinicia 17:51). T23 desbloqueada (request-id del uploader aceptado; suite la corre el coordinador). Despacho de T46 desde a08ec2c.
 
 ### 2026-12-03 13:00 CST — T24: falso bloqueo resuelto
 
