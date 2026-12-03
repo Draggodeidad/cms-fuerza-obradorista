@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:38 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:35 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -12,8 +12,8 @@
 
 ## Registro (más reciente arriba)
 
-### 2026-12-02 21:38 CST (America/Mexico_City) — Cuota de la cuenta nueva agotada; T12 y T19 cortadas
-- La cuenta nueva llegó al 100 % a las ~21:36: unos 28 min desde las 21:08, al mismo ritmo de antes. Se restablece a las 02:09. T12 y T19 mostraron el diálogo de cambio de modelo; no elegí nada y cerré las terminales.
+### 2026-12-02 21:35 CST (America/Mexico_City) — Cuota de la cuenta nueva agotada; T12 y T19 cortadas
+- La cuenta nueva llegó al 100 % a las ~21:34: unos 26 min desde las 21:08, al mismo ritmo de antes. Se restablece a las 02:09. T12 y T19 mostraron el diálogo de cambio de modelo; no elegí nada y cerré las terminales.
 - **T12** @ `aa62a60` (barra y fachada), con trabajo sin commit en `editor.svelte`, la demo, E2E, `editor.ts` y capturas regeneradas. Último avance (21:28):
   - barra con iconos y grupos; etiqueta visible; borde en el estado activo; barra móvil y reserva;
   - demo montada desde el inicio; imágenes repetidas numeradas; reintento de errores;
