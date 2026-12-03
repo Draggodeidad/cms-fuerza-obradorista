@@ -5,6 +5,8 @@ export const postEditorText = {
   excerpt: 'Resumen',
   body: 'Contenido',
   details: 'Detalles',
+  detailsHelp: 'Estado, dirección, categoría, portada y SEO de la nota.',
+  missingCover: 'Esta imagen ya no existe en la biblioteca. Elige otra.',
   category: 'Categoría',
   save: 'Guardar',
   saving: 'Guardando…',

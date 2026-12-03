@@ -51,6 +51,7 @@
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import Editor from '$lib/components/admin/editor/editor.svelte';
   import * as Sheet from '$lib/components/ui/sheet';
+  import * as Select from '$lib/components/ui/select';
   import { Button } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
 
@@ -154,18 +155,27 @@
       if (f.code === 'SLUG_TAKEN') errors.slug = f.message;
       void tick().then(() => {
         const key = Object.keys(errors)[0];
-        const targetId = key?.startsWith('contentJson')
-          ? 'post-content'
-          : key === 'coverMediaId'
-            ? 'post-cover'
-            : key
-              ? `post-${key}`
-              : missingMedia[0]
-                ? coverId === missingMedia[0]
-                  ? 'post-cover'
-                  : (imageNodeId?.('post-content', missingMedia[0]) ??
-                    'post-content')
-                : '';
+        const fieldTargets: Record<string, string> = {
+          title: 'post-title',
+          excerpt: 'post-excerpt',
+          slug: 'post-slug',
+          categoryId: 'post-category',
+          coverMediaId: 'post-cover',
+          isFeatured: 'post-featured',
+          seoTitle: 'post-seoTitle',
+          seoDescription: 'post-seoDescription',
+          publishedAt: 'post-publishedAt',
+          contentJson: 'post-content',
+        };
+        const root = key?.split('.')[0] ?? '';
+        const targetId =
+          fieldTargets[root] ??
+          (missingMedia[0]
+            ? coverId === missingMedia[0]
+              ? 'post-cover'
+              : (imageNodeId?.('post-content', missingMedia[0]) ??
+                'post-content')
+            : '');
         if (targetId) {
           if (
             mobile &&
@@ -176,6 +186,7 @@
               'post-seoTitle',
               'post-seoDescription',
               'post-publishedAt',
+              'post-featured',
             ].includes(targetId)
           ) {
             detailsOpen = true;
@@ -431,7 +442,7 @@
   }
   async function transition(action: PostTransition) {
     if (!post) return { code: 'NOT_FOUND', message: t.genericError };
-    if (action === 'publish' && dirty && !(await save()))
+    if (dirty && !(await save()))
       return { code: 'SAVE_FAILED', message: error || t.genericError };
     const result = await call(
       createApi(fetch).api.admin.posts[':id'][action].$post({
@@ -537,7 +548,6 @@
 </script>
 
 {#snippet details()}
-  <h2 class="text-ui-section">{t.details}</h2>
   {#if post}<Button
       variant="outline"
       href={previewUrl()}
@@ -572,24 +582,31 @@ ${JSON.stringify(content)}`}
     published={post?.status === 'published'}
     error={errors.slug ?? ''}
   />
-  <label class="grid gap-sm" for="post-category">
-    {t.category}<select
-      id="post-category"
-      bind:value={categoryId}
-      aria-invalid={!!errors.categoryId}
-      aria-describedby={errors.categoryId ? 'post-category-error' : undefined}
-      class="min-h-touch-target rounded-md border border-rule p-sm"
-    >
-      {#each categories as category (category.id)}<option value={category.id}>
-          {category.name}
-        </option>{/each}
-    </select>{#if errors.categoryId}<span
+  <div class="grid gap-sm">
+    <label for="post-category" class="text-label-md">{t.category}</label>
+    <Select.Root type="single" bind:value={categoryId}>
+      <Select.Trigger
+        id="post-category"
+        class="w-full"
+        aria-invalid={!!errors.categoryId}
+        aria-describedby={errors.categoryId ? 'post-category-error' : undefined}
+      >
+        {categories.find((category) => category.id === categoryId)?.name ?? ''}
+      </Select.Trigger>
+      <Select.Content>
+        {#each categories as category (category.id)}<Select.Item
+            value={category.id}
+            label={category.name}
+          />{/each}
+      </Select.Content>
+    </Select.Root>
+    {#if errors.categoryId}<span
         id="post-category-error"
         class="flex items-center gap-sm text-error"
       >
         <CircleAlert aria-hidden="true" />{errors.categoryId}
       </span>{/if}
-  </label>
+  </div>
   <section class="grid gap-sm" aria-labelledby="post-cover-label">
     <h3 id="post-cover-label" class="text-label-md">{t.cover}</h3>
     {#if cover}<img
@@ -613,15 +630,29 @@ ${JSON.stringify(content)}`}
       </Button>{/if}
     <Button
       aria-invalid={missingMedia.includes(coverId ?? '')}
+      aria-describedby={missingMedia.includes(coverId ?? '')
+        ? 'post-cover-error'
+        : undefined}
+      class={missingMedia.includes(coverId ?? '') ? 'border-error' : ''}
       id="post-cover"
       variant="outline"
       onclick={() => (picker = true)}
     >
       {cover ? t.changeCover : t.selectCover}
     </Button>
+    {#if missingMedia.includes(coverId ?? '')}<p
+        id="post-cover-error"
+        class="flex items-center gap-sm text-error"
+      >
+        <CircleAlert aria-hidden="true" />{t.missingCover}
+      </p>{/if}
   </section>
   <label class="flex items-center gap-sm">
-    <input type="checkbox" bind:checked={featured} />{t.featured}
+    <input
+      id="post-featured"
+      type="checkbox"
+      bind:checked={featured}
+    />{t.featured}
   </label>
   <details open={!!(errors.seoTitle || errors.seoDescription)}>
     <summary class="min-h-touch-target">{t.seo}</summary>
@@ -804,7 +835,10 @@ ${JSON.stringify(content)}`}
           {#if bodyError}<CircleAlert aria-hidden="true" />{bodyError}{/if}
         </p>
       </div>
-      {#if !mobile}<aside class="hidden min-w-0 content-start gap-md lg:grid">
+      {#if !mobile}<aside
+          class="hidden min-w-0 content-start gap-md rounded-md border border-rule bg-surface p-md lg:grid"
+        >
+          <h2 class="text-ui-section">{t.details}</h2>
           {@render details()}
         </aside>{/if}
     </div>
@@ -822,7 +856,7 @@ ${JSON.stringify(content)}`}
   <Sheet.Content side="bottom" class="max-h-screen overflow-y-auto">
     <Sheet.Header>
       <Sheet.Title>{t.details}</Sheet.Title><Sheet.Description>
-        {t.details}
+        {t.detailsHelp}
       </Sheet.Description>
     </Sheet.Header><Sheet.Body>
       <div class="grid gap-md">{@render details()}</div>

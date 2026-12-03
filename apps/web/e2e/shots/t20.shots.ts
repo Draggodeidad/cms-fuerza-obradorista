@@ -12,6 +12,8 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: sesion
 // screenshot: error
 // screenshot: movil-detalles
+// screenshot: error-portada
+// screenshot: error-categoria
 const names = [
   'nueva',
   'borrador',
@@ -25,6 +27,8 @@ const names = [
   'sesion',
   'error',
   'movil-detalles',
+  'error-portada',
+  'error-categoria',
 ] as const;
 for (const width of [375, 1280] as const)
   for (const name of names) {
@@ -70,6 +74,20 @@ for (const width of [375, 1280] as const)
               },
             });
           }
+          if (name === 'error-portada' || name === 'error-categoria')
+            return route.fulfill({
+              status: 400,
+              json: {
+                error: {
+                  code: 'VALIDATION_ERROR',
+                  message: 'Revisa los datos.',
+                  details:
+                    name === 'error-portada'
+                      ? { mediaIds: [detail.coverMediaId] }
+                      : { fields: ['categoryId'] },
+                },
+              },
+            });
           if (name === 'guardando') {
             await new Promise((resolve) => setTimeout(resolve, 15_000));
             return route.abort();
@@ -123,9 +141,15 @@ for (const width of [375, 1280] as const)
           }),
         ).toBeVisible({ timeout: 30_000 });
         if (
-          ['guardando', 'cambios', 'conflicto', 'sesion', 'respaldo'].includes(
-            name,
-          )
+          [
+            'guardando',
+            'cambios',
+            'conflicto',
+            'sesion',
+            'respaldo',
+            'error-portada',
+            'error-categoria',
+          ].includes(name)
         ) {
           await main
             .getByLabel('Título', { exact: true })
@@ -189,6 +213,33 @@ for (const width of [375, 1280] as const)
             });
           }
         }
+      }
+      const panel =
+        width === 375
+          ? page.getByRole('dialog', { name: 'Detalles' })
+          : main.locator('aside');
+      if (
+        [
+          'borrador',
+          'publicada',
+          'archivada',
+          'movil-detalles',
+          'error-portada',
+          'error-categoria',
+        ].includes(name)
+      ) {
+        const cover = panel.locator(
+          'section[aria-labelledby=post-cover-label] img',
+        );
+        await expect(cover).toBeVisible({ timeout: 30_000 });
+        await cover.evaluate(async (image) => {
+          await (image as HTMLImageElement).decode();
+        });
+        expect(
+          await cover.evaluate(
+            (image) => (image as HTMLImageElement).naturalWidth,
+          ),
+        ).toBeGreaterThan(0);
       }
       await captureShot(page, 'T20', name, width, { fullPage: false });
       await context.close();
