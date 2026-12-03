@@ -1,16 +1,27 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:35 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:36 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T28 implementer, T12 cambios 2, T19 reviewer 2
+- Despachos abiertos: T12 cambios 2, T19 reviewer 2
 - Codex: plus; 5 h al 0 % (ventana hasta 07:09), semanal 0 % (se renueva 10-12 02:09)
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar las entregas de T12 (ronda 2 de revisión), T28 (revisión) y T19 (ronda 2). Con hueco: T42 y T43 (`fix` S), luego T22, T24, T27 y las públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:36 CST (America/Mexico_City) — T28 entregada; su revisión espera cuota
+- T28 @ `80203a2` (3 commits), árbol limpio. Informe:
+  - `t28-` 20/20; suite E2E 312 aprobadas y 10 omitidas; 16 capturas;
+  - globales en verde.
+- Vi `detalle-1280` y `datos-375`:
+  - el detalle se abre dentro de la celda y las demás celdas quedan centradas;
+  - el correo se parte;
+  - el buscador de usuario y el selector descuadran los filtros;
+  - en móvil, la paginación se parte en tres líneas (posible T08) y hay tarjeta dentro de tarjeta (T43).
+- Encargo `dispatch/T28-reviewer.md` listo. **No se despacha:** la cuota está al 98 %.
 
 ### 2026-12-03 02:35 CST (America/Mexico_City) — T19 cambios entregados; a segunda revisión
 - T19 @ `6f92a56` (`6ed3fbd`, `6f92a56`). Verificado en el diff:
