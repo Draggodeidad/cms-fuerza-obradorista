@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:07 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:09 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-rev (T22 reviewer, ronda 2), f004-t23-impl (T23 implementer)
+- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t23-impl (T23 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar a T20, T22 (ronda 2) y T23; después T24 y T27 (encargos listos), T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:09 CST — T22 aprobada en ronda 2; integrando
+- Revisor (ronda 2): aprobado. Hallazgo menor solo de evidencia (`paginacion-375.jpg` captura antes de decodificar portadas y simula total 40 con 16 elementos); se acepta sin otra ronda: la pantalla no falla (capturas propias del revisor con imágenes decodificadas y rango coherente). Cherry-pick de `04a4385`, `d06830f`, `e8104ea`, `7e03067`, `e4122d2` y suite raíz.
 
 ### 2026-12-03 11:07 CST — Nueva cuenta Codex; reanudar
 - El usuario cambió de cuenta (cuota 0 %, semanal 16 %). Se despacha `dispatch/T22-reviewer-2.md` (HEAD `e4122d2`) y se retoman T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) y T23 (`01a23c45-4353-7853-9272-a6600dbfa30c`).
