@@ -475,6 +475,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Evidencia:** con datos, carga, vacío, búsqueda vacía, detalle, en uso, aviso editor y admin, eliminar, subida con 413 y 415.
 - **Verificación:** VB con `t24`/`T24`.
 - **Riesgos:** Usos `settings_*` sin enlace para el editor.
+- **Contrato de enlace (coordinador, 2026-12-03):** `/admin/medios?media={id}` abre el detalle de ese medio. Si no existe, muestra el aviso de 404 y deja la rejilla usable. Lo usa «Ver elemento» de T28.
 
 ### T25 — P-09 Redes sociales
 - **Objetivo:** mantener la lista de redes.

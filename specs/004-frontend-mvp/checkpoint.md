@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:14 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:17 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,17 @@
 - **Siguiente acción:** terminar la suite con T41; si pasa, T41 `hecha`. Verificar T12 y T19 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:17 CST (America/Mexico_City) — T28 «bloqueado» por los destinos de «Ver elemento»; resuelto por el coordinador
+- T28 avisó «bloqueado»: los destinos de «Ver elemento» (medios, álbum, usuarios) son páginas provisionales fuera de su alcance, y el inventario no fija el parámetro de `/admin/medios?…`.
+- No es un bloqueo real. T28 solo enlaza; las pantallas destino y su 404 son de T20 (nota), T23 (álbum), T24 (medios) y T27 (usuarios).
+- Decisión del contrato:
+  - post → `/admin/notas/{entityId}`;
+  - album → `/admin/galeria/{entityId}`;
+  - media → `/admin/medios?media={entityId}`, que se anota en la tarjeta T24;
+  - user → `/admin/usuarios`;
+  - otros tipos, sin enlace.
+- La E2E de T28 comprueba el `href`, no la pantalla destino. Se lo envío a su sesión abierta.
 
 ### 2026-12-03 02:14 CST (America/Mexico_City) — T41 entregada e integrada; T28 despachada
 - T41 @ `a427199`: un commit con 3 líneas de código (`error = ''` o `disableError = ''` al iniciar el alta, la verificación y la desactivación) y una E2E de error seguido de 429 en los dos casos. Informe: `t17-` 13 aprobadas y 1 omitida por diseño; check y lint en verde.
