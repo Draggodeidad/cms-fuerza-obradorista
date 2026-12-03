@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:20 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:21 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-rev (T20 reviewer), f004-t23-impl (T23 implementer), f004-t27-impl (T27 implementer)
+- Despachos abiertos: f004-t20-impl (T20 implementer, cambios), f004-t23-impl (T23 implementer), f004-t27-impl (T27 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar a T20 (revisión), T23 y T27; después T24 (encargo listo), T25, T26 y públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:21 CST — T20: revisión con cambios
+- Revisor: 5 bloqueantes, verificados en el código por el coordinador: (1) archivar, despublicar y restaurar descartan cambios locales (solo publicar guarda antes); (2) portada inexistente solo con `aria-invalid`; (3) foco de `categoryId` busca `post-categoryId`; (4) «Detalles» repetido tres veces en la hoja; (5) captura móvil sin esperar la portada. Aceptadas como cambios: `ui/select` en categoría y columna de detalles sobre superficie. Encargo `dispatch/T20-implementer-cambios.md`; se retoma `01a23b22-f70b-7201-9bde-39a8ba3d0296`.
 
 ### 2026-12-03 11:20 CST — T22 `hecha`
 - Suite raíz con T22 integrada (`154df52`): db 56, server 1197, web 75, build, `check.sh`, tokens, cabeceras, presupuesto y E2E 389 passed, 11 skipped, sin fallos. `T22-review.md` copiado; worktree `004-T22` retirado; rama conservada.
