@@ -118,6 +118,13 @@
         return;
       }
       disableError = failure(result.error);
+      if (
+        result.error.kind === 'auth' &&
+        result.error.code === 'INVALID_PASSWORD'
+      ) {
+        await tick();
+        document.getElementById('disable-password')?.focus();
+      }
       return;
     }
     disableOpen = false;
@@ -144,7 +151,7 @@
 </script>
 
 <svelte:head><title>{t.title}</title></svelte:head>
-<div class="mx-auto flex max-w-reading-max flex-col gap-xl">
+<div class="flex max-w-reading-max flex-col gap-xl">
   <h1 class="text-ui-title">{t.title}</h1>
   {#snippet security()}
     <section class="space-y-md border-b border-rule pb-xl">
@@ -309,7 +316,18 @@
         type="password"
         autocomplete="current-password"
         bind:value={disablePassword}
-      />{#if disableError}<p role="alert" class="text-error">
+        aria-invalid={disableError === t.invalidPassword}
+        aria-describedby={disableError === t.invalidPassword
+          ? 'disable-password-error'
+          : undefined}
+      />{#if disableError}<p
+          id={disableError === t.invalidPassword
+            ? 'disable-password-error'
+            : undefined}
+          role="alert"
+          class="text-error"
+        >
+          <CircleAlert class="inline size-4" aria-hidden="true" />
           {disableError}
         </p>{/if}<Button type="submit" disabled={busy || disableWait > 0}>
         {t.deactivate}

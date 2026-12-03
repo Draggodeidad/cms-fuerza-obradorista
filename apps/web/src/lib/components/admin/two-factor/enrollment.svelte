@@ -4,7 +4,7 @@
   import { invalidateAll } from '$app/navigation';
   import { encode } from 'uqr';
   import { callAuth, createAuth, type ApiFailure } from '$lib/api-client';
-  import { Button } from '$lib/components/ui/button';
+  import { Button, buttonVariants } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
   import { accountText as t } from '@fo/shared/ui-text/account';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
@@ -81,6 +81,18 @@
           : e.kind === 'network'
             ? t.network
             : t.generic;
+    if (
+      e.kind === 'auth' &&
+      (e.code === 'INVALID_PASSWORD' || e.code === 'INVALID_CODE')
+    ) {
+      void tick().then(() =>
+        document
+          .getElementById(
+            e.code === 'INVALID_PASSWORD' ? 'two-password' : 'two-code',
+          )
+          ?.focus(),
+      );
+    }
   }
   async function enable() {
     if (!password || busy || wait) return;
@@ -102,6 +114,8 @@
   async function verify() {
     if (!/^\d{6}$/.test(code) || busy || wait) {
       error = t.invalidCode;
+      await tick();
+      document.getElementById('two-code')?.focus();
       return;
     }
     busy = true;
@@ -188,6 +202,10 @@
         type="password"
         autocomplete="current-password"
         bind:value={password}
+        aria-invalid={error === t.invalidPassword}
+        aria-describedby={error === t.invalidPassword
+          ? 'two-password-error'
+          : undefined}
         required
       /><Button type="submit" disabled={busy || wait > 0}>{t.continue}</Button>
     </form>
@@ -214,16 +232,18 @@
             />{/if}{/each}{/each}
     </svg>
     <p class="break-all">{t.secret}: {secret.match(/.{1,4}/g)?.join(' ')}</p>
-    <Button
-      variant="outline"
-      onclick={() => navigator.clipboard.writeText(secret)}
-    >
-      {t.copy}
-    </Button>
-    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- otpauth is an external application protocol -->
-    <a class="inline-flex min-h-touch-target items-center underline" href={uri}>
-      {t.openApp}
-    </a>
+    <div class="flex flex-wrap items-center gap-sm">
+      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- otpauth is an external application protocol -->
+      <a class={buttonVariants({ variant: 'outline' })} href={uri}>
+        {t.openApp}
+      </a>
+      <Button
+        variant="outline"
+        onclick={() => navigator.clipboard.writeText(secret)}
+      >
+        {t.copy}
+      </Button>
+    </div>
     <div><Button onclick={() => go(3)}>{t.continue}</Button></div>
   {:else if step === 3}
     <form
@@ -240,6 +260,10 @@
         autocomplete="one-time-code"
         pattern={'[0-9]{6}'}
         maxlength={6}
+        aria-invalid={error === t.invalidCode}
+        aria-describedby={error === t.invalidCode
+          ? 'two-code-error'
+          : undefined}
       /><Button type="submit" disabled={busy || wait > 0}>{t.continue}</Button>
     </form>
   {:else if step === 4}
@@ -266,7 +290,15 @@
     >
       {t.panel}
     </a>{/if}
-  {#if error}<p role="alert" class="text-error">
+  {#if error}<p
+      id={step === 1 && error === t.invalidPassword
+        ? 'two-password-error'
+        : step === 3 && error === t.invalidCode
+          ? 'two-code-error'
+          : undefined}
+      role="alert"
+      class="text-error"
+    >
       <CircleAlert class="inline size-4" aria-hidden="true" />
       {error}
     </p>{/if}

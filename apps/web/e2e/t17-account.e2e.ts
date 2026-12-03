@@ -146,15 +146,18 @@ test('alta simulada muestra error, códigos y exige guardarlos', async ({
     )
       foreign.push(url.origin);
   });
+  let enableAttempts = 0;
   await page.route('**/api/auth/two-factor/enable', (route) =>
-    route.fulfill({
-      json: {
-        method: 'totp',
-        totpURI:
-          'otpauth://totp/Fuerza:ejemplo?secret=JBSWY3DPEHPK3PXP&issuer=Fuerza',
-        backupCodes: ['falso-uno', 'falso-dos'],
-      },
-    }),
+    ++enableAttempts === 1
+      ? route.fulfill({ status: 400, json: { code: 'INVALID_PASSWORD' } })
+      : route.fulfill({
+          json: {
+            method: 'totp',
+            totpURI:
+              'otpauth://totp/Fuerza:ejemplo?secret=JBSWY3DPEHPK3PXP&issuer=Fuerza',
+            backupCodes: ['falso-uno', 'falso-dos'],
+          },
+        }),
   );
   let attempt = 0;
   await page.route('**/api/auth/two-factor/verify-totp', (route) =>
@@ -174,6 +177,16 @@ test('alta simulada muestra error, códigos y exige guardarlos', async ({
   ).toBeFocused();
   await page.locator('#two-password').fill('ejemplo');
   await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.locator('#two-password')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  await expect(page.locator('#two-password')).toHaveAccessibleDescription(
+    'La contraseña actual no es correcta.',
+  );
+  await expect(page.locator('#two-password')).toBeFocused();
+  await page.locator('#two-password').fill('ejemplo');
+  await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(
     page.getByRole('img', { name: 'Configura tu aplicación autenticadora' }),
   ).toBeVisible();
@@ -183,6 +196,14 @@ test('alta simulada muestra error, códigos y exige guardarlos', async ({
   await expect(
     page.getByRole('alert').filter({ hasText: 'El código no es correcto.' }),
   ).toBeVisible();
+  await expect(page.locator('#two-code')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  await expect(page.locator('#two-code')).toHaveAccessibleDescription(
+    'El código no es correcto. Revisa la hora de tu teléfono.',
+  );
+  await expect(page.locator('#two-code')).toBeFocused();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByText('falso-uno')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Terminar' })).toBeDisabled();
@@ -278,9 +299,14 @@ test('editor desactiva 2FA con contraseña', async ({ newContext }) => {
     await route.fulfill({ response, json: body });
   });
   let submitted = false;
+  let disableAttempts = 0;
   await page.route('**/api/auth/two-factor/disable', async (route) => {
     submitted = route.request().postDataJSON().password === 'ejemplo';
-    await route.fulfill({ json: { status: true } });
+    await route.fulfill(
+      ++disableAttempts === 1
+        ? { status: 400, json: { code: 'INVALID_PASSWORD' } }
+        : { json: { status: true } },
+    );
   });
   await page.goto('/admin/cuenta');
   await expect(page.getByRole('heading', { name: 'Mi cuenta' })).toBeVisible({
@@ -290,6 +316,16 @@ test('editor desactiva 2FA con contraseña', async ({ newContext }) => {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expectNoAxeViolations(page);
+  await dialog.getByLabel('Contraseña actual').fill('ejemplo');
+  await dialog.getByRole('button', { name: 'Desactivar' }).click();
+  await expect(dialog.getByLabel('Contraseña actual')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  await expect(
+    dialog.getByLabel('Contraseña actual'),
+  ).toHaveAccessibleDescription('La contraseña actual no es correcta.');
+  await expect(dialog.getByLabel('Contraseña actual')).toBeFocused();
   await dialog.getByLabel('Contraseña actual').fill('ejemplo');
   await dialog.getByRole('button', { name: 'Desactivar' }).click();
   await expect(
