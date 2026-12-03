@@ -192,8 +192,8 @@ test('navegar dentro del panel no repite la lectura de sesión', async ({
   page.on('request', (request) => {
     if (request.url().includes('__data.json')) dataRequests.push(request.url());
   });
-  await page.getByRole('button', { name: 'Cuenta', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Cuenta', exact: true }).click();
+  await page.getByRole('button', { name: 'Mi cuenta', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Mi cuenta', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/cuenta$/);
   expect(dataRequests).toHaveLength(1);
   const invalidated = new URL(dataRequests[0]!).searchParams.get(

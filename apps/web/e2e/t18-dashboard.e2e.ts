@@ -1,0 +1,157 @@
+import { test, expect } from './fixtures/test';
+import { expectNoAxeViolations } from './fixtures/axe';
+
+for (const width of [375, 1280]) {
+  test(`inicio con datos ${width} @axe`, async ({ newContext }) => {
+    const context = await newContext({
+      storageState: 'e2e/.auth/editor.json',
+      viewport: { width, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto('/admin');
+    await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(
+      page.getByRole('heading', { name: 'Notas recientes' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Nueva nota' }),
+    ).toHaveAttribute('href', '/admin/notas/nueva');
+    await expect(
+      page.locator('main section').first().locator('li'),
+    ).toHaveCount(5, { timeout: 30_000 });
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    for (const target of await page.locator('main a, main button').all()) {
+      const size = await target.evaluate((element) => ({
+        width: (element as HTMLElement).offsetWidth,
+        height: (element as HTMLElement).offsetHeight,
+      }));
+      expect(size.width).toBeGreaterThanOrEqual(44);
+      expect(size.height).toBeGreaterThanOrEqual(44);
+    }
+    await expectNoAxeViolations(page);
+    await context.close();
+  });
+}
+
+test('un error se reintenta sin afectar la otra tarjeta', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  let failed = false;
+  await page.route('**/api/admin/posts**', (route) => {
+    if (new URL(route.request().url()).searchParams.has('status') && !failed) {
+      failed = true;
+      return route.fulfill({
+        status: 500,
+        headers: { 'x-request-id': 't18' },
+        json: { error: { code: 'INTERNAL_ERROR', message: 'Error de prueba' } },
+      });
+    }
+    return route.continue();
+  });
+  await page.goto('/admin');
+  const cards = page.locator('main section');
+  await expect(cards.nth(1).getByText(/t18/)).toBeVisible({ timeout: 30_000 });
+  await expect(cards.first().locator('li')).toHaveCount(5, { timeout: 30_000 });
+  await cards.nth(1).getByRole('button', { name: 'Reintentar' }).click();
+  await expect(
+    cards.nth(1).getByRole('button', { name: 'Reintentar' }),
+  ).toHaveCount(0, { timeout: 30_000 });
+  await context.close();
+});
+
+test('vacío y título ausente', async ({ newContext }) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.route('**/api/admin/posts**', async (route) => {
+    if (new URL(route.request().url()).searchParams.has('status'))
+      return route.fulfill({
+        json: { items: [], page: 1, pageSize: 5, total: 0 },
+      });
+    const response = await route.fetch();
+    const body = await response.json();
+    body.items[0].title = '';
+    return route.fulfill({ response, json: body });
+  });
+  await page.goto('/admin');
+  await expect(page.getByText('No tienes borradores pendientes.')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByRole('link', { name: /Sin título/ })).toBeVisible();
+  await context.close();
+});
+
+test('crear álbum evita doble envío y abre el resultado', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  let posts = 0;
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/admin/albums', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    posts++;
+    expect(route.request().postDataJSON()).toEqual({});
+    await pending;
+    return route.fulfill({ json: { id: '123' } });
+  });
+  await page.goto('/admin');
+  const button = page.getByRole('button', { name: 'Nuevo álbum' });
+  await expect(button).toBeVisible({ timeout: 30_000 });
+  await button.click();
+  const busy = page.getByRole('button', { name: 'Creando álbum…' });
+  await expect(busy).toBeDisabled();
+  await expect(busy).toHaveAttribute('aria-busy', 'true');
+  await expect.poll(() => posts).toBe(1);
+  expect(posts).toBe(1);
+  release();
+  await expect(page).toHaveURL(/\/admin\/galeria\/123$/, { timeout: 30_000 });
+  await context.close();
+});
+
+test('un error al crear álbum se muestra y permite volver a intentar', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.route('**/api/admin/albums', (route) =>
+    route.fulfill({ status: 500 }),
+  );
+  await page.goto('/admin');
+  const button = page.getByRole('button', { name: 'Nuevo álbum' });
+  await expect(button).toBeVisible({ timeout: 30_000 });
+  await button.click();
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'No se pudo crear el álbum' }),
+  ).toBeVisible();
+  await expect(button).toBeEnabled();
+  await context.close();
+});
+
+test('una sesión vencida en la lectura vuelve al login con retorno seguro', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.route('**/api/admin/posts**', async (route) => {
+    await context.clearCookies();
+    await route.fulfill({ status: 401 });
+  });
+  await page.goto('/admin');
+  await expect(page).toHaveURL(/\/admin\/login\?redirectTo=%2Fadmin/, {
+    timeout: 30_000,
+  });
+  await context.close();
+});

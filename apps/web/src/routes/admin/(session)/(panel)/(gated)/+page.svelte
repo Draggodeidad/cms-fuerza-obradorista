@@ -44,13 +44,23 @@
     const state = draft ? drafts : recent;
     state.loading = true;
     state.error = '';
+    let requestId: string | null = null;
+    const fetchWithRequestId: typeof fetch = async (input, init) => {
+      const response = await fetch(input, init);
+      requestId = response.headers.get('x-request-id');
+      return response;
+    };
     const result = await call(
-      createApi(fetch).api.admin.posts.$get({
+      createApi(fetchWithRequestId).api.admin.posts.$get({
         query: draft ? { pageSize: '5', status: 'draft' } : { pageSize: '5' },
       }),
     );
     if (result.ok) state.items = result.data.items;
-    else state.error = message(result.error);
+    else {
+      state.error = message(result.error);
+      if (requestId && result.error.kind !== 'unexpected')
+        state.error += ` ${t.requestId} ${requestId}`;
+    }
     state.loading = false;
   }
 
@@ -61,7 +71,12 @@
     const result = await call(
       createApi(fetch).api.admin.albums.$post({ query: {}, json: {} }),
     );
-    if (result.ok) await goto(`/admin/galeria/${result.data.id}`);
+    if (result.ok)
+      await goto(
+        resolve('/admin/(session)/(panel)/(gated)/galeria/[id]', {
+          id: result.data.id,
+        }),
+      );
     else
       albumError =
         result.error.kind === 'session-expired'
@@ -99,14 +114,18 @@
       <section class="min-w-0 rounded-md border border-rule bg-surface p-md">
         <div class="flex flex-wrap items-center justify-between gap-sm">
           <h2 class="text-ui-section">{card.title}</h2>
+          <!-- eslint-disable svelte/no-navigation-without-resolve -- La ruta se resuelve antes de añadir el filtro. -->
           <a
             class="inline-flex min-h-touch-target items-center underline"
-            href={card.draft ? '/admin/notas?status=draft' : '/admin/notas'}
+            href={card.draft
+              ? `${resolve('/admin/(session)/(panel)/(gated)/notas')}?status=draft`
+              : resolve('/admin/(session)/(panel)/(gated)/notas')}
           >
             {t.viewAll}
           </a>
+          <!-- eslint-enable svelte/no-navigation-without-resolve -->
         </div>
-        <div class="mt-md">
+        <div class="mt-md min-h-sidebar">
           {#if card.state.loading}
             <LoadingSkeleton label={t.loading} />
           {:else if card.state.error}
@@ -126,7 +145,10 @@
                 <li>
                   <a
                     class="grid min-h-touch-target gap-xs py-md hover:bg-surface-sunken"
-                    href={`/admin/notas/${post.id}`}
+                    href={resolve(
+                      '/admin/(session)/(panel)/(gated)/notas/[id]',
+                      { id: post.id },
+                    )}
                   >
                     <span class="text-label-md break-words">
                       {post.title.trim() || t.untitled}
