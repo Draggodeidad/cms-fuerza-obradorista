@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 20:27 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 20:29 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: T12, T17, T18 cambios
 - Codex: cuenta plus; 5 h al 0 % (ventana hasta 01:15 del 03-12), semanal 60 %
-- Bloqueo: T08 `bloqueada` hasta integrar su arreglo de `t08-table.e2e.ts:65`; **no crear worktrees nuevos desde la rama de integración** antes de eso. T17 espera hueco (tope 3 procesos)
-- **Siguiente acción:** cuando termine la suite de raíz, si pasa, T08 `hecha` (copiar `T08-review.md`, quitar worktree) y se levanta la restricción de worktrees nuevos. Después: verificar el informe de T18 reviewer; seguir T12 y T17.
+- Bloqueo: ninguno. Tope de 3 procesos ocupado (T12, T17, T18 cambios)
+- **Siguiente acción:** al liberarse un hueco, despachar en este orden: T19 (lista de notas, depende de T08), luego T22, T24, T27, T28 y el resto sin bloqueo (T21, T25, T29–T35), siempre desde la punta de la rama de integración. Verificar informes de T12, T17 y T18 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 20:29 CST (America/Mexico_City) — T08 `hecha`
+- Suite de raíz con el arreglo (`3301da2`) en verde: E2E 247 aprobadas y 9 omitidas; servidor 1197, shared 134, db 56, web 68; arquitectura, SDD, tokens, `dev-headers` y `bundle-budget` OK.
+- `T08-review.md` copiada a la raíz; worktree 004-T08 quitado (la rama se conserva). Se levanta la restricción de worktrees nuevos desde la rama de integración.
 
 ### 2026-12-02 20:27 CST (America/Mexico_City) — T18 revisión: cambios; vuelve al implementer
 - Reviewer (sesión `01a239b4-e07a-7163-a003-17ac5cbbbf03`): veredicto **cambios**. Corrió Vitest 59/59 y E2E `t18-` + `t03-` 42/42, con tokens y capturas aprobados.
