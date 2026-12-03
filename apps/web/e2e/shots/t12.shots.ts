@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import { captureShot } from '../fixtures/shots';
 
 // screenshot: vacio
+// screenshot: final-con-foco
+// screenshot: final-sin-foco
 // screenshot: completo
 // screenshot: teclado
 // screenshot: fachada
@@ -17,6 +19,8 @@ const states = [
   'teclado',
   'fachada',
   'completo',
+  'final-con-foco',
+  'final-sin-foco',
   'barra-movil',
   'enlace-error',
   'embed-invalido',
@@ -75,8 +79,19 @@ for (const width of [375, 1280] as const)
           viewport.dispatchEvent(new Event('resize'));
         });
       }
-      if (state === 'completo')
+      if (['completo', 'final-con-foco', 'final-sin-foco'].includes(state))
         await section.getByLabel('Ejemplo').selectOption('complete');
+      if (state === 'final-con-foco' || state === 'final-sin-foco') {
+        const longContent = section.getByRole('textbox', { name: 'Contenido' });
+        await longContent.focus();
+        await longContent.press('Control+End');
+        if (state === 'final-sin-foco')
+          await longContent.evaluate((element) => element.blur());
+        await longContent.evaluate((element) => {
+          const bottom = element.getBoundingClientRect().bottom;
+          window.scrollBy(0, bottom - window.innerHeight + 120);
+        });
+      }
       if (['imagen-pie', 'limite-cercano'].includes(state)) {
         await section.getByLabel('Ejemplo').selectOption('image');
         await expect(
@@ -148,7 +163,9 @@ for (const width of [375, 1280] as const)
         state === 'enlace-error' ||
           state === 'embed-invalido' ||
           state === 'barra-movil' ||
-          state === 'teclado'
+          state === 'teclado' ||
+          state === 'final-con-foco' ||
+          state === 'final-sin-foco'
           ? { fullPage: false }
           : { selector: '#t12' },
       );

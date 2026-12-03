@@ -333,53 +333,55 @@
       focused = shell.contains(document.activeElement);
     })}
 >
-  <div class="editor-label" id={`${id}-label`}>{label}</div>
-  <div class="toolbar-slot">
-    <div
-      class="editor-toolbar"
-      role="toolbar"
-      tabindex="-1"
-      aria-label={t.toolbar}
-      bind:this={toolbar}
-      onkeydown={keyboard}
-    >
-      {#each buttons as [key, title, Icon], index (key)}
-        {#if [2, 6, 10, 12].includes(index)}<span
-            class="toolbar-separator"
-            aria-hidden="true"
-          ></span>{/if}
-        <button
-          type="button"
-          aria-label={key === 'bold' ? t.boldAccessible : title}
-          {title}
-          data-index={index}
-          tabindex={focusIndex === index ? 0 : -1}
-          disabled={disabled(key)}
-          aria-pressed={[
-            'heading2',
-            'heading3',
-            'bold',
-            'italic',
-            'underline',
-            'link',
-            'bulletList',
-            'orderedList',
-            'blockquote',
-          ].includes(key)
-            ? active(key)
-            : undefined}
-          onmousedown={(event) => event.preventDefault()}
-          onclick={() => action(key)}
-        >
-          <Icon aria-hidden="true" size={20} />
-        </button>
-      {/each}
+  <div class="editor-label text-label-md" id={`${id}-label`}>{label}</div>
+  <div class="editor-frame">
+    <div class="toolbar-slot">
+      <div
+        class="editor-toolbar"
+        role="toolbar"
+        tabindex="-1"
+        aria-label={t.toolbar}
+        bind:this={toolbar}
+        onkeydown={keyboard}
+      >
+        {#each buttons as [key, title, Icon], index (key)}
+          {#if [2, 6, 10, 12].includes(index)}<span
+              class="toolbar-separator"
+              aria-hidden="true"
+            ></span>{/if}
+          <button
+            type="button"
+            aria-label={key === 'bold' ? t.boldAccessible : title}
+            {title}
+            data-index={index}
+            tabindex={focusIndex === index ? 0 : -1}
+            disabled={disabled(key)}
+            aria-pressed={[
+              'heading2',
+              'heading3',
+              'bold',
+              'italic',
+              'underline',
+              'link',
+              'bulletList',
+              'orderedList',
+              'blockquote',
+            ].includes(key)
+              ? active(key)
+              : undefined}
+            onmousedown={(event) => event.preventDefault()}
+            onclick={() => action(key)}
+          >
+            <Icon aria-hidden="true" size={20} />
+          </button>
+        {/each}
+      </div>
     </div>
+    <div
+      bind:this={host}
+      class="editor-content text-body-lg [&_.tiptap_h2]:text-headline-lg [&_.tiptap_h3]:text-headline-md"
+    ></div>
   </div>
-  <div
-    bind:this={host}
-    class="editor-content text-body-lg [&_.tiptap_h2]:text-headline-lg [&_.tiptap_h3]:text-headline-md"
-  ></div>
   {#if !valid}<p role="alert">{t.limit}</p>{:else if near}<p role="status">
       {t.nearLimit}
     </p>{/if}
@@ -453,12 +455,11 @@
 </Dialog.Root>
 
 <style>
-  .editor-shell {
+  .editor-frame {
     border: 1px solid var(--color-subtle);
   }
   .editor-label {
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
   }
   .toolbar-slot {
     position: sticky;
@@ -496,11 +497,8 @@
     background: var(--color-primary-soft);
     border: var(--spacing-xs) solid var(--color-primary);
   }
-  .editor-content {
-    min-height: calc(var(--spacing-4xl) + var(--spacing-lg));
-  }
   .editor-content :global(.tiptap) {
-    min-height: var(--spacing-4xl);
+    min-height: calc(var(--spacing-4xl) + var(--spacing-lg));
     position: relative;
     overflow-wrap: anywhere;
     padding: var(--spacing-lg);
@@ -513,6 +511,12 @@
   .editor-content :global(.tiptap figure:not(.embed-facade)),
   .editor-content :global(.tiptap hr) {
     margin-block: var(--spacing-lg);
+  }
+  .editor-content :global(.tiptap > :first-child) {
+    margin-block-start: 0;
+  }
+  .editor-content :global(.tiptap > :last-child) {
+    margin-block-end: 0;
   }
   .editor-content :global(.tiptap h2),
   .editor-content :global(.tiptap h3) {
@@ -601,8 +605,8 @@
       min-height: 0;
       position: static;
     }
-    .toolbar-visible .editor-content {
-      padding-bottom: var(--spacing-3xl);
+    .toolbar-visible .editor-content :global(.tiptap) {
+      padding-bottom: calc(var(--spacing-lg) + var(--spacing-3xl));
     }
     .editor-toolbar {
       flex-wrap: nowrap;

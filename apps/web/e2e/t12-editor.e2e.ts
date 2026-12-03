@@ -295,3 +295,26 @@ test('barra móvil acompaña viewport y conserva el foco', async ({
   await section.getByRole('button', { name: 'Mostrar JSON' }).focus();
   await expect(toolbar).toBeHidden();
 });
+
+test('etiqueta fuera del marco y zona inferior editable en móvil', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  const content = section.getByRole('textbox', { name: 'Contenido' });
+  await expect(content).toBeVisible({ timeout: 30_000 });
+  const label = section.locator('#t12-content-label');
+  const frame = section.locator('.editor-frame');
+  const labelBox = await label.boundingBox();
+  const frameBox = await frame.boundingBox();
+  expect(labelBox!.y + labelBox!.height).toBeLessThanOrEqual(frameBox!.y);
+  if (!isMobile) return;
+  await content.fill('Último párrafo');
+  await content.focus();
+  const box = await content.boundingBox();
+  expect(box).not.toBeNull();
+  await content.click({ position: { x: 30, y: box!.height - 10 } });
+  await page.keyboard.type(' final');
+  await expect(content).toContainText('Último párrafo final');
+});
