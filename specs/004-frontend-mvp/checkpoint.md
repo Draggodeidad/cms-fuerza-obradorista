@@ -5,12 +5,16 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t23-impl (T23 cierre), f004-t27-impl (T27 cambios ronda 1)
+- Despachos abiertos: f004-t23-impl (T23 cierre), f004-t27-impl (T27 cambios ronda 1), f004-t24-impl (T24)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar resultados; T20: verificar e integrar sin tercera revisión; T23: despachar revisión; T27: verificar cambios (sin segunda revisión si son acotados) e integrar; luego T45, T24, T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 12:57 CST — T24 despachada
+
+- Worktree `004-T24`, rama `feat/004-t24-media-library` desde 1ed2e0a (incluye T20). Encargo `dispatch/T24-implementer.md` con la base fijada. Tres procesos: T23, T27, T24.
 
 ### 2026-12-03 12:57 CST — T20 ronda 2 entregada, verificada e integrada (suite en curso)
 
