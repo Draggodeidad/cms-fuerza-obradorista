@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 12:57 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 13:00 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** esperar resultados; T20: verificar e integrar sin tercera revisión; T23: despachar revisión; T27: verificar cambios (sin segunda revisión si son acotados) e integrar; luego T45, T24, T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 13:00 CST — T24: falso bloqueo resuelto
+
+- `f004-t24-impl` se declaró bloqueado: el request-id de errores de subida y de alt no llega desde `uploader.svelte`/`media-edit.svelte` (T11/T12). Decisión: el request-id se exige solo en las peticiones propias de T24; los errores de esos componentes se aceptan como están. Aclaración añadida al encargo y enviada por `hc send`; el worker sigue.
 
 ### 2026-12-03 12:57 CST — T24 despachada
 
