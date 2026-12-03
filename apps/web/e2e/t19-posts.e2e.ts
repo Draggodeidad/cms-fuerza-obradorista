@@ -190,11 +190,15 @@ test('publicación incompleta entrega requisitos al editor', async ({
     await expect(page).toHaveURL(new RegExp(`/admin/notas/${id}$`), {
       timeout: 30_000,
     });
+    const requirements = page.getByRole('status').filter({
+      has: page.getByRole('heading', { name: 'Antes de publicar' }),
+    });
+    await expect(requirements.getByRole('link', { name: 'Agrega un título' })).toBeVisible();
     const value = await page.evaluate(
       (id) => sessionStorage.getItem(`fo:publish-missing:${id}`),
       id,
     );
-    expect(JSON.parse(value!)).toEqual([{ field: 'title' }]);
+    expect(value).toBeNull();
   } finally {
     expect(
       (await admin.request.delete(`/api/admin/posts/${id}`)).status(),
