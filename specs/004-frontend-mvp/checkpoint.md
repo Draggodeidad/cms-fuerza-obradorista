@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 03:06 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 03:10 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** terminar la suite con T19 y T12; si pasa (salvo el arrastre de T13, que cubre T42), marcar las dos `hecha` y despachar T20 (camino crítico). Luego T43.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 03:10 CST (America/Mexico_City) — Suite con T19 y T12: solo el fallo conocido de T18; se suma T28
+- Suite de raíz con T19 y T12: estáticos, unitarias (servidor 1197, shared 134, db 56, web 75), build, `bundle-budget` y comprobaciones en verde. E2E: 330 aprobadas, 11 omitidas y 1 fallo: `t18-dashboard.e2e.ts:258` en móvil (`route.fetch: Request context disposed`), la carrera que corrige T42 (en curso).
+- Cherry-pick de T28 (5 commits, `f4d7803`…`cf8d8ee`). Corre una sola suite para T19, T12 y T28. Si sale limpia, las tres pasan a `hecha`; si solo falla lo que cubre T42, se repite tras integrar T42.
 
 ### 2026-12-03 03:06 CST (America/Mexico_City) — T28 aprobada; T43 despachada
 - T28, reviewer 2: **aprobado**, sin hallazgos. Corrió Vitest 68, `t28-` 22/22 con foco, axe y el 400 tras datos, y tokens. Espera su turno de integración, después de la suite de T19 y T12.
