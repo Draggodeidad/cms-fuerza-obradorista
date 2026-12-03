@@ -20,6 +20,7 @@
     type Missing,
   } from '$lib/components/admin/posts-list/publish-handoff';
   import { buttonVariants } from '$lib/components/ui/button';
+  import { Badge } from '$lib/components/ui/badge';
   import * as Menu from '$lib/components/ui/dropdown-menu';
   import { formatRelativeDate } from '$lib/format';
   import { postsListText as t } from '@fo/shared/ui-text/posts-list';
@@ -42,6 +43,7 @@
     destructive = $state(false),
     pending = $state<PostTransition | 'delete'>('archive');
   let revision = $state(0);
+  let loadSequence = 0;
   const params = $derived(page.url.searchParams.toString());
   const filters = $derived([
     {
@@ -49,9 +51,9 @@
       label: t.status,
       options: [
         { value: '', label: t.allStatuses },
-        { value: 'draft', label: 'Borrador' },
-        { value: 'published', label: 'Publicada' },
-        { value: 'archived', label: 'Archivada' },
+        { value: 'draft', label: t.draft },
+        { value: 'published', label: t.publishedStatus },
+        { value: 'archived', label: t.archivedStatus },
       ],
     },
     {
@@ -64,7 +66,8 @@
     },
   ]);
   $effect(() => {
-    void load(params, revision);
+    void revision;
+    void load(params);
   });
   function requestApi() {
     let requestId: string | undefined;
@@ -84,13 +87,15 @@
     if (failure.kind === 'session-expired') {
       const target = `${page.url.pathname}${page.url.search}`;
       void goto(
+        // eslint-disable-next-line svelte/no-navigation-without-resolve
         `${resolve('/admin/login')}?redirectTo=${encodeURIComponent(target)}`,
       );
       return true;
     }
     return failure.kind === 'gate';
   }
-  async function load(query: string, _revision: number) {
+  async function load(query: string) {
+    const sequence = ++loadSequence;
     loading = true;
     error = null;
     const search = new URLSearchParams(query),
@@ -114,6 +119,7 @@
         },
       }),
     );
+    if (sequence !== loadSequence) return;
     if (!result.ok) {
       if (handleSession(result.error)) {
         loading = false;
@@ -129,7 +135,9 @@
           if (fields[field]) url.searchParams.delete(field);
         if (url.href !== page.url.href) {
           toast.error(t.invalidFilter);
-          await goto(url, { replaceState: true });
+          // La URL deriva de la URL actual de SvelteKit.
+          // eslint-disable-next-line svelte/no-navigation-without-resolve
+          await goto(url, { replace: true });
           return;
         }
       }
@@ -146,6 +154,7 @@
     const cats = await call(
       categoryRequest.api.api.admin.categories.$get({ query: {} }),
     );
+    if (sequence !== loadSequence) return;
     if (cats.ok) categories = cats.data;
     else if (!handleSession(cats.error))
       error = {
@@ -193,6 +202,7 @@
       if (action === 'delete' && rows.length === 1 && pagination.page > 1) {
         const url = new URL(page.url.href);
         url.searchParams.set('page', String(pagination.page - 1));
+        // eslint-disable-next-line svelte/no-navigation-without-resolve
         await goto(url);
       } else reload();
     } else if (!handleSession(result.error)) {
@@ -248,7 +258,7 @@
           />{/if}
       </div>
       <a
-        class="break-words text-primary underline"
+        class="inline-flex min-h-touch-target min-w-touch-target items-center break-words text-primary underline"
         href={resolve('/admin/(session)/(panel)/(gated)/notas/[id]', {
           id: row.id,
         })}
@@ -262,7 +272,12 @@
   {#snippet state(row: PostSummary)}<div
       class="flex flex-wrap items-center gap-xs"
     >
-      <StatusBadge status={row.status} /><span>{row.category.name}</span>
+      <StatusBadge status={row.status} /><Badge
+        variant="outline"
+        class="h-auto max-w-full whitespace-normal break-words"
+      >
+        {row.category.name}
+      </Badge>
     </div>{/snippet}
   {#snippet author(row: PostSummary)}{row.author?.name ||
       t.unknownAuthor}{/snippet}
@@ -280,7 +295,7 @@
     >
       {t.edit}
     </Menu.Item>
-    {#each row.status === 'draft' ? ['publish', 'archive'] : row.status === 'published' ? ['unpublish', 'archive'] : ['restore'] as action}
+    {#each row.status === 'draft' ? ['publish', 'archive'] : row.status === 'published' ? ['unpublish', 'archive'] : ['restore'] as action (action)}
       <Menu.Item
         disabled={busy.includes(row.id)}
         onSelect={() => choose(row, action as PostTransition)}
@@ -322,7 +337,10 @@
     title={editorial.actions.unpublish}
     description={editorial.confirm.unpublish}
     confirmLabel={editorial.actions.unpublish}
-    onconfirm={() => selected && void run(selected, 'unpublish')}
+    onconfirm={() => {
+      confirm = false;
+      if (selected) void run(selected, 'unpublish');
+    }}
   />
   <DestructiveDialog
     bind:open={destructive}
@@ -332,6 +350,9 @@
       : editorial.confirm.archive}
     name={title(selected)}
     confirmLabel={pending === 'delete' ? t.remove : editorial.actions.archive}
-    onconfirm={() => selected && void run(selected, pending)}
+    onconfirm={() => {
+      destructive = false;
+      if (selected) void run(selected, pending);
+    }}
   />
 {/if}
