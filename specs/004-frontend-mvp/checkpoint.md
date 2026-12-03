@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:12 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:19 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t23-impl (T23 implementer), f004-t27-impl (T27 implementer)
+- Despachos abiertos: f004-t20-rev (T20 reviewer), f004-t23-impl (T23 implementer), f004-t27-impl (T27 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar a T20, T22 (ronda 2) y T23; después T24 y T27 (encargos listos), T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:19 CST — T20 entregada por el implementer; a revisión
+- `f1bc254` (sobre `cceb9e0`): editor de nota completo; suite por particiones con 2 workers, todo T20 en verde; fallos solo en `t13-reorder` (arrastre) y `t18-dashboard` (ruta), que el worker marcó «bloqueado» por estar fuera de alcance: no es bloqueo, su base es anterior a T42 (`8ebcd93`), que los corrigió en la integración. Build, lint, typecheck, `check.sh`, tokens, presupuesto y capturas `--check` correctos. Chunk Tiptap 121 KB gzip.
+- Capturas revisadas por el coordinador: observaciones a–e en `dispatch/T20-reviewer.md`. Sesiones: T20 `01a23b22-f70b-7201-9bde-39a8ba3d0296`; T27 `01a23ce2-62ad-7ce3-bb9d-54e0b864a08c`.
 
 ### 2026-12-03 11:12 CST — T27 «bloqueado» por el encargo; corregido
 - El encargo pedía ocultar la paginación con `total === 0` o error (regla pensada para rejillas propias como T22 y T24), pero T27 debe reutilizar `data-table` sin modificarla. Error del coordinador: se corrigió el encargo (paginación de T08 tal cual) y se indicó continuar por `hc send`. Pendiente de decidir más adelante si `data-table` oculta la paginación en vacío y error, para igualarla con T22.
