@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 15:53 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 20:16 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno (pausa por cuota)
-- Codex: cuenta plus; 5 h al 100 % (se restablece 20:14), semanal 60 %
-- Bloqueo: cuota de Codex agotada hasta las 20:14 CST. T18, T17 y T12 `bloqueada` (cuota). T08 `bloqueada`: falla `t08-table.e2e.ts:65` en integración; sus commits ya están en la rama, así que **no crear worktrees nuevos desde la rama de integración** hasta integrar su arreglo
-- **Siguiente acción:** después de las 20:14 CST, leer la cuota. Primero el arreglo de T08 (`dispatch/T08-fix-integracion.md`, retomando `codex resume 01a2389b-b4ee-7772-8e31-2f007ec320a6`): integrar solo ese commit y correr la suite de raíz. Retomar por ID, sin repetir pasos con evidencia: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico), T18 `01a238b0-a8ba-7363-aa85-a1e5524bd161`, T17 `01a238b0-acd8-7b51-a347-ad3180392cc6`. Tope 3 procesos. Al retomar T12, T18 y T17, el mensaje de reanudación incluye: acotar cada localizador E2E a la sección `#tNN` o al diálogo/listbox abierto (`MEMORY.md`, 15:53).
+- Despachos abiertos: T08 arreglo (retoma `01a2389b…`), T12 (retoma `01a238b8…`), T18 (retoma `01a238b0-a8ba…`)
+- Codex: cuenta plus; 5 h al 0 % (ventana hasta 01:15 del 03-12), semanal 60 %
+- Bloqueo: T08 `bloqueada` hasta integrar su arreglo de `t08-table.e2e.ts:65`; **no crear worktrees nuevos desde la rama de integración** antes de eso. T17 espera hueco (tope 3 procesos)
+- **Siguiente acción:** al recibir el arreglo de T08, verificar el diff (solo E2E y checkpoint), cherry-pick de ese commit y suite de raíz; si pasa, T08 `hecha` y despachar T17 retomando `01a238b0-acd8-7b51-a347-ad3180392cc6` (mensaje con la nota de localizadores y el `finally` del alta real de 2FA). Seguir T12 y T18 hasta su entrega.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 20:16 CST (America/Mexico_City) — Cuota restablecida; se retoman T08 (arreglo), T12 y T18
+- Cuota leída: 5 h al 0 %, semanal 60 %, cuenta plus.
+- Despachos (3 procesos): arreglo de T08 con `dispatch/T08-fix-integracion.md` (worktree 004-T08 @ `74564a7`, rama `feat/004-t08-data-table`); T12 retomando su sesión (004-T12 @ `39efee7`); T18 retomando su sesión (004-T18 @ `148464b` con cambios sin commit). El mensaje de T12 y T18 pide acotar los localizadores E2E a `#tNN` o al diálogo/listbox abierto.
+- T17 queda en espera del primer hueco.
 
 ### 2026-12-02 15:53 CST (America/Mexico_City) — Integración de T08: la suite falla en `t08-`
 - Cherry-pick de T08 (7 commits, `3988e98`…`74564a7`) sin conflictos. La suite de raíz falla: E2E 245 aprobadas y 2 fallidas, las dos en `t08-table.e2e.ts:65` (escritorio y móvil). Lo demás en verde, web 68.
