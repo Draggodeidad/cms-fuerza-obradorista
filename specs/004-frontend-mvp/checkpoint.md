@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:31 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:34 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: T19 implementer, T12 cambios
 - Codex: **cuenta nueva** (plus) desde las 21:08; 5 h al 0 % (ventana hasta 02:08), semanal 16 %
 - Bloqueo: ninguno. T19 `lista` espera hueco (tope 3 procesos)
-- **Siguiente acción:** al terminar la suite de T18: si pasa, T18 `hecha`; luego cherry-pick de T17 (`fbd5fa9`, `3c7d1ca`, `60edf17`, `f314b45`) y suite de raíz. Verificar los informes de T12 y T19.
+- **Siguiente acción:** terminar la suite con T17; si pasa, T17 `hecha` y abrir el `fix` T41 (error anterior tras un 429 en la zona de T17). Verificar T19 y T12 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:34 CST (America/Mexico_City) — T18 `hecha`; T17 a integración
+- Repetición del E2E completo en la rama integrada: 279 aprobadas, 9 omitidas, sin fallos. El fallo de `t13-` era intermitente. Lo demás de la suite de raíz ya estaba en verde (21:31).
+- `T18-review.md` copiada a la raíz; worktree 004-T18 quitado (la rama se conserva).
+- Cherry-pick de T17 (`fbd5fa9`, `3c7d1ca`, `60edf17`, `f314b45`) y suite de raíz.
 
 ### 2026-12-02 21:31 CST (America/Mexico_City) — Suite con T18: un fallo intermitente de T13
 - Suite de raíz con T18 integrada: estáticos, unitarias (servidor 1197, shared 134, db 56, web 68), build y comprobaciones en verde.
