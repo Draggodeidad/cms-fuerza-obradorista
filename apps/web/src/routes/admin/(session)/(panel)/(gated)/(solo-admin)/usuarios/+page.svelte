@@ -33,7 +33,7 @@
     loading = $state(true),
     forbidden = $state(false);
   let error = $state<{ message: string; requestId?: string } | null>(null),
-    requestId = $state<string | null>(null);
+    formRequestId = $state<string | null>(null);
   let mutationError = $state<{ message: string; requestId?: string } | null>(
     null,
   );
@@ -56,11 +56,13 @@
     selected?.role === 'admin' ? 'editor' : 'admin',
   );
   let targetRoleLabel = $derived(targetRole === 'admin' ? t.admin : t.editor);
-  const fetcher: typeof fetch = async (input, init) => {
-    const response = await fetch(input, init);
-    requestId = response.headers.get('x-request-id');
-    return response;
-  };
+  const fetcher =
+    (setId: (value: string | null) => void): typeof fetch =>
+    async (input, init) => {
+      const response = await fetch(input, init);
+      setId(response.headers.get('x-request-id'));
+      return response;
+    };
   function failureMessage(failure: ApiFailure) {
     if (failure.kind === 'api') {
       if (failure.code === 'SELF_ACTION_FORBIDDEN') return t.self;
@@ -90,14 +92,18 @@
     loading = true;
     error = null;
     forbidden = false;
-    requestId = null;
+    let requestId: string | null = null;
     if (!parsed.success) {
       error = { message: t.validation };
       loading = false;
       return;
     }
     const result = await call(
-      createApi(fetcher).api.admin.users.$get({
+      createApi(
+        fetcher((id) => {
+          requestId = id;
+        }),
+      ).api.admin.users.$get({
         query: {
           ...query,
           page: String(pagination.page),
@@ -142,12 +148,15 @@
   function generate() {
     const alphabet =
       'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-    const bytes = new Uint8Array(24);
-    crypto.getRandomValues(bytes);
-    password = Array.from(
-      bytes,
-      (byte) => alphabet[byte % alphabet.length],
-    ).join('');
+    const limit = 256 - (256 % alphabet.length);
+    let result = '';
+    while (result.length < 24) {
+      for (const byte of crypto.getRandomValues(new Uint8Array(24))) {
+        if (byte < limit && result.length < 24)
+          result += alphabet[byte % alphabet.length];
+      }
+    }
+    password = result;
   }
   async function copy() {
     try {
@@ -160,7 +169,7 @@
   async function submit() {
     fields = {};
     formError = '';
-    requestId = null;
+    formRequestId = null;
     const parsed =
       mode === 'create'
         ? createUserSchema.safeParse({ name, email, role, password })
@@ -171,7 +180,11 @@
       return;
     }
     busy = true;
-    const api = createApi(fetcher).api.admin.users;
+    const api = createApi(
+      fetcher((id) => {
+        formRequestId = id;
+      }),
+    ).api.admin.users;
     const result =
       mode === 'create'
         ? await call(
@@ -204,10 +217,14 @@
   }
   async function mutate() {
     if (!selected || !action) return;
-    const api = createApi(fetcher).api.admin.users[':id'],
+    let requestId: string | null = null;
+    const api = createApi(
+        fetcher((value) => {
+          requestId = value;
+        }),
+      ).api.admin.users[':id'],
       id = selected.id,
       currentAction = action;
-    requestId = null;
     mutationError = null;
     const result =
       currentAction === 'role'
@@ -455,12 +472,12 @@
             {t.copy}
           </Button>
         </div>
-        {#if requestId && !formError}<p class="text-body-sm text-muted">
-            {t.requestId}: {requestId}
+        {#if formRequestId && !formError}<p class="text-body-sm text-muted">
+            {t.requestId}: {formRequestId}
           </p>{/if}
         {#if formError}<p role="alert" class="flex gap-sm text-error">
-            <CircleAlert aria-hidden="true" />{formError}{#if requestId}
-              ({t.requestId}: {requestId}){/if}
+            <CircleAlert aria-hidden="true" />{formError}{#if formRequestId}
+              ({t.requestId}: {formRequestId}){/if}
           </p>{/if}<Button type="submit" disabled={busy}>
           {mode === 'create' ? t.create : t.reset}
         </Button>
