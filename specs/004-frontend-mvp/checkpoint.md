@@ -1,16 +1,26 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:34 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:38 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T19 implementer, T12 cambios
-- Codex: **cuenta nueva** (plus) desde las 21:08; 5 h al 0 % (ventana hasta 02:08), semanal 16 %
-- Bloqueo: ninguno. T19 `lista` espera hueco (tope 3 procesos)
-- **Siguiente acción:** terminar la suite con T17; si pasa, T17 `hecha` y abrir el `fix` T41 (error anterior tras un 429 en la zona de T17). Verificar T19 y T12 al llegar.
+- Despachos abiertos: ninguno (pausa por cuota)
+- Codex: cuenta nueva (plus); 5 h al 100 % (se restablece 02:09 del 03-12), semanal 26 %+. La cuenta anterior se restablece a las 01:15
+- Bloqueo: cuota de Codex agotada en las dos cuentas. T12 y T19 `bloqueada` (cortadas a media ronda). T17 en integración (suite de raíz sin Codex)
+- **Siguiente acción:** terminar la suite con T17; si pasa, T17 `hecha` y escribir la ficha del `fix` T41. Con cuota (01:15 cuenta anterior, 02:09 la nueva; la que esté activa), retomar por ID: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico, con `dispatch/T12-implementer-cambios.md`) y T19 `01a239e9-e89d-7702-a8bb-400c480c57eb` (con `dispatch/T19-implementer.md`). Después, revisiones de T12 (ronda 2) y T19.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:38 CST (America/Mexico_City) — Cuota de la cuenta nueva agotada; T12 y T19 cortadas
+- La cuenta nueva llegó al 100 % a las ~21:36: unos 28 min desde las 21:08, al mismo ritmo de antes. Se restablece a las 02:09. T12 y T19 mostraron el diálogo de cambio de modelo; no elegí nada y cerré las terminales.
+- **T12** @ `aa62a60` (barra y fachada), con trabajo sin commit en `editor.svelte`, la demo, E2E, `editor.ts` y capturas regeneradas. Último avance (21:28):
+  - barra con iconos y grupos; etiqueta visible; borde en el estado activo; barra móvil y reserva;
+  - demo montada desde el inicio; imágenes repetidas numeradas; reintento de errores;
+  - pendientes: E2E y capturas.
+  - Sesión `01a238b8-0d0b-7300-8af6-ec4a80f516e6`.
+- **T19** @ `6a2df4c` (`c31ead3` la entrega de requisitos y `6a2df4c` el listado), con cambios sin commit en la página, `posts-list.ts`, E2E, capturas y checkpoint. Su `## Skills` ya está escrito. Sesión `01a239e9-e89d-7702-a8bb-400c480c57eb`.
+- **T17:** cherry-pick hecho (`e510542`, `6fbaab5`, `327fde0`, `129c0ad`). Antes de la suite, `dev-env.sh T00` sembró `editor-2fa` en la raíz: la semilla es idempotente y ahora hay 6 cuentas. Suite de raíz en curso.
 
 ### 2026-12-02 21:34 CST (America/Mexico_City) — T18 `hecha`; T17 a integración
 - Repetición del E2E completo en la rama integrada: 279 aprobadas, 9 omitidas, sin fallos. El fallo de `t13-` era intermitente. Lo demás de la suite de raíz ya estaba en verde (21:31).
