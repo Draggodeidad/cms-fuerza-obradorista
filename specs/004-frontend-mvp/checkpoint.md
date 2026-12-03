@@ -1,16 +1,31 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:14 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:21 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12, T18 ronda 3, T17 cambios
+- Despachos abiertos: T17 cambios, T12 reviewer, T19 implementer
 - Codex: **cuenta nueva** (plus) desde las 21:08; 5 h al 0 % (ventana hasta 02:08), semanal 16 %
 - Bloqueo: ninguno. T19 `lista` espera hueco (tope 3 procesos)
-- **Siguiente acción:** verificar la ronda 3 de T18 (diff y pruebas) e integrarla sin tercera revisión si está bien; en el primer hueco, despachar T19 (`dispatch/T19-implementer.md`, worktree 004-T19 @ `78a3763`). Seguir T12 y la revisión de T17.
+- **Siguiente acción:** integrar T18 (6 commits `148464b`…`f327c57`) y correr la suite de raíz; si pasa, T18 `hecha`. Verificar los informes de T17 y T12 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:21 CST (America/Mexico_City) — T12 entregada y a revisión; T18 ronda 3 verificada; T19 despachada
+- **T12** @ `3102d74` (3 commits), árbol limpio. Informe:
+  - E2E `t12-` 10/10; suite E2E 249 aprobadas y 9 omitidas;
+  - Vitest 63; build, `bundle-budget`, lint, typecheck y check SDD en verde;
+  - chunk de Tiptap sin medir: no hay consumidor de producción hasta T20/T26.
+- Vi `completo-1280` y `barra-movil-375`: la barra parece texto suelto y se corta; el enlace del embed tiene poco contraste; queda una franja vacía en móvil. Van como dudas al reviewer (`dispatch/T12-reviewer.md`).
+- **T18** @ `f327c57` (`9a4a75b`, `f327c57`). Verificado en el diff:
+  - `min-h-4xl`, metadatos con `flex-wrap` y `min-w-0`;
+  - toast con `closeButton` y `onDismiss` que devuelve el foco;
+  - etiquetas de carga por tarjeta;
+  - E2E a 320 y 375 px, normal y al 200 %, con cierre por teclado.
+  - Informe: suite E2E 231 aprobadas y 9 omitidas.
+  - Se integra sin tercera revisión (`MEMORY.md`).
+- **T19** se despacha con `dispatch/T19-implementer.md` (004-T19 @ `78a3763`).
 
 ### 2026-12-02 21:14 CST (America/Mexico_City) — T17 revisión: cambios
 - Reviewer (`T17-review.md`): veredicto **cambios**. Corrió Vitest 59 y E2E `t17-` + `t16-` + `t05-` 63 (1 omitida en móvil a propósito); el alta real y su limpieza aprobadas.
