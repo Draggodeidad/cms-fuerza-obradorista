@@ -72,11 +72,15 @@
     error = null;
     forbidden = false;
     validationRequestId = null;
+    rows = [];
+    total = 0;
     if (!parsed.success) {
       for (const issue of parsed.error.issues)
         dateErrors[String(issue.path[0])] = issue.message;
+      error = {
+        message: Object.values(dateErrors)[0] ?? errorsText.unexpected,
+      };
       loading = false;
-      rows = [];
       return;
     }
     loading = true;
@@ -114,6 +118,10 @@
         validationRequestId = requestId;
         dateErrors = fieldErrors(failure.details, failure.message);
         if (!Object.keys(dateErrors).length) dateErrors.to = failure.message;
+        error = {
+          message: failure.message,
+          ...(requestId ? { requestId } : {}),
+        };
       } else if (failure.kind === 'session-expired')
         window.location.assign('/admin/login?redirectTo=%2Fadmin%2Fbitacora');
       else
@@ -165,27 +173,30 @@
   />
 {/snippet}
 {#snippet userField(field: { value: string; set: (value: string) => void })}
-  <div class="grid gap-xs text-label-sm">
+  <div class="flex flex-wrap items-end gap-sm text-label-sm">
     <label class="grid gap-xs">
       {t.userSearch}<Input type="search" bind:value={userSearch} />
-    </label><span>{t.user}</span><Select.Root
-      type="single"
-      value={field.value || '__all'}
-      onValueChange={(value) => field.set(value === '__all' ? '' : value)}
-    >
-      <Select.Trigger aria-label={t.user}>
-        {users.find((user) => user.id === field.value)?.email ??
-          (field.value || t.all)}
-      </Select.Trigger><Select.Content>
-        <Select.Item
-          value="__all"
-          label={t.all}
-        />{#each users as user (user.id)}<Select.Item
-            value={user.id}
-            label={`${user.name} · ${user.email}`}
-          />{/each}
-      </Select.Content>
-    </Select.Root>
+    </label>
+    <div class="grid gap-xs">
+      <span>{t.user}</span><Select.Root
+        type="single"
+        value={field.value || '__all'}
+        onValueChange={(value) => field.set(value === '__all' ? '' : value)}
+      >
+        <Select.Trigger aria-label={t.user}>
+          {users.find((user) => user.id === field.value)?.email ??
+            (field.value || t.all)}
+        </Select.Trigger><Select.Content>
+          <Select.Item
+            value="__all"
+            label={t.all}
+          />{#each users as user (user.id)}<Select.Item
+              value={user.id}
+              label={`${user.name} · ${user.email}`}
+            />{/each}
+        </Select.Content>
+      </Select.Root>
+    </div>
   </div>
 {/snippet}
 {#snippet date(row: AuditLogItem)}<span>
@@ -194,7 +205,9 @@
 {#snippet action(row: AuditLogItem)}<span class="flex items-center gap-xs">
     <Activity aria-hidden="true" class="size-md" />{t.actions[row.action]}
   </span>{/snippet}
-{#snippet actor(row: AuditLogItem)}<span class="break-all">
+{#snippet actor(row: AuditLogItem)}<span
+    class="inline-block min-w-3xl break-words"
+  >
     {row.userEmail ?? t.system}
   </span>{/snippet}
 {#snippet entity(row: AuditLogItem)}{t.entities[row.entityType]}{/snippet}
@@ -215,10 +228,7 @@
           {t.requestId}: {validationRequestId}
         </p>{/if}
     </div>{:else}
-    <section aria-label={t.title}>
-      {#if validationRequestId}<p class="text-body-sm">
-          {t.requestId}: {validationRequestId}
-        </p>{/if}
+    <section class="audit-region" aria-label={t.title}>
       <DataTable
         {rows}
         {total}
@@ -275,3 +285,9 @@
 })}{#if field.value}<label class="grid gap-xs text-label-sm">
       {t.entity}<Input value={field.value} readonly />
     </label>{/if}{/snippet}
+
+<style>
+  .audit-region :global(td) {
+    vertical-align: top;
+  }
+</style>

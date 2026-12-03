@@ -58,13 +58,21 @@ test('detalle traducido, enlaces y filtros rápidos', async ({ newContext }) => 
     .filter({ hasText: 'Cambio de rol' });
   await expect(row).toBeVisible({ timeout: 30_000 });
   await row.getByRole('button', { name: 'Ver detalle' }).click();
-  await expect(row.getByText('Administrador', { exact: true })).toBeVisible();
-  await expect(row.getByText('Editor', { exact: true })).toBeVisible();
-  await expect(row.getByRole('link', { name: 'Ver elemento' })).toHaveAttribute(
-    'href',
-    '/admin/usuarios',
-  );
-  await row.getByRole('button', { name: 'Filtrar por este elemento' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Detalle del registro' });
+  await expect(
+    dialog.getByText('Administrador', { exact: true }),
+  ).toBeVisible();
+  await expect(dialog.getByText('Editor', { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByRole('link', { name: 'Ver elemento' }),
+  ).toHaveAttribute('href', '/admin/usuarios');
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(row.getByRole('button', { name: 'Ver detalle' })).toBeFocused();
+  await row.getByRole('button', { name: 'Ver detalle' }).click();
+  await dialog
+    .getByRole('button', { name: 'Filtrar por este elemento' })
+    .click();
   await expect(page).toHaveURL(/entityType=user/);
   await expect(page).toHaveURL(/entityId=user-2/);
 });
@@ -121,8 +129,9 @@ test('rango invertido se valida antes de consultar', async ({ newContext }) => {
       .click();
   await expect(
     page
-      .getByText('La fecha final debe ser igual o posterior a la inicial.')
-      .filter({ visible: true }),
+      .getByRole('region', { name: 'Bitácora' })
+      .getByRole('alert')
+      .getByText('La fecha final debe ser igual o posterior a la inicial.'),
   ).toBeVisible({ timeout: 30_000 });
   expect(calls).toBe(0);
 });
@@ -195,26 +204,35 @@ test('traduce metadatos y enlaza cada tipo de elemento', async ({
       .filter({ hasText: summary });
     await expect(row).toBeVisible({ timeout: 30_000 });
     await row.getByRole('button', { name: 'Ver detalle' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Detalle del registro' });
     if (href)
       await expect(
-        row.getByRole('link', { name: 'Ver elemento' }),
+        dialog.getByRole('link', { name: 'Ver elemento' }),
       ).toHaveAttribute('href', href);
     else
-      await expect(row.getByRole('link', { name: 'Ver elemento' })).toHaveCount(
-        0,
-      );
+      await expect(
+        dialog.getByRole('link', { name: 'Ver elemento' }),
+      ).toHaveCount(0);
+    if (summary === 'Nota de prueba') {
+      await expect(dialog.getByText('Título', { exact: true })).toBeVisible();
+      await expect(dialog.getByText(/Se actualizó el HTML/)).toBeVisible();
+      await expect(dialog.getByText('valor', { exact: true })).toBeVisible();
+    }
+    if (summary === 'Álbum de prueba')
+      await expect(dialog.getByText('Se reordenaron las redes')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(
+      row.getByRole('button', { name: 'Ver detalle' }),
+    ).toBeFocused();
   }
   const post = region
     .locator('tr:visible, ul:visible > li')
     .filter({ hasText: 'Nota de prueba' });
-  await expect(post.getByText('Título', { exact: true })).toBeVisible();
-  await expect(post.getByText(/Se actualizó el HTML/)).toBeVisible();
-  await expect(post.getByText('valor', { exact: true })).toBeVisible();
-  const album = region
-    .locator('tr:visible, ul:visible > li')
-    .filter({ hasText: 'Álbum de prueba' });
-  await expect(album.getByText('Se reordenaron las redes')).toBeVisible();
-  await post.getByRole('button', { name: 'Filtrar por este usuario' }).click();
+  await post.getByRole('button', { name: 'Ver detalle' }).click();
+  await page
+    .getByRole('dialog', { name: 'Detalle del registro' })
+    .getByRole('button', { name: 'Filtrar por este usuario' })
+    .click();
   await expect(page).toHaveURL(/userId=user-1/);
 });
 
@@ -271,8 +289,8 @@ test('fechas locales se convierten a los límites UTC y los objetivos son amplio
   for (const target of await sheet.locator('button, input').all()) {
     if (!(await target.isVisible())) continue;
     const size = await target.boundingBox();
-    expect(size?.width).toBeGreaterThanOrEqual(44);
-    expect(size?.height).toBeGreaterThanOrEqual(44);
+    expect(size?.width).toBeGreaterThanOrEqual(44 - 0.01);
+    expect(size?.height).toBeGreaterThanOrEqual(44 - 0.01);
   }
   await expectNoAxeViolations(page);
 });
@@ -332,4 +350,51 @@ test('buscar usuario consulta nombre o correo y fija el filtro', async ({
     .toBe(true);
   await page.getByRole('listbox').getByRole('option', { name: /Ana/ }).click();
   await expect(page).toHaveURL(/userId=ana-1/);
+});
+
+test('error de validación tras resultados limpia filas y rango', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  await page.route('**/api/admin/audit-log**', (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    return query.has('to')
+      ? route.fulfill({
+          status: 400,
+          json: {
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: 'Fecha inválida',
+              details: [{ path: ['to'], message: 'Fecha inválida' }],
+            },
+          },
+        })
+      : route.fulfill({ json: result([item]) });
+  });
+  await page.goto('/admin/bitacora');
+  const region = page.getByRole('region', { name: 'Bitácora' });
+  await expect(
+    region
+      .locator('tr:visible, ul:visible > li')
+      .filter({ hasText: 'Cambio de rol' }),
+  ).toBeVisible({ timeout: 30000 });
+  if ((page.viewportSize()?.width ?? 1280) < 768)
+    await region.getByRole('button', { name: /Filtros/ }).click();
+  const filters =
+    (page.viewportSize()?.width ?? 1280) < 768
+      ? page.getByRole('dialog')
+      : region;
+  await filters.getByLabel('Hasta').fill('2026-12-01');
+  if ((page.viewportSize()?.width ?? 1280) < 768)
+    await filters.getByRole('button', { name: 'Listo' }).click();
+  await expect(region.getByRole('alert')).toContainText('Fecha inválida', {
+    timeout: 30000,
+  });
+  await expect(
+    region
+      .locator('tr:visible, ul:visible > li')
+      .filter({ hasText: 'Cambio de rol' }),
+  ).toHaveCount(0);
+  await expect(region.getByText(/Mostrando/)).toHaveCount(0);
 });

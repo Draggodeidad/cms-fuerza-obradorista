@@ -1,13 +1,14 @@
 <script lang="ts">
   import type { AuditLogItem } from '@fo/shared/schemas/audit';
   import { auditText as t } from '@fo/shared/ui-text/audit';
-  import { Button } from '$lib/components/ui/button';
+  import { Button, buttonVariants } from '$lib/components/ui/button';
+  import * as Dialog from '$lib/components/ui/dialog';
+  import { formatDate, utcToLocal } from '$lib/format';
   let {
     row,
     filter,
   }: { row: AuditLogItem; filter: (values: Record<string, string>) => void } =
     $props();
-  const detailId = $props.id();
   let open = $state(false);
   let target = $derived(
     row.entityId
@@ -61,53 +62,81 @@
   }
 </script>
 
-<Button
-  variant="ghost"
-  aria-expanded={open}
-  aria-controls={detailId}
-  onclick={() => (open = !open)}
->
-  {open ? t.closeDetail : t.detail}
-</Button>
-<div
-  id={detailId}
-  hidden={!open}
-  class="grid min-w-0 gap-sm pt-sm text-body-sm"
->
-  <p><strong>{t.ip}:</strong> {row.ipAddress ?? t.unavailable}</p>
-  {#if row.metadata && Object.keys(row.metadata).length}
-    <p class="font-semibold">{t.metadata}</p>
-    <dl class="grid gap-xs">
-      {#each Object.entries(row.metadata) as [key, item] (key)}<div
-          class="break-words"
-        >
-          <dt class="font-semibold">{metadataLabel(key)}</dt>
-          <dd>
-            {#if key === 'fields' && Array.isArray(item)}<ul
-                class="list-disc pl-lg"
-              >
-                {#each item as field, index (index)}<li>
-                    {typeof field === 'string' ? label(field) : value(field)}
-                  </li>{/each}
-              </ul>{:else}{metadataValue(key, item)}{/if}
-          </dd>
-        </div>{/each}
+<Dialog.Root bind:open>
+  <Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>
+    {t.detail}
+  </Dialog.Trigger>
+  <Dialog.Content
+    class="max-sm:inset-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none"
+  >
+    <Dialog.Header>
+      <Dialog.Title>{t.detailTitle}</Dialog.Title><Dialog.Description>
+        {row.summary ?? t.unknown}
+      </Dialog.Description>
+    </Dialog.Header>
+    <dl class="grid gap-sm break-words">
+      <div>
+        <dt class="font-semibold">{t.date}</dt>
+        <dd>
+          {formatDate(row.createdAt)} · {utcToLocal(row.createdAt).slice(11)}
+        </dd>
+      </div>
+      <div>
+        <dt class="font-semibold">{t.action}</dt>
+        <dd>{t.actions[row.action]}</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">{t.actor}</dt>
+        <dd>{row.userEmail ?? t.system}</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">{t.entity}</dt>
+        <dd>{t.entities[row.entityType]}</dd>
+      </div>
+      <div>
+        <dt class="font-semibold">{t.ip}</dt>
+        <dd>{row.ipAddress ?? t.unavailable}</dd>
+      </div>
     </dl>
-  {/if}
-  <div class="flex flex-wrap gap-sm">
-    {#if target}<Button href={target} variant="outline">{t.view}</Button>{/if}
-    {#if row.userId}<Button
-        variant="outline"
-        onclick={() => filter({ userId: row.userId! })}
-      >
-        {t.filterUser}
-      </Button>{/if}
-    {#if row.entityId}<Button
-        variant="outline"
-        onclick={() =>
-          filter({ entityType: row.entityType, entityId: row.entityId! })}
-      >
-        {t.filterEntity}
-      </Button>{/if}
-  </div>
-</div>
+    {#if row.metadata && Object.keys(row.metadata).length}
+      <p class="font-semibold">{t.metadata}</p>
+      <dl class="grid gap-xs">
+        {#each Object.entries(row.metadata) as [key, item] (key)}<div
+            class="break-words"
+          >
+            <dt class="font-semibold">{metadataLabel(key)}</dt>
+            <dd>
+              {#if key === 'fields' && Array.isArray(item)}<ul
+                  class="list-disc pl-lg"
+                >
+                  {#each item as field, index (index)}<li>
+                      {typeof field === 'string' ? label(field) : value(field)}
+                    </li>{/each}
+                </ul>{:else}{metadataValue(key, item)}{/if}
+            </dd>
+          </div>{/each}
+      </dl>
+    {/if}
+    <div class="flex flex-wrap gap-sm">
+      {#if target}<Button href={target} variant="outline">{t.view}</Button>{/if}
+      {#if row.userId}<Button
+          variant="outline"
+          onclick={() => {
+            open = false;
+            filter({ userId: row.userId! });
+          }}
+        >
+          {t.filterUser}
+        </Button>{/if}
+      {#if row.entityId}<Button
+          variant="outline"
+          onclick={() => {
+            open = false;
+            filter({ entityType: row.entityType, entityId: row.entityId! });
+          }}
+        >
+          {t.filterEntity}
+        </Button>{/if}
+    </div>
+  </Dialog.Content>
+</Dialog.Root>

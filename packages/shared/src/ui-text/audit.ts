@@ -14,6 +14,7 @@ export const auditText = {
   system: 'Sistema',
   empty: 'No hay registros con estos filtros.',
   detail: 'Ver detalle',
+  detailTitle: 'Detalle del registro',
   closeDetail: 'Ocultar detalle',
   ip: 'Dirección IP',
   unavailable: 'No disponible',
