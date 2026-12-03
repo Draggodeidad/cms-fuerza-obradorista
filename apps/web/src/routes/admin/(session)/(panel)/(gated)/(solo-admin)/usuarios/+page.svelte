@@ -39,7 +39,8 @@
     null,
   );
   let reload = $state(0),
-    sequence = 0;
+    sequence = 0,
+    formSequence = 0;
   let params = $derived(page.url.searchParams.toString());
   let selected = $state<UserItem | null>(null),
     action = $state<'role' | 'ban' | 'unban' | null>(null);
@@ -148,6 +149,7 @@
     }
   });
   function openForm(next: 'create' | 'reset', row?: UserItem) {
+    formSequence++;
     selected = row ?? null;
     mode = next;
     formOpen = true;
@@ -174,6 +176,11 @@
     }
   }
   async function submit() {
+    if (busy) return;
+    const operation = ++formSequence;
+    const submittedMode = mode,
+      submittedRow = selected,
+      submittedPassword = password;
     fields = {};
     formError = '';
     formRequestId = null;
@@ -187,27 +194,34 @@
       return;
     }
     busy = true;
+    let responseId: string | null = null;
     const api = createApi(
       fetcher((id) => {
-        formRequestId = id;
+        responseId = id;
       }),
     ).api.admin.users;
     const result =
-      mode === 'create'
+      submittedMode === 'create'
         ? await call(
-            api.$post({ query: {}, json: { name, email, role, password } }),
+            api.$post({
+              query: {},
+              json: { name, email, role, password: submittedPassword },
+            }),
           )
         : await call(
             api[':id'].password.$post({
-              param: { id: selected!.id },
+              param: { id: submittedRow!.id },
               query: {},
-              json: { password },
+              json: { password: submittedPassword },
             }),
           );
+    if (operation !== formSequence || !formOpen) return;
     busy = false;
+    formRequestId = responseId;
     if (result.ok) {
+      password = submittedPassword;
       saved = true;
-      toast.success(mode === 'create' ? t.created : t.resetToast);
+      toast.success(submittedMode === 'create' ? t.created : t.resetToast);
       reload++;
     } else {
       const failure = result.error;
@@ -316,7 +330,9 @@
         {t.ban}
       </Menu.Item>{/if}<Menu.Item onclick={() => openForm('reset', row)}>
       {t.reset}
-    </Menu.Item>{/if}{/snippet}
+    </Menu.Item>{:else}<div class="px-sm py-sm text-body-sm text-muted">
+      {t.ownAccount}
+    </div>{/if}{/snippet}
 <div class="grid gap-lg">
   <PageHeader
     title={t.title}
@@ -415,8 +431,26 @@
   confirmLabel={t.ban}
   onconfirm={mutate}
 />
-<Dialog.Root bind:open={formOpen}>
-  <Dialog.Content>
+<Dialog.Root
+  bind:open={
+    () => formOpen,
+    (value) => {
+      if (!busy) {
+        formOpen = value;
+        if (!value) formSequence++;
+      }
+    }
+  }
+>
+  <Dialog.Content
+    showCloseButton={!busy}
+    onEscapeKeydown={(event) => {
+      if (busy) event.preventDefault();
+    }}
+    onInteractOutside={(event) => {
+      if (busy) event.preventDefault();
+    }}
+  >
     <Dialog.Header>
       <Dialog.Title>
         {mode === 'create' ? t.newAccount : t.resetTitle(selected?.name ?? '')}
@@ -436,77 +470,79 @@
           void submit();
         }}
       >
-        {#if mode === 'create'}<label class="grid gap-xs">
-            {t.name}<Input
-              bind:value={name}
-              aria-invalid={!!fields.name}
-              aria-describedby={fields.name ? 'name-error' : undefined}
-            />{#if fields.name}<span
-                id="name-error"
+        <fieldset disabled={busy} class="grid gap-md">
+          {#if mode === 'create'}<label class="grid gap-xs">
+              {t.name}<Input
+                bind:value={name}
+                aria-invalid={!!fields.name}
+                aria-describedby={fields.name ? 'name-error' : undefined}
+              />{#if fields.name}<span
+                  id="name-error"
+                  class="flex gap-xs text-error"
+                >
+                  <CircleAlert
+                    aria-hidden="true"
+                    class="size-md shrink-0"
+                  />{fields.name}
+                </span>{/if}
+            </label><label class="grid gap-xs">
+              {t.email}<Input
+                type="email"
+                bind:value={email}
+                aria-invalid={!!fields.email}
+                aria-describedby={fields.email ? 'email-error' : undefined}
+              />{#if fields.email}<span
+                  id="email-error"
+                  class="flex gap-xs text-error"
+                >
+                  <CircleAlert
+                    aria-hidden="true"
+                    class="size-md shrink-0"
+                  />{fields.email}
+                </span>{/if}
+            </label><label class="grid gap-xs">
+              {t.role}<select
+                bind:value={role}
+                class="min-h-touch-target rounded-md border border-rule bg-surface px-sm"
+              >
+                <option value="editor">{t.editor}</option><option value="admin">
+                  {t.admin}
+                </option>
+              </select><span class="text-body-sm text-muted">{t.roleHelp}</span>
+            </label>{/if}
+          <label class="grid gap-xs">
+            {t.password}<Input
+              bind:value={password}
+              aria-invalid={!!fields.password}
+              aria-describedby="password-help"
+            />{#if fields.password}<span
+                id="password-help"
                 class="flex gap-xs text-error"
               >
                 <CircleAlert
                   aria-hidden="true"
                   class="size-md shrink-0"
-                />{fields.name}
-              </span>{/if}
-          </label><label class="grid gap-xs">
-            {t.email}<Input
-              type="email"
-              bind:value={email}
-              aria-invalid={!!fields.email}
-              aria-describedby={fields.email ? 'email-error' : undefined}
-            />{#if fields.email}<span
-                id="email-error"
-                class="flex gap-xs text-error"
+                />{fields.password}
+              </span>{:else}<span
+                id="password-help"
+                class="text-body-sm text-muted"
               >
-                <CircleAlert
-                  aria-hidden="true"
-                  class="size-md shrink-0"
-                />{fields.email}
+                {t.passwordHelp}
               </span>{/if}
-          </label><label class="grid gap-xs">
-            {t.role}<select
-              bind:value={role}
-              class="min-h-touch-target rounded-md border border-rule bg-surface px-sm"
+          </label>
+          <div class="flex flex-wrap gap-sm">
+            <Button type="button" variant="outline" onclick={generate}>
+              {t.generate}
+            </Button><Button
+              type="button"
+              variant="outline"
+              disabled={!password}
+              onclick={copy}
             >
-              <option value="editor">{t.editor}</option><option value="admin">
-                {t.admin}
-              </option>
-            </select><span class="text-body-sm text-muted">{t.roleHelp}</span>
-          </label>{/if}
-        <label class="grid gap-xs">
-          {t.password}<Input
-            bind:value={password}
-            aria-invalid={!!fields.password}
-            aria-describedby="password-help"
-          />{#if fields.password}<span
-              id="password-help"
-              class="flex gap-xs text-error"
-            >
-              <CircleAlert
-                aria-hidden="true"
-                class="size-md shrink-0"
-              />{fields.password}
-            </span>{:else}<span
-              id="password-help"
-              class="text-body-sm text-muted"
-            >
-              {t.passwordHelp}
-            </span>{/if}
-        </label>
-        <div class="flex flex-wrap gap-sm">
-          <Button type="button" variant="outline" onclick={generate}>
-            {t.generate}
-          </Button><Button
-            type="button"
-            variant="outline"
-            disabled={!password}
-            onclick={copy}
-          >
-            {t.copy}
-          </Button>
-        </div>
+              {t.copy}
+            </Button>
+          </div>
+        </fieldset>
         {#if formRequestId && !formError}<p class="text-body-sm text-muted">
             {t.requestId}: {formRequestId}
           </p>{/if}

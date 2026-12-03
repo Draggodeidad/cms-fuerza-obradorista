@@ -44,51 +44,61 @@ for (const width of [375, 1280] as const)
         storageState: `e2e/.auth/${name === 'sin-permiso' ? 'editor' : 'admin'}.json`,
       });
       const page = await context.newPage();
-      await page.route('**/api/admin/users**', async (route) => {
-        if (route.request().method() !== 'GET') {
-          if (name === 'correo-repetido')
+      if (name !== 'datos' && name !== 'sin-permiso')
+        await page.route('**/api/admin/users**', async (route) => {
+          if (route.request().method() !== 'GET') {
+            if (name === 'correo-repetido')
+              return route.fulfill({
+                status: 409,
+                json: {
+                  error: { code: 'CONFLICT', message: 'Correo repetido' },
+                },
+              });
+            if (name === 'ultimo-admin')
+              return route.fulfill({
+                status: 409,
+                headers: { 'x-request-id': 't27-ejemplo' },
+                json: {
+                  error: {
+                    code: 'LAST_ADMIN',
+                    message:
+                      'Debe quedar al menos una cuenta administradora activa.',
+                  },
+                },
+              });
+            return route.fulfill({ status: 201, json: user });
+          }
+          if (name === 'carga') {
+            await new Promise((done) => setTimeout(done, 30000));
+            return route.abort();
+          }
+          if (name === 'error')
             return route.fulfill({
-              status: 409,
-              json: { error: { code: 'CONFLICT', message: 'Correo repetido' } },
-            });
-          if (name === 'ultimo-admin')
-            return route.fulfill({
-              status: 409,
+              status: 500,
               headers: { 'x-request-id': 't27-ejemplo' },
               json: {
                 error: {
-                  code: 'LAST_ADMIN',
-                  message:
-                    'Debe quedar al menos una cuenta administradora activa.',
+                  code: 'INTERNAL_ERROR',
+                  message: 'No se pudieron cargar las cuentas.',
                 },
               },
             });
-          return route.fulfill({ status: 201, json: user });
-        }
-        if (name === 'carga') {
-          await new Promise((done) => setTimeout(done, 30000));
-          return route.abort();
-        }
-        if (name === 'error')
+          const items = name === 'vacio-filtros' ? [] : [user];
           return route.fulfill({
-            status: 500,
-            headers: { 'x-request-id': 't27-ejemplo' },
-            json: {
-              error: {
-                code: 'INTERNAL_ERROR',
-                message: 'No se pudieron cargar las cuentas.',
-              },
-            },
+            json: { items, page: 1, pageSize: 20, total: items.length },
           });
-        const items = name === 'vacio-filtros' ? [] : [user];
-        return route.fulfill({
-          json: { items, page: 1, pageSize: 20, total: items.length },
         });
-      });
+      const sessionResponse =
+        name === 'datos'
+          ? await context.request.get('/api/auth/get-session')
+          : null;
+      const session = sessionResponse ? await sessionResponse.json() : null;
       await page.goto(
-        name === 'vacio-filtros'
-          ? '/admin/usuarios?q=nadie'
-          : '/admin/usuarios',
+        name === 'datos'
+          ? `/admin/usuarios?q=${encodeURIComponent(session.user.email)}`
+          : name === 'vacio-filtros'
+            ? '/admin/usuarios?q=nadie'
+            : '/admin/usuarios',
       );
       if (name === 'sin-permiso')
         await page
@@ -105,7 +115,12 @@ for (const width of [375, 1280] as const)
           await region
             .getByText('No hay cuentas que coincidan.')
             .waitFor({ timeout: 30_000 });
-        else {
+        else if (name === 'datos') {
+          await region
+            .locator('tr:visible, ul:visible > li')
+            .filter({ hasText: session.user.email })
+            .waitFor({ timeout: 30_000 });
+        } else {
           const row = region
             .locator('tr:visible, ul:visible > li')
             .filter({ hasText: user.email });

@@ -301,6 +301,9 @@ test('fila propia sin acciones y desbloqueo y restablecimiento de otra cuenta', 
     .filter({ hasText: user.email });
   await expect(row).toBeVisible({ timeout: 30_000 });
   await own.getByRole('button', { name: /acciones/i }).click();
+  await expect(
+    page.getByText('No puedes cambiar tu propia cuenta desde aquí.'),
+  ).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Cambiar rol' })).toHaveCount(
     0,
   );
@@ -386,4 +389,46 @@ test('403 del listado muestra referencia y oculta crear', async ({
   await expect(page.getByRole('button', { name: 'Nueva cuenta' })).toHaveCount(
     0,
   );
+});
+
+test('petición demorada conserva el diálogo y la contraseña enviada', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let started!: () => void;
+  const received = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  await page.route('**/api/admin/users**', async (route) => {
+    if (route.request().method() === 'GET')
+      return route.fulfill({ json: list([user]) });
+    started();
+    await pending;
+    return route.fulfill({ status: 201, json: user });
+  });
+  await page.goto('/admin/usuarios');
+  await expect(page.getByRole('region', { name: 'Usuarios' })).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.getByRole('button', { name: 'Nueva cuenta' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nueva cuenta' });
+  await dialog.getByLabel('Nombre').fill('Ejemplo');
+  await dialog.getByLabel('Correo electrónico').fill('nuevo@example.test');
+  const secret = 'EjemploTemporalSeguro123';
+  await dialog.getByLabel('Contraseña temporal').fill(secret);
+  await dialog.getByRole('button', { name: 'Crear cuenta' }).click();
+  await received;
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('Contraseña temporal')).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Cerrar' })).toHaveCount(0);
+  release();
+  await expect(dialog.getByText(secret, { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Copiar' })).toBeVisible();
+  await expect(page.getByText('Cuenta creada.')).toBeVisible();
 });

@@ -51,6 +51,7 @@ export const usersText = {
   savedPassword: 'Contraseña temporal lista para compartir',
   forbidden: 'Solo un administrador puede gestionar cuentas.',
   self: 'No puedes realizar esta acción sobre tu propia cuenta.',
+  ownAccount: 'No puedes cambiar tu propia cuenta desde aquí.',
   lastAdmin: 'Debe quedar al menos una cuenta administradora activa.',
   notFound: 'No encontramos esta cuenta.',
   conflict: 'Ya existe una cuenta con este correo.',
