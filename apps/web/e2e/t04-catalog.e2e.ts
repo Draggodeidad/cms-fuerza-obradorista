@@ -215,19 +215,40 @@ test('los campos móviles no desbordan ni desplazan el selector', async ({
   test.skip(process.env.FO_PREVIEW === '1', 'Solo desarrollo');
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/dev/ui');
-  const select = page.getByRole('combobox', { name: 'Categoría · Normal' });
+  const select = page.locator('#fields').getByRole('combobox', {
+    name: 'Categoría · Normal',
+  });
   await expect(select).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(
     await page.evaluate(() => document.documentElement.clientWidth),
   );
   await select.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      select.evaluate(
+        (element) =>
+          new Promise<boolean>((resolve) => {
+            requestAnimationFrame(() => {
+              const before = element.getBoundingClientRect();
+              requestAnimationFrame(() => {
+                const after = element.getBoundingClientRect();
+                resolve(before.x === after.x && before.y === after.y);
+              });
+            });
+          }),
+      ),
+    )
+    .toBe(true);
   const before = await select.boundingBox();
   await select.click();
   const after = await select.boundingBox();
-  expect(after?.x).toBeCloseTo(before!.x, 1);
-  expect(after?.y).toBeCloseTo(before!.y, 1);
+  expect(before).not.toBeNull();
+  expect(after).not.toBeNull();
+  expect(Math.abs(after!.x - before!.x)).toBeLessThan(1);
+  expect(Math.abs(after!.y - before!.y)).toBeLessThan(1);
 });
 
 test('el selector refleja la opción elegida con ratón y teclado', async ({
