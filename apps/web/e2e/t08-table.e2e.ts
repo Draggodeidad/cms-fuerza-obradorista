@@ -27,9 +27,14 @@ test('paginación, búsqueda, historial y estados @axe', async ({
   await expect(area.getByText('Mostrando 1–20 de 134')).toBeVisible();
   if (isMobile) {
     await area.getByRole('button', { name: 'Filtros (0)' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(
+      page.getByRole('dialog', { name: 'Filtros', exact: true }),
+    ).toBeVisible();
     await expectNoAxeViolations(page);
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page
+      .getByRole('dialog', { name: 'Filtros', exact: true })
+      .getByRole('button', { name: 'Listo' })
+      .click();
     await expect(
       area.getByRole('button', { name: 'Filtros (0)' }),
     ).toBeFocused();
@@ -59,25 +64,36 @@ test('filtros, tamaño, menú y objetivos táctiles', async ({
   const area = page.locator('#t08 section').first();
   if (isMobile) await area.getByRole('button', { name: 'Filtros (0)' }).click();
   const filter = isMobile
-    ? page.getByRole('dialog').getByLabel('Estado', { exact: true })
+    ? page
+        .getByRole('dialog', { name: 'Filtros', exact: true })
+        .getByLabel('Estado', { exact: true })
     : area.getByLabel('Estado', { exact: true });
   await filter.click();
-  await page.getByRole('option', { name: 'Borrador' }).click();
+  await page
+    .getByRole('listbox')
+    .getByRole('option', { name: 'Borrador' })
+    .click();
   if (isMobile) {
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page
+      .getByRole('dialog', { name: 'Filtros', exact: true })
+      .getByRole('button', { name: 'Listo' })
+      .click();
     await expect(
       area.getByRole('button', { name: 'Filtros (1)' }),
     ).toBeVisible();
   }
   await expect(area.getByText('Mostrando 1–20 de 67')).toBeVisible();
   await area.getByLabel('Resultados por página').click();
-  await page.getByRole('option', { name: '50', exact: true }).click();
+  await page
+    .getByRole('listbox')
+    .getByRole('option', { name: '50', exact: true })
+    .click();
   await expect(area.getByText('Mostrando 1–50 de 67')).toBeVisible();
   await area
     .getByRole('button', { name: 'Acciones para Asamblea 1', exact: true })
     .click();
   await expect(
-    page.getByRole('menuitem', { name: 'Ver detalle' }),
+    page.getByRole('menu').getByRole('menuitem', { name: 'Ver detalle' }),
   ).toBeVisible();
   await page.keyboard.press('Escape');
   const sizes = await area
@@ -132,10 +148,16 @@ test('normaliza URL y cancela búsquedas pendientes', async ({
   await page.waitForTimeout(500);
   await expect(page).not.toHaveURL(/q=antigua/);
   await expect(area.getByText('Página 1 de 7')).toBeVisible();
-  const audit = page.getByRole('region', { name: 'Ejemplo de bitácora' });
+  const audit = page
+    .locator('#t08')
+    .getByRole('region', { name: 'Ejemplo de bitácora' });
   if (isMobile) {
     await audit.getByRole('button', { name: 'Filtros (0)' }).click();
-    await expect(page.getByRole('dialog').getByLabel('Desde')).toBeVisible();
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Filtros', exact: true })
+        .getByLabel('Desde'),
+    ).toBeVisible();
   } else await expect(audit.getByLabel('Desde')).toBeVisible();
 });
 
@@ -149,6 +171,7 @@ test('tarjetas etiquetadas y fechas de bitácora en hora local', async ({
     await expect(card.locator('dl dt')).toHaveText(['Título', 'Estado']);
     expect(await card.locator('dl dd').count()).toBe(2);
     const auditCard = page
+      .locator('#t08')
       .getByRole('region', { name: 'Ejemplo de bitácora' })
       .locator('ul > li')
       .first();
@@ -179,10 +202,14 @@ test('tarjetas etiquetadas y fechas de bitácora en hora local', async ({
         ),
     ).toBe(true);
   }
-  const audit = page.getByRole('region', { name: 'Ejemplo de bitácora' });
+  const audit = page
+    .locator('#t08')
+    .getByRole('region', { name: 'Ejemplo de bitácora' });
   if (isMobile)
     await audit.getByRole('button', { name: 'Filtros (0)' }).click();
-  const fields = isMobile ? page.getByRole('dialog') : audit;
+  const fields = isMobile
+    ? page.getByRole('dialog', { name: 'Filtros', exact: true })
+    : audit;
   await fields.getByLabel('Desde').fill('2026-12-05');
   await expect
     .poll(() => new URL(page.url()).searchParams.get('from'))
@@ -196,7 +223,11 @@ test('tarjetas etiquetadas y fechas de bitácora en hora local', async ({
     .poll(() => new URL(page.url()).searchParams.get('to'))
     .toBe('2026-12-06T05:59:59.999Z');
   await expect(fields.getByLabel('Hasta')).toHaveValue('2026-12-05');
-  if (isMobile) await page.getByRole('button', { name: 'Listo' }).click();
+  if (isMobile)
+    await page
+      .getByRole('dialog', { name: 'Filtros', exact: true })
+      .getByRole('button', { name: 'Listo' })
+      .click();
   await expect(audit.getByText('Mostrando 1–13 de 13')).toBeVisible();
   await expect(
     audit.getByText('5 de diciembre de 2026').filter({ visible: true }).first(),
