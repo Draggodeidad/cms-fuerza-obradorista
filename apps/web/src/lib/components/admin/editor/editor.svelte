@@ -100,7 +100,7 @@
     let disposed = false;
     const viewport = window.visualViewport;
     const resize = () => {
-      if (toolbar)
+      if (toolbar && window.matchMedia('(max-width: 767px)').matches)
         toolbar.style.bottom = `${viewport ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0}px`;
     };
     viewport?.addEventListener('resize', resize);
@@ -350,7 +350,7 @@
           ></span>{/if}
         <button
           type="button"
-          aria-label={key === 'bold' ? `Aplicar ${title.toLowerCase()}` : title}
+          aria-label={key === 'bold' ? t.boldAccessible : title}
           {title}
           data-index={index}
           tabindex={focusIndex === index ? 0 : -1}
@@ -368,6 +368,7 @@
           ].includes(key)
             ? active(key)
             : undefined}
+          onmousedown={(event) => event.preventDefault()}
           onclick={() => action(key)}
         >
           <Icon aria-hidden="true" size={20} />
@@ -379,7 +380,6 @@
     bind:this={host}
     class="editor-content text-body-lg [&_.tiptap_h2]:text-headline-lg [&_.tiptap_h3]:text-headline-md"
   ></div>
-  {#if !editor}<p>{t.loading}</p>{/if}
   {#if !valid}<p role="alert">{t.limit}</p>{:else if near}<p role="status">
       {t.nearLimit}
     </p>{/if}
@@ -495,6 +495,9 @@
   .editor-toolbar button[aria-pressed='true'] {
     background: var(--color-primary-soft);
     border: var(--spacing-xs) solid var(--color-primary);
+  }
+  .editor-content {
+    min-height: calc(var(--spacing-4xl) + var(--spacing-lg));
   }
   .editor-content :global(.tiptap) {
     min-height: var(--spacing-4xl);

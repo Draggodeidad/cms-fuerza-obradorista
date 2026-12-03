@@ -54,14 +54,16 @@
       {t.missing}
     </option><option value="embed">{t.embed}</option>
   </select>
-  {#key scenario}<Editor
-      id="t12-content"
-      label={t.label}
-      userId="demo"
-      isAdmin
-      bind:value
-      bind:valid
-    />{/key}
+  <div class="t12-editor-reserve" class:empty={scenario === 'empty'}>
+    {#key scenario}<Editor
+        id="t12-content"
+        label={t.label}
+        userId="demo"
+        isAdmin
+        bind:value
+        bind:valid
+      />{/key}
+  </div>
   <button
     class="min-h-touch-target self-start underline"
     type="button"
@@ -75,3 +77,16 @@
         2,
       )}</pre>{/if}
 </section>
+
+<style>
+  /* La acción fija de la demo T05 no pertenece al editor que se está probando. */
+  :global(body:has(#t12 .toolbar-visible) #t05 .fixed) {
+    display: none;
+  }
+  .t12-editor-reserve {
+    min-height: calc(var(--spacing-4xl) * 3);
+  }
+  .t12-editor-reserve.empty {
+    height: calc(var(--spacing-4xl) * 3);
+  }
+</style>

@@ -1,3 +1,6 @@
+.editor-content .editor-embed {
+  margin-block: var(--spacing-lg);
+}
 .editor-embed .embed-facade {
   --embed-video-padding: calc(100% * 9 / 16);
   --embed-vertical-padding: calc(100% * 16 / 9);

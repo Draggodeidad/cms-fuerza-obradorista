@@ -13,6 +13,7 @@ test('edita JSON y valida enlaces y publicaciones', async ({ page }) => {
     'Texto de prueba',
   );
   await content.scrollIntoViewIfNeeded();
+  await content.focus();
   const linkButton = section.getByRole('button', {
     name: 'Enlace',
     exact: true,
@@ -32,6 +33,7 @@ test('edita JSON y valida enlaces y publicaciones', async ({ page }) => {
   await expect(dialog.getByRole('alert')).toBeVisible();
   await page.keyboard.press('Escape');
   await content.scrollIntoViewIfNeeded();
+  await content.focus();
   const embedButton = section.getByRole('button', {
     name: 'Insertar publicación',
   });
@@ -110,6 +112,7 @@ test('editor y diálogo cumplen accesibilidad y CSP @axe @csp', async ({
   expect(
     (await new AxeBuilder({ page }).include('#t12').analyze()).violations,
   ).toEqual([]);
+  await content.focus();
   const button = section.getByRole('button', { name: 'Enlace', exact: true });
   await button.evaluate((element) =>
     element.parentElement?.scrollTo({
@@ -182,6 +185,7 @@ test('fachadas completas y vista de prueba pasan axe @axe', async ({
   expect(
     (await new AxeBuilder({ page }).include('#t12').analyze()).violations,
   ).toEqual([]);
+  await section.getByRole('textbox', { name: 'Contenido' }).focus();
   const button = section.getByRole('button', {
     name: 'Insertar publicación',
     exact: true,
@@ -201,4 +205,93 @@ test('fachadas completas y vista de prueba pasan axe @axe', async ({
     (await new AxeBuilder({ page }).include('[role="dialog"]').analyze())
       .violations,
   ).toEqual([]);
+});
+
+test('reintenta una falla transitoria de imagen', async ({ page }) => {
+  let requests = 0;
+  await page.route(
+    '**/api/admin/media/019ab4d5-1234-7000-8000-000000000001',
+    (route) => {
+      requests++;
+      if (requests === 1)
+        return route.fulfill({
+          status: 503,
+          json: { error: { code: 'UNAVAILABLE', message: 'Error' } },
+        });
+      return route.fulfill({
+        json: {
+          id: '019ab4d5-1234-7000-8000-000000000001',
+          r2Key: 'demo',
+          thumbR2Key: 'demo',
+          url: '/src/lib/content/demo.png',
+          thumbUrl: '/src/lib/content/demo.png',
+          width: 1200,
+          height: 800,
+          altText: 'Imagen de ejemplo',
+          originalName: null,
+          mimeType: 'image/png',
+          sizeBytes: 1024,
+          credit: null,
+          uploadedBy: null,
+          createdAt: '1970-01-01T00:00:00.000Z',
+          updatedAt: '1970-01-01T00:00:00.000Z',
+        },
+      });
+    },
+  );
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  await expect(section.getByLabel('Ejemplo')).toBeVisible({ timeout: 30_000 });
+  await section.getByLabel('Ejemplo').selectOption('image');
+  await expect(section.getByText('No se pudo cargar la imagen')).toBeVisible();
+  await section
+    .getByRole('button', { name: 'Reintentar', exact: true })
+    .click();
+  await expect(
+    section.getByRole('img', { name: 'Imagen de ejemplo' }),
+  ).toBeVisible();
+  expect(requests).toBe(2);
+});
+
+test('barra móvil acompaña viewport y conserva el foco', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'El teclado se verifica en móvil');
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  const content = section.getByRole('textbox', { name: 'Contenido' });
+  await expect(content).toBeVisible({ timeout: 30_000 });
+  await content.focus();
+  const toolbar = section.getByRole('toolbar');
+  await expect(toolbar).toBeVisible();
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, 'height', {
+      configurable: true,
+      value: window.innerHeight - 250,
+    });
+    viewport.dispatchEvent(new Event('resize'));
+  });
+  await expect
+    .poll(() =>
+      toolbar.evaluate((node) => parseFloat(getComputedStyle(node).bottom)),
+    )
+    .toBeGreaterThan(200);
+  await expect(content).toBeFocused();
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, 'height', {
+      configurable: true,
+      value: window.innerHeight,
+    });
+    viewport.dispatchEvent(new Event('resize'));
+  });
+  await expect
+    .poll(() =>
+      toolbar.evaluate((node) => parseFloat(getComputedStyle(node).bottom)),
+    )
+    .toBe(0);
+  await section.getByRole('button', { name: 'Mostrar JSON' }).focus();
+  await expect(toolbar).toBeHidden();
 });

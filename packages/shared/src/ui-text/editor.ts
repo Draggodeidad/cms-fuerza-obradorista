@@ -3,6 +3,7 @@ export const editorText = {
   heading2: 'Título 2',
   heading3: 'Título 3',
   bold: 'Negrita',
+  boldAccessible: 'Texto en peso fuerte',
   italic: 'Cursiva',
   underline: 'Subrayado',
   link: 'Enlace',

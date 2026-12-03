@@ -3,6 +3,8 @@ import { captureShot } from '../fixtures/shots';
 
 // screenshot: vacio
 // screenshot: completo
+// screenshot: teclado
+// screenshot: fachada
 // screenshot: barra-movil
 // screenshot: enlace-error
 // screenshot: embed-invalido
@@ -12,6 +14,8 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: pegado
 const states = [
   'vacio',
+  'teclado',
+  'fachada',
   'completo',
   'barra-movil',
   'enlace-error',
@@ -58,6 +62,19 @@ for (const width of [375, 1280] as const)
       const section = page.locator('#t12');
       const content = section.getByRole('textbox', { name: 'Contenido' });
       await expect(content).toBeVisible({ timeout: 30_000 });
+      if (state === 'fachada')
+        await section.getByLabel('Ejemplo').selectOption('embed');
+      if (state === 'teclado') {
+        await content.focus();
+        await page.evaluate(() => {
+          const viewport = window.visualViewport!;
+          Object.defineProperty(viewport, 'height', {
+            configurable: true,
+            value: window.innerHeight - 250,
+          });
+          viewport.dispatchEvent(new Event('resize'));
+        });
+      }
       if (state === 'completo')
         await section.getByLabel('Ejemplo').selectOption('complete');
       if (['imagen-pie', 'limite-cercano'].includes(state)) {
@@ -94,6 +111,7 @@ for (const width of [375, 1280] as const)
       }
       if (state === 'enlace-error' || state === 'embed-invalido') {
         await content.scrollIntoViewIfNeeded();
+        await content.focus();
         const button = section.getByRole('button', {
           name: state === 'enlace-error' ? 'Enlace' : 'Insertar publicación',
           exact: true,
@@ -129,7 +147,8 @@ for (const width of [375, 1280] as const)
         width,
         state === 'enlace-error' ||
           state === 'embed-invalido' ||
-          state === 'barra-movil'
+          state === 'barra-movil' ||
+          state === 'teclado'
           ? { fullPage: false }
           : { selector: '#t12' },
       );
