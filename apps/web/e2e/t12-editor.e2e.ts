@@ -169,3 +169,36 @@ test('pega texto plano de WhatsApp y limpia HTML de una página', async ({
   await expect(result).not.toContainText('image');
   await expect(result).not.toContainText('table');
 });
+
+test('fachadas completas y vista de prueba pasan axe @axe', async ({
+  page,
+}) => {
+  const { default: AxeBuilder } = await import('@axe-core/playwright');
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  await expect(section.getByLabel('Ejemplo')).toBeVisible({ timeout: 30_000 });
+  await section.getByLabel('Ejemplo').selectOption('complete');
+  await expect(section.locator('.embed-facade')).toHaveCount(5);
+  expect(
+    (await new AxeBuilder({ page }).include('#t12').analyze()).violations,
+  ).toEqual([]);
+  const button = section.getByRole('button', {
+    name: 'Insertar publicación',
+    exact: true,
+  });
+  await button.evaluate((element) =>
+    element.parentElement?.scrollTo({
+      left: element.offsetLeft,
+      behavior: 'instant',
+    }),
+  );
+  await button.click();
+  const dialog = page.getByRole('dialog', { name: 'Insertar publicación' });
+  await dialog.getByLabel('Dirección').fill('https://youtu.be/dQw4w9WgXcQ');
+  await dialog.getByRole('button', { name: 'Probar' }).click();
+  await expect(dialog.locator('.embed-facade')).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).include('[role="dialog"]').analyze())
+      .violations,
+  ).toEqual([]);
+});

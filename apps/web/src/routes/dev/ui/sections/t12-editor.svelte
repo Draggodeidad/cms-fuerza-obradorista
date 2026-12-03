@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import {
     contentDocumentSchema,
     type ContentDocument,
@@ -8,15 +7,6 @@
   import { demoDocument } from '$lib/content/demo-source';
   import Editor from '$lib/components/admin/editor/editor.svelte';
   let scenario = $state('empty');
-  let ready = $state(false);
-  onMount(() => {
-    const activate = () => {
-      if (location.hash === '#t12') ready = true;
-    };
-    activate();
-    window.addEventListener('hashchange', activate);
-    return () => window.removeEventListener('hashchange', activate);
-  });
   let value = $state<ContentDocument>({ type: 'doc', content: [] });
   let valid = $state(true);
   let show = $state(false);
@@ -50,7 +40,7 @@
   }
 </script>
 
-<section onfocusin={() => (ready = true)} class="flex flex-col gap-md py-xl">
+<section class="flex flex-col gap-md py-xl">
   <h3 class="text-ui-section">{t.heading}</h3>
   <label for="t12-scenario">{t.scenario}</label>
   <select
@@ -64,16 +54,14 @@
       {t.missing}
     </option><option value="embed">{t.embed}</option>
   </select>
-  {#if ready}
-    {#key scenario}<Editor
-        id="t12-content"
-        label={t.label}
-        userId="demo"
-        isAdmin
-        bind:value
-        bind:valid
-      />{/key}
-  {/if}
+  {#key scenario}<Editor
+      id="t12-content"
+      label={t.label}
+      userId="demo"
+      isAdmin
+      bind:value
+      bind:valid
+    />{/key}
   <button
     class="min-h-touch-target self-start underline"
     type="button"

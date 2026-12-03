@@ -32,6 +32,7 @@ export const editorText = {
   nearLimit: 'El contenido se acerca al límite permitido',
   loading: 'Cargando editor',
   mediaError: 'No se pudo cargar la imagen',
+  retry: 'Reintentar',
 };
 
 export const editorDemoText = {

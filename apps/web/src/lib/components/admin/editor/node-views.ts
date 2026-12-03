@@ -1,12 +1,29 @@
 import type { NodeViewRenderer } from '@tiptap/core';
 import type { MediaItem } from '@fo/shared/dto';
-import { contentText } from '@fo/shared/ui-text/content';
+import { embedLabels } from './embed-labels';
+import type { Embed } from '@fo/shared/content/embeds';
 import { MAX_CAPTION_LENGTH } from '@fo/shared/content/schema';
 import { editorText as t } from '@fo/shared/ui-text/editor';
 import { createApi, call } from '$lib/api-client';
 
-export const imageNodeId = (editorId: string, mediaId: string) =>
-  `${editorId}-image-${mediaId}`;
+export const imageNodeId = (
+  editorId: string,
+  mediaId: string,
+  occurrence = 1,
+) => `${editorId}-image-${mediaId}${occurrence > 1 ? `-${occurrence}` : ''}`;
+
+/** Update IDs in document order so T14 always targets the first occurrence. */
+export function assignImageNodeIds(host: HTMLElement, editorId: string) {
+  const counts = new Map<string, number>();
+  for (const image of host.querySelectorAll<HTMLElement>(
+    '[data-editor-media-id]',
+  )) {
+    const mediaId = image.dataset.editorMediaId!;
+    const count = (counts.get(mediaId) ?? 0) + 1;
+    counts.set(mediaId, count);
+    image.id = imageNodeId(editorId, mediaId, count);
+  }
+}
 
 export function imageView(
   editorId: string,
@@ -25,19 +42,20 @@ export function imageView(
             param: { id },
             query: {},
           }),
-        ).then((result): MediaResult =>
-          result.ok
-            ? result.data
-            : result.error.kind === 'api' && result.error.status === 404
-              ? 'missing'
-              : 'error',
-        ),
+        ).then((result): MediaResult => {
+          if (result.ok) return result.data;
+          if (result.error.kind === 'api' && result.error.status === 404)
+            return 'missing';
+          cache.delete(id);
+          return 'error';
+        }),
       );
     return cache.get(id)!;
   };
   const render: NodeViewRenderer = ({ node, editor, getPos }) => {
     const dom = document.createElement('figure');
     dom.contentEditable = 'false';
+    dom.dataset.editorMediaId = String(node.attrs.mediaId);
     dom.id = imageNodeId(editorId, String(node.attrs.mediaId));
     dom.tabIndex = -1;
     dom.className = 'editor-image';
@@ -78,6 +96,9 @@ export function imageView(
       const pos = getPos();
       if (pos !== undefined) replace(pos);
     });
+    const retryButton = document.createElement('button');
+    retryButton.type = 'button';
+    retryButton.textContent = t.retry;
     const editButton = document.createElement('button');
     editButton.type = 'button';
     editButton.textContent = t.editAlt;
@@ -88,8 +109,19 @@ export function imageView(
       message.textContent = '';
       picture.hidden = typeof item === 'string';
       editButton.remove();
+      retryButton.remove();
       if (typeof item === 'string') {
         message.textContent = item === 'missing' ? t.missing : t.mediaError;
+        if (item === 'error') {
+          retryButton.onclick = () => {
+            retryButton.disabled = true;
+            void load(id).then((result) => {
+              retryButton.disabled = false;
+              show(result);
+            });
+          };
+          dom.appendChild(retryButton);
+        }
         return;
       }
       picture.src = item.url;
@@ -141,16 +173,27 @@ export const embedView: NodeViewRenderer = ({ node }) => {
   dom.className = 'editor-embed';
   const figure = document.createElement('figure');
   figure.className = 'embed-facade';
+  const provider = node.attrs.provider as Embed['provider'];
+  if (provider === 'youtube') {
+    const thumbnail = document.createElement('img');
+    thumbnail.src = `https://i.ytimg.com/vi/${encodeURIComponent(String(node.attrs.id))}/hqdefault.jpg`;
+    thumbnail.width = 480;
+    thumbnail.height = 360;
+    thumbnail.alt = '';
+    thumbnail.loading = 'lazy';
+    thumbnail.decoding = 'async';
+    figure.appendChild(thumbnail);
+  }
   const link = document.createElement('a');
   link.href = String(node.attrs.url);
   link.target = '_blank';
   link.rel = 'noopener noreferrer nofollow';
-  link.textContent = contentText.original;
+  link.textContent = embedLabels[provider];
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.provider = String(node.attrs.provider);
   button.dataset.id = String(node.attrs.id);
-  button.textContent = contentText.original;
+  button.textContent = embedLabels[provider];
   figure.appendChild(link);
   figure.appendChild(button);
   dom.appendChild(figure);

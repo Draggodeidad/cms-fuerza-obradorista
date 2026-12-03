@@ -1,8 +1,22 @@
 <script lang="ts">
   /** T20/T26: bind value and valid; id labels the editable region and imageNodeId
-   * maps mediaId to a focus target. Pass describedby for the consumer's error,
+   * points to the first image with that mediaId; repeated occurrences use -2, -3, etc. Pass describedby for the consumer's error,
    * userId/isAdmin to the media picker. The value is always ContentDocument. */
   import { onMount } from 'svelte';
+  import Heading2 from '@lucide/svelte/icons/heading-2';
+  import Heading3 from '@lucide/svelte/icons/heading-3';
+  import Bold from '@lucide/svelte/icons/bold';
+  import Italic from '@lucide/svelte/icons/italic';
+  import Underline from '@lucide/svelte/icons/underline';
+  import Link from '@lucide/svelte/icons/link';
+  import List from '@lucide/svelte/icons/list';
+  import ListOrdered from '@lucide/svelte/icons/list-ordered';
+  import Quote from '@lucide/svelte/icons/quote';
+  import Minus from '@lucide/svelte/icons/minus';
+  import ImageIcon from '@lucide/svelte/icons/image';
+  import PanelsTopLeft from '@lucide/svelte/icons/panels-top-left';
+  import Undo from '@lucide/svelte/icons/undo';
+  import Redo from '@lucide/svelte/icons/redo';
   import './embed.css';
   import { SvelteMap } from 'svelte/reactivity';
   import type { Editor, JSONContent } from '@tiptap/core';
@@ -45,7 +59,7 @@
   } = $props();
   let host: HTMLDivElement;
   let shell: HTMLDivElement;
-  let inView = $state(false);
+  let focused = $state(false);
   let toolbar: HTMLDivElement;
   let editor = $state<Editor>();
   let revision = $state(0);
@@ -61,20 +75,20 @@
   let preview = $state<Embed | null>(null);
   let focusIndex = $state(0);
   const buttons = [
-    ['heading2', t.heading2],
-    ['heading3', t.heading3],
-    ['bold', t.bold],
-    ['italic', t.italic],
-    ['underline', t.underline],
-    ['link', t.link],
-    ['bulletList', t.bulletList],
-    ['orderedList', t.orderedList],
-    ['blockquote', t.quote],
-    ['horizontalRule', t.rule],
-    ['image', t.image],
-    ['embed', t.embed],
-    ['undo', t.undo],
-    ['redo', t.redo],
+    ['heading2', t.heading2, Heading2],
+    ['heading3', t.heading3, Heading3],
+    ['bold', t.bold, Bold],
+    ['italic', t.italic, Italic],
+    ['underline', t.underline, Underline],
+    ['link', t.link, Link],
+    ['bulletList', t.bulletList, List],
+    ['orderedList', t.orderedList, ListOrdered],
+    ['blockquote', t.quote, Quote],
+    ['horizontalRule', t.rule, Minus],
+    ['image', t.image, ImageIcon],
+    ['embed', t.embed, PanelsTopLeft],
+    ['undo', t.undo, Undo],
+    ['redo', t.redo, Redo],
   ] as const;
   function sync(instance: Editor) {
     value = normalizeDocument(instance.getJSON());
@@ -84,10 +98,6 @@
   }
   onMount(() => {
     let disposed = false;
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry?.isIntersecting ?? false;
-    });
-    observer.observe(shell);
     const viewport = window.visualViewport;
     const resize = () => {
       if (toolbar)
@@ -131,21 +141,24 @@
           attributes: {
             id,
             role: 'textbox',
-            'aria-label': label,
+            'aria-labelledby': `${id}-label`,
             'aria-multiline': 'true',
             ...(describedby ? { 'aria-describedby': describedby } : {}),
           },
         },
         onUpdate: ({ editor: instance }) => sync(instance),
         onSelectionUpdate: () => revision++,
-        onTransaction: () => revision++,
+        onTransaction: () => {
+          revision++;
+          views.assignImageNodeIds(host, id);
+        },
       });
+      views.assignImageNodeIds(host, id);
       valid = contentDocumentSchema.safeParse(value).success;
       near = nearContentLimit(value);
     });
     return () => {
       disposed = true;
-      observer.disconnect();
       editor?.destroy();
       viewport?.removeEventListener('resize', resize);
       viewport?.removeEventListener('scroll', resize);
@@ -311,10 +324,16 @@
 
 <div
   class="editor-shell"
-  class:toolbar-visible={inView}
+  class:toolbar-visible={focused}
   class:dialog-open={dialog !== null || picker || editOpen}
   bind:this={shell}
+  onfocusin={() => (focused = true)}
+  onfocusout={() =>
+    queueMicrotask(() => {
+      focused = shell.contains(document.activeElement);
+    })}
 >
+  <div class="editor-label" id={`${id}-label`}>{label}</div>
   <div class="toolbar-slot">
     <div
       class="editor-toolbar"
@@ -324,9 +343,15 @@
       bind:this={toolbar}
       onkeydown={keyboard}
     >
-      {#each buttons as [key, title], index (key)}
+      {#each buttons as [key, title, Icon], index (key)}
+        {#if [2, 6, 10, 12].includes(index)}<span
+            class="toolbar-separator"
+            aria-hidden="true"
+          ></span>{/if}
         <button
           type="button"
+          aria-label={key === 'bold' ? `Aplicar ${title.toLowerCase()}` : title}
+          {title}
           data-index={index}
           tabindex={focusIndex === index ? 0 : -1}
           disabled={disabled(key)}
@@ -345,7 +370,7 @@
             : undefined}
           onclick={() => action(key)}
         >
-          {title}
+          <Icon aria-hidden="true" size={20} />
         </button>
       {/each}
     </div>
@@ -429,7 +454,11 @@
 
 <style>
   .editor-shell {
-    border: 1px solid var(--color-rule);
+    border: 1px solid var(--color-subtle);
+  }
+  .editor-label {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-weight: 600;
   }
   .toolbar-slot {
     position: sticky;
@@ -439,7 +468,9 @@
   }
   .editor-toolbar {
     display: flex;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs);
     position: relative;
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-rule);
@@ -448,11 +479,22 @@
     flex: 0 0 auto;
     min-height: var(--spacing-touch-target);
     min-width: var(--spacing-touch-target);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: var(--spacing-sm);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: var(--radius-md);
     white-space: nowrap;
+  }
+  .toolbar-separator {
+    align-self: stretch;
+    border-left: 1px solid var(--color-rule-strong);
+    margin-inline: var(--spacing-xs);
   }
   .editor-toolbar button[aria-pressed='true'] {
     background: var(--color-primary-soft);
+    border: var(--spacing-xs) solid var(--color-primary);
   }
   .editor-content :global(.tiptap) {
     min-height: var(--spacing-4xl);
@@ -465,7 +507,7 @@
   .editor-content :global(.tiptap ul),
   .editor-content :global(.tiptap ol),
   .editor-content :global(.tiptap blockquote),
-  .editor-content :global(.tiptap figure),
+  .editor-content :global(.tiptap figure:not(.embed-facade)),
   .editor-content :global(.tiptap hr) {
     margin-block: var(--spacing-lg);
   }
@@ -490,11 +532,11 @@
     border-inline-start: var(--spacing-xs) solid var(--color-primary);
     padding-inline-start: var(--spacing-md);
   }
-  .editor-content :global(.tiptap a) {
+  .editor-content :global(.tiptap a:not(.embed-facade a)) {
     color: var(--color-primary);
     text-decoration: underline;
   }
-  .editor-content :global(.tiptap img) {
+  .editor-content :global(.tiptap img:not(.embed-facade img)) {
     max-width: 100%;
     height: auto;
   }
@@ -552,7 +594,17 @@
     display: none;
   }
   @media (max-width: 767px) {
+    .toolbar-slot {
+      min-height: 0;
+      position: static;
+    }
+    .toolbar-visible .editor-content {
+      padding-bottom: var(--spacing-3xl);
+    }
     .editor-toolbar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      z-index: 40;
       visibility: hidden;
       position: fixed;
       top: auto;
