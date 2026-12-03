@@ -90,3 +90,8 @@
 ## Reglas
 - Sigue `AGENTS.md` (raíz) y la referencia de tu rol. Sin subagentes, sin push, sin editar fuera del alcance. No cambies permisos ni sandbox. No imprimas `.dev.vars` ni cookies.
 - Al terminar o bloquearte: `hc send t6g "T23 implementer <hecho|bloqueado>: specs/004-frontend-mvp/checkpoints/T23.md"`.
+
+## Aclaración del coordinador (2026-12-03, tras el bloqueo de 13:08)
+
+- Igual que en T24: el request-id se exige en los errores de las peticiones que hace T23 (álbum, fotos, orden, transiciones). Los errores de subida (413/415/429) los presenta `uploader.svelte` (T11) tal como está, sin request-id: se acepta. No modifiques el uploader ni `api-client`; anótalo en el checkpoint como propuesta.
+- La suite completa la corre el coordinador al integrar (la máquina está saturada). Basta con `t23-` completo en verde, `check`, `lint`, `test`, tokens y capturas `--check`.
