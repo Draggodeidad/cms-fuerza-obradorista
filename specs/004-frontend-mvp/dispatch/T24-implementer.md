@@ -74,3 +74,7 @@
 ## Reglas
 - Sigue `AGENTS.md` (raíz) y la referencia de tu rol. Sin subagentes, sin push, sin editar fuera del alcance. No cambies permisos ni sandbox. No imprimas `.dev.vars`, cookies ni contraseñas.
 - Al terminar o bloquearte: `hc send t6g "T24 implementer <hecho|bloqueado>: specs/004-frontend-mvp/checkpoints/T24.md"`.
+
+## Aclaración del coordinador (2026-12-03, tras el bloqueo de 12:59)
+
+- El request-id se exige en los errores de las peticiones que hace T24 (listado, detalle con usos, eliminar, recargas). Los errores de subida (413/415/429) y de edición de alt los presentan `uploader.svelte` y `media-edit.svelte` (T11/T12) tal como están: se aceptan sin request-id. No modifiques esos componentes; si su presentación de errores tiene un defecto, anótalo en el checkpoint como propuesta para una tarea de corrección.
