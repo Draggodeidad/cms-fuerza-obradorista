@@ -23,14 +23,14 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T09 | Diálogos, protección de cambios y sesión expirada | T05 | `L/components/admin/dialogs/**`, `L/drafts/**`, `UT/dialogs.ts` | CA-36 | hecha | `feat/004-t09-dialogs` |  |
 | T10 | Compresión y subida de imágenes | T03, T04 | `L/components/admin/media/**`, `UT/upload.ts` | CA-37 | hecha | `feat/004-t10-uploader` | |
 | T11 | Selector de imagen, texto alternativo y contenido por actualizar | T09, T10 | `L/components/admin/media-picker/**`, `UT/media.ts` | CA-38 | hecha | `feat/004-t11-media-picker` | |
-| T12 | Editor de contenido Tiptap | T07, T11 | `L/components/admin/editor/**`, `UT/editor.ts` | CA-39 | integrando | `feat/004-t12-editor` | f004-t12-impl |
+| T12 | Editor de contenido Tiptap | T07, T11 | `L/components/admin/editor/**`, `UT/editor.ts` | CA-39 | hecha | `feat/004-t12-editor` | f004-t12-impl |
 | T13 | Lista reordenable accesible | T04 | `L/components/admin/reorder/**`, `UT/reorder.ts` | CA-40 | hecha | `feat/004-t13-reorder` | f004-t13-impl |
 | T14 | Estado editorial: transiciones, requisitos y dirección | T09 | `L/components/admin/editorial/**`, `UT/editorial.ts` | CA-41 | hecha | `feat/004-t14-editorial` | |
 | T15 | P-01 Inicio de sesión y desafío 2FA | T03, T04 | `R/admin/login/**`, `L/components/admin/login-form/**`, `UT/login.ts` | CA-1 | hecha | `feat/004-t15-login` |  |
 | T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | hecha | `feat/004-t16-forced-password` |  |
 | T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | hecha | `feat/004-t17-account` | f004-t17-rev |
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | hecha | `feat/004-t18-dashboard` | f004-t18-impl |
-| T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | integrando | `feat/004-t19-posts-list` | f004-t19-rev |
+| T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | hecha | `feat/004-t19-posts-list` | f004-t19-rev |
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | bloqueada | `feat/004-t20-post-editor` | f004-t20-impl |
 | T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | pendiente | `feat/004-t21-preview` | |
 | T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | lista | `feat/004-t22-albums-list` | |
@@ -39,7 +39,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T25 | P-09 Redes sociales | T09, T13, T05 | `G/(solo-admin)/redes/**`, `L/components/admin/social/**`, `UT/social.ts` | CA-11 | pendiente | `feat/004-t25-social` | |
 | T26 | P-10 Datos del sitio y P-12 Categorías | T09, T11, T12 | `G/(solo-admin)/sitio/**`, `L/components/admin/settings/**`, `L/components/admin/categories/**`, `UT/settings.ts` … | CA-12, CA-13 | pendiente | `feat/004-t26-site-settings` | |
 | T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | pendiente | `feat/004-t27-users` | |
-| T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | integrando | `feat/004-t28-audit` | f004-t28-rev |
+| T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | hecha | `feat/004-t28-audit` | f004-t28-rev |
 | T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts` | CA-16, CA-47, CA-48, CA-50 | pendiente | `feat/004-t29-home` | |
 | T30 | S-02 Listado de notas | T06, TA1 | `R/(public)/notas/+page.*`, `L/components/public/posts/**`, `UT/public-posts.ts` | CA-17, CA-50, CA-51 | pendiente | `feat/004-t30-public-posts` | |
 | T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | pendiente | `feat/004-t31-public-post` | |
@@ -53,7 +53,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | hecha | `feat/004-t39-client-ip` |  |
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
 | T41 | `fix`: el aviso de límite (429) de Mi cuenta limpia el error anterior | T17 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `W/e2e/t17-account.e2e.ts` | VB | hecha | `feat/004-t41-account-429` | f004-t41-impl |
-| T42 | `fix`: pruebas intermitentes de T18 (rutas en vuelo) y T13 (arrastre con ratón) | T13, T18 | `W/e2e/t18-dashboard.e2e.ts`, `W/e2e/t13-reorder.e2e.ts` | VB | integrando | `feat/004-t42-flaky-tests` | f004-t42-impl |
+| T42 | `fix`: pruebas intermitentes de T18 (rutas en vuelo) y T13 (arrastre con ratón) | T13, T18 | `W/e2e/t18-dashboard.e2e.ts`, `W/e2e/t13-reorder.e2e.ts` | VB | hecha | `feat/004-t42-flaky-tests` | f004-t42-impl |
 | T43 | `fix`: tarjetas móviles de la tabla sin contenedor con borde (T08) | T08 | `L/components/admin/data-table/**`, `W/e2e/t08-table.e2e.ts`, `W/e2e/shots/t08.shots.ts`, `E/T08/**` | CA-35 | bloqueada | `feat/004-t43-table-cards` | f004-t43-impl |
 | T44 | `fix`: prueba intermitente del selector móvil en el catálogo (T04) | T04 | `W/e2e/t04-catalog.e2e.ts` | VB | pendiente | `feat/004-t44-catalog-select-test` |  |
 

@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 03:20 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 03:29 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: ninguno (pausa por cuota)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** terminar la suite de raíz con T19, T12, T28 y T42. Si solo falla `t04-catalog.e2e.ts:212` (intermitente previo, T44), repetir el E2E. En verde, marcar T19, T12, T28 y T42 `hecha`. Con cuota: T20, retomando `01a23b22-f70b-7201-9bde-39a8ba3d0296` con `dispatch/T20-implementer.md` (le faltan verificación visual, E2E y capturas); T43, retomando `01a23b27-d320-72e1-8f27-9d7640bcafe9` con `dispatch/T43-implementer-cambios.md`; T22 (encargo listo) y T44.
+- **Siguiente acción:** con cuota (07:48 o al cambiar de cuenta): T20, retomando `01a23b22-f70b-7201-9bde-39a8ba3d0296` con `dispatch/T20-implementer.md`; T43, retomando `01a23b27-d320-72e1-8f27-9d7640bcafe9` con `dispatch/T43-implementer-cambios.md`; T22 (encargo listo; fijar la base al crear el worktree). Después T44, T24, T27 y las públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 03:29 CST (America/Mexico_City) — T12, T19, T28 y T42 `hecha`
+- Suite de raíz con T19, T12, T28 y T42, en verde: E2E 353 aprobadas, 11 omitidas, sin fallos; servidor 1197, shared 134, db 56, web 75; arquitectura, SDD, tokens, `dev-headers` y `bundle-budget` OK.
+- `T12-review.md`, `T19-review.md` y `T28-review.md` copiadas a la raíz. Worktrees 004-T12, 004-T19, 004-T28 y 004-T42 quitados (las ramas se conservan).
+- Camino crítico: T12 cerrada; sigue T20 (en curso, cortada por cuota).
 
 ### 2026-12-03 03:20 CST (America/Mexico_City) — Suite con T19, T12 y T28; T42 integrada; cuota agotada
 - Suite de raíz con T19, T12 y T28: estáticos, unitarias (web 75), build y comprobaciones en verde. E2E: 352 aprobadas, 11 omitidas y 1 fallo: `t04-catalog.e2e.ts:212` (desplazamiento de 0.3125 px del selector).
