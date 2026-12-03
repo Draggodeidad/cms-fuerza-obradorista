@@ -257,3 +257,45 @@ test('sube una imagen real, completa requisitos y publica', async ({
       ).toBe(true);
   }
 });
+
+test('dos contextos detectan conflicto sin perder los datos locales', async ({
+  page,
+  context,
+  newContext,
+  isMobile,
+}) => {
+  const created = await context.request.post('/api/admin/albums', {
+    data: { title: 'Conflicto T23' },
+  });
+  expect(created.ok()).toBe(true);
+  const value = (await created.json()) as { id: string; updatedAt: string };
+  const other = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  try {
+    await page.goto(`/admin/galeria/${value.id}`);
+    const main = page.getByRole('main');
+    await expect(
+      main.getByRole('heading', { name: 'Editar álbum' }),
+    ).toBeVisible({ timeout: 30_000 });
+    if (isMobile)
+      await main.getByText('Datos del álbum', { exact: true }).click();
+    await main.getByLabel('Título', { exact: true }).fill('Cambio local');
+    const changed = await other.request.patch(`/api/admin/albums/${value.id}`, {
+      data: { title: 'Cambio remoto', updatedAt: value.updatedAt },
+    });
+    expect(changed.ok()).toBe(true);
+    await main.getByRole('button', { name: 'Guardar', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(main.getByLabel('Título', { exact: true })).toHaveValue(
+      'Cambio local',
+    );
+  } finally {
+    expect(
+      (
+        await context.request.delete(`/api/admin/albums/${value.id}`, {
+          data: {},
+        })
+      ).ok(),
+    ).toBe(true);
+  }
+});

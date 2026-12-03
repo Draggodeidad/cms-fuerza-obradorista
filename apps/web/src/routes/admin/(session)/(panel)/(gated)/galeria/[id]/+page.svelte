@@ -65,6 +65,7 @@
   let captionStates = $state<Record<string, string>>({});
   let queue = Promise.resolve();
   let session = $state(false);
+  let slugError = $state('');
   let detailsOpen = $state(true);
   let uploadRegion: HTMLElement | undefined;
   let stale = $state<StaleContent[]>([]);
@@ -135,6 +136,12 @@
       return true;
     }
     error = message(result.error);
+    if (result.error.kind === 'api' && result.error.code === 'SLUG_TAKEN') {
+      slugError = result.error.message;
+      detailsOpen = true;
+      await tick();
+      document.getElementById('album-slug')?.focus();
+    }
     if (result.error.kind === 'api' && result.error.code === 'EDIT_CONFLICT') {
       conflict = true;
       await load(false);
@@ -144,6 +151,7 @@
   function saveData() {
     return serial(async () => {
       if (!album) return;
+      slugError = '';
       const old = JSON.parse(baseline) as {
         title: string;
         slug: string;
@@ -361,6 +369,7 @@
           />
         </label>
         <SlugField
+          error={slugError}
           id="album-slug"
           bind:value={slug}
           {title}
@@ -405,10 +414,12 @@
           {t.library}
         </Button>
       </div>
-      {#if uploading}<Uploader
-          onsessionexpired={() => (session = true)}
-          onbatchend={(batch) => add(batch.uploaded.map((item) => item.id))}
-        />{/if}
+      {#if uploading}<div bind:this={uploadRegion}>
+          <Uploader
+            onsessionexpired={() => (session = true)}
+            onbatchend={(batch) => add(batch.uploaded.map((item) => item.id))}
+          />
+        </div>{/if}
       {#if !album.photos.length}<p>{t.empty}</p>{:else}
         <div class="album-grid">
           <Reorder
