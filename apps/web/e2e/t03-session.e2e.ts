@@ -135,12 +135,20 @@ test('un 403 de petición real permite reintentar y respeta el orden de gates', 
       json: { error: { code: 'PASSWORD_CHANGE_REQUIRED', message: 'Cambiar' } },
     }),
   );
-  await page.getByRole('button', { name: 'Reintentar' }).first().click();
+  await page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Notas recientes' }) })
+    .getByRole('button', { name: 'Reintentar' })
+    .click();
   await expect(
     page.getByText('No se pudo comprobar tu sesión. Inténtalo de nuevo.'),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/admin$/);
-  await page.getByRole('button', { name: 'Reintentar' }).last().click();
+  await page
+    .locator('[data-sonner-toast]')
+    .filter({ hasText: 'No se pudo comprobar tu sesión' })
+    .getByRole('button', { name: 'Reintentar' })
+    .click();
   await expect(page).toHaveURL(/\/admin\/cuenta\/contrasena/);
   expect(reads).toBeGreaterThanOrEqual(2);
 });
@@ -177,7 +185,11 @@ test('un 403 de 2FA relee sesión y redirige a cuenta', async ({
       json: { error: { code: 'TWO_FACTOR_REQUIRED', message: 'Activar' } },
     }),
   );
-  await page.getByRole('button', { name: 'Reintentar' }).first().click();
+  await page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Notas recientes' }) })
+    .getByRole('button', { name: 'Reintentar' })
+    .click();
   await expect(page).toHaveURL(/\/admin\/cuenta$/);
 });
 

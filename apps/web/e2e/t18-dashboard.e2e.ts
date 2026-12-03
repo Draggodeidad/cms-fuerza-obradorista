@@ -134,7 +134,9 @@ test('un error al crear álbum se muestra y permite volver a intentar', async ({
   await expect(button).toBeVisible({ timeout: 30_000 });
   await button.click();
   await expect(
-    page.getByRole('alert').filter({ hasText: 'No se pudo crear el álbum' }),
+    page
+      .locator('[data-sonner-toast]')
+      .filter({ hasText: 'No se pudo crear el álbum' }),
   ).toBeVisible();
   await expect(button).toBeEnabled();
   await context.close();
@@ -155,3 +157,98 @@ test('una sesión vencida en la lectura vuelve al login con retorno seguro', asy
   });
   await context.close();
 });
+
+for (const structured of [true, false]) {
+  test(`error de álbum con identificador: ${structured ? 'estructurado' : 'sin cuerpo'}`, async ({
+    newContext,
+  }) => {
+    const context = await newContext({
+      storageState: 'e2e/.auth/editor.json',
+      viewport: { width: 375, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.route('**/api/admin/albums', (route) =>
+      route.fulfill({
+        status: 500,
+        headers: { 'x-request-id': 'album-t18' },
+        ...(structured
+          ? {
+              json: {
+                error: { code: 'INTERNAL_ERROR', message: 'Error de álbum' },
+              },
+            }
+          : {}),
+      }),
+    );
+    await page.goto('/admin');
+    const button = page.getByRole('button', { name: 'Nuevo álbum' });
+    await expect(button).toBeVisible({ timeout: 30_000 });
+    const draftHeading = page.getByRole('heading', {
+      name: 'Borradores pendientes',
+    });
+    const before = await draftHeading.evaluate(
+      (element) => element.getBoundingClientRect().top + window.scrollY,
+    );
+    await button.click();
+    const notice = page
+      .locator('[data-sonner-toast]')
+      .filter({ hasText: 'album-t18' });
+    await expect(notice).toBeVisible();
+    if (structured) await expect(notice).toContainText('Error de álbum');
+    await expect(notice.locator('svg')).toBeVisible();
+    await expect(button).toBeFocused();
+    expect(
+      await draftHeading.evaluate(
+        (element) => element.getBoundingClientRect().top + window.scrollY,
+      ),
+    ).toBe(before);
+    await context.close();
+  });
+}
+
+for (const longTitle of [false, true]) {
+  test(`posición estable durante carga con ${longTitle ? 'título largo' : 'semilla'}`, async ({
+    newContext,
+  }) => {
+    const context = await newContext({
+      storageState: 'e2e/.auth/editor.json',
+      viewport: { width: 375, height: 900 },
+    });
+    const page = await context.newPage();
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/api/admin/posts**', async (route) => {
+      if (new URL(route.request().url()).searchParams.has('status'))
+        return route.continue();
+      const response = await route.fetch();
+      const body = await response.json();
+      if (longTitle)
+        body.items[0].title = 'Título extraordinariamente largo '.repeat(30);
+      await pending;
+      return route.fulfill({ response, json: body });
+    });
+    await page.goto('/admin');
+    const recent = page
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: 'Notas recientes' }) });
+    await expect(recent.getByRole('status')).toBeVisible({ timeout: 30_000 });
+    const heading = page.getByRole('heading', {
+      name: 'Borradores pendientes',
+    });
+    const position = () =>
+      heading.evaluate(
+        (element) => element.getBoundingClientRect().top + window.scrollY,
+      );
+    const before = await position();
+    release();
+    await expect(recent.locator('li')).toHaveCount(5, { timeout: 30_000 });
+    expect(await position()).toBe(before);
+    if (longTitle)
+      await expect(
+        recent.getByRole('link', { name: /Título extraordinariamente largo/ }),
+      ).toBeVisible();
+    await context.close();
+  });
+}
