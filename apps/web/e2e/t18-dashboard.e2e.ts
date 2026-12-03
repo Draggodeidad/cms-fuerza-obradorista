@@ -87,6 +87,7 @@ test('vacío y título ausente', async ({ newContext }) => {
     timeout: 30_000,
   });
   await expect(page.getByRole('link', { name: /Sin título/ })).toBeVisible();
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
   await context.close();
 });
 
@@ -249,6 +250,7 @@ for (const longTitle of [false, true]) {
       await expect(
         recent.getByRole('link', { name: /Título extraordinariamente largo/ }),
       ).toBeVisible();
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
     await context.close();
   });
 }
@@ -274,7 +276,18 @@ for (const width of [320, 375]) {
         }
         await route.fulfill({ response, json: body });
       });
+      const recentResponse = page.waitForResponse(
+        (response) =>
+          response.url().includes('/api/admin/posts') &&
+          !new URL(response.url()).searchParams.has('status'),
+      );
+      const draftsResponse = page.waitForResponse(
+        (response) =>
+          response.url().includes('/api/admin/posts') &&
+          new URL(response.url()).searchParams.has('status'),
+      );
       await page.goto('/admin');
+      await Promise.all([recentResponse, draftsResponse]);
       if (enlarged)
         await page.addStyleTag({ content: 'html { font-size: 200% }' });
       const recent = page.locator('section').filter({
@@ -315,6 +328,7 @@ for (const width of [320, 375]) {
         dateWithinRow: true,
         categoryWithinRow: true,
       });
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
       await context.close();
     });
   }

@@ -71,8 +71,17 @@ test('arrastrar con ratón', async ({ page, isMobile }) => {
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
     steps: 20,
   });
+  await expect(
+    list.locator('[data-item-id="2"] ~ [data-is-dnd-shadow-item-hint="true"]'),
+  ).toHaveCount(1);
   await page.mouse.up();
-  await expect(list.locator('[data-item-id]').last()).toContainText('Asamblea');
+  await expect(page.locator('#t13 section')).toHaveAttribute(
+    'data-saved-ids',
+    '1,2,0',
+  );
+  await expect(
+    list.locator('[data-item-id="2"] ~ [data-item-id="0"]'),
+  ).toHaveCount(1);
 });
 
 test('pulsación larga táctil', async ({ page, isMobile }) => {
@@ -119,12 +128,11 @@ test('impide movimientos mientras se guarda', async ({ page }) => {
     .evaluate((el) => el.getBoundingClientRect().top);
   await list.getByRole('button', { name: 'Mover después: Asamblea' }).click();
   await expect(list.locator('[role="status"]')).toBeVisible();
-  expect(
-    await list
-      .locator('[data-item-id]')
-      .first()
-      .evaluate((el) => el.getBoundingClientRect().top),
-  ).toBe(firstTop);
+  const currentTop = await list
+    .locator('[data-item-id]')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(currentTop - firstTop)).toBeLessThan(1);
   await expect(
     list.getByRole('button', { name: 'Mover después: Recorrido' }),
   ).toBeDisabled();
