@@ -33,7 +33,6 @@
   import Requirements from '$lib/components/admin/editorial/requirements.svelte';
   import SlugField from '$lib/components/admin/editorial/slug-field.svelte';
   import { takePublishMissing } from '$lib/components/admin/posts-list/publish-handoff';
-  import { imageNodeId } from '$lib/components/admin/editor/node-views';
   import MediaPicker from '$lib/components/admin/media-picker/media-picker.svelte';
   import MediaEdit from '$lib/components/admin/media-picker/media-edit.svelte';
   import StaleNotice from '$lib/components/admin/media-picker/stale-notice.svelte';
@@ -62,6 +61,7 @@
     excerpt = $state(''),
     categoryId = $state('cat_noticia');
   type Missing = { field: keyof typeof editorialText.fields; mediaId?: string };
+  let coverId = $state<string | null>(null);
   let cover = $state<MediaItem | null>(null),
     picker = $state(false),
     mediaEdit = $state(false);
@@ -73,7 +73,8 @@
     seoTitle = $state(''),
     seoDescription = $state(''),
     publishedAt = $state('');
-  let featured = $state(false);
+  let featured = $state(false),
+    editorRevision = $state(0);
   let content = $state<ContentDocument>({ type: 'doc', content: [] });
   let valid = $state(true),
     loading = $state(true),
@@ -90,6 +91,10 @@
     deleteOpen = $state(false),
     previewOpen = $state(false);
   let destination: URL | null = null;
+  let imageNodeId =
+    $state<
+      typeof import('$lib/components/admin/editor/node-views').imageNodeId
+    >();
   let detailsOpen = $state(false),
     mobile = $state(false);
   function previewUrl() {
@@ -111,7 +116,7 @@
     categoryId,
     slug,
     contentJson: JSON.stringify(content),
-    coverMediaId: cover?.id ?? null,
+    coverMediaId: coverId,
     isFeatured: featured,
     seoTitle,
     seoDescription,
@@ -147,11 +152,27 @@
             : key
               ? `post-${key}`
               : missingMedia[0]
-                ? cover?.id === missingMedia[0]
+                ? coverId === missingMedia[0]
                   ? 'post-cover'
-                  : imageNodeId('post-content', missingMedia[0])
+                  : (imageNodeId?.('post-content', missingMedia[0]) ??
+                    'post-content')
                 : '';
-        if (targetId) document.getElementById(targetId)?.focus();
+        if (targetId) {
+          if (
+            mobile &&
+            [
+              'post-category',
+              'post-cover',
+              'post-slug',
+              'post-seoTitle',
+              'post-seoDescription',
+              'post-publishedAt',
+            ].includes(targetId)
+          ) {
+            detailsOpen = true;
+            void tick().then(() => document.getElementById(targetId)?.focus());
+          } else document.getElementById(targetId)?.focus();
+        }
       });
     }
     error = failure(f);
@@ -196,6 +217,7 @@
     seoTitle = saved.seoTitle;
     seoDescription = saved.seoDescription;
     publishedAt = saved.publishedAt;
+    coverId = saved.coverMediaId;
     if (saved.coverMediaId) {
       const result = await call(
         createApi(fetch).api.admin.media[':id'].$get({
@@ -235,7 +257,7 @@
     categoryId,
     contentJson: content,
     ...(slug || post ? { slug } : {}),
-    coverMediaId: cover?.id ?? null,
+    coverMediaId: coverId,
     isFeatured: featured,
     seoTitle: seoTitle || null,
     seoDescription: seoDescription || null,
@@ -250,6 +272,7 @@
     excerpt = value.excerpt;
     categoryId = value.categoryId;
     cover = value.cover;
+    coverId = value.coverMediaId;
     content = value.contentJson;
     slug = value.slug;
     featured = value.isFeatured;
@@ -287,6 +310,9 @@
     loading = false;
   }
   onMount(() => {
+    void import('$lib/components/admin/editor/node-views').then((module) => {
+      imageNodeId = module.imageNodeId;
+    });
     const mq = window.matchMedia('(max-width: 1023px)');
     const updateMobile = () => {
       mobile = mq.matches;
@@ -347,6 +373,12 @@
         if (JSON.stringify(current[key]) !== JSON.stringify(previous[key])) {
           Object.assign(changes, { [key]: current[key] });
         }
+      }
+      if (post.publishedAt && !publishedAt) {
+        errors.publishedAt = t.invalidDate;
+        error = t.invalidDate;
+        busy = false;
+        return false;
       }
       if (
         publishedAt &&
@@ -474,7 +506,7 @@
   }
   function target(item: Missing) {
     if (item.field === 'contentJson.images.altText' && item.mediaId)
-      return imageNodeId('post-content', item.mediaId);
+      return imageNodeId?.('post-content', item.mediaId) ?? 'post-content';
     if (item.field === 'cover.altText' || item.field === 'coverMediaId')
       return 'post-cover';
     return item.field === 'categoryId'
@@ -526,12 +558,18 @@ ${JSON.stringify(content)}`}
       id="post-category"
       bind:value={categoryId}
       aria-invalid={!!errors.categoryId}
+      aria-describedby={errors.categoryId ? 'post-category-error' : undefined}
       class="min-h-touch-target rounded-md border border-rule p-sm"
     >
       {#each categories as category (category.id)}<option value={category.id}>
           {category.name}
         </option>{/each}
-    </select>
+    </select>{#if errors.categoryId}<span
+        id="post-category-error"
+        class="flex items-center gap-sm text-error"
+      >
+        <CircleAlert aria-hidden="true" />{errors.categoryId}
+      </span>{/if}
   </label>
   <section class="grid gap-sm" aria-labelledby="post-cover-label">
     <h3 id="post-cover-label" class="text-label-md">{t.cover}</h3>
@@ -545,11 +583,17 @@ ${JSON.stringify(content)}`}
       <p>{cover.altText}</p>
       <Button variant="outline" onclick={() => editMedia(cover!.id)}>
         {t.editAlt}
-      </Button><Button variant="outline" onclick={() => (cover = null)}>
+      </Button><Button
+        variant="outline"
+        onclick={() => {
+          cover = null;
+          coverId = null;
+        }}
+      >
         {t.removeCover}
       </Button>{/if}
     <Button
-      aria-invalid={missingMedia.includes(cover?.id ?? '')}
+      aria-invalid={missingMedia.includes(coverId ?? '')}
       id="post-cover"
       variant="outline"
       onclick={() => (picker = true)}
@@ -560,17 +604,38 @@ ${JSON.stringify(content)}`}
   <label class="flex items-center gap-sm">
     <input type="checkbox" bind:checked={featured} />{t.featured}
   </label>
-  <details>
+  <details open={!!(errors.seoTitle || errors.seoDescription)}>
     <summary class="min-h-touch-target">{t.seo}</summary>
     <div class="grid gap-md">
       <label class="grid gap-sm">
-        {t.seoTitle}<Input bind:value={seoTitle} maxlength={300} />
+        {t.seoTitle}<Input
+          id="post-seoTitle"
+          bind:value={seoTitle}
+          maxlength={300}
+          aria-invalid={!!errors.seoTitle}
+          aria-describedby={errors.seoTitle ? 'post-seoTitle-error' : undefined}
+        />{#if errors.seoTitle}<span
+            id="post-seoTitle-error"
+            class="flex items-center gap-sm text-error"
+          >
+            <CircleAlert aria-hidden="true" />{errors.seoTitle}
+          </span>{/if}
       </label><label class="grid gap-sm">
         {t.seoDescription}<textarea
+          id="post-seoDescription"
+          aria-invalid={!!errors.seoDescription}
+          aria-describedby={errors.seoDescription
+            ? 'post-seoDescription-error'
+            : undefined}
           bind:value={seoDescription}
           maxlength={2000}
           class="min-h-touch-target rounded-md border border-rule p-sm"
-        ></textarea>
+        ></textarea>{#if errors.seoDescription}<span
+            id="post-seoDescription-error"
+            class="flex items-center gap-sm text-error"
+          >
+            <CircleAlert aria-hidden="true" />{errors.seoDescription}
+          </span>{/if}
       </label>
     </div>
   </details>
@@ -581,7 +646,20 @@ ${JSON.stringify(content)}`}
       {t.delete}
     </Button>{/if}
   {#if post?.publishedAt}<label class="grid gap-sm">
-      {t.publishedAt}<Input type="datetime-local" bind:value={publishedAt} />
+      {t.publishedAt}<Input
+        id="post-publishedAt"
+        type="datetime-local"
+        bind:value={publishedAt}
+        aria-invalid={!!errors.publishedAt}
+        aria-describedby={errors.publishedAt
+          ? 'post-publishedAt-error'
+          : undefined}
+      />{#if errors.publishedAt}<span
+          id="post-publishedAt-error"
+          class="flex items-center gap-sm text-error"
+        >
+          <CircleAlert aria-hidden="true" />{errors.publishedAt}
+        </span>{/if}
     </label>{/if}
 {/snippet}
 
@@ -647,7 +725,7 @@ ${JSON.stringify(content)}`}
           {t.preview}
         </Button>{/if}
     </div>
-    <div class="grid gap-lg lg:grid-cols-2">
+    <div class="grid gap-lg lg:grid-cols-2" inert={busy}>
       <div class="grid min-w-0 content-start gap-lg">
         <div
           onclick={requirementClick}
@@ -661,35 +739,41 @@ ${JSON.stringify(content)}`}
             id="post-title"
             bind:value={title}
             maxlength={300}
+            class="text-ui-title"
             aria-invalid={!!errors.title}
             aria-describedby={errors.title ? 'post-title-error' : undefined}
           />{#if errors.title}<span id="post-title-error" class="text-error">
               <CircleAlert aria-hidden="true" />{errors.title}
             </span>{/if}
         </label>
-        <label class="grid gap-sm" for="post-excerpt">
-          {t.excerpt}<textarea
+        <div class="grid gap-sm">
+          <label for="post-excerpt">{t.excerpt}</label>
+          <textarea
             id="post-excerpt"
             bind:value={excerpt}
             maxlength={2000}
             aria-invalid={!!errors.excerpt}
-            aria-describedby={errors.excerpt ? 'post-excerpt-error' : undefined}
+            aria-describedby={errors.excerpt
+              ? 'post-excerpt-count post-excerpt-error'
+              : 'post-excerpt-count'}
             class="min-h-touch-target w-full rounded-md border border-rule p-md"
-          ></textarea>{#if errors.excerpt}<span
-              id="post-excerpt-error"
-              class="text-error"
-            >
+          ></textarea>
+          <span id="post-excerpt-count" class="text-body-sm text-muted">
+            {excerpt.length} / 2000
+          </span>
+          {#if errors.excerpt}<span id="post-excerpt-error" class="text-error">
               <CircleAlert aria-hidden="true" />{errors.excerpt}
             </span>{/if}
-        </label>
-        <Editor
-          id="post-content"
-          label={t.body}
-          userId={page.data.user.id}
-          isAdmin={page.data.user.role === 'admin'}
-          bind:value={content}
-          bind:valid
-        />
+        </div>
+        {#key editorRevision}<Editor
+            id="post-content"
+            label={t.body}
+            userId={page.data.user.id}
+            isAdmin={page.data.user.role === 'admin'}
+            bind:value={content}
+            bind:valid
+            bind:stale
+          />{/key}
       </div>
       {#if !mobile}<aside class="hidden min-w-0 content-start gap-md lg:grid">
           {@render details()}
@@ -723,6 +807,7 @@ ${JSON.stringify(content)}`}
   requireAlt
   onselect={(items) => {
     cover = items[0] ?? null;
+    coverId = cover?.id ?? null;
   }}
 />
 {#if editingMedia}<MediaEdit
@@ -732,6 +817,7 @@ ${JSON.stringify(content)}`}
     onupdated={(item, changed) => {
       if (cover?.id === item.id) cover = item;
       editingMedia = item;
+      editorRevision++;
       stale = [...stale, ...changed];
       staleVisible = true;
     }}
@@ -742,7 +828,13 @@ ${JSON.stringify(content)}`}
     isAdmin={page.data.user.role === 'admin'}
     onclose={() => (staleVisible = false)}
     onsessionexpired={() => (session = true)}
-    onupdated={(items) => (stale = items)}
+    onupdated={(items) =>
+      (stale = stale.filter(
+        (entry) =>
+          !items.some(
+            (item) => item.type === entry.type && item.id === entry.id,
+          ),
+      ))}
   />{/if}
 
 <ConflictDialog
@@ -796,6 +888,9 @@ ${JSON.stringify(content)}`}
     outline: 2px solid var(--color-error);
   }
   @media (max-width: 767px) {
+    :global([data-sonner-toaster][data-y-position='bottom']) {
+      bottom: var(--spacing-4xl) !important;
+    }
     .post-editor :global(.toolbar-visible .editor-toolbar) {
       transform: translateY(calc(-1 * var(--spacing-3xl)));
     }
