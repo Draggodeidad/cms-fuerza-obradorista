@@ -1,16 +1,28 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:24 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:26 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 reviewer, T19 implementer
+- Despachos abiertos: T19 implementer, T12 cambios
 - Codex: **cuenta nueva** (plus) desde las 21:08; 5 h al 0 % (ventana hasta 02:08), semanal 16 %
 - Bloqueo: ninguno. T19 `lista` espera hueco (tope 3 procesos)
 - **Siguiente acción:** al terminar la suite de T18: si pasa, T18 `hecha`; luego cherry-pick de T17 (`fbd5fa9`, `3c7d1ca`, `60edf17`, `f314b45`) y suite de raíz. Verificar los informes de T12 y T19.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:26 CST (America/Mexico_City) — T12 revisión: cambios; vuelve al implementer
+- Reviewer: veredicto **cambios**. Corrió Vitest 63, `t12-` + `t04-` + `t13-` 47 aprobadas y 5 omitidas, tokens y `bundle-budget`. Estimación aislada de `engine.ts`: 603 541 B minificados y 164 241 B gzip (sin consumidor real todavía).
+- Cinco bloqueantes, verificados por el coordinador en el código y en las capturas:
+  1. enlace del embed a 1.80:1 (`.tiptap a` gana a `embed.css`), con fachada propia y dos acciones con el mismo nombre;
+  2. barra de escritorio cortada y sin aspecto de botón;
+  3. franja vacía y solapes de la barra móvil (`.toolbar-slot`);
+  4. sin etiqueta visible;
+  5. estado activo solo por fondo (~1.2:1).
+- Sugerencias aceptadas: id de imagen repetida, reintento de errores que no son 404 y reserva de alto en la demo.
+- Encargo `dispatch/T12-implementer-cambios.md`. Se retoma la sesión del implementer `01a238b8-0d0b-7300-8af6-ec4a80f516e6`.
+- Cuota: 67 %.
 
 ### 2026-12-02 21:24 CST (America/Mexico_City) — T17 aprobada en segunda revisión; espera la integración
 - Reviewer 2: **aprobado**. Corrió Vitest 59, `t17-` 13 aprobadas y 1 omitida, alta real con limpieza y tokens.
