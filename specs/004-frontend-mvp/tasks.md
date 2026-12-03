@@ -34,8 +34,8 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | hecha | `feat/004-t20-post-editor` | f004-t20-impl |
 | T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | pendiente | `feat/004-t21-preview` | |
 | T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | hecha | `feat/004-t22-albums-list` |  |
-| T23 | P-07 Editor de álbum | T11, T13, T14 | `G/galeria/[id]/**`, `L/components/admin/album-editor/**`, `UT/album-editor.ts` | CA-9 | bloqueada | `feat/004-t23-album-editor` | f004-t23-impl |
-| T24 | P-08 Biblioteca de medios | T08, T11 | `G/medios/**`, `L/components/admin/media-library/**`, `UT/media-library.ts` | CA-10 | bloqueada | `feat/004-t24-media-library` | f004-t24-impl |
+| T23 | P-07 Editor de álbum | T11, T13, T14 | `G/galeria/[id]/**`, `L/components/admin/album-editor/**`, `UT/album-editor.ts` | CA-9 | en-curso | `feat/004-t23-album-editor` | f004-t23-impl |
+| T24 | P-08 Biblioteca de medios | T08, T11 | `G/medios/**`, `L/components/admin/media-library/**`, `UT/media-library.ts` | CA-10 | en-curso | `feat/004-t24-media-library` | f004-t24-impl |
 | T25 | P-09 Redes sociales | T09, T13, T05 | `G/(solo-admin)/redes/**`, `L/components/admin/social/**`, `UT/social.ts` | CA-11 | pendiente | `feat/004-t25-social` | |
 | T26 | P-10 Datos del sitio y P-12 Categorías | T09, T11, T12 | `G/(solo-admin)/sitio/**`, `L/components/admin/settings/**`, `L/components/admin/categories/**`, `UT/settings.ts` … | CA-12, CA-13 | pendiente | `feat/004-t26-site-settings` | |
 | T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | hecha | `feat/004-t27-users` | f004-t27-impl |
@@ -57,7 +57,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T43 | `fix`: tarjetas móviles de la tabla sin contenedor con borde (T08) | T08 | `L/components/admin/data-table/**`, `W/e2e/t08-table.e2e.ts`, `W/e2e/shots/t08.shots.ts`, `E/T08/**` | CA-35 | hecha | `feat/004-t43-table-cards` |  |
 | T44 | `fix`: prueba intermitente del selector móvil en el catálogo (T04) | T04 | `W/e2e/t04-catalog.e2e.ts` | VB | hecha | `feat/004-t44-catalog-select-test` |  |
 | T45 | `fix`: diálogos a pantalla completa en móvil (opción `fullscreen`) | T09, T27 | `L/components/ui/dialog/**`, `L/components/ui/alert-dialog/**`, `L/components/admin/dialogs/**`, `R/admin/(session)/(panel)/(gated)/(solo-admin)/usuarios/**`, `W/e2e/t45-*.e2e.ts`, `W/e2e/shots/t45.shots.ts`, `E/T45/**` | VB | pendiente | `feat/004-t45-fullscreen-dialogs` |  |
-| T46 | `fix`: la prueba de entrega de requisitos de T19 sigue al editor real de T20 | T19, T20 | `W/e2e/t19-posts.e2e.ts` | VB | bloqueada | `feat/004-t46-handoff-test` | f004-t46-impl |
+| T46 | `fix`: la prueba de entrega de requisitos de T19 sigue al editor real de T20 | T19, T20 | `W/e2e/t19-posts.e2e.ts` | VB | en-curso | `feat/004-t46-handoff-test` | f004-t46-impl |
 
 ---
 
