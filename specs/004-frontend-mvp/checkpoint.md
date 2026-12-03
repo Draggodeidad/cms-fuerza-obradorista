@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 08:14 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 08:16 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t44-impl (T44 implementer), f004-t22-impl (T22 implementer, cambios)
+- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-impl (T22 implementer, cambios)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar a T20, T22 y T44; T44 se integra sin revisor (fix S); T20 y T22 pasan a revisión. Después T24, T27, T23 y públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 08:16 CST — T44 hecho por el implementer; integrando
+- Verificado `783a934`: espera `document.fonts.ready` y dos `requestAnimationFrame` estables antes de medir; tolerancia < 1 px en x e y; localizador acotado a `#fields`. 360/360 con `--repeat-each=20`. Fix S: se integra sin revisor; cherry-pick de `783a934` y `703c72a` y suite raíz.
 
 ### 2026-12-03 08:14 CST — T22: revisión con cambios
 - Revisor: veredicto cambios. Verificados por el coordinador: (1) la carga pinta siempre 3 esqueletos y la paginación salta al cambiar de página; (2) a 375 «Siguiente» queda sola en otra fila (`vacio-375.jpg`). Aceptadas como cambios: separar tarjeta y diálogo en `albums-list/` y compactar metadatos. Encargo `dispatch/T22-implementer-cambios.md`; se retoma la sesión `01a23c2b-3768-7232-ad69-0a695713031e`.
