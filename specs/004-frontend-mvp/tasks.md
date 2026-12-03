@@ -53,6 +53,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | hecha | `feat/004-t39-client-ip` |  |
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
 | T41 | `fix`: el aviso de límite (429) de Mi cuenta limpia el error anterior | T17 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `W/e2e/t17-account.e2e.ts` | VB | integrando | `feat/004-t41-account-429` | f004-t41-impl |
+| T42 | `fix`: pruebas intermitentes de T18 (rutas en vuelo) y T13 (arrastre con ratón) | T13, T18 | `W/e2e/t18-dashboard.e2e.ts`, `W/e2e/t13-reorder.e2e.ts` | VB | pendiente | `feat/004-t42-flaky-tests` |  |
 
 ---
 
@@ -705,6 +706,21 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** limpiar el error del campo al iniciar cada intento (alta, verificación y desactivación). E2E con `page.route`: un error de contraseña seguido de un 429 deja solo la cuenta atrás y el campo sin `aria-invalid`.
 - **Skills:** no aplica (sin cambio visual).
 - **Verificación:** `FO_TASK=T41 pnpm --filter @fo/web test:e2e t17- --workers=2` en verde en los dos proyectos.
+
+### T42 — `fix` serial: pruebas intermitentes de T18 y T13
+- **Objetivo:** que las dos pruebas que fallan a veces en la suite integrada sean deterministas.
+- **Origen:** suites de raíz del 2026-12-02 y 2026-12-03.
+  - `t18-dashboard.e2e.ts:258` («metadatos largos caben a 375»): `route.fetch: Request context disposed`. El `page.route` sobre `/api/admin/posts**` sigue con una petición en vuelo (la de borradores) cuando la prueba cierra el contexto.
+  - `t13-reorder.e2e.ts:60` («arrastrar con ratón», escritorio): tras `mouse.up` el elemento no llega al final; pasa 95/95 aislada y falla con carga alta.
+- **Rama:** `feat/004-t42-flaky-tests` · **Tamaño:** S · **Puerto:** 5242
+- **Depende de:** T13, T18
+- **Criterios:** VB
+- **Alcance:** `apps/web/e2e/t18-dashboard.e2e.ts`, `apps/web/e2e/t13-reorder.e2e.ts`. Solo pruebas. Si la causa de T13 resulta ser de la UI, se reporta y el coordinador decide.
+- **Entregable:**
+  - T18: esperar a las dos peticiones interceptadas antes de medir, y `page.unrouteAll({ behavior: 'ignoreErrors' })` antes de cerrar el contexto, en todas las pruebas con `route.fetch`.
+  - T13: arrastrar por pasos (`steps`), esperar a que el destino se marque y a que termine el reordenamiento (no un tiempo fijo) antes de soltar y de comprobar.
+- **Skills:** no aplica.
+- **Verificación:** `FO_TASK=T42 pnpm --filter @fo/web test:e2e t18- t13- --repeat-each=10 --workers=4` en verde en los dos proyectos, con carga (corre a la vez `FO_TASK=T42 pnpm --filter @fo/web test:e2e t08- t11-`).
 
 ## Trazabilidad
 

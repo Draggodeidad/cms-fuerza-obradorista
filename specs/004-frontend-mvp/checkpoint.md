@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:20 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:23 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,12 @@
 - **Siguiente acción:** terminar la suite con T41; si pasa, T41 `hecha`. Verificar T12 y T19 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:23 CST (America/Mexico_City) — Suite con T41: un fallo intermitente de una prueba de T18; se abre T42
+- Suite de raíz con T41: estáticos, unitarias y build en verde. E2E: 291 aprobadas, 10 omitidas y 1 fallo.
+- El fallo es `t18-dashboard.e2e.ts:258` (`route.fetch: Request context disposed`). Es una carrera en la propia prueba de T18: el contexto se cierra con una petición interceptada todavía en vuelo. No tiene relación con T41, que solo toca `cuenta/` y `two-factor/`.
+- Repito el E2E completo antes de marcar T41.
+- Se abre T42 (`fix` S, solo pruebas) para esta carrera y para el arrastre intermitente de `t13-` (21:31 del 2026-12-02).
 
 ### 2026-12-03 02:20 CST (America/Mexico_City) — T19 entregada; a revisión
 - T19 @ `41ac795` (4 commits), árbol limpio. Informe:
