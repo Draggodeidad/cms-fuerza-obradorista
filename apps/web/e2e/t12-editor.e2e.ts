@@ -1,0 +1,171 @@
+import { test, expect } from '@playwright/test';
+
+test('edita JSON y valida enlaces y publicaciones', async ({ page }) => {
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  await expect(section.getByRole('textbox', { name: 'Contenido' })).toBeVisible(
+    { timeout: 30_000 },
+  );
+  const content = section.getByRole('textbox', { name: 'Contenido' });
+  await content.fill('Texto de prueba');
+  await section.getByRole('button', { name: 'Mostrar JSON' }).click();
+  await expect(section.getByTestId('t12-json')).toContainText(
+    'Texto de prueba',
+  );
+  await content.scrollIntoViewIfNeeded();
+  const linkButton = section.getByRole('button', {
+    name: 'Enlace',
+    exact: true,
+  });
+  await linkButton.evaluate((button) =>
+    button.parentElement?.scrollTo({
+      left: button.offsetLeft - button.parentElement.offsetLeft,
+      behavior: 'instant',
+    }),
+  );
+  await linkButton.click({ timeout: 5000 });
+  let dialog = page.getByRole('dialog', { name: 'Insertar enlace' });
+  await dialog
+    .getByLabel('Dirección')
+    .fill('javascript:alert(1)', { timeout: 5000 });
+  await dialog.getByRole('button', { name: 'Insertar', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await content.scrollIntoViewIfNeeded();
+  const embedButton = section.getByRole('button', {
+    name: 'Insertar publicación',
+  });
+  await embedButton.evaluate((button) =>
+    button.parentElement?.scrollTo({
+      left: button.offsetLeft - button.parentElement.offsetLeft,
+      behavior: 'instant',
+    }),
+  );
+  await embedButton.click({ timeout: 5000 });
+  dialog = page.getByRole('dialog', { name: 'Insertar publicación' });
+  await dialog.getByLabel('Dirección').fill('https://example.org/');
+  await dialog.getByRole('button', { name: 'Probar' }).click();
+  await expect(
+    dialog.getByText('Esta URL no es de una plataforma permitida'),
+  ).toBeVisible();
+});
+
+test('limpia pegado y conserva únicamente JSON permitido', async ({ page }) => {
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  const content = section.getByRole('textbox', { name: 'Contenido' });
+  await expect(content).toBeVisible({ timeout: 30_000 });
+  await content.focus();
+  await content.evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData(
+      'text/html',
+      '<p style="mso-x:1"><b>Word</b><script>mal()</script><img src="https://example.org/x"></p>',
+    );
+    data.setData('text/plain', 'Word');
+    element.dispatchEvent(
+      new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: data,
+      }),
+    );
+  });
+  await section.getByRole('button', { name: 'Mostrar JSON' }).click();
+  const result = section.getByTestId('t12-json');
+  await expect(result).toContainText('Word');
+  await expect(result).not.toContainText('script');
+  await expect(result).not.toContainText('image');
+});
+
+test('imagen inexistente ofrece quitarla', async ({ page }) => {
+  await page.route(
+    '**/api/admin/media/019ab4d5-1234-7000-8000-000000000002',
+    (route) =>
+      route.fulfill({
+        status: 404,
+        json: { error: { code: 'NOT_FOUND', message: 'No existe' } },
+      }),
+  );
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  await expect(section.getByLabel('Ejemplo')).toBeVisible({ timeout: 30_000 });
+  await section.getByLabel('Ejemplo').selectOption('missing');
+  await expect(section.getByText('La imagen ya no existe')).toBeVisible();
+  await section.getByRole('button', { name: 'Quitar', exact: true }).click();
+  await expect(section.getByText('La imagen ya no existe')).toHaveCount(0);
+});
+
+test('editor y diálogo cumplen accesibilidad y CSP @axe @csp', async ({
+  page,
+}) => {
+  const { default: AxeBuilder } = await import('@axe-core/playwright');
+  const { captureCspViolations } = await import('./fixtures/csp');
+  const violations = await captureCspViolations(page);
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  const content = section.getByRole('textbox', { name: 'Contenido' });
+  await expect(content).toBeVisible({ timeout: 30_000 });
+  await content.scrollIntoViewIfNeeded();
+  expect(
+    (await new AxeBuilder({ page }).include('#t12').analyze()).violations,
+  ).toEqual([]);
+  const button = section.getByRole('button', { name: 'Enlace', exact: true });
+  await button.evaluate((element) =>
+    element.parentElement?.scrollTo({
+      left: element.offsetLeft - element.parentElement.offsetLeft,
+      behavior: 'instant',
+    }),
+  );
+  await button.click();
+  const dialog = page.getByRole('dialog', { name: 'Insertar enlace' });
+  await expect(dialog).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).include('[role="dialog"]').analyze())
+      .violations,
+  ).toEqual([]);
+  expect(violations).toEqual([]);
+});
+
+test('pega texto plano de WhatsApp y limpia HTML de una página', async ({
+  page,
+}) => {
+  await page.goto('/dev/ui#t12');
+  const section = page.locator('#t12');
+  const content = section.getByRole('textbox', { name: 'Contenido' });
+  await expect(content).toBeVisible({ timeout: 30_000 });
+  await content.focus();
+  await content.evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '*negrita*\nsegunda línea');
+    element.dispatchEvent(
+      new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: data,
+      }),
+    );
+  });
+  await content.evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData(
+      'text/html',
+      '<table><tr><td><span style="color:red">Página</span></td></tr></table><img src="https://example.org/a"><script>mal()</script>',
+    );
+    data.setData('text/plain', 'Página');
+    element.dispatchEvent(
+      new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: data,
+      }),
+    );
+  });
+  await section.getByRole('button', { name: 'Mostrar JSON' }).click();
+  const result = section.getByTestId('t12-json');
+  await expect(result).toContainText('*negrita*');
+  await expect(result).toContainText('segunda línea');
+  await expect(result).toContainText('Página');
+  await expect(result).not.toContainText('image');
+  await expect(result).not.toContainText('table');
+});
