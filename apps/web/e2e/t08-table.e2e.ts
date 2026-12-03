@@ -313,3 +313,31 @@ for (const width of [320, 375]) {
     }
   });
 }
+
+test('paginación agrupada a la derecha en escritorio', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const area = page
+    .locator('#t08')
+    .getByRole('region', { name: 'Tabla con filtros y paginación' });
+  const range = area.getByText('Mostrando 1–20 de 134');
+  const size = area.getByLabel('Resultados por página');
+  const previous = area.getByRole('button', { name: 'Anterior' });
+  const next = area.getByRole('button', { name: 'Siguiente' });
+  const [rangeBox, sizeBox, previousBox, nextBox] = await Promise.all([
+    range.boundingBox(),
+    size.boundingBox(),
+    previous.boundingBox(),
+    next.boundingBox(),
+  ]);
+  expect(rangeBox).not.toBeNull();
+  expect(sizeBox).not.toBeNull();
+  expect(previousBox).not.toBeNull();
+  expect(nextBox).not.toBeNull();
+  expect(sizeBox!.x).toBeGreaterThan(rangeBox!.x + rangeBox!.width);
+  expect(Math.abs(sizeBox!.y - previousBox!.y)).toBeLessThan(1);
+  expect(previousBox!.x).toBeGreaterThan(sizeBox!.x + sizeBox!.width);
+  expect(nextBox!.x).toBeGreaterThan(previousBox!.x);
+  expect(previousBox!.x - (sizeBox!.x + sizeBox!.width)).toBeLessThan(
+    sizeBox!.x - (rangeBox!.x + rangeBox!.width),
+  );
+});

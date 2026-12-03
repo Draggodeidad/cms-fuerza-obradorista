@@ -293,9 +293,9 @@
       </ul>
     {/if}
   </div>
-  <div class="grid gap-sm md:flex md:items-end md:justify-between md:gap-md">
+  <div class="grid gap-sm md:flex md:items-end md:gap-sm">
     <div class="flex items-end justify-between gap-sm md:contents">
-      <p aria-live="polite" aria-atomic="true" class="text-body-sm">
+      <p aria-live="polite" aria-atomic="true" class="text-body-sm md:mr-auto">
         {#if !loading && !error}{t.range(start, end, total)}{/if}
       </p>
       <div class="grid gap-xs text-label-sm">
