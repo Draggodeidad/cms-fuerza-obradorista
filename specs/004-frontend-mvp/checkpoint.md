@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:36 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 cambios 2, T19 reviewer 2
-- Codex: plus; 5 h al 0 % (ventana hasta 07:09), semanal 0 % (se renueva 10-12 02:09)
-- Bloqueo: ninguno
-- **Siguiente acción:** verificar las entregas de T12 (ronda 2 de revisión), T28 (revisión) y T19 (ronda 2). Con hueco: T42 y T43 (`fix` S), luego T22, T24, T27 y las públicas (T21, T29–T35).
+- Despachos abiertos: ninguno (pausa por cuota)
+- Codex: plus; 5 h al 100 % (se restablece 07:09 del 03-12), semanal 16 % (se renueva 10-12)
+- Bloqueo: cuota de Codex agotada hasta las 07:09. T12 (ronda 3), T19 (revisión 2) y T28 (revisión) `bloqueada`
+- **Siguiente acción:** a las 07:09, leer la cuota. Orden (tope 3): (1) T12 ronda 3, retomando `01a238b8-0d0b-7300-8af6-ec4a80f516e6` con `dispatch/T12-implementer-cambios-2.md`; cierre pequeño que verifica el coordinador, e integrar. (2) T19 reviewer 2, retomando `01a23b0a-ee21-7fa2-9a7e-c313724dec66` con `dispatch/T19-reviewer-2.md`. (3) T28 reviewer nuevo con `dispatch/T28-reviewer.md`. Después T42 y T43 (`fix` S, encargos listos; fijar el commit base al crear el worktree), T20 (tras integrar T12), T22, T24, T27 y las públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:37 CST (America/Mexico_City) — Cuota agotada; T12 y T19 cortadas
+- Cuota: 5 h al 100 % a las ~02:36 (unos 27 min desde las 02:09), semanal 16 %. Se restablece a las 07:09. T12 y T19 mostraron el diálogo de cambio de modelo; no elegí nada y cerré las terminales.
+- **T12** @ `7a07512`, ronda 3 sin commit: etiqueta fuera del marco y reserva móvil dentro de ProseMirror, con 2 E2E nuevas aprobadas; capturas a medio generar. Faltan la inspección visual y las suites. Sesión `01a238b8-0d0b-7300-8af6-ec4a80f516e6`.
+- **T19 reviewer 2** a medias: diff revisado, Vitest 70 y tokens en verde. Faltaban la E2E, la medición del enlace y el foco, y el veredicto. Sesión `01a23b0a-ee21-7fa2-9a7e-c313724dec66`.
+- **T28:** entregada; su revisión no se despachó.
 
 ### 2026-12-03 02:36 CST (America/Mexico_City) — T28 entregada; su revisión espera cuota
 - T28 @ `80203a2` (3 commits), árbol limpio. Informe:
