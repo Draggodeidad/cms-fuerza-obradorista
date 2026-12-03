@@ -72,3 +72,103 @@ test('error muestra identificador y permite reintento', async ({
   );
   await context.close();
 });
+
+test('enlace ausente muestra 404 y permite volver a la rejilla', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.route(
+    '**/api/admin/media/00000000-0000-7000-8000-000000000000*',
+    (route) =>
+      route.fulfill({
+        status: 404,
+        headers: { 'x-request-id': 't24-404' },
+        json: {
+          error: { code: 'NOT_FOUND', message: 'No encontramos esta imagen.' },
+        },
+      }),
+  );
+  await page.goto('/admin/medios?media=00000000-0000-7000-8000-000000000000');
+  const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
+  await expect(detail.getByRole('alert')).toContainText('t24-404', {
+    timeout: 30_000,
+  });
+  await page.keyboard.press('Escape');
+  await expect(
+    page.getByRole('main').getByRole('region', { name: 'Imágenes' }),
+  ).toBeVisible();
+  await context.close();
+});
+
+test('admin ve usos y no puede eliminar', async ({ newContext }) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  const response = await context.request.get(
+    '/api/admin/media?page=1&pageSize=20',
+  );
+  const data = (await response.json()) as { items: { id: string }[] };
+  const id = data.items[0]!.id;
+  await page.route(`**/api/admin/media/${id}/usage**`, (route) =>
+    route.fulfill({
+      json: [{ type: 'settings_hero', id: '1', title: 'Portada del sitio' }],
+    }),
+  );
+  await page.goto(`/admin/medios?media=${id}`);
+  const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
+  await expect(
+    detail.getByRole('link', { name: 'Portada del sitio' }),
+  ).toHaveAttribute('href', '/admin/sitio', { timeout: 30_000 });
+  await expect(detail.getByRole('button', { name: 'Eliminar' })).toBeDisabled();
+  await context.close();
+});
+
+test('carrera al eliminar muestra los usos recibidos', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  const response = await context.request.get(
+    '/api/admin/media?page=1&pageSize=20',
+  );
+  const data = (await response.json()) as {
+    items: { id: string; originalName: string | null }[];
+  };
+  const item = data.items[0]!;
+  await page.route(`**/api/admin/media/${item.id}/usage**`, (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route(`**/api/admin/media/${item.id}**`, (route) =>
+    route.request().method() === 'DELETE'
+      ? route.fulfill({
+          status: 409,
+          headers: { 'x-request-id': 't24-carrera' },
+          json: {
+            error: {
+              code: 'MEDIA_IN_USE',
+              message: 'Esta imagen está en uso y no se puede borrar.',
+              details: [
+                { type: 'post_cover', id: item.id, title: 'Nota concurrente' },
+              ],
+            },
+          },
+        })
+      : route.continue(),
+  );
+  await page.goto(`/admin/medios?media=${item.id}`);
+  const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
+  await expect(detail.getByText('Esta imagen no tiene usos.')).toBeVisible({
+    timeout: 30_000,
+  });
+  await detail.getByRole('button', { name: 'Eliminar' }).click();
+  const confirmation = page.getByRole('alertdialog');
+  await confirmation
+    .getByRole('textbox')
+    .fill(item.originalName ?? 'Imagen sin nombre');
+  await confirmation.getByRole('button', { name: 'Eliminar' }).click();
+  await expect(
+    detail.getByRole('link', { name: 'Nota concurrente' }),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(detail.getByRole('alert')).toContainText('t24-carrera');
+  await context.close();
+});

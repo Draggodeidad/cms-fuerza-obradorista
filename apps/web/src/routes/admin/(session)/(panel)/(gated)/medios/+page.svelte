@@ -281,7 +281,7 @@
         <span class="sr-only">
           {t.loading}
         </span>{#each Array.from({ length: 8 }, (_, i) => i) as i (i)}<div
-            class="aspect-square rounded-md bg-surface-sunken"
+            class="aspect-square rounded-md border border-rule bg-surface"
           ></div>{/each}
       </div>
     {:else if error}<ErrorNotice message={error} onRetry={() => revision++} />
@@ -465,12 +465,13 @@
               </Button>
             </aside>{/if}
           <h2 class="text-ui-section">{t.uses}</h2>
-          {#if usageLoading}<p role="status">
-              {t.loading}
-            </p>{:else if usageError}<ErrorNotice
+          {#if usageError}<ErrorNotice
               message={usageError}
               onRetry={() => selected && void loadUsage(selected.id)}
-            />{:else if usages.length}<ul class="list-inside list-disc">
+            />{/if}
+          {#if usageLoading}<p role="status">
+              {t.loading}
+            </p>{:else if usages.length}<ul class="list-inside list-disc">
               {#each usages as item (item.type + item.id)}<li>
                   {#if usageLink(item)}<!-- eslint-disable svelte/no-navigation-without-resolve --><a
                       class="inline-flex min-h-touch-target items-center break-words underline"
@@ -480,7 +481,7 @@
                     </a><!-- eslint-enable svelte/no-navigation-without-resolve -->{:else}{item.title}{/if}
                 </li>{/each}
             </ul>
-            <p>{t.inUse}</p>{:else}<p>{t.noUses}</p>{/if}
+            <p>{t.inUse}</p>{:else if !usageError}<p>{t.noUses}</p>{/if}
           {#if isAdmin}<Button
               variant="destructive"
               disabled={usageLoading ||
