@@ -269,6 +269,7 @@
     });
   }
   function remove() {
+    removeOpen = false;
     const mediaId = removing;
     void serial(async () => {
       if (!album || !album.photos.some((photo) => photo.id === mediaId)) return;

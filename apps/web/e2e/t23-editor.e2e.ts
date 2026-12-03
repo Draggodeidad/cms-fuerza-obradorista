@@ -357,3 +357,212 @@ test('carga fallida permite reintentar', async ({ page }) => {
     main.getByRole('heading', { name: 'Fotos del álbum' }),
   ).toBeVisible();
 });
+
+test('dos retiros en cola conservan la última foto publicada', async ({
+  page,
+}) => {
+  const secondId = '01900000-0000-7000-8000-000000000003';
+  const twoPhotos = [
+    photo,
+    { ...photo, id: secondId, originalName: 'segunda.jpg', sortOrder: 1 },
+  ];
+  let deletes = 0;
+  await page.route(`**/api/admin/albums/${id}**`, async (route) => {
+    if (route.request().method() === 'DELETE') {
+      deletes++;
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      return route.fulfill({ json: { ...album, photos: [twoPhotos[1]] } });
+    }
+    return route.fulfill({ json: { ...album, photos: twoPhotos } });
+  });
+  await page.goto(`/admin/galeria/${id}`);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Editar álbum' })).toBeVisible(
+    { timeout: 30_000 },
+  );
+  await main
+    .locator(`[data-item-id="${photoId}"]`)
+    .getByRole('button', { name: 'Quitar del álbum' })
+    .click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Quitar del álbum' })
+    .click();
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+  await main
+    .locator(`[data-item-id="${secondId}"]`)
+    .getByRole('button', { name: 'Quitar del álbum' })
+    .click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Quitar del álbum' })
+    .click();
+  await expect(main.getByRole('alert')).toContainText(
+    'Un álbum publicado debe conservar al menos una foto.',
+  );
+  expect(deletes).toBe(1);
+});
+
+test('ordena 24 fotos enviando todos los identificadores', async ({ page }) => {
+  const many = Array.from({ length: 24 }, (_, index) => ({
+    ...photo,
+    id: `01900000-0000-7000-8000-${String(index + 100).padStart(12, '0')}`,
+    originalName: `foto-${index + 1}.jpg`,
+    altText: `Foto ${index + 1}`,
+    sortOrder: index,
+  }));
+  let order: string[] = [];
+  await page.route(`**/api/admin/albums/${id}**`, (route) => {
+    if (route.request().method() === 'PATCH') {
+      order = (route.request().postDataJSON() as { mediaIds: string[] })
+        .mediaIds;
+      return route.fulfill({
+        json: {
+          ...album,
+          status: 'draft',
+          photos: order.map((itemId, index) => ({
+            ...many.find((item) => item.id === itemId)!,
+            sortOrder: index,
+          })),
+        },
+      });
+    }
+    return route.fulfill({ json: { ...album, status: 'draft', photos: many } });
+  });
+  await page.goto(`/admin/galeria/${id}`);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Editar álbum' })).toBeVisible(
+    { timeout: 30_000 },
+  );
+  await expect(main.locator('[data-item-id]')).toHaveCount(24);
+  await main
+    .locator(`[data-item-id="${many[0]!.id}"]`)
+    .getByRole('button', { name: /Mover después/ })
+    .click();
+  await expect.poll(() => order).toHaveLength(24);
+  expect(order[0]).toBe(many[1]!.id);
+  expect(new Set(order).size).toBe(24);
+});
+
+test('arrastre envía el orden completo', async ({ page, isMobile }) => {
+  test.skip(
+    isMobile,
+    'El arrastre táctil se cubre con pulsación larga en el componente compartido.',
+  );
+  const second = {
+    ...photo,
+    id: '01900000-0000-7000-8000-000000000003',
+    originalName: 'segunda.jpg',
+    altText: 'Segunda',
+    sortOrder: 1,
+  };
+  let order: string[] = [];
+  await page.route(`**/api/admin/albums/${id}**`, (route) => {
+    if (route.request().method() === 'PATCH') {
+      order = (route.request().postDataJSON() as { mediaIds: string[] })
+        .mediaIds;
+      return route.fulfill({
+        json: {
+          ...album,
+          status: 'draft',
+          photos: order.map((itemId, index) => ({
+            ...(itemId === photo.id ? photo : second),
+            sortOrder: index,
+          })),
+        },
+      });
+    }
+    return route.fulfill({
+      json: { ...album, status: 'draft', photos: [photo, second] },
+    });
+  });
+  await page.goto(`/admin/galeria/${id}`);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Editar álbum' })).toBeVisible(
+    { timeout: 30_000 },
+  );
+  const origin = main.locator(
+    `[data-item-id="${photo.id}"] [data-drag-handle]`,
+  );
+  const target = main.locator(`[data-item-id="${second.id}"]`);
+  await origin.scrollIntoViewIfNeeded();
+  const start = await origin.boundingBox();
+  const end = await target.boundingBox();
+  expect(start).not.toBeNull();
+  expect(end).not.toBeNull();
+  await page.mouse.move(
+    start!.x + start!.width / 2,
+    start!.y + start!.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(end!.x + end!.width * 0.8, end!.y + end!.height / 2, {
+    steps: 15,
+  });
+  await page.mouse.up();
+  await expect.poll(() => order).toEqual([second.id, photo.id]);
+});
+
+test('errores 413 y 415 se muestran por foto con reintento', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const { readFile } = await import('node:fs/promises');
+  let attempts = 0;
+  await page.route(`**/api/admin/albums/${id}**`, (route) =>
+    route.fulfill({ json: { ...album, status: 'draft', photos: [] } }),
+  );
+  await page.route('**/api/admin/media', (route) => {
+    attempts++;
+    if (attempts > 2) return route.fulfill({ status: 201, json: photo });
+    const code =
+      attempts === 1 ? 'PAYLOAD_TOO_LARGE' : 'UNSUPPORTED_MEDIA_TYPE';
+    return route.fulfill({
+      status: attempts === 1 ? 413 : 415,
+      json: {
+        error: {
+          code,
+          message:
+            attempts === 1
+              ? 'Archivo demasiado grande.'
+              : 'Formato no admitido.',
+        },
+      },
+    });
+  });
+  await page.goto(`/admin/galeria/${id}`);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Editar álbum' })).toBeVisible(
+    { timeout: 30_000 },
+  );
+  await main
+    .getByRole('button', { name: 'Subir fotos', exact: true })
+    .evaluateAll((elements) =>
+      (
+        elements.find(
+          (element) => element.getClientRects().length,
+        ) as HTMLElement
+      ).click(),
+    );
+  const bytes = await readFile(
+    new URL('../scripts/miniatura.png', import.meta.url),
+  );
+  await main.locator('input[type=file]').setInputFiles([
+    { name: 'uno.png', mimeType: 'image/png', buffer: bytes },
+    { name: 'dos.png', mimeType: 'image/png', buffer: bytes },
+  ]);
+  const upload = main
+    .getByRole('group', { name: 'Subir imágenes' })
+    .locator('..');
+  await expect(upload.getByText('Archivo demasiado grande.')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(upload.getByText('Formato no admitido.')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(upload.getByRole('button', { name: 'Reintentar' })).toHaveCount(
+    2,
+  );
+  const row = upload.getByRole('listitem').filter({ hasText: 'uno.png' });
+  await row.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(row.getByText('Lista')).toBeVisible({ timeout: 30_000 });
+});
