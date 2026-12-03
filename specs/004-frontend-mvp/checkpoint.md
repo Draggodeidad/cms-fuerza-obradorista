@@ -1,19 +1,34 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 20:44 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 20:43 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12, T17, T18 cambios 2
-- Codex: cuenta plus; 5 h al 98 % (se restablece 01:15 del 03-12), semanal por leer
-- Bloqueo: cuota de 5 h casi agotada (98 % a las 20:44). Sin despachos nuevos; T19 `lista` espera la ventana de las 01:15
-- **Siguiente acción:** si los workers (T12, T17, T18 ronda 3) se cortan por cuota, no elegir modelo: cerrar las terminales y anotar el estado en disco. Al restablecerse (01:15 CST), retomar por ID: T18 `01a238b0-a8ba-7363-aa85-a1e5524bd161` (ronda 3, cierre pequeño), T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico), T17 `01a238b0-acd8-7b51-a347-ad3180392cc6`; luego despachar T19 (`dispatch/T19-implementer.md`, worktree 004-T19 @ `78a3763`).
+- Despachos abiertos: ninguno (pausa por cuota)
+- Codex: cuenta plus; 5 h al 100 % (se restablece 01:15 del 03-12), semanal 76 %
+- Bloqueo: cuota de Codex agotada hasta las 01:15 CST. T12 y T18 `bloqueada` (cortadas a media ronda); T17 `bloqueada` (entregada, falta la revisión independiente); T19 `lista` sin despachar
+- **Siguiente acción:** después de las 01:15 CST, leer la cuota. Orden (tope 3 procesos): (1) T18 ronda 3, retomando `01a238b0-a8ba-7363-aa85-a1e5524bd161` con `dispatch/T18-implementer-cambios-2.md`; cierre pequeño que verifica el coordinador sin tercera revisión. (2) T12, retomando `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico). (3) T17 reviewer nuevo (escribir `dispatch/T17-reviewer.md`, HEAD `3c7d1ca`). Después T19 (`dispatch/T19-implementer.md`, worktree 004-T19 @ `78a3763`).
 
 ## Registro (más reciente arriba)
 
-### 2026-12-02 20:44 CST (America/Mexico_City) — Cuota al 98 %; pausa de despachos nuevos
-- De 0 % (20:15) a 98 % (20:44) en ~29 min con 3 procesos, el mismo ritmo de antes (~3 %/min).
+### 2026-12-02 20:43 CST (America/Mexico_City) — T17 entregada; cuota agotada; T12 y T18 cortadas
+- **T17** @ `3c7d1ca` (`fbd5fa9` y `3c7d1ca`), árbol limpio. Informe:
+  - E2E `t17-` 13 aprobadas y 1 omitida: el alta real corre solo en `chromium-desktop` con `test.setTimeout(120_000)`, y la limpieza va en `finally` con su propio contexto;
+  - suite E2E: 212 aprobadas y 10 omitidas; 14 capturas;
+  - check, lint, test y globales en verde, con la advertencia previa de `password-form`.
+- Lo que comprobé yo:
+  - `seed-demo.ts` solo añade `editor-2fa`;
+  - la prueba no imprime el secreto (sin `console`), y el `otpauth` de la demo es el ejemplo público `JBSWY3DPEHPK3PXP`;
+  - `+page.server.ts` expone `TURNSTILE_SITE_KEY` para el cambio de contrasena de P-14, que el encargo pide con Turnstile.
+  - Falta la revisión independiente.
+- **Cuota:** 5 h al 100 % (se restablece 01:15), semanal 76 %. T12 y T18 mostraron el diálogo de cambio de modelo; no elegí nada y cerré las terminales.
+- **T12** @ `1302889` (esquema cerrado), con trabajo sin commit en `editor/` (`editor.svelte`, `engine.ts`, `normalize.ts`, `node-views.ts`, `limits.ts`, `embed-preview.svelte`, pruebas), la sección `/dev/ui`, E2E, capturas y checkpoint. Último avance anotado (20:38): 6 E2E y 2 de axe/CSP aprobadas, 18 capturas y Vitest 62. Faltaban revisar capturas, pegado, bundle y la suite completa. Sesión `01a238b8-0d0b-7300-8af6-ec4a80f516e6`.
+- **T18** @ `dd39c08`, ronda 3 sin commit: columnas y metadatos que envuelven, toast cerrable y etiquetas de carga por tarjeta en `+page.svelte` y `dashboard.ts`. Le faltaban las pruebas de reflujo, aumento de texto y teclado. Sesión `01a238b0-a8ba-7363-aa85-a1e5524bd161`.
+- Corrección: la entrada del 98 % tenía una hora escrita a mano (20:44); la real es ~20:42 según `now.sh`.
+
+### 2026-12-02 20:42 CST (America/Mexico_City) — Cuota al 98 %; pausa de despachos nuevos
+- De 0 % (20:15) a 98 % (~20:42) en ~27 min con 3 procesos, el mismo ritmo de antes (~3 %/min).
 - Siguen trabajando T12, T17 y T18 (ronda 3). T19 queda `lista` sin despachar.
 
 ### 2026-12-02 20:43 CST (America/Mexico_City) — T18 revisión 2: cambios; ronda 3
