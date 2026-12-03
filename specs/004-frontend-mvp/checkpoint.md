@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 17:54 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 17:57 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T46 (f004-t46-impl), T24 (f004-t24-impl), T23 reviewer (f004-t23-rev)
+- Despachos abiertos: T46 (f004-t46-impl), T24 (f004-t24-impl), T23 cambios (f004-t23-impl)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** verificar e integrar T46 y repetir la suite; T23 a revisión al entregar; luego T45, T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 17:57 CST — Revisión de T23: cambios
+- Veredicto del reviewer: cambios. Verificados los tres hallazgos: request-id de conflicto borrado por `load(false)` y no pasado a `ConflictDialog`; recargas de `MediaEdit` fuera de `serial` (respuesta vieja puede pisar el álbum); capturas de 375 con la barra fija tapando controles y `reordenando` sin estado de reordenación. Más un menor: icono en el error inicial.
+- Se retoma la sesión del implementer con `dispatch/T23-implementer-cambios.md`.
 
 ### 2026-12-03 17:54 CST — T23 entregada (ae38694), a revisión
 - Árbol limpio; t23- 29 pasaron y 1 omitida; check, lint, test, tokens y capturas pasaron. La suite completa la corre el coordinador al integrar.
