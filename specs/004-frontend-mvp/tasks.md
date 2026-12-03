@@ -30,7 +30,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | hecha | `feat/004-t16-forced-password` |  |
 | T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | hecha | `feat/004-t17-account` | f004-t17-rev |
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | hecha | `feat/004-t18-dashboard` | f004-t18-impl |
-| T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | en-revision | `feat/004-t19-posts-list` | f004-t19-rev |
+| T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | integrando | `feat/004-t19-posts-list` | f004-t19-rev |
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | pendiente | `feat/004-t20-post-editor` | |
 | T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | pendiente | `feat/004-t21-preview` | |
 | T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | pendiente | `feat/004-t22-albums-list` | |
@@ -53,7 +53,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | hecha | `feat/004-t39-client-ip` |  |
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
 | T41 | `fix`: el aviso de límite (429) de Mi cuenta limpia el error anterior | T17 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `W/e2e/t17-account.e2e.ts` | VB | hecha | `feat/004-t41-account-429` | f004-t41-impl |
-| T42 | `fix`: pruebas intermitentes de T18 (rutas en vuelo) y T13 (arrastre con ratón) | T13, T18 | `W/e2e/t18-dashboard.e2e.ts`, `W/e2e/t13-reorder.e2e.ts` | VB | pendiente | `feat/004-t42-flaky-tests` |  |
+| T42 | `fix`: pruebas intermitentes de T18 (rutas en vuelo) y T13 (arrastre con ratón) | T13, T18 | `W/e2e/t18-dashboard.e2e.ts`, `W/e2e/t13-reorder.e2e.ts` | VB | en-curso | `feat/004-t42-flaky-tests` | f004-t42-impl |
 | T43 | `fix`: tarjetas móviles de la tabla sin contenedor con borde (T08) | T08 | `L/components/admin/data-table/**`, `W/e2e/t08-table.e2e.ts`, `W/e2e/shots/t08.shots.ts`, `E/T08/**` | CA-35 | pendiente | `feat/004-t43-table-cards` |  |
 
 ---

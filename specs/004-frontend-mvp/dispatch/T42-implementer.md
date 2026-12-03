@@ -4,7 +4,7 @@
 - ID: T42
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `2f51b8c`
 - Rama: `feat/004-t42-flaky-tests`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T42`
 - Alcance de edición: el de la tarjeta, más `specs/004-frontend-mvp/checkpoints/T42.md`.

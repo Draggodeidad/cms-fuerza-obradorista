@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:47 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:49 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 ronda 3 (retoma `01a238b8…`), T19 reviewer 2 (retoma `01a23b0a…`), T28 reviewer
+- Despachos abiertos: T12 ronda 3, T28 reviewer, T42 implementer
 - Codex: **otra cuenta** (plus) desde las 02:47; 5 h al 0 % (hasta 07:47), semanal 0 % (se renueva 10-12 02:47)
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar la ronda 3 de T12 e integrarla (camino crítico; desbloquea T20). Verificar las revisiones de T19 y T28. Huecos: T42 y T43, luego T20.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:49 CST (America/Mexico_City) — T19 aprobada e integrándose; T42 despachada
+- T19, reviewer 2 (`T19-review.md`, ronda 2): **aprobado**, sin hallazgos. Corrió Vitest 70 y `t19-` 22/22. Midió el enlace del título: 44 px de alto y foco de 2 px sólido.
+- Cherry-pick de T19 (6 commits, `675fa04`…`2f51b8c`) sin conflictos; suite de raíz en curso.
+- T42 se despacha con `dispatch/T42-implementer.md` (worktree 004-T42 @ `2f51b8c`; solo toca las pruebas `t18-` y `t13-`).
 
 ### 2026-12-03 02:47 CST (America/Mexico_City) — Otra cuenta de Codex; se retoman T12 y T19 y se revisa T28
 - El usuario cambió de cuenta. Cuota: 5 h al 0 % (hasta 07:47), semanal 0 %. Se detiene el temporizador de las 07:10.
