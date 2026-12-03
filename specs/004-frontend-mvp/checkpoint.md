@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 03:04 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 03:06 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T42 implementer, T28 reviewer 2, T20 implementer
+- Despachos abiertos: T42 implementer, T20 implementer, T43 implementer
 - Codex: **otra cuenta** (plus) desde las 02:47; 5 h al 0 % (hasta 07:47), semanal 0 % (se renueva 10-12 02:47)
 - Bloqueo: ninguno
 - **Siguiente acción:** terminar la suite con T19 y T12; si pasa (salvo el arrastre de T13, que cubre T42), marcar las dos `hecha` y despachar T20 (camino crítico). Luego T43.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 03:06 CST (America/Mexico_City) — T28 aprobada; T43 despachada
+- T28, reviewer 2: **aprobado**, sin hallazgos. Corrió Vitest 68, `t28-` 22/22 con foco, axe y el 400 tras datos, y tokens. Espera su turno de integración, después de la suite de T19 y T12.
+- T43 se despacha con `dispatch/T43-implementer.md` (worktree 004-T43 @ `a492c9e`), que cubre la tarjeta anidada y la paginación móvil de `data-table`.
 
 ### 2026-12-03 03:04 CST (America/Mexico_City) — T20 «interrumpido» sin bloqueo; se le pide continuar
 - T20 avisó «interrumpido» a los ~3 min: solo había creado su checkpoint y preparado el entorno, sin implementar nada y sin bloqueo real. Su sesión es `01a23b22-f70b-7201-9bde-39a8ba3d0296`.

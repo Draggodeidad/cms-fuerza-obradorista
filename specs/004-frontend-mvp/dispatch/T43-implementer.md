@@ -4,7 +4,7 @@
 - ID: T43
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `a492c9e`
 - Rama: `feat/004-t43-table-cards`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T43`
 - Alcance de edición: el de la tarjeta, más `specs/004-frontend-mvp/checkpoints/T43.md`.
