@@ -99,6 +99,7 @@
     await invalidateAll();
   }
   async function disable() {
+    disableError = '';
     busy = true;
     const result = await callAuth((o) =>
       createAuth().twoFactor.disable({

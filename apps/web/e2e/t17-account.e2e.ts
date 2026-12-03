@@ -218,12 +218,15 @@ test('límite de intentos y confirmación de cierre', async ({ newContext }) => 
   const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
   const page = await context.newPage();
   await mockTurnstile(page);
+  let enableAttempts = 0;
   await page.route('**/api/auth/two-factor/enable', (route) =>
-    route.fulfill({
-      status: 429,
-      headers: { 'x-retry-after': '4' },
-      json: { code: 'TOO_MANY_ATTEMPTS' },
-    }),
+    ++enableAttempts === 1
+      ? route.fulfill({ status: 400, json: { code: 'INVALID_PASSWORD' } })
+      : route.fulfill({
+          status: 429,
+          headers: { 'x-retry-after': '4' },
+          json: { code: 'TOO_MANY_ATTEMPTS' },
+        }),
   );
   await page.route('**/api/auth/revoke-other-sessions', (route) =>
     route.fulfill({ json: { status: true } }),
@@ -237,8 +240,19 @@ test('límite de intentos y confirmación de cierre', async ({ newContext }) => 
     .click();
   await page.locator('#two-password').fill('ejemplo');
   await page.getByRole('button', { name: 'Continuar' }).click();
+  const enrollment = page
+    .locator('section')
+    .filter({ has: page.locator('#two-password') });
+  await expect(enrollment.getByRole('alert')).toBeVisible();
+  await enrollment.locator('#two-password').fill('ejemplo');
+  await enrollment.getByRole('button', { name: 'Continuar' }).click();
+  await expect(enrollment.getByRole('alert')).toHaveCount(0);
+  await expect(enrollment.locator('#two-password')).not.toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
   await expect(
-    page.getByRole('status').filter({ hasText: 'Demasiados intentos.' }),
+    enrollment.getByRole('status').filter({ hasText: 'Demasiados intentos.' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
   await page.getByRole('button', { name: 'Cancelar' }).click();
@@ -305,7 +319,13 @@ test('editor desactiva 2FA con contraseña', async ({ newContext }) => {
     await route.fulfill(
       ++disableAttempts === 1
         ? { status: 400, json: { code: 'INVALID_PASSWORD' } }
-        : { json: { status: true } },
+        : disableAttempts === 2
+          ? {
+              status: 429,
+              headers: { 'x-retry-after': '1' },
+              json: { code: 'TOO_MANY_ATTEMPTS' },
+            }
+          : { json: { status: true } },
     );
   });
   await page.goto('/admin/cuenta');
@@ -326,6 +346,19 @@ test('editor desactiva 2FA con contraseña', async ({ newContext }) => {
     dialog.getByLabel('Contraseña actual'),
   ).toHaveAccessibleDescription('La contraseña actual no es correcta.');
   await expect(dialog.getByLabel('Contraseña actual')).toBeFocused();
+  await dialog.getByLabel('Contraseña actual').fill('ejemplo');
+  await dialog.getByRole('button', { name: 'Desactivar' }).click();
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
+  await expect(dialog.getByLabel('Contraseña actual')).not.toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  await expect(
+    dialog.getByRole('status').filter({ hasText: 'Demasiados intentos.' }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole('button', { name: 'Desactivar' }),
+  ).toBeEnabled();
   await dialog.getByLabel('Contraseña actual').fill('ejemplo');
   await dialog.getByRole('button', { name: 'Desactivar' }).click();
   await expect(

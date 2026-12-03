@@ -96,6 +96,7 @@
   }
   async function enable() {
     if (!password || busy || wait) return;
+    error = '';
     busy = true;
     const result = await callAuth((o) =>
       createAuth().twoFactor.enable({ password, fetchOptions: o }),
@@ -118,6 +119,7 @@
       document.getElementById('two-code')?.focus();
       return;
     }
+    error = '';
     busy = true;
     const result = await callAuth((o) =>
       createAuth().twoFactor.verifyTotp({ code, fetchOptions: o }),
