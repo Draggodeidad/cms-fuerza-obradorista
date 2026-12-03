@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 03:01 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 03:02 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T42 implementer, T28 cambios, T20 implementer
+- Despachos abiertos: T42 implementer, T20 implementer, T28 reviewer 2
 - Codex: **otra cuenta** (plus) desde las 02:47; 5 h al 0 % (hasta 07:47), semanal 0 % (se renueva 10-12 02:47)
 - Bloqueo: ninguno
 - **Siguiente acción:** terminar la suite con T19 y T12; si pasa (salvo el arrastre de T13, que cubre T42), marcar las dos `hecha` y despachar T20 (camino crítico). Luego T43.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 03:02 CST (America/Mexico_City) — T28 cambios entregados; a segunda revisión
+- T28 @ `c6d0eb1` (`e3eca81`, `c6d0eb1`). Informe:
+  - detalle en diálogo, foco restaurado y axe;
+  - el 400 vacía los datos; `t28-` 22/22;
+  - suite E2E 314 aprobadas y 10 omitidas; globales en verde.
+- Visto `detalle-1280`: el diálogo se ve correcto y «Ver detalle» ya tiene aspecto de botón.
+- Encargo `dispatch/T28-reviewer-2.md`.
 
 ### 2026-12-03 03:01 CST (America/Mexico_City) — T20 despachada (camino crítico)
 - T20 depende de T09, T11, T12 y T14. T12 ya está en la rama de integración (su suite de raíz sigue en curso, junto con T19).
