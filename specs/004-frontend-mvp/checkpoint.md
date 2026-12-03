@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:21 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:23 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T17 cambios, T12 reviewer, T19 implementer
+- Despachos abiertos: T12 reviewer, T19 implementer, T17 reviewer 2
 - Codex: **cuenta nueva** (plus) desde las 21:08; 5 h al 0 % (ventana hasta 02:08), semanal 16 %
 - Bloqueo: ninguno. T19 `lista` espera hueco (tope 3 procesos)
 - **Siguiente acción:** integrar T18 (6 commits `148464b`…`f327c57`) y correr la suite de raíz; si pasa, T18 `hecha`. Verificar los informes de T17 y T12 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:23 CST (America/Mexico_City) — T17 cambios entregados; a segunda revisión
+- T17 @ `f314b45` (`60edf17`, `f314b45`). Verificado en el diff:
+  - `aria-invalid`, `aria-describedby` e icono en desactivar y en los pasos 1 y 3, con foco al campo;
+  - sin `mx-auto`;
+  - enlace `otpauth` con `buttonVariants` outline, antes de «Copiar», en una fila con `gap-sm`.
+- Informe: E2E `t17-` 13 aprobadas y 1 omitida; suite 212 aprobadas y 10 omitidas; globales en verde.
+- Es la primera ronda de cambios, así que pasa a segunda revisión acotada: `dispatch/T17-reviewer-2.md`.
 
 ### 2026-12-02 21:21 CST (America/Mexico_City) — T12 entregada y a revisión; T18 ronda 3 verificada; T19 despachada
 - **T12** @ `3102d74` (3 commits), árbol limpio. Informe:
