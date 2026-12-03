@@ -1,16 +1,28 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:49 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:50 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 ronda 3, T28 reviewer, T42 implementer
+- Despachos abiertos: T12 ronda 3, T42 implementer, T28 cambios
 - Codex: **otra cuenta** (plus) desde las 02:47; 5 h al 0 % (hasta 07:47), semanal 0 % (se renueva 10-12 02:47)
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar la ronda 3 de T12 e integrarla (camino crítico; desbloquea T20). Verificar las revisiones de T19 y T28. Huecos: T42 y T43, luego T20.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:50 CST (America/Mexico_City) — T28 revisión: cambios; T43 amplía su alcance
+- Reviewer (`T28-review.md`): veredicto **cambios**. El contrato está bien: URL, UTC, `metadata` sin HTML, enlaces acordados, 403 y request-id.
+- Bloqueantes verificados por el coordinador:
+  1. el detalle se abre dentro de la celda (`+page.svelte:201`);
+  2. «Ver detalle» en variante fantasma, sin aspecto de botón;
+  3. un 400 `VALIDATION_ERROR` deja `rows` y `total` de la consulta anterior (`:110`, visto en el código);
+  4. la E2E de 44 px falla por subpíxel (43.99997).
+- Decisión: el detalle pasa a un diálogo (`ui/dialog`), que el inventario contempla. Así no hace falta extender la tabla de T08.
+- Sugerencias aceptadas: el correo sin `break-all` y los filtros de usuario alineados.
+- Hallazgo de T08: la paginación móvil se parte en tres líneas. Se añade al alcance de T43 (tarjeta y encargo).
+- Encargo `dispatch/T28-implementer-cambios.md`. Se retoma la sesión del implementer `01a23af8-28ca-7cd2-974c-bea7b7cb33f9`.
 
 ### 2026-12-03 02:49 CST (America/Mexico_City) — T19 aprobada e integrándose; T42 despachada
 - T19, reviewer 2 (`T19-review.md`, ronda 2): **aprobado**, sin hallazgos. Corrió Vitest 70 y `t19-` 22/22. Midió el enlace del título: 44 px de alto y foco de 2 px sólido.

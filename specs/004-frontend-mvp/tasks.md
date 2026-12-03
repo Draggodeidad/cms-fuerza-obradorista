@@ -39,7 +39,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T25 | P-09 Redes sociales | T09, T13, T05 | `G/(solo-admin)/redes/**`, `L/components/admin/social/**`, `UT/social.ts` | CA-11 | pendiente | `feat/004-t25-social` | |
 | T26 | P-10 Datos del sitio y P-12 Categorías | T09, T11, T12 | `G/(solo-admin)/sitio/**`, `L/components/admin/settings/**`, `L/components/admin/categories/**`, `UT/settings.ts` … | CA-12, CA-13 | pendiente | `feat/004-t26-site-settings` | |
 | T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | pendiente | `feat/004-t27-users` | |
-| T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | en-revision | `feat/004-t28-audit` | f004-t28-rev |
+| T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | cambios | `feat/004-t28-audit` | f004-t28-impl |
 | T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts` | CA-16, CA-47, CA-48, CA-50 | pendiente | `feat/004-t29-home` | |
 | T30 | S-02 Listado de notas | T06, TA1 | `R/(public)/notas/+page.*`, `L/components/public/posts/**`, `UT/public-posts.ts` | CA-17, CA-50, CA-51 | pendiente | `feat/004-t30-public-posts` | |
 | T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | pendiente | `feat/004-t31-public-post` | |
@@ -735,6 +735,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
   - Los estados de carga, vacío y error en móvil conservan una superficie clara, sin doble borde.
   - Las tarjetas alinean su contenido al inicio.
   - E2E a 375: ninguna tarjeta tiene un ancestro con borde dentro de la región de la tabla.
+  - Paginación móvil (añadido tras la revisión de T28, 2026-12-03): a 375, «Siguiente» queda solo en una tercera línea (`data-table.svelte` ~línea 291; `evidence/T28/datos-375.jpg`). Ordénala en dos filas estables: rango y tamaño arriba; «Página n de m» con Anterior/Siguiente abajo, en la misma fila. E2E a 320 y 375 con los dos botones en la misma línea.
 - **Skills:** Taste Skill e Impeccable (cambio visual), con registro en `## Skills`.
 - **Verificación:** `FO_TASK=T43 pnpm --filter @fo/web test:e2e t08- --workers=2` y `scripts/frontend/screenshots.sh T08 --check`, con las capturas de T08 a 375 regeneradas y revisadas.
 

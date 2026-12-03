@@ -24,6 +24,7 @@
   - Los estados de carga, vacío y error en móvil conservan una superficie clara, sin doble borde.
   - Las tarjetas alinean su contenido al inicio.
   - E2E a 375: ninguna tarjeta tiene un ancestro con borde dentro de la región de la tabla.
+  - Paginación móvil (añadido tras la revisión de T28, 2026-12-03): a 375, «Siguiente» queda solo en una tercera línea (`data-table.svelte` ~línea 291; `evidence/T28/datos-375.jpg`). Ordénala en dos filas estables: rango y tamaño arriba; «Página n de m» con Anterior/Siguiente abajo, en la misma fila. E2E a 320 y 375 con los dos botones en la misma línea.
 - **Skills:** Taste Skill e Impeccable (cambio visual), con registro en `## Skills`.
   Lee `DESIGN.md`, `docs/frontend/skills.md` y aplica Taste e Impeccable como en las tareas de UI.
 - **Verificación:** `FO_TASK=T43 pnpm --filter @fo/web test:e2e t08- --workers=2` y `scripts/frontend/screenshots.sh T08 --check`, con las capturas de T08 a 375 regeneradas y revisadas.
