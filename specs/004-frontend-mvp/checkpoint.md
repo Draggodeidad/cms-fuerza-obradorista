@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 08:04 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 08:11 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-impl (T22 implementer), f004-t44-impl (T44 implementer)
+- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t44-impl (T44 implementer), f004-t22-rev (T22 reviewer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar a T20, T22 y T44; T44 se integra sin revisor (fix S); T20 y T22 pasan a revisión. Después T24, T27, T23 y públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 08:11 CST — T22 hecho por el implementer; a revisión
+- `e8104ea` (3 commits sobre `84549b2`): rejilla en `galeria/+page.svelte`, `ui-text/albums-list.ts`, E2E t22 (26/26), 16 capturas; suite completa del worker 375 passed, 11 skipped. Capturas de datos 375 y 1280 revisadas. Sesión Codex del implementer: `01a23c2b-3768-7232-ad69-0a695713031e`. Revisor: `dispatch/T22-reviewer.md` (incluye estructura: todo en una página de ~580 líneas).
 
 ### 2026-12-03 08:04 CST — T43 `hecha`
 - Suite raíz con T43 integrada (`25c7e68`): instalación, lint, typecheck, unitarias (75), build, `check.sh`, tokens, cabeceras, presupuesto y E2E 359 passed, 11 skipped. Worktree `004-T43` retirado; rama conservada.
