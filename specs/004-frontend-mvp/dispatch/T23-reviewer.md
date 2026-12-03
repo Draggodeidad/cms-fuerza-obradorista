@@ -6,7 +6,7 @@
 - Instrucciones del rol: `.agents/skills/sdd/references/reviewer.md`
 - Commit base: `6976ea9`
 - Rama: `feat/004-t23-album-editor`
-- HEAD a revisar: `HEAD`
+- HEAD a revisar: `ae38694`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T23`
 - Documentos: tarjeta T23 y reglas en `/home/dragodeidad/Documents/fuerza-obradorista/specs/004-frontend-mvp/dispatch/T23-implementer.md` (es la lista de comprobación), `spec.md` (CA-9, CA-43, CA-44, CA-56, CA-57, S-36, S-37), `plan.md` (§Diseño), inventario P-07 (y P-06 para transiciones), `docs/api/albums.md`, `docs/api/media.md`, cabeceras de `admin/media/uploader.svelte`, `admin/media-picker/*.svelte`, `admin/reorder/reorder.svelte`, `admin/editorial/*.svelte`, `admin/posts-list/publish-handoff.ts`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/skills.md`.
 - Alcance de edición: solo `specs/004-frontend-mvp/checkpoints/T23-review.md` (heredoc entre comillas, `<<'EOF'`) y capturas propias sin commit en `specs/004-frontend-mvp/evidence/T23/review/`. Puerto 5223; ciérralo. Si creas álbumes o subes fotos, usa datos propios y elimínalos al terminar; no toques los de la semilla.
