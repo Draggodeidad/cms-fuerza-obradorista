@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:43 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:09 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno (pausa por cuota)
-- Codex: cuenta nueva (plus); 5 h al 100 % (se restablece 02:09 del 03-12), semanal 26 %+. La cuenta anterior se restablece a las 01:15
-- Bloqueo: cuota de Codex agotada (la cuenta activa se restablece 02:09). T12 y T19 `bloqueada` (cortadas a media ronda)
-- **Siguiente acción:** con cuota (02:09, o antes si el usuario cambia de cuenta), retomar por ID: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico, `dispatch/T12-implementer-cambios.md`) y T19 `01a239e9-e89d-7702-a8bb-400c480c57eb` (`dispatch/T19-implementer.md`). Tercer hueco: T41 (`fix` S) o T28. Después, revisiones de T12 (ronda 2) y T19. Ritmo: ~27 min por ventana con 3 procesos.
+- Despachos abiertos: T12 cambios (retoma `01a238b8…`), T19 (retoma `01a239e9…`), T41 implementer
+- Codex: plus; 5 h al 0 % (ventana hasta 07:09), semanal 0 % (se renueva 10-12 02:09)
+- Bloqueo: ninguno
+- **Siguiente acción:** verificar las entregas de T12 (ronda 2 de revisión después), T19 (revisión) y T41 (verificación del coordinador e integración). Con hueco: T28 y las tareas públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:09 CST (America/Mexico_City) — Cuota restablecida; se retoman T12 y T19 y se despacha T41
+- Cuota leída: 5 h al 0 % (hasta 07:09), semanal 0 % (se renueva 10-12), plus.
+- Despachos (3 procesos):
+  - T12: retoma `01a238b8-0d0b-7300-8af6-ec4a80f516e6` con `dispatch/T12-implementer-cambios.md` (004-T12 @ `aa62a60`, con cambios sin commit);
+  - T19: retoma `01a239e9-e89d-7702-a8bb-400c480c57eb` con `dispatch/T19-implementer.md` (004-T19 @ `6a2df4c`, con cambios sin commit);
+  - T41: implementer nuevo con `dispatch/T41-implementer.md` (worktree 004-T41 @ `1ed781e`).
 
 ### 2026-12-02 21:43 CST (America/Mexico_City) — T17 `hecha`; se abre el `fix` T41
 - Suite de raíz con T17 en verde: E2E 292 aprobadas y 10 omitidas (el alta real de 2FA corrió y limpió `editor-2fa`); servidor 1197, shared 134, db 56, web 68; arquitectura, SDD, tokens, `dev-headers` y `bundle-budget` OK.
