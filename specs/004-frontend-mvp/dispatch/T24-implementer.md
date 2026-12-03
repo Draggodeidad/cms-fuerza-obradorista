@@ -4,7 +4,7 @@
 - ID: T24 (P-08 Biblioteca de medios)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `1ed2e0a`
+- Commit base: `90091b4`
 - Rama: `feat/004-t24-media-library`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T24`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T24 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/media.md`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-08 completa y §2/§5), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
