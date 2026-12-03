@@ -61,8 +61,8 @@
   - `LAST_ADMIN`, `NOT_FOUND` (recarga), `VALIDATION_ERROR` con campos, `FORBIDDEN`; request-id en los errores; toasts literales del inventario.
   - Vacío con filtros: «No hay cuentas que coincidan.» con «Limpiar filtros».
   - E2E con cuentas propias que creas (correo único por prueba) y dejas bloqueadas o restauradas sin tocar las de la semilla que usan otras pruebas.
-- **Móvil (375):** sin desborde (con prueba), objetivos ≥ 44 px medidos, filtros plegables, nada que salte al cargar o recargar (al cambiar de página o filtro, conserva lo visible con `aria-busy` en lugar de volver a esqueletos), errores con icono.
-- **Paginación:** la de `data-table` tal como quedó tras T43 (rango a la izquierda y controles a la derecha en escritorio; en móvil, «Anterior» y «Siguiente» juntos en una fila). Oculta con `total === 0` o en error.
+- **Móvil (375):** sin desborde (con prueba), objetivos ≥ 44 px medidos; los filtros plegables, la carga y los errores son los de `data-table`.
+- **Paginación:** la de `data-table` (T08) tal como está, sin modificarla ni ocultarla con CSS: aparece también en vacío y error, y es aceptable (corrección del coordinador, 2026-12-03).
 - **E2E:** con el servidor real y la semilla, y con `page.route` para carga, vacío, vacío con filtros, error y cada código de error del inventario; deja los datos como estaban; `{ timeout: 30_000 }` tras cada navegación; **acota cada localizador** a su región, diálogo, hoja o listbox, sin `.first()`/`.last()` de orden.
 - Textos en el módulo `ui-text` de la tarea. Ningún texto de UI en los componentes.
 - Puerto 5227 (preview 5427) con `scripts/frontend/dev.sh T27`; ciérralo al terminar. Capturas con `captureShot` de todos los estados de **Evidencia** en 375 y 1280. **Mira cada captura** antes de entregar (portadas e imágenes cargadas antes de capturar).

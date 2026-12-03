@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:09 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 11:12 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** esperar a T20, T22 (ronda 2) y T23; después T24 y T27 (encargos listos), T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 11:12 CST — T27 «bloqueado» por el encargo; corregido
+- El encargo pedía ocultar la paginación con `total === 0` o error (regla pensada para rejillas propias como T22 y T24), pero T27 debe reutilizar `data-table` sin modificarla. Error del coordinador: se corrigió el encargo (paginación de T08 tal cual) y se indicó continuar por `hc send`. Pendiente de decidir más adelante si `data-table` oculta la paginación en vacío y error, para igualarla con T22.
 
 ### 2026-12-03 11:09 CST — T27 despachada
 - Worktree `004-T27` en `154df52` (rama `feat/004-t27-users`); encargo `dispatch/T27-implementer.md`. Ocupa el hueco del revisor de T22.
