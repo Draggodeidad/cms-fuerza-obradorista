@@ -11,6 +11,8 @@
     UpdatePostInput,
     PostTransition,
   } from '@fo/shared/schemas/posts';
+  import type { MediaItem } from '@fo/shared/dto';
+  import type { StaleContent } from '@fo/shared/schemas/media';
   import type { ContentDocument } from '@fo/shared/content/schema';
   import { postEditorText as t } from '@fo/shared/ui-text/post-editor';
   import {
@@ -26,6 +28,9 @@
   import SlugField from '$lib/components/admin/editorial/slug-field.svelte';
   import { takePublishMissing } from '$lib/components/admin/posts-list/publish-handoff';
   import { imageNodeId } from '$lib/components/admin/editor/node-views';
+  import MediaPicker from '$lib/components/admin/media-picker/media-picker.svelte';
+  import MediaEdit from '$lib/components/admin/media-picker/media-edit.svelte';
+  import StaleNotice from '$lib/components/admin/media-picker/stale-notice.svelte';
   import Editor from '$lib/components/admin/editor/editor.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
@@ -37,6 +42,12 @@
     excerpt = $state(''),
     categoryId = $state('cat_noticia');
   type Missing = { field: keyof typeof editorialText.fields; mediaId?: string };
+  let cover = $state<MediaItem | null>(null),
+    picker = $state(false),
+    mediaEdit = $state(false);
+  let editingMedia = $state<MediaItem | null>(null),
+    stale = $state<StaleContent[]>([]),
+    staleVisible = $state(true);
   let missing = $state<Missing[]>([]);
   let slug = $state(''),
     seoTitle = $state(''),
@@ -55,6 +66,7 @@
     categoryId,
     contentJson: content,
     ...(slug ? { slug } : {}),
+    coverMediaId: cover?.id ?? null,
     isFeatured: featured,
     seoTitle: seoTitle || null,
     seoDescription: seoDescription || null,
@@ -68,6 +80,7 @@
     title = value.title;
     excerpt = value.excerpt;
     categoryId = value.categoryId;
+    cover = value.cover;
     content = value.contentJson;
     slug = value.slug;
     featured = value.isFeatured;
@@ -133,6 +146,7 @@
         'title',
         'excerpt',
         'categoryId',
+        'coverMediaId',
         'contentJson',
         'slug',
         'isFeatured',
@@ -203,6 +217,33 @@
     );
     return null;
   }
+  async function editMedia(id: string) {
+    const result = await call(
+      createApi(fetch).api.admin.media[':id'].$get({
+        param: { id },
+        query: {},
+      }),
+    );
+    if (result.ok) {
+      editingMedia = result.data;
+      mediaEdit = true;
+    } else error = failure(result.error);
+  }
+  function requirementClick(event: MouseEvent) {
+    const link =
+      event.target instanceof Element ? event.target.closest('a') : null;
+    if (!link) return;
+    const item = missing.find(
+      (entry) =>
+        entry.mediaId &&
+        link.getAttribute('href') === `#${target(entry)}` &&
+        entry.field.includes('altText'),
+    );
+    if (item?.mediaId) {
+      event.preventDefault();
+      void editMedia(item.mediaId);
+    }
+  }
   function target(item: Missing) {
     if (item.field === 'contentJson.images.altText' && item.mediaId)
       return imageNodeId('post-content', item.mediaId);
@@ -237,7 +278,13 @@
     {#if error}<p role="alert" class="text-error">{error}</p>{/if}
     <div class="grid gap-lg lg:grid-cols-2">
       <div class="grid min-w-0 content-start gap-lg">
-        <Requirements {missing} {target} />
+        <div
+          onclick={requirementClick}
+          onkeydown={() => {}}
+          role="presentation"
+        >
+          <Requirements {missing} {target} />
+        </div>
         <label class="grid gap-sm" for="post-title">
           {t.title}<Input id="post-title" bind:value={title} maxlength={300} />
         </label>
@@ -293,6 +340,29 @@ ${JSON.stringify(content)}`}
               </option>{/each}
           </select>
         </label>
+        <section class="grid gap-sm" aria-labelledby="post-cover-label">
+          <h3 id="post-cover-label" class="text-label-md">{t.cover}</h3>
+          {#if cover}<img
+              src={cover.thumbUrl}
+              alt={cover.altText}
+              width={cover.width}
+              height={cover.height}
+              class="w-full"
+            />
+            <p>{cover.altText}</p>
+            <Button variant="outline" onclick={() => editMedia(cover!.id)}>
+              {t.editAlt}
+            </Button><Button variant="outline" onclick={() => (cover = null)}>
+              {t.removeCover}
+            </Button>{/if}
+          <Button
+            id="post-cover"
+            variant="outline"
+            onclick={() => (picker = true)}
+          >
+            {cover ? t.changeCover : t.selectCover}
+          </Button>
+        </section>
         <label class="flex items-center gap-sm">
           <input type="checkbox" bind:checked={featured} />{t.featured}
         </label>
@@ -320,3 +390,33 @@ ${JSON.stringify(content)}`}
     </div>
   </div>
 {/if}
+
+<MediaPicker
+  bind:open={picker}
+  bind:stale
+  userId={page.data.user.id}
+  isAdmin={page.data.user.role === 'admin'}
+  requireAlt
+  onselect={(items) => {
+    cover = items[0] ?? null;
+  }}
+/>
+{#if editingMedia}<MediaEdit
+    bind:open={mediaEdit}
+    item={editingMedia}
+    userId={page.data.user.id}
+    onupdated={(item, changed) => {
+      if (cover?.id === item.id) cover = item;
+      editingMedia = item;
+      stale = [...stale, ...changed];
+      staleVisible = true;
+    }}
+    onreload={editMedia}
+  />{/if}
+{#if stale.length && staleVisible}<StaleNotice
+    items={stale}
+    isAdmin={page.data.user.role === 'admin'}
+    onclose={() => (staleVisible = false)}
+    onsessionexpired={() => {}}
+    onupdated={(items) => (stale = items)}
+  />{/if}
