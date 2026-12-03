@@ -195,7 +195,7 @@ for (const structured of [true, false]) {
       .filter({ hasText: 'album-t18' });
     await expect(notice).toBeVisible();
     if (structured) await expect(notice).toContainText('Error de álbum');
-    await expect(notice.locator('svg')).toBeVisible();
+    await expect(notice.locator('svg.lucide-octagon-x')).toBeVisible();
     await expect(button).toBeFocused();
     expect(
       await draftHeading.evaluate(
@@ -252,3 +252,99 @@ for (const longTitle of [false, true]) {
     await context.close();
   });
 }
+
+for (const width of [320, 375]) {
+  for (const enlarged of [false, true]) {
+    test(`metadatos largos caben a ${width}, texto ${enlarged ? '200%' : 'normal'}`, async ({
+      newContext,
+    }) => {
+      const context = await newContext({
+        storageState: 'e2e/.auth/editor.json',
+        viewport: { width, height: 900 },
+      });
+      const page = await context.newPage();
+      await page.route('**/api/admin/posts**', async (route) => {
+        const response = await route.fetch();
+        const body = await response.json();
+        if (body.items.length) {
+          body.items[0].title =
+            'Título muy largo para comprobar la presentación '.repeat(8);
+          body.items[0].category.name =
+            'Categoría de nombre muy largo para comprobar la visibilidad';
+        }
+        await route.fulfill({ response, json: body });
+      });
+      await page.goto('/admin');
+      if (enlarged)
+        await page.addStyleTag({ content: 'html { font-size: 200% }' });
+      const recent = page.locator('section').filter({
+        has: page.getByRole('heading', { name: 'Notas recientes' }),
+      });
+      const row = recent.getByRole('link', {
+        name: /Título muy largo para comprobar/,
+      });
+      await expect(row).toBeVisible({ timeout: 30_000 });
+      const result = await row.evaluate((element) => {
+        const title = element.children[0] as HTMLElement;
+        const metadata = element.children[1] as HTMLElement;
+        const category = metadata.children[1] as HTMLElement;
+        const date = metadata.children[2] as HTMLElement;
+        const bounds = element.getBoundingClientRect();
+        const t = title.getBoundingClientRect();
+        const m = metadata.getBoundingClientRect();
+        const c = category.getBoundingClientRect();
+        const d = date.getBoundingClientRect();
+        return {
+          noOverflow:
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+          titleBeforeMetadata: t.bottom <= m.top + 1,
+          dateWithinRow:
+            d.left >= bounds.left &&
+            d.right <= bounds.right &&
+            d.bottom <= bounds.bottom,
+          categoryWithinRow:
+            c.left >= bounds.left &&
+            c.right <= bounds.right &&
+            c.bottom <= bounds.bottom,
+        };
+      });
+      expect(result).toEqual({
+        noOverflow: true,
+        titleBeforeMetadata: true,
+        dateWithinRow: true,
+        categoryWithinRow: true,
+      });
+      await context.close();
+    });
+  }
+}
+
+test('el aviso de álbum se cierra con teclado', async ({ newContext }) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  await page.route('**/api/admin/albums', (route) =>
+    route.fulfill({ status: 500 }),
+  );
+  await page.goto('/admin');
+  const button = page.getByRole('button', { name: 'Nuevo álbum' });
+  await expect(button).toBeVisible({ timeout: 30_000 });
+  await button.click();
+  const notice = page
+    .locator('[data-sonner-toast]')
+    .filter({ hasText: 'No se pudo crear el álbum' });
+  await expect(notice).toBeVisible();
+  await expect(button).toBeFocused();
+  const close = notice.getByRole('button', { name: 'Cerrar notificación' });
+  for (
+    let i = 0;
+    i < 30 && !(await close.evaluate((el) => el === document.activeElement));
+    i++
+  )
+    await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(notice).toBeHidden();
+  await expect(button).toBeFocused();
+  await context.close();
+});

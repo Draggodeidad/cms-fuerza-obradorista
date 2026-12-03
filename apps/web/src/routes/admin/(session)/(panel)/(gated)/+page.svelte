@@ -95,7 +95,11 @@
           ? t.albumError
           : failureMessage(error, request.getRequestId());
       if (error.kind !== 'gate' && error.kind !== 'session-expired')
-        toast.error(text, { duration: Infinity });
+        toast.error(text, {
+          duration: Infinity,
+          closeButton: true,
+          onDismiss: () => albumButton?.focus(),
+        });
     }
     albumBusy = false;
     if (!result.ok) {
@@ -124,7 +128,7 @@
       {albumBusy ? t.creatingAlbum : t.newAlbum}
     </Button>
   </div>
-  <div class="grid items-start gap-lg lg:grid-cols-2">
+  <div class="grid grid-cols-1 items-start gap-lg lg:grid-cols-2">
     {#each [{ title: t.recent, state: recent, draft: false }, { title: t.drafts, state: drafts, draft: true }] as card (card.title)}
       <section class="min-w-0 rounded-md border border-rule bg-surface p-md">
         <div class="flex flex-wrap items-center justify-between gap-sm">
@@ -140,17 +144,22 @@
           </a>
           <!-- eslint-enable svelte/no-navigation-without-resolve -->
         </div>
-        <div class="mt-md grid">
+        <div class="mt-md grid min-w-0 grid-cols-1">
           <div
             class={card.state.loading
               ? 'col-start-1 row-start-1'
               : 'invisible col-start-1 row-start-1 md:hidden'}
             aria-hidden={!card.state.loading}
           >
-            <div role="status" aria-label={t.loading}><ListSkeleton /></div>
+            <div
+              role="status"
+              aria-label={card.draft ? t.loadingDrafts : t.loadingRecent}
+            >
+              <ListSkeleton />
+            </div>
           </div>
           <div
-            class="col-start-1 row-start-1 flex flex-col"
+            class="col-start-1 row-start-1 flex min-w-0 flex-col"
             class:justify-center={!card.state.loading &&
               !card.state.error &&
               card.state.items.length === 0}
@@ -172,7 +181,7 @@
                   {#each card.state.items as post (post.id)}
                     <li>
                       <a
-                        class="flex h-4xl flex-col justify-center gap-xs overflow-hidden border-b border-rule py-sm hover:bg-surface-sunken"
+                        class="flex min-h-4xl min-w-0 flex-col justify-center gap-xs border-b border-rule py-sm hover:bg-surface-sunken"
                         href={resolve(
                           '/admin/(session)/(panel)/(gated)/notas/[id]',
                           { id: post.id },
@@ -182,10 +191,12 @@
                           {post.title.trim() || t.untitled}
                         </span>
                         <span
-                          class="flex min-w-0 items-center gap-sm overflow-hidden whitespace-nowrap text-body-sm text-muted"
+                          class="flex min-w-0 flex-wrap items-center gap-sm text-body-sm text-muted"
                         >
                           <StatusBadge status={post.status} />
-                          <span>{post.category.name}</span>
+                          <span class="min-w-0 break-words">
+                            {post.category.name}
+                          </span>
                           <span>{formatRelativeDate(post.updatedAt)}</span>
                         </span>
                       </a>

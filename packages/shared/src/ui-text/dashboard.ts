@@ -12,6 +12,7 @@ export const dashboardText = {
   emptyTitle: 'Sin notas',
   draftEmptyTitle: 'Sin borradores',
   untitled: 'Sin título',
-  loading: 'Cargando notas',
+  loadingRecent: 'Cargando notas recientes',
+  loadingDrafts: 'Cargando borradores',
   requestId: 'Identificador de solicitud:',
 } as const;
