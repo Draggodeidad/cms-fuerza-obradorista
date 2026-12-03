@@ -355,11 +355,22 @@
   <section aria-label={t.grid} class="min-w-0">
     {#if loading}
       <div role="status" class="grid gap-md">
-        <span>{dt.loading}</span>
+        <span class="sr-only">{dt.loading}</span>
         <div class="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
           {#each [1, 2, 3] as n (n)}<div
-              class="aspect-video rounded-md bg-surface-sunken"
-            ></div>{/each}
+              class="overflow-hidden rounded-md border border-rule bg-surface"
+              aria-hidden="true"
+            >
+              <div
+                class="aspect-video border-b border-rule bg-surface-sunken"
+              ></div>
+              <div class="grid gap-sm p-md">
+                <div class="h-lg w-2/3 rounded-md bg-surface-sunken"></div>
+                <div class="h-md w-1/3 rounded-md bg-surface-sunken"></div>
+                <div class="h-md w-1/2 rounded-md bg-surface-sunken"></div>
+                <div class="h-md w-1/2 rounded-md bg-surface-sunken"></div>
+              </div>
+            </div>{/each}
         </div>
       </div>
     {:else if error}
