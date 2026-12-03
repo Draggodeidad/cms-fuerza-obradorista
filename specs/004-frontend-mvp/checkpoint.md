@@ -7,8 +7,8 @@
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: ninguno (pausa por cuota)
 - Codex: cuenta nueva (plus); 5 h al 100 % (se restablece 02:09 del 03-12), semanal 26 %+. La cuenta anterior se restablece a las 01:15
-- Bloqueo: cuota de Codex agotada en las dos cuentas. T12 y T19 `bloqueada` (cortadas a media ronda). T17 en integración (suite de raíz sin Codex)
-- **Siguiente acción:** terminar la suite con T17; si pasa, T17 `hecha` y escribir la ficha del `fix` T41. Con cuota (01:15 cuenta anterior, 02:09 la nueva; la que esté activa), retomar por ID: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico, con `dispatch/T12-implementer-cambios.md`) y T19 `01a239e9-e89d-7702-a8bb-400c480c57eb` (con `dispatch/T19-implementer.md`). Después, revisiones de T12 (ronda 2) y T19.
+- Bloqueo: cuota de Codex agotada (la cuenta activa se restablece 02:09). T12 y T19 `bloqueada` (cortadas a media ronda)
+- **Siguiente acción:** con cuota (02:09, o antes si el usuario cambia de cuenta), retomar por ID: T12 `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico, `dispatch/T12-implementer-cambios.md`) y T19 `01a239e9-e89d-7702-a8bb-400c480c57eb` (`dispatch/T19-implementer.md`). Tercer hueco: T41 (`fix` S) o T28. Después, revisiones de T12 (ronda 2) y T19. Ritmo: ~27 min por ventana con 3 procesos.
 
 ## Registro (más reciente arriba)
 
