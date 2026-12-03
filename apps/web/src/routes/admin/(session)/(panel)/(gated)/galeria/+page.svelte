@@ -39,6 +39,8 @@
   let rows = $state<AlbumSummary[]>([]),
     total = $state(0);
   let hasLoaded = $state(false);
+  let shownPage = $state(1),
+    shownPageSize = $state(20);
   let loading = $state(true),
     error = $state<{ message: string; requestId?: string } | null>(null);
   let busy = $state<string[]>([]),
@@ -131,6 +133,8 @@
     }
     rows = result.data.items;
     total = result.data.total;
+    shownPage = result.data.page;
+    shownPageSize = result.data.pageSize;
     hasLoaded = true;
     loading = false;
   }
@@ -418,23 +422,21 @@
           class="text-body-sm md:mr-auto"
         >
           {dt.range(
-            rows.length ? (pagination.page - 1) * pagination.pageSize + 1 : 0,
-            rows.length
-              ? (pagination.page - 1) * pagination.pageSize + rows.length
-              : 0,
+            rows.length ? (shownPage - 1) * shownPageSize + 1 : 0,
+            rows.length ? (shownPage - 1) * shownPageSize + rows.length : 0,
             total,
           )}
         </p>
         <div class="grid gap-xs text-label-sm">
           <span>{dt.pageSize}</span><Select.Root
             type="single"
-            value={String(pagination.pageSize)}
+            value={String(shownPageSize)}
             onValueChange={(value) => navigate({ pageSize: value, page: null })}
           >
             <Select.Trigger aria-label={dt.pageSize} disabled={loading}>
-              {pagination.pageSize}
+              {shownPageSize}
             </Select.Trigger><Select.Content>
-              {#each [...new Set( [10, 20, 50, pagination.pageSize] )].sort((a, b) => a - b) as size (size)}<Select.Item
+              {#each [...new Set( [10, 20, 50, shownPageSize] )].sort((a, b) => a - b) as size (size)}<Select.Item
                   value={String(size)}
                   label={String(size)}
                 />{/each}
@@ -444,17 +446,17 @@
       </div>
       <div class="flex items-center justify-between gap-sm md:justify-start">
         <span class="text-body-sm">
-          {dt.page(pagination.page, pages)}
+          {dt.page(shownPage, Math.max(1, Math.ceil(total / shownPageSize)))}
         </span><Button
           variant="outline"
-          disabled={pagination.page <= 1 || loading}
-          onclick={() => navigate({ page: String(pagination.page - 1) })}
+          disabled={shownPage <= 1 || loading}
+          onclick={() => navigate({ page: String(shownPage - 1) })}
         >
           {dt.previous}
         </Button><Button
           variant="outline"
-          disabled={pagination.page * pagination.pageSize >= total || loading}
-          onclick={() => navigate({ page: String(pagination.page + 1) })}
+          disabled={shownPage * shownPageSize >= total || loading}
+          onclick={() => navigate({ page: String(shownPage + 1) })}
         >
           {dt.next}
         </Button>

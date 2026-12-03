@@ -8,6 +8,7 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: nuevo
 // screenshot: archivar
 // screenshot: eliminar
+// screenshot: paginacion
 const names = [
   'datos',
   'carga',
@@ -17,6 +18,7 @@ const names = [
   'nuevo',
   'archivar',
   'eliminar',
+  'paginacion',
 ] as const;
 for (const width of [375, 1280] as const) {
   for (const name of names) {
@@ -36,6 +38,15 @@ for (const width of [375, 1280] as const) {
       expect(created.status()).toBe(201);
       const { id } = (await created.json()) as { id: string };
       try {
+        if (name === 'paginacion')
+          await page.route('**/api/admin/albums?*', async (route) => {
+            const response = await route.fetch();
+            const data = (await response.json()) as { items: unknown[] };
+            await route.fulfill({
+              response,
+              json: { ...data, total: 40, page: 1, pageSize: 20 },
+            });
+          });
         if (name === 'carga')
           await page.route('**/api/admin/albums?*', async () => {
             await new Promise((resolve) => setTimeout(resolve, 5000));
@@ -117,6 +128,10 @@ for (const width of [375, 1280] as const) {
               ),
             );
         }
+        if (name === 'paginacion')
+          await main
+            .getByRole('button', { name: 'Siguiente' })
+            .scrollIntoViewIfNeeded();
         await captureShot(page, 'T22', name, width, { fullPage: false });
       } finally {
         await admin.request.delete(`/api/admin/albums/${id}`, { data: {} });

@@ -470,3 +470,108 @@ test('creación evita doble envío y muestra error con identificador', async ({
     timeout: 30_000,
   });
 });
+
+test('paginación permanece agrupada y fija durante la recarga', async ({
+  newContext,
+}, testInfo) => {
+  const mobile = testInfo.project.name.includes('mobile');
+  const context = await newContext({
+    storageState: 'e2e/.auth/editor.json',
+    viewport: mobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const page = await context.newPage();
+  let release: (() => void) | undefined;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let sample: Record<string, unknown> | undefined;
+  await page.route('**/api/admin/albums?*', async (route) => {
+    const response = await route.fetch();
+    const data = (await response.json()) as {
+      items: Record<string, unknown>[];
+    };
+    sample ??= data.items[0];
+    const number = Number(
+      new URL(route.request().url()).searchParams.get('page') ?? 1,
+    );
+    if (number === 2) await delayed;
+    if (!sample) throw new Error('La semilla necesita un álbum');
+    const items = Array.from({ length: 20 }, (_, i) => ({
+      ...sample,
+      id: `t22-${number}-${i}`,
+      title: `Álbum ${number}-${i}`,
+    }));
+    await route.fulfill({
+      response,
+      json: { items, total: 40, page: number, pageSize: 20 },
+    });
+  });
+  await page.goto('/admin/galeria');
+  const main = page.getByRole('main');
+  const grid = main.getByRole('region', { name: 'Listado de álbumes' });
+  const next = main.getByRole('button', { name: 'Siguiente' });
+  const previous = main.getByRole('button', { name: 'Anterior' });
+  await expect(next).toBeEnabled({ timeout: 30_000 });
+  await next.scrollIntoViewIfNeeded();
+  const before = (await next.boundingBox())!;
+  const previousBox = (await previous.boundingBox())!;
+  expect(Math.abs(before.y - previousBox.y)).toBeLessThan(1);
+  if (!mobile) {
+    const range = (await main.getByText(/Mostrando/).boundingBox())!;
+    expect(range.x).toBeLessThan(previousBox.x);
+  }
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  await next.click();
+  await expect(grid).toHaveAttribute('aria-busy', 'true');
+  await expect(grid.getByRole('status')).toHaveText('Actualizando álbumes…');
+  await expect(next).toBeDisabled();
+  await expect(main.getByText('Página 1 de 2', { exact: true })).toBeVisible();
+  await expect(
+    grid.getByRole('button', { name: 'Acciones para Álbum 1-0' }),
+  ).toBeDisabled();
+  const during = (await next.boundingBox())!;
+  expect(Math.abs(before.y - during.y)).toBeLessThan(1);
+  release?.();
+  await expect(grid).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
+  await expect(
+    grid.getByRole('button', { name: 'Acciones para Álbum 2-0' }),
+  ).toBeVisible();
+  const after = (await next.boundingBox())!;
+  expect(Math.abs(before.y - after.y)).toBeLessThan(1);
+});
+
+test('vacío y error no muestran paginación', async ({ newContext }) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  let failing = false;
+  await page.route('**/api/admin/albums?*', (route) =>
+    failing
+      ? route.fulfill({
+          status: 500,
+          json: {
+            error: { code: 'INTERNAL_ERROR', message: 'Error de prueba' },
+          },
+        })
+      : route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 20 } }),
+  );
+  await page.goto('/admin/galeria');
+  const main = page.getByRole('main');
+  await expect(
+    main.getByText('Aún no hay álbumes. Crea el primero.'),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(main.getByRole('button', { name: 'Siguiente' })).toHaveCount(0);
+  await expect(main.getByText(/Mostrando/)).toHaveCount(0);
+  failing = true;
+  await page.goto('/admin/galeria?q=error');
+  await expect(main.getByRole('alert')).toBeVisible({ timeout: 30_000 });
+  await expect(main.getByRole('button', { name: 'Siguiente' })).toHaveCount(0);
+  await expect(main.getByText(/Mostrando/)).toHaveCount(0);
+});
