@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 03:12 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 03:15 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T20 implementer, T43 implementer
+- Despachos abiertos: T20 implementer, T43 cambio
 - Codex: **otra cuenta** (plus) desde las 02:47; 5 h al 0 % (hasta 07:47), semanal 0 % (se renueva 10-12 02:47)
 - Bloqueo: ninguno
 - **Siguiente acción:** terminar la suite con T19 y T12; si pasa (salvo el arrastre de T13, que cubre T42), marcar las dos `hecha` y despachar T20 (camino crítico). Luego T43.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 03:15 CST (America/Mexico_City) — T43 entregada con una regresión en escritorio; ajuste
+- T43 @ `0fb5a10` (`83ec907` más el checkpoint).
+  - Móvil corregido: el borde del contenedor solo existe desde `md` o en los estados de carga, error y vacío; tarjetas sueltas; paginación en dos filas. Visto `datos-375`: correcto.
+  - Regresión en escritorio (`vacio-filtrado-1280`): con `md:contents` y `justify-between`, «Resultados por página» queda en el centro, separado de la paginación.
+- Encargo `dispatch/T43-implementer-cambios.md`. Se retoma la sesión `01a23b27-d320-72e1-8f27-9d7640bcafe9`. Es un `fix` S: lo verifico yo e integro sin reviewer.
+- Cuota: 89 %.
 
 ### 2026-12-03 03:12 CST (America/Mexico_City) — T42 entregada; espera su turno de integración
 - T42 @ `11b42b4` (`dc89579` más 2 commits de checkpoint). Solo toca `t18-dashboard.e2e.ts` y `t13-reorder.e2e.ts`. Verificado en el diff:
