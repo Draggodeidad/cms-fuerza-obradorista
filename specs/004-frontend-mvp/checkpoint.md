@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 12:55 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 12:57 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 cambios ronda 2), f004-t23-impl (T23 cierre), f004-t27-impl (T27 cambios ronda 1)
+- Despachos abiertos: f004-t23-impl (T23 cierre), f004-t27-impl (T27 cambios ronda 1)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar resultados; T20: verificar e integrar sin tercera revisión; T23: despachar revisión; T27: verificar cambios (sin segunda revisión si son acotados) e integrar; luego T45, T24, T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 12:57 CST — T20 ronda 2 entregada, verificada e integrada (suite en curso)
+
+- `f004-t20-impl` entregó 961aabd: `save({ silent })` desde `transition` (un solo aviso), dos E2E nuevos en `t20-review.e2e.ts` (aviso único al archivar con cambios; fallo de transición tras guardado, con nueva edición sin `EDIT_CONFLICT`). Reporta t20- 30/30, check, lint y tokens correctos.
+- Verificación del coordinador: diff leído (14 líneas en `post-editor.svelte` y pruebas acotadas); cumple el encargo. Sin tercera revisión (cambio pequeño tras la segunda ronda).
+- Integración: cherry-pick cceb9e0..961aabd (11 commits) → HEAD 6a8f43f. Suite raíz en curso (`--workers=3`). Terminal t10s cerrada.
 
 ### 2026-12-03 12:55 CST — T27 revisión: cambios (3 de 5 hallazgos aceptados)
 
