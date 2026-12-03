@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 13:15 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 13:23 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,12 @@
 - **Siguiente acción:** a las 17:52 (o al cambiar de cuenta): retomar T46, T23 y T24 por ID con un mensaje de continuación; integrar T46 y repetir la suite; marcar T20 y T27 hechas si queda verde; T23 a revisión; luego T45, T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 13:23 CST — T20 y T27 hechas
+
+- Suite raíz en 3bcc71a (T20 + T27): `pnpm lint`, lint web, typecheck, `pnpm test`, build, `check.sh`, tokens, cabeceras, `bundle-budget` y E2E `--workers=3`: **449 ok, 11 omitidas, 0 fallos** (exit 0).
+- El fallo de `t19-posts.e2e.ts:197` de la corrida anterior no se repitió: es una carrera entre la lectura de la prueba y `takePublishMissing` del editor. T46 la corrige (pendiente por cuota).
+- T20 y T27 → `hecha`. `T20-review.md` copiado a la raíz. Worktrees `004-T20` y `004-T27` eliminados; ramas conservadas.
 
 ### 2026-12-03 13:15 CST — Pausa por cuota de Codex (reinicia 17:51)
 
