@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 07:53 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 07:54 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-impl (T22 implementer)
+- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-impl (T22 implementer), f004-t44-impl (T44 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar a T20, T43 y T22; verificar cada resultado; T43 se integra sin revisor (fix S); T20 y T22 pasan a revisión. Después T44, T24, T27 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 07:54 CST — T44 despachada
+- Worktree `004-T44` en `25c7e68` (rama `feat/004-t44-catalog-select-test`); encargo `dispatch/T44-implementer.md`. Ocupa el hueco que dejó T43 (en integración, suite raíz en curso).
 
 ### 2026-12-03 07:53 CST — T43 hecho por el implementer; integrando
 - Verificado: `4b97467` agrupa la paginación en escritorio (rango a la izquierda con `md:mr-auto`, controles a la derecha) y añade prueba geométrica a 1280; capturas 1280 y 375 revisadas. Fix S: se integra sin revisor. Cherry-pick de `83ec907`, `0fb5a10`, `4b97467` y suite raíz.
