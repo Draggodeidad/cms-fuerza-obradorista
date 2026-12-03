@@ -42,6 +42,9 @@ export const postEditorText = {
   delete: 'Eliminar definitivamente',
   deleteHelp: 'Esta acción elimina la nota de forma permanente.',
   deleted: 'Nota eliminada.',
+  invalidDate: 'Revisa la fecha y hora de publicación.',
+  previewSave: 'Guardar y abrir',
+  previewTitle: 'Guardar antes de la vista previa',
   previewHelp: 'Guarda los cambios antes de abrir la vista previa.',
   genericError: 'No se pudo completar la operación. Intenta de nuevo.',
 } as const;

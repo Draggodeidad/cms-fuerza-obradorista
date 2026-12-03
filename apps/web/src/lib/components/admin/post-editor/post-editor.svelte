@@ -51,6 +51,7 @@
   import UnsavedBar from '$lib/components/admin/dialogs/unsaved-bar.svelte';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import Editor from '$lib/components/admin/editor/editor.svelte';
+  import * as Sheet from '$lib/components/ui/sheet';
   import { Button } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
 
@@ -89,6 +90,20 @@
     deleteOpen = $state(false),
     previewOpen = $state(false);
   let destination: URL | null = null;
+  let detailsOpen = $state(false),
+    mobile = $state(false);
+  function previewUrl() {
+    return post
+      ? resolve('/admin/(session)/(sin-marco)/notas/[id]/vista-previa', {
+          id: post.id,
+        })
+      : '';
+  }
+  async function saveAndPreview() {
+    const tab = window.open('', '_blank');
+    if ((await save()) && tab) tab.location.href = previewUrl();
+    else tab?.close();
+  }
   const resourceKey = () => id ?? 'nueva';
   const draft = (): DraftContent => ({
     title,
@@ -219,7 +234,7 @@
     excerpt,
     categoryId,
     contentJson: content,
-    ...(slug ? { slug } : {}),
+    ...(slug || post ? { slug } : {}),
     coverMediaId: cover?.id ?? null,
     isFeatured: featured,
     seoTitle: seoTitle || null,
@@ -272,6 +287,13 @@
     loading = false;
   }
   onMount(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const updateMobile = () => {
+      mobile = mq.matches;
+      if (!mobile) detailsOpen = false;
+    };
+    updateMobile();
+    mq.addEventListener('change', updateMobile);
     void load().then(() => {
       recovery = readDraft(page.data.user.id, resourceKey());
     });
@@ -279,7 +301,10 @@
       if (!loading && dirty)
         saveDraft(page.data.user.id, resourceKey(), draft());
     }, 3000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      mq.removeEventListener('change', updateMobile);
+    };
   });
   async function save() {
     if (busy || !valid) return false;
@@ -328,7 +353,14 @@
         post.publishedAt &&
         publishedAt !== utcToLocal(post.publishedAt)
       )
-        changes.publishedAt = localToUtc(publishedAt);
+        try {
+          changes.publishedAt = localToUtc(publishedAt);
+        } catch {
+          errors.publishedAt = t.invalidDate;
+          error = t.invalidDate;
+          busy = false;
+          return false;
+        }
       const result = await call(
         api.api.admin.posts[':id'].$patch({
           param: { id: post.id },
@@ -398,6 +430,19 @@
       mediaEdit = true;
     } else handleFailure(result.error);
   }
+  $effect(() => {
+    const ids = missingMedia;
+    void tick().then(() => {
+      document
+        .querySelectorAll<HTMLElement>('[data-editor-media-id]')
+        .forEach((node) => {
+          node.classList.toggle(
+            'post-missing-media',
+            ids.includes(node.dataset.editorMediaId ?? ''),
+          );
+        });
+    });
+  });
   function requirementClick(event: MouseEvent) {
     const link =
       event.target instanceof Element ? event.target.closest('a') : null;
@@ -408,6 +453,20 @@
         link.getAttribute('href') === `#${target(entry)}` &&
         entry.field.includes('altText'),
     );
+    if (mobile && link.getAttribute('href') === '#post-category') {
+      event.preventDefault();
+      detailsOpen = true;
+      void tick().then(() => document.getElementById('post-category')?.focus());
+    }
+    if (
+      mobile &&
+      link.getAttribute('href') === '#post-cover' &&
+      !item?.mediaId
+    ) {
+      event.preventDefault();
+      detailsOpen = true;
+      void tick().then(() => document.getElementById('post-cover')?.focus());
+    }
     if (item?.mediaId) {
       event.preventDefault();
       void editMedia(item.mediaId);
@@ -426,6 +485,106 @@
   }
 </script>
 
+{#snippet details()}
+  <h2 class="text-ui-section">{t.details}</h2>
+  {#if post}<Button
+      variant="outline"
+      href={previewUrl()}
+      target="_blank"
+      rel="noopener noreferrer"
+      onclick={(event) => {
+        if (dirty) {
+          event.preventDefault();
+          previewOpen = true;
+        }
+      }}
+    >
+      {t.preview}
+    </Button><Transitions
+      status={post.status}
+      kind="post"
+      {transition}
+      onreload={load}
+      changes={`${title}
+
+${excerpt}
+
+${JSON.stringify(content)}`}
+      name={title}
+      onrequirements={(items) => (missing = items)}
+    />{/if}
+  <SlugField
+    id="post-slug"
+    bind:value={slug}
+    {title}
+    kind="post"
+    published={post?.status === 'published'}
+    error={errors.slug ?? ''}
+  />
+  <label class="grid gap-sm" for="post-category">
+    {t.category}<select
+      id="post-category"
+      bind:value={categoryId}
+      aria-invalid={!!errors.categoryId}
+      class="min-h-touch-target rounded-md border border-rule p-sm"
+    >
+      {#each categories as category (category.id)}<option value={category.id}>
+          {category.name}
+        </option>{/each}
+    </select>
+  </label>
+  <section class="grid gap-sm" aria-labelledby="post-cover-label">
+    <h3 id="post-cover-label" class="text-label-md">{t.cover}</h3>
+    {#if cover}<img
+        src={cover.thumbUrl}
+        alt={cover.altText}
+        width={cover.width}
+        height={cover.height}
+        class="w-full"
+      />
+      <p>{cover.altText}</p>
+      <Button variant="outline" onclick={() => editMedia(cover!.id)}>
+        {t.editAlt}
+      </Button><Button variant="outline" onclick={() => (cover = null)}>
+        {t.removeCover}
+      </Button>{/if}
+    <Button
+      aria-invalid={missingMedia.includes(cover?.id ?? '')}
+      id="post-cover"
+      variant="outline"
+      onclick={() => (picker = true)}
+    >
+      {cover ? t.changeCover : t.selectCover}
+    </Button>
+  </section>
+  <label class="flex items-center gap-sm">
+    <input type="checkbox" bind:checked={featured} />{t.featured}
+  </label>
+  <details>
+    <summary class="min-h-touch-target">{t.seo}</summary>
+    <div class="grid gap-md">
+      <label class="grid gap-sm">
+        {t.seoTitle}<Input bind:value={seoTitle} maxlength={300} />
+      </label><label class="grid gap-sm">
+        {t.seoDescription}<textarea
+          bind:value={seoDescription}
+          maxlength={2000}
+          class="min-h-touch-target rounded-md border border-rule p-sm"
+        ></textarea>
+      </label>
+    </div>
+  </details>
+  {#if post && page.data.user.role === 'admin'}<Button
+      variant="destructive"
+      onclick={() => (deleteOpen = true)}
+    >
+      {t.delete}
+    </Button>{/if}
+  {#if post?.publishedAt}<label class="grid gap-sm">
+      {t.publishedAt}<Input type="datetime-local" bind:value={publishedAt} />
+    </label>{/if}
+{/snippet}
+
 {#if loading}
   <p role="status">{t.loading}</p>
 {:else if error && id && !post}
@@ -433,10 +592,10 @@
   <Button onclick={load}>{t.retry}</Button>
   <a href={resolve('/admin/(session)/(panel)/(gated)/notas')}>{t.back}</a>
 {:else}
-  <div class="grid gap-lg">
+  <div class="post-editor grid gap-lg pb-4xl lg:pb-0">
     <header class="flex flex-wrap items-center justify-between gap-md">
       <h1 class="text-ui-title">{post ? t.editTitle : t.newTitle}</h1>
-      <div class="flex items-center gap-md">
+      <div class="hidden items-center gap-md lg:flex">
         <span role="status">
           {busy ? t.saving : dirty ? t.unsaved : t.saved}
         </span><Button disabled={busy || !valid} onclick={save}>
@@ -470,6 +629,24 @@
       >
         <CircleAlert aria-hidden="true" />{t.missingImages}
       </p>{/if}
+    <div class="flex flex-wrap gap-sm lg:hidden">
+      <Button variant="outline" onclick={() => (detailsOpen = true)}>
+        {t.details}
+      </Button>{#if post}<Button
+          variant="outline"
+          href={previewUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick={(event) => {
+            if (dirty) {
+              event.preventDefault();
+              previewOpen = true;
+            }
+          }}
+        >
+          {t.preview}
+        </Button>{/if}
+    </div>
     <div class="grid gap-lg lg:grid-cols-2">
       <div class="grid min-w-0 content-start gap-lg">
         <div
@@ -514,101 +691,30 @@
           bind:valid
         />
       </div>
-      <aside class="grid min-w-0 content-start gap-md">
-        <h2 class="text-ui-section">{t.details}</h2>
-        {#if post}<Transitions
-            status={post.status}
-            kind="post"
-            {transition}
-            onreload={load}
-            changes={`${title}
-
-${excerpt}
-
-${JSON.stringify(content)}`}
-            name={title}
-            onrequirements={(items) => (missing = items)}
-          />{/if}
-        <SlugField
-          id="post-slug"
-          bind:value={slug}
-          {title}
-          kind="post"
-          published={post?.status === 'published'}
-          error={errors.slug ?? ''}
-        />
-        <label class="grid gap-sm" for="post-category">
-          {t.category}<select
-            id="post-category"
-            bind:value={categoryId}
-            aria-invalid={!!errors.categoryId}
-            class="min-h-touch-target rounded-md border border-rule p-sm"
-          >
-            {#each categories as category (category.id)}<option
-                value={category.id}
-              >
-                {category.name}
-              </option>{/each}
-          </select>
-        </label>
-        <section class="grid gap-sm" aria-labelledby="post-cover-label">
-          <h3 id="post-cover-label" class="text-label-md">{t.cover}</h3>
-          {#if cover}<img
-              src={cover.thumbUrl}
-              alt={cover.altText}
-              width={cover.width}
-              height={cover.height}
-              class="w-full"
-            />
-            <p>{cover.altText}</p>
-            <Button variant="outline" onclick={() => editMedia(cover!.id)}>
-              {t.editAlt}
-            </Button><Button variant="outline" onclick={() => (cover = null)}>
-              {t.removeCover}
-            </Button>{/if}
-          <Button
-            aria-invalid={missingMedia.includes(cover?.id ?? '')}
-            id="post-cover"
-            variant="outline"
-            onclick={() => (picker = true)}
-          >
-            {cover ? t.changeCover : t.selectCover}
-          </Button>
-        </section>
-        <label class="flex items-center gap-sm">
-          <input type="checkbox" bind:checked={featured} />{t.featured}
-        </label>
-        <details>
-          <summary class="min-h-touch-target">{t.seo}</summary>
-          <div class="grid gap-md">
-            <label class="grid gap-sm">
-              {t.seoTitle}<Input bind:value={seoTitle} maxlength={300} />
-            </label><label class="grid gap-sm">
-              {t.seoDescription}<textarea
-                bind:value={seoDescription}
-                maxlength={2000}
-                class="min-h-touch-target rounded-md border border-rule p-sm"
-              ></textarea>
-            </label>
-          </div>
-        </details>
-        {#if post && page.data.user.role === 'admin'}<Button
-            variant="destructive"
-            onclick={() => (deleteOpen = true)}
-          >
-            {t.delete}
-          </Button>{/if}
-        {#if post?.publishedAt}<label class="grid gap-sm">
-            {t.publishedAt}<Input
-              type="datetime-local"
-              bind:value={publishedAt}
-            />
-          </label>{/if}
-      </aside>
+      {#if !mobile}<aside class="hidden min-w-0 content-start gap-md lg:grid">
+          {@render details()}
+        </aside>{/if}
+    </div>
+    <div
+      class="save-bar fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-sm border-t border-rule bg-surface p-md lg:hidden"
+    >
+      <span role="status">
+        {busy ? t.saving : dirty ? t.unsaved : t.saved}
+      </span><Button disabled={busy || !valid} onclick={save}>{t.save}</Button>
     </div>
   </div>
 {/if}
-
+<Sheet.Root bind:open={detailsOpen}>
+  <Sheet.Content side="bottom" class="max-h-screen overflow-y-auto">
+    <Sheet.Header>
+      <Sheet.Title>{t.details}</Sheet.Title><Sheet.Description>
+        {t.details}
+      </Sheet.Description>
+    </Sheet.Header><Sheet.Body>
+      <div class="grid gap-md">{@render details()}</div>
+    </Sheet.Body>
+  </Sheet.Content>
+</Sheet.Root>
 <MediaPicker
   bind:open={picker}
   bind:stale
@@ -663,6 +769,7 @@ ${JSON.stringify(content)}`}
     if (destination) {
       baseline = JSON.stringify(values());
       publishedAt = post?.publishedAt ? utcToLocal(post.publishedAt) : '';
+      // eslint-disable-next-line svelte/no-navigation-without-resolve
       void goto(destination);
     }
   }}
@@ -675,3 +782,22 @@ ${JSON.stringify(content)}`}
   confirmLabel={t.delete}
   onconfirm={() => void remove()}
 />
+
+<ConfirmDialog
+  bind:open={previewOpen}
+  title={t.previewTitle}
+  description={t.previewHelp}
+  confirmLabel={t.previewSave}
+  onconfirm={() => void saveAndPreview()}
+/>
+
+<style>
+  :global(.post-missing-media) {
+    outline: 2px solid var(--color-error);
+  }
+  @media (max-width: 767px) {
+    .post-editor :global(.toolbar-visible .editor-toolbar) {
+      transform: translateY(calc(-1 * var(--spacing-3xl)));
+    }
+  }
+</style>
