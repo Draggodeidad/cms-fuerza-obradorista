@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:09 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:14 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 cambios (retoma `01a238b8…`), T19 (retoma `01a239e9…`), T41 implementer
+- Despachos abiertos: T12 cambios, T19, T28 implementer
 - Codex: plus; 5 h al 0 % (ventana hasta 07:09), semanal 0 % (se renueva 10-12 02:09)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar las entregas de T12 (ronda 2 de revisión después), T19 (revisión) y T41 (verificación del coordinador e integración). Con hueco: T28 y las tareas públicas (T21, T29–T35).
+- **Siguiente acción:** terminar la suite con T41; si pasa, T41 `hecha`. Verificar T12 y T19 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:14 CST (America/Mexico_City) — T41 entregada e integrada; T28 despachada
+- T41 @ `a427199`: un commit con 3 líneas de código (`error = ''` o `disableError = ''` al iniciar el alta, la verificación y la desactivación) y una E2E de error seguido de 429 en los dos casos. Informe: `t17-` 13 aprobadas y 1 omitida por diseño; check y lint en verde.
+- Lo verifiqué con el diff. Como `fix` S, se integra sin reviewer, igual que T39 y T40. Cherry-pick en la rama de integración (`da78ec0`); suite de raíz en curso.
+- T28 se despacha con `dispatch/T28-implementer.md` (worktree 004-T28 @ `da78ec0`).
 
 ### 2026-12-03 02:09 CST (America/Mexico_City) — Cuota restablecida; se retoman T12 y T19 y se despacha T41
 - Cuota leída: 5 h al 0 % (hasta 07:09), semanal 0 % (se renueva 10-12), plus.

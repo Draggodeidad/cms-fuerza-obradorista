@@ -4,7 +4,7 @@
 - ID: T28 (P-13 Bitácora)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `538bc98`
+- Commit base: `da78ec0`
 - Rama: `feat/004-t28-audit`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T28`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T28 (abajo), `docs/constitution.md`, `docs/adr/0024*.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/audit.md`, `docs/api/users.md`, `packages/shared/src/schemas/audit.ts`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-13 completa y §3 gates), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`, `MEMORY.md` (sección «Frontend 004»).
