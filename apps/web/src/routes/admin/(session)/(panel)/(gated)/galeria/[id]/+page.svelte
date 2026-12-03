@@ -66,6 +66,15 @@
   const fields = () =>
     JSON.stringify({ title, slug, description, date, location });
   let dirty = $derived(fields() !== baseline && !!album);
+  function snapshot(value: AlbumDetail) {
+    return JSON.stringify({
+      title: value.title,
+      slug: value.slug,
+      description: value.description,
+      date: value.eventDate ? utcToLocal(value.eventDate).slice(0, 10) : '',
+      location: value.location ?? '',
+    });
+  }
   function hydrate(value: AlbumDetail) {
     title = value.title;
     slug = value.slug;
@@ -75,10 +84,19 @@
     baseline = fields();
   }
   function accept(value: AlbumDetail) {
-    album = value;
+    const prior = album;
     captions = Object.fromEntries(
-      value.photos.map((photo) => [photo.id, photo.caption]),
+      value.photos.map((photo) => {
+        const old = prior?.photos.find((item) => item.id === photo.id);
+        return [
+          photo.id,
+          old && captions[photo.id] !== old.caption
+            ? (captions[photo.id] ?? photo.caption)
+            : photo.caption,
+        ];
+      }),
     );
+    album = value;
   }
   function message(failure: ApiFailure) {
     if (failure.kind === 'session-expired') session = true;
@@ -140,7 +158,7 @@
       );
       busy = false;
       if (await apply(result)) {
-        if (album) hydrate(album);
+        if (album) baseline = snapshot(album);
         toast.success(t.saved);
       }
     });
@@ -160,11 +178,17 @@
   }
   async function reorder(ids: string[]) {
     await serial(async () => {
+      if (!album) return;
+      const current = album.photos.map((photo) => photo.id);
+      const order = [
+        ...ids.filter((photoId) => current.includes(photoId)),
+        ...current.filter((photoId) => !ids.includes(photoId)),
+      ];
       const result = await call(
         api.api.admin.albums[':id'].photos.order.$patch({
           param: { id },
           query: {},
-          json: { mediaIds: ids },
+          json: { mediaIds: order },
         }),
       );
       if (!(await apply(result))) throw new Error(t.error);
@@ -174,16 +198,20 @@
     if (captions[photo.id] === photo.caption) return;
     void serial(async () => {
       captionStates[photo.id] = t.saving;
+      const sent = captions[photo.id] ?? '';
       const result = await call(
         api.api.admin.albums[':id'].photos[':mediaId'].$patch({
           param: { id, mediaId: photo.id },
           query: {},
-          json: { caption: captions[photo.id] ?? '' },
+          json: { caption: sent },
         }),
       );
-      captionStates[photo.id] = (await apply(result))
-        ? t.captionSaved
-        : t.error;
+      const success = await apply(result);
+      if (success && captions[photo.id] === sent && result.ok)
+        captions[photo.id] =
+          result.data.photos.find((item) => item.id === photo.id)?.caption ??
+          sent;
+      captionStates[photo.id] = success ? t.captionSaved : t.error;
     });
   }
   function cover(mediaId: string) {
