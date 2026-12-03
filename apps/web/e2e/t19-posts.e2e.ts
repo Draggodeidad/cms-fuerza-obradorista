@@ -193,7 +193,9 @@ test('publicación incompleta entrega requisitos al editor', async ({
     const requirements = page.getByRole('status').filter({
       has: page.getByRole('heading', { name: 'Antes de publicar' }),
     });
-    await expect(requirements.getByRole('link', { name: 'Agrega un título' })).toBeVisible();
+    await expect(
+      requirements.getByRole('link', { name: 'Agrega un título' }),
+    ).toBeVisible();
     const value = await page.evaluate(
       (id) => sessionStorage.getItem(`fo:publish-missing:${id}`),
       id,
