@@ -14,7 +14,7 @@
 
 ### 2026-12-02 21:24 CST (America/Mexico_City) — T17 aprobada en segunda revisión; espera la integración
 - Reviewer 2: **aprobado**. Corrió Vitest 59, `t17-` 13 aprobadas y 1 omitida, alta real con limpieza y tokens.
-- Observación menor, verificada por lectura: tras un `INVALID_PASSWORD`/`INVALID_CODE`, un 429 posterior deja el error anterior y el campo marcado inválido (`enrollment.svelte:62`, `cuenta/+page.svelte:112`). No bloquea. Pasa a T37 como seguimiento: limpiar el error al iniciar cada intento.
+- Observación menor, verificada por lectura: tras un `INVALID_PASSWORD`/`INVALID_CODE`, un 429 posterior deja el error anterior y el campo marcado inválido (`enrollment.svelte:62`, `cuenta/+page.svelte:112`). No bloquea. T37 no corrige código ajeno (su ficha), así que tras integrar T17 se abre un `fix` serial (T41) en su zona: limpiar el error al iniciar cada intento.
 - Integración después de la suite de T18, en serie.
 - Cuota de la cuenta nueva: 65 % a los 14 min. No despacho tareas nuevas en esta ventana; quedan el T12 reviewer y T19.
 
