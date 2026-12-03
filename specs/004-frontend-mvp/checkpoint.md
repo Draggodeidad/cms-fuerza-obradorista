@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 08:16 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 08:18 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-impl (T22 implementer, cambios)
+- Despachos abiertos: f004-t20-impl (T20 implementer), f004-t22-impl (T22 implementer, cambios), f004-t23-impl (T23 implementer)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** esperar a T20, T22 y T44; T44 se integra sin revisor (fix S); T20 y T22 pasan a revisión. Después T24, T27, T23 y públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 08:18 CST — T23 despachada
+- Worktree `004-T23` en `6976ea9` (rama `feat/004-t23-album-editor`); encargo `dispatch/T23-implementer.md` (composición con uploader y picker de T11, reorder de T13, editorial de T14, handoff de T19; cola de operaciones de fotos; S-36 y S-37). Ocupa el hueco de T44 (suite raíz en curso).
 
 ### 2026-12-03 08:16 CST — T44 hecho por el implementer; integrando
 - Verificado `783a934`: espera `document.fonts.ready` y dos `requestAnimationFrame` estables antes de medir; tolerancia < 1 px en x e y; localizador acotado a `#fields`. 360/360 con `--repeat-each=20`. Fix S: se integra sin revisor; cherry-pick de `783a934` y `703c72a` y suite raíz.
