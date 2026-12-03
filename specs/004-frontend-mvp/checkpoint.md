@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 20:16 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 20:22 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T08 arreglo (retoma `01a2389b…`), T12 (retoma `01a238b8…`), T18 (retoma `01a238b0-a8ba…`)
+- Despachos abiertos: T12 (retoma `01a238b8…`), T18 reviewer, T17 (retoma `01a238b0-acd8…`)
 - Codex: cuenta plus; 5 h al 0 % (ventana hasta 01:15 del 03-12), semanal 60 %
 - Bloqueo: T08 `bloqueada` hasta integrar su arreglo de `t08-table.e2e.ts:65`; **no crear worktrees nuevos desde la rama de integración** antes de eso. T17 espera hueco (tope 3 procesos)
-- **Siguiente acción:** al recibir el arreglo de T08, verificar el diff (solo E2E y checkpoint), cherry-pick de ese commit y suite de raíz; si pasa, T08 `hecha` y despachar T17 retomando `01a238b0-acd8-7b51-a347-ad3180392cc6` (mensaje con la nota de localizadores y el `finally` del alta real de 2FA). Seguir T12 y T18 hasta su entrega.
+- **Siguiente acción:** cuando termine la suite de raíz, si pasa, T08 `hecha` (copiar `T08-review.md`, quitar worktree) y se levanta la restricción de worktrees nuevos. Después: verificar el informe de T18 reviewer; seguir T12 y T17.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 20:22 CST (America/Mexico_City) — Arreglo de T08 recibido y en integración; T18 entregada; despacho de T18 reviewer y T17
+- T08 @ `cf3b5af`: solo `t08-table.e2e.ts` y su checkpoint. Opciones acotadas a `listbox`, hoja a `dialog` «Filtros», menú a `menu` y región de bitácora a `#t08`; sin `.first()` nuevo. El worker lo probó 8/8 sin T14 y 8/8 contra un servidor con T14 (archivo temporal retirado). Árbol limpio. Cherry-pick en la rama de integración (`3301da2`); suite de raíz en curso.
+- T18 @ `df0201a` (2 commits): dentro de alcance (incluida la adaptación permitida de `t03-session.e2e.ts`). Informe: T18 14/14, T03 28/28, suite 213 aprobadas y 9 omitidas, capturas comprobadas. Vistas `datos-1280` y `error-375`: dos dudas de diseño pasan al reviewer. Encargo `dispatch/T18-reviewer.md`.
+- T17 se retoma por su sesión (hay hueco: T08 y T18 implementer cerrados). Procesos: T12, T18 reviewer, T17.
 
 ### 2026-12-02 20:16 CST (America/Mexico_City) — Cuota restablecida; se retoman T08 (arreglo), T12 y T18
 - Cuota leída: 5 h al 0 %, semanal 60 %, cuenta plus.

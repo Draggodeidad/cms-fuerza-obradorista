@@ -19,7 +19,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T05 | Shell del panel | T03, T04 | `R/admin/(session)/(panel)/+layout.svelte`, `R/admin/(session)/(panel)/+layout.ts`, `G/(solo-admin)/+layout.svelte`, `G/(solo-admin)/+layout.ts` … | CA-32 | hecha | `feat/004-t05-admin-shell` | |
 | T06 | Shell público, SEO, 404 y error | T03, T04 | `R/+error.svelte`, `R/+page.svelte`, `R/(public)/+layout.server.ts`, `R/(public)/+layout.svelte` … | CA-22, CA-23, CA-33, CA-49 | hecha | `feat/004-t06-public-shell` |  |
 | T07 | Contenido publicado y fachada de embeds | T03, T04 | `L/content/**`, `UT/content.ts` | CA-34 | hecha | `feat/004-t07-content-view` |  |
-| T08 | Tabla con filtros y paginación | T05 | `L/components/admin/data-table/**`, `UT/data-table.ts` | CA-35 | cambios | `feat/004-t08-data-table` | f004-t08-fix |
+| T08 | Tabla con filtros y paginación | T05 | `L/components/admin/data-table/**`, `UT/data-table.ts` | CA-35 | integrando | `feat/004-t08-data-table` | f004-t08-fix |
 | T09 | Diálogos, protección de cambios y sesión expirada | T05 | `L/components/admin/dialogs/**`, `L/drafts/**`, `UT/dialogs.ts` | CA-36 | hecha | `feat/004-t09-dialogs` |  |
 | T10 | Compresión y subida de imágenes | T03, T04 | `L/components/admin/media/**`, `UT/upload.ts` | CA-37 | hecha | `feat/004-t10-uploader` | |
 | T11 | Selector de imagen, texto alternativo y contenido por actualizar | T09, T10 | `L/components/admin/media-picker/**`, `UT/media.ts` | CA-38 | hecha | `feat/004-t11-media-picker` | |
@@ -28,8 +28,8 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T14 | Estado editorial: transiciones, requisitos y dirección | T09 | `L/components/admin/editorial/**`, `UT/editorial.ts` | CA-41 | hecha | `feat/004-t14-editorial` | |
 | T15 | P-01 Inicio de sesión y desafío 2FA | T03, T04 | `R/admin/login/**`, `L/components/admin/login-form/**`, `UT/login.ts` | CA-1 | hecha | `feat/004-t15-login` |  |
 | T16 | P-15 Cambio obligatorio de contraseña | T03, T04 | `R/admin/(session)/cuenta/contrasena/**`, `L/components/admin/password-form/**`, `UT/password.ts` | CA-2 | hecha | `feat/004-t16-forced-password` |  |
-| T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | bloqueada | `feat/004-t17-account` | f004-t17-impl |
-| T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | en-curso | `feat/004-t18-dashboard` | f004-t18-impl |
+| T17 | P-14 Mi cuenta y alta de 2FA | T05, T09, T16 | `R/admin/(session)/(panel)/cuenta/**`, `L/components/admin/two-factor/**`, `UT/account.ts`, `W/scripts/seed-demo.ts` (solo la cuenta `editor-2fa`) | CA-3 | en-curso | `feat/004-t17-account` | f004-t17-impl |
+| T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | en-revision | `feat/004-t18-dashboard` | f004-t18-rev |
 | T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | pendiente | `feat/004-t19-posts-list` | |
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | pendiente | `feat/004-t20-post-editor` | |
 | T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | pendiente | `feat/004-t21-preview` | |
