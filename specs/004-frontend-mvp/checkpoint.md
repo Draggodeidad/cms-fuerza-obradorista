@@ -20,7 +20,7 @@
 - Lo que comprobé yo:
   - `seed-demo.ts` solo añade `editor-2fa`;
   - la prueba no imprime el secreto (sin `console`), y el `otpauth` de la demo es el ejemplo público `JBSWY3DPEHPK3PXP`;
-  - `+page.server.ts` expone `TURNSTILE_SITE_KEY` para el cambio de contrasena de P-14, que el encargo pide con Turnstile.
+  - `+page.server.ts` expone `TURNSTILE_SITE_KEY` para el cambio de contraseña de P-14, que el encargo pide con Turnstile.
   - Falta la revisión independiente.
 - **Cuota:** 5 h al 100 % (se restablece 01:15), semanal 76 %. T12 y T18 mostraron el diálogo de cambio de modelo; no elegí nada y cerré las terminales.
 - **T12** @ `1302889` (esquema cerrado), con trabajo sin commit en `editor/` (`editor.svelte`, `engine.ts`, `normalize.ts`, `node-views.ts`, `limits.ts`, `embed-preview.svelte`, pruebas), la sección `/dev/ui`, E2E, capturas y checkpoint. Último avance anotado (20:38): 6 E2E y 2 de axe/CSP aprobadas, 18 capturas y Vitest 62. Faltaban revisar capturas, pegado, bundle y la suite completa. Sesión `01a238b8-0d0b-7300-8af6-ec4a80f516e6`.
