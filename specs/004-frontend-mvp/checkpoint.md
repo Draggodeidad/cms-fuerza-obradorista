@@ -1,16 +1,26 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 21:09 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:14 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T18 ronda 3 (retoma `01a238b0-a8ba…`), T12 (retoma `01a238b8…`), T17 reviewer
+- Despachos abiertos: T12, T18 ronda 3, T17 cambios
 - Codex: **cuenta nueva** (plus) desde las 21:08; 5 h al 0 % (ventana hasta 02:08), semanal 16 %
 - Bloqueo: ninguno. T19 `lista` espera hueco (tope 3 procesos)
 - **Siguiente acción:** verificar la ronda 3 de T18 (diff y pruebas) e integrarla sin tercera revisión si está bien; en el primer hueco, despachar T19 (`dispatch/T19-implementer.md`, worktree 004-T19 @ `78a3763`). Seguir T12 y la revisión de T17.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:14 CST (America/Mexico_City) — T17 revisión: cambios
+- Reviewer (`T17-review.md`): veredicto **cambios**. Corrió Vitest 59 y E2E `t17-` + `t16-` + `t05-` 63 (1 omitida en móvil a propósito); el alta real y su limpieza aprobadas.
+  - Seguridad sin hallazgos: QR local en SVG, limpieza del estado, impresión solo de códigos y `revokeObjectURL`.
+  - Bloqueante: los errores del diálogo de desactivar y del alta no se asocian al campo (`aria-describedby`/`aria-invalid`), y el del diálogo no tiene icono. Verificado con `grep`: el formulario de contraseña sí lo hace.
+- Hallazgos del coordinador en las capturas:
+  - `mx-auto` desplaza la columna (x≈424 frente a 264-272 en otras pantallas);
+  - «Copiar» y «Abrir en la app autenticadora» quedan pegados en el paso 2.
+  - El panel lateral que aparece a media página en `codigos-1280` es por la captura de página completa con barra fija de T05; no es de T17.
+- Encargo `dispatch/T17-implementer-cambios.md`. Se retoma la sesión `01a238b0-acd8-7b51-a347-ad3180392cc6`.
 
 ### 2026-12-02 21:09 CST (America/Mexico_City) — Cuenta nueva de Codex; se retoman T18, T12 y la revisión de T17
 - El usuario cambió la cuenta de Codex. Cuota leída: 5 h al 0 % (ventana hasta 02:08), semanal 16 %, plus. Se detiene el temporizador de las 01:16.
