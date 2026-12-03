@@ -166,7 +166,7 @@
 {/snippet}
 {#snippet userField(field: { value: string; set: (value: string) => void })}
   <div class="grid gap-xs text-label-sm">
-    <label>
+    <label class="grid gap-xs">
       {t.userSearch}<Input type="search" bind:value={userSearch} />
     </label><span>{t.user}</span><Select.Root
       type="single"
