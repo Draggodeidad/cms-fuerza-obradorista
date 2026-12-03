@@ -1,16 +1,28 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:50 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 03:00 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 ronda 3, T42 implementer, T28 cambios
+- Despachos abiertos: T42 implementer, T28 cambios
 - Codex: **otra cuenta** (plus) desde las 02:47; 5 h al 0 % (hasta 07:47), semanal 0 % (se renueva 10-12 02:47)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar la ronda 3 de T12 e integrarla (camino crítico; desbloquea T20). Verificar las revisiones de T19 y T28. Huecos: T42 y T43, luego T20.
+- **Siguiente acción:** terminar la suite con T19 y T12; si pasa (salvo el arrastre de T13, que cubre T42), marcar las dos `hecha` y despachar T20 (camino crítico). Luego T43.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 03:00 CST (America/Mexico_City) — T12 ronda 3 verificada e integrándose junto con T19
+- Suite con T19 (02:56): todo en verde salvo 1 fallo intermitente en E2E, el arrastre de `t13-` (313 aprobadas y 10 omitidas). Tiene su `fix` T42, en curso.
+- T12 @ `2e43c4b` (`e8d2381`, `2e43c4b`). Verificado en el diff:
+  - la etiqueta `text-label-md` queda fuera de `.editor-frame`, y el borde envuelve solo la barra y el área editable;
+  - la reserva móvil pasa a `padding-bottom` de `.tiptap`;
+  - sin márgenes exteriores en el primer y último bloque.
+  - Visto `vacio-1280` y `barra-movil-375`: correcto.
+  - Informe: `t12-` + `t04-` 35 aprobadas y 1 omitida, 26 capturas; suite 255 aprobadas y 1 fallo, el de T13.
+  - Se integra sin tercera revisión (`MEMORY.md`).
+- Cherry-pick de T12 (8 commits, `8fdfa30`…`106dfb3`).
+- Corté la repetición del E2E de T19, porque el cherry-pick cambió el árbol durante la corrida. Corre una sola suite de raíz para T19 y T12 juntas.
 
 ### 2026-12-03 02:50 CST (America/Mexico_City) — T28 revisión: cambios; T43 amplía su alcance
 - Reviewer (`T28-review.md`): veredicto **cambios**. El contrato está bien: URL, UTC, `metadata` sin HTML, enlaces acordados, 403 y request-id.
