@@ -120,6 +120,7 @@ test('archiva y restaura una nota real', async ({ newContext }, testInfo) => {
       .getByRole('menuitem', { name: 'Archivar' })
       .click();
     const dialog = page.getByRole('alertdialog');
+    await expectNoAxeViolations(page);
     await dialog.getByLabel(/Nombre exacto/).fill(title);
     await dialog.getByRole('button', { name: 'Archivar' }).click();
     await expect(page.getByText('Nota archivada.')).toBeVisible({
@@ -259,6 +260,7 @@ test('publica y despublica una nota completa', async ({
       .getByRole('menu')
       .getByRole('menuitem', { name: 'Retirar de publicación' })
       .click();
+    await expectNoAxeViolations(page);
     await page
       .getByRole('alertdialog')
       .getByRole('button', { name: 'Retirar de publicación' })
@@ -343,6 +345,7 @@ test('admin elimina una nota creada para la prueba', async ({ newContext }) => {
       .getByRole('menuitem', { name: 'Eliminar definitivamente' })
       .click();
     const dialog = page.getByRole('alertdialog');
+    await expectNoAxeViolations(page);
     await dialog.getByLabel(/Nombre exacto/).fill(title);
     await dialog
       .getByRole('button', { name: 'Eliminar definitivamente' })
