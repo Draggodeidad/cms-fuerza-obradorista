@@ -126,7 +126,7 @@ test('álbum real: agrega fotos, ordena, escribe pie, portada y elimina', async 
       '/api/admin/media?page=1&pageSize=20',
     );
     const media = (await library.json()) as {
-      items: { id: string; altText: string }[];
+      items: { id: string; altText: string; originalName: string }[];
     };
     const selected = media.items
       .filter((item) => item.altText.trim())
@@ -565,4 +565,54 @@ test('errores 413 y 415 se muestran por foto con reintento', async ({
   const row = upload.getByRole('listitem').filter({ hasText: 'uno.png' });
   await row.getByRole('button', { name: 'Reintentar' }).click();
   await expect(row.getByText('Lista')).toBeVisible({ timeout: 30_000 });
+});
+
+test('agrega desde biblioteca con la API real sin duplicar medios', async ({
+  page,
+  context,
+}) => {
+  const created = await context.request.post('/api/admin/albums', {
+    data: { title: 'Biblioteca T23' },
+  });
+  expect(created.ok()).toBe(true);
+  const createdAlbum = (await created.json()) as { id: string };
+  try {
+    const libraryResponse = await context.request.get(
+      '/api/admin/media?page=1&pageSize=20',
+    );
+    expect(libraryResponse.ok()).toBe(true);
+    const library = (await libraryResponse.json()) as {
+      items: { id: string; altText: string }[];
+    };
+    const media = library.items.find((item) => item.altText.trim());
+    expect(media).toBeDefined();
+    const added = await context.request.post(
+      `/api/admin/albums/${createdAlbum.id}/photos`,
+      { data: { mediaIds: [media!.id] } },
+    );
+    expect(added.ok()).toBe(true);
+    await page.goto(`/admin/galeria/${createdAlbum.id}`);
+    const main = page.getByRole('main');
+    await expect(
+      main.getByRole('heading', { name: 'Editar álbum' }),
+    ).toBeVisible({ timeout: 30_000 });
+    await main
+      .getByRole('button', { name: 'Agregar desde la biblioteca' })
+      .click();
+    const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
+    await expect(
+      picker.getByRole('button', {
+        name: new RegExp(`${media!.originalName}.*Ya agregada`),
+      }),
+    ).toBeDisabled();
+    await picker.getByRole('button', { name: 'Cancelar' }).click();
+  } finally {
+    expect(
+      (
+        await context.request.delete(`/api/admin/albums/${createdAlbum.id}`, {
+          data: {},
+        })
+      ).ok(),
+    ).toBe(true);
+  }
 });
