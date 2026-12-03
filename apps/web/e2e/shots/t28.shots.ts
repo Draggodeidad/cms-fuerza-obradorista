@@ -85,11 +85,11 @@ for (const width of [375, 1280] as const) {
         else if (name === 'rango') {
           if (width === 375)
             await region.getByRole('button', { name: /Filtros/ }).click();
-          await page
+          await region
+            .getByRole('alert')
             .getByText(
               'La fecha final debe ser igual o posterior a la inicial.',
             )
-            .filter({ visible: true })
             .waitFor({ timeout: 30_000 });
         } else {
           await region
@@ -101,6 +101,10 @@ for (const width of [375, 1280] as const) {
               .getByRole('button', { name: 'Ver detalle' })
               .filter({ visible: true })
               .click();
+          if (name === 'detalle')
+            await page
+              .getByRole('dialog', { name: 'Detalle del registro' })
+              .waitFor({ timeout: 30_000 });
           if (name === 'filtros' && width === 375)
             await region.getByRole('button', { name: /Filtros/ }).click();
         }
