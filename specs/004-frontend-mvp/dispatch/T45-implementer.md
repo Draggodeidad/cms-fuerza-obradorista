@@ -4,7 +4,7 @@
 - ID: T45 (`fix`: diálogos a pantalla completa en móvil)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `c41ba0e`
 - Rama: `feat/004-t45-fullscreen-dialogs`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T45`
 - Documentos (solo lectura): tarjeta T45 (abajo), `docs/frontend/inventario-pantallas.md` (P-08, P-09, P-11: «Consideraciones móviles»), `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/skills.md`, `specs/004-frontend-mvp/checkpoints/T27-review.md` (hallazgo 2), cabeceras de `ui/dialog/**`, `ui/alert-dialog/**` y `admin/dialogs/**`.
