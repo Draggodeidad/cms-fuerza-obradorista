@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 02:17 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 02:20 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T12 cambios, T19, T28 implementer
+- Despachos abiertos: T12 cambios, T28 implementer, T19 reviewer
 - Codex: plus; 5 h al 0 % (ventana hasta 07:09), semanal 0 % (se renueva 10-12 02:09)
 - Bloqueo: ninguno
 - **Siguiente acción:** terminar la suite con T41; si pasa, T41 `hecha`. Verificar T12 y T19 al llegar.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 02:20 CST (America/Mexico_City) — T19 entregada; a revisión
+- T19 @ `41ac795` (4 commits), árbol limpio. Informe:
+  - `t19-` 20 aprobadas, más 6 de axe en diálogos;
+  - suite E2E 267 aprobadas y 9 omitidas; 20 capturas;
+  - globales en verde.
+- Vi `admin-1280` y `editor-375`: títulos subrayados sin límite de líneas, fila sin portada sin marcador, tarjeta dentro de tarjeta en móvil, autor en dos líneas. Van como dudas al reviewer: `dispatch/T19-reviewer.md`.
 
 ### 2026-12-03 02:17 CST (America/Mexico_City) — T28 «bloqueado» por los destinos de «Ver elemento»; resuelto por el coordinador
 - T28 avisó «bloqueado»: los destinos de «Ver elemento» (medios, álbum, usuarios) son páginas provisionales fuera de su alcance, y el inventario no fija el parámetro de `/admin/medios?…`.
