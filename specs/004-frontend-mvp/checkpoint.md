@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-02 20:43 CST (America/Mexico_City)
+- Actualizado: 2026-12-02 21:09 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno (pausa por cuota)
-- Codex: cuenta plus; 5 h al 100 % (se restablece 01:15 del 03-12), semanal 76 %
-- Bloqueo: cuota de Codex agotada hasta las 01:15 CST. T12 y T18 `bloqueada` (cortadas a media ronda); T17 `bloqueada` (entregada, falta la revisión independiente); T19 `lista` sin despachar
-- **Siguiente acción:** después de las 01:15 CST, leer la cuota. Orden (tope 3 procesos): (1) T18 ronda 3, retomando `01a238b0-a8ba-7363-aa85-a1e5524bd161` con `dispatch/T18-implementer-cambios-2.md`; cierre pequeño que verifica el coordinador sin tercera revisión. (2) T12, retomando `01a238b8-0d0b-7300-8af6-ec4a80f516e6` (camino crítico). (3) T17 reviewer nuevo (escribir `dispatch/T17-reviewer.md`, HEAD `3c7d1ca`). Después T19 (`dispatch/T19-implementer.md`, worktree 004-T19 @ `78a3763`).
+- Despachos abiertos: T18 ronda 3 (retoma `01a238b0-a8ba…`), T12 (retoma `01a238b8…`), T17 reviewer
+- Codex: **cuenta nueva** (plus) desde las 21:08; 5 h al 0 % (ventana hasta 02:08), semanal 16 %
+- Bloqueo: ninguno. T19 `lista` espera hueco (tope 3 procesos)
+- **Siguiente acción:** verificar la ronda 3 de T18 (diff y pruebas) e integrarla sin tercera revisión si está bien; en el primer hueco, despachar T19 (`dispatch/T19-implementer.md`, worktree 004-T19 @ `78a3763`). Seguir T12 y la revisión de T17.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-02 21:09 CST (America/Mexico_City) — Cuenta nueva de Codex; se retoman T18, T12 y la revisión de T17
+- El usuario cambió la cuenta de Codex. Cuota leída: 5 h al 0 % (ventana hasta 02:08), semanal 16 %, plus. Se detiene el temporizador de las 01:16.
+- Despachos (3 procesos):
+  - T18, ronda 3: retoma su sesión con `dispatch/T18-implementer-cambios-2.md` (004-T18 @ `dd39c08`, con cambios sin commit);
+  - T12: retoma su sesión (004-T12 @ `1302889`, con trabajo sin commit);
+  - T17: reviewer nuevo con `dispatch/T17-reviewer.md` (004-T17 @ `3c7d1ca`).
+- Las sesiones viven en `~/.codex/sessions` local; se retoman por ID con la cuenta nueva.
 
 ### 2026-12-02 20:43 CST (America/Mexico_City) — T17 entregada; cuota agotada; T12 y T18 cortadas
 - **T17** @ `3c7d1ca` (`fbd5fa9` y `3c7d1ca`), árbol limpio. Informe:
