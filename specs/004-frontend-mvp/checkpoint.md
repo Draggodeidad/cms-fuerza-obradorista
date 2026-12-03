@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 11:37 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 12:51 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno (pausa por cuota)
+- Despachos abiertos: f004-t27-rev (T27 revisión), f004-t20-impl (T20 cambios ronda 2), f004-t23-impl (T23 cierre)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** con cuota (12:50 o al cambiar de cuenta): despachar `dispatch/T27-reviewer.md`; retomar T20 (`01a23b22-f70b-7201-9bde-39a8ba3d0296`) con `dispatch/T20-implementer-cambios-2.md`; retomar T23 (`01a23c45-4353-7853-9272-a6600dbfa30c`) para cerrar validación y entregar. Luego T24 (encargo listo), T25, T26 y públicas.
+- **Siguiente acción:** esperar resultados; T20: verificar y, si está bien, integrar sin tercera revisión; T27: verificar hallazgos; T23: despachar revisión al entregar. Luego T24 (encargo listo), T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 12:51 CST — Cuota restablecida: despacho de T27 reviewer, T20 (ronda 2) y T23
+
+- Cuenta que reinicia 12:50 con 0 % primario (semanal 31 %). Worktrees verificados: T20 `feat/004-t20-post-editor` @ 230cc55, T23 `feat/004-t23-album-editor` @ 426a7b2 (`t23-editor.e2e.ts` modificado sin commit), T27 `feat/004-t27-users` @ 6ae67ee limpio.
+- Despacho: `f004-t27-rev` con `dispatch/T27-reviewer.md`; `f004-t20-impl` retoma la sesión 01a23b22-f70b-7201-9bde-39a8ba3d0296 con `dispatch/T20-implementer-cambios-2.md`; `f004-t23-impl` retoma la sesión 01a23c45-4353-7853-9272-a6600dbfa30c para cerrar validación y entregar. Tres procesos.
 
 ### 2026-12-03 11:37 CST — T27 verificada en estático por el coordinador
 - En `004-T27` @ `6ae67ee`: `check`, lint web y raíz, typecheck, Vitest, tokens, build, `check.sh` y `screenshots.sh T27 --check` correctos. t27- 28/28 según el worker. Capturas revisadas. No se retoma el implementer: pasa directo a revisión con `dispatch/T27-reviewer.md` (suite completa al integrar).
