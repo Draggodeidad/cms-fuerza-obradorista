@@ -12,6 +12,10 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-04 12:30 CST — T31: mismo bloqueo de Zod; sigue sin el presupuesto
+- T31 lleva `507cf08` (`article-view` ampliado, `t07-` en verde al repetir) y la página sin commit (`t31-` 4/4, capturas 16 con `--check`). Se bloqueó por el mismo Zod de `$lib/media.ts` en S-03.
+- Decisión: la corrección es de T33 (ampliación de 12:30). T31 sigue con todo menos `bundle-budget.mjs`; al integrarse T33, T31 hará rebase sobre `feat/004-frontend-mvp` y repetirá el presupuesto. Orden de integración: T33 antes que T31.
+
 ### 2026-12-04 12:30 CST — Bloqueo de T33 (presupuesto JS) verificado: se amplía su alcance
 - T33 lleva `b1f435c` (álbum y visor), `5434983` (pruebas y evidencia) y `abd97b0` (bloqueo). Según su checkpoint: `check`, lint, test, tokens, `t33-` 8/8, capturas 12/12, build, typecheck y `check.sh` correctos.
 - Bloqueo: `bundle-budget.mjs` detecta Zod en S-05 y luego `ENOENT` en un `.map`. Verificado: `$lib/media.ts` reexporta `mediaUrl` de `@fo/shared/media`, que crea un esquema Zod al cargar; solo `media.test.ts` lo usa desde ahí. Antes no se veía porque ninguna página pública enviaba JS. T31 (que hidrata por compartir) también lo necesita.
