@@ -1,0 +1,11 @@
+[
+  {
+    "route": "/",
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcp": 1696.8174000000001,
+    "cls": 0
+  }
+]
