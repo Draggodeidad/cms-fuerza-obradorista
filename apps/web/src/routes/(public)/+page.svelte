@@ -26,13 +26,12 @@
         <ResponsiveImage media={settings.heroMedia} priority sizes="100vw" />
       </div>
       <div class="absolute inset-0 bg-ink/55"></div>
+      <div class="absolute inset-0 bg-linear-to-r from-ink/80 to-ink/60"></div>
     {/if}
     <div
       class:relative={!!settings.heroMedia}
       class:text-on-primary={!!settings.heroMedia}
-      class="mx-auto max-w-page-max px-gutter py-4xl md:py-4xl {settings.heroMedia
-        ? 'bg-linear-to-r from-ink/80 to-ink/60'
-        : ''}"
+      class="mx-auto max-w-page-max px-gutter py-4xl md:py-4xl"
     >
       <h1
         id="hero-title"
@@ -108,12 +107,12 @@
         class="border-b border-rule py-2xl"
       >
         <h2 id="recent-title" class="text-headline-lg">{t.recent}</h2>
-        <div class="mt-lg grid gap-xl md:grid-cols-3">
+        <div class="mt-lg grid gap-xl md:grid-cols-6">
           {#each recent as post, index (post.slug)}
             <div
-              class="min-w-0 {recent.length === 5 && index === 0
-                ? 'md:col-span-2'
-                : ''}"
+              class="min-w-0 {recent.length === 5 && index < 2
+                ? 'md:col-span-3'
+                : 'md:col-span-2'}"
             >
               <CardNews {post} />
             </div>

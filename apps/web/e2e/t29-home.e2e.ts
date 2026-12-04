@@ -91,7 +91,15 @@ test('rejilla de cinco y seis llena la última fila en escritorio', async ({
         const right = Math.max(...boxes.map((box) => box.right));
         const bottom = Math.max(...boxes.map((box) => box.top));
         const final = boxes.filter((box) => Math.abs(box.top - bottom) < 1);
+        const rows = boxes.map((box) => ({
+          top: box.top,
+          height:
+            items[boxes.indexOf(box)]!.querySelector(
+              'img',
+            )?.getBoundingClientRect().height ?? 0,
+        }));
         return {
+          rows,
           right,
           lastRight: Math.max(...final.map((box) => box.right)),
           count: boxes.length,
@@ -99,6 +107,16 @@ test('rejilla de cinco y seis llena la última fila en escritorio', async ({
       });
     expect(result.count).toBe(query ? 6 : 5);
     expect(Math.abs(result.right - result.lastRight)).toBeLessThan(1);
+    for (const row of result.rows) {
+      const peers = result.rows.filter(
+        (other) => Math.abs(other.top - row.top) < 1,
+      );
+      expect(peers.length).toBeGreaterThan(1);
+      expect(
+        Math.max(...peers.map((item) => item.height)) -
+          Math.min(...peers.map((item) => item.height)),
+      ).toBeLessThan(1);
+    }
   }
 });
 
