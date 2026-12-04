@@ -15,6 +15,10 @@ export const load: PageServerLoad = async (event) => {
       contactPhone: settings.contactPhone,
       contactAddress: settings.contactAddress,
     },
-    socialLinks,
+    socialLinks: socialLinks.map(({ id, platform, url }) => ({
+      id,
+      platform,
+      url,
+    })),
   };
 };

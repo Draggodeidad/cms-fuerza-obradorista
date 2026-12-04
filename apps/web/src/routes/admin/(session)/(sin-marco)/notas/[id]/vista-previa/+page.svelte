@@ -7,7 +7,10 @@
   import Header from '$lib/components/public/layout/header.svelte';
   import Footer from '$lib/components/public/layout/footer.svelte';
   import ArticleView from '$lib/content/article-view.svelte';
-  import type { PublicSiteSettings } from '@fo/shared/schemas/public';
+  import type {
+    PublicSiteSettings,
+    PublicSocialLink,
+  } from '@fo/shared/schemas/public';
   import type { PostDetail } from '@fo/shared/schemas/posts';
   import { previewText as t } from '@fo/shared/ui-text/preview';
 
@@ -55,8 +58,7 @@
     class="sticky top-0 z-50 flex min-h-touch-target flex-wrap items-center justify-between gap-sm bg-ink px-gutter py-sm text-body-sm text-paper"
   >
     <p>
-      {t.title}{#if post}
-        · {t[post.status]}{/if}
+      {post ? `${t.title} · ${t[post.status]}` : t.title}
     </p>
     <a
       class="inline-flex min-h-touch-target items-center underline"
@@ -83,6 +85,6 @@
   </main>
   <Footer
     settings={data.settings as PublicSiteSettings}
-    socialLinks={data.socialLinks}
+    socialLinks={data.socialLinks as PublicSocialLink[]}
   />
 </div>
