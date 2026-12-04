@@ -32,7 +32,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | hecha | `feat/004-t18-dashboard` | f004-t18-impl |
 | T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | hecha | `feat/004-t19-posts-list` | f004-t19-rev |
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | hecha | `feat/004-t20-post-editor` | f004-t20-impl |
-| T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | integrando | `feat/004-t21-preview` | coordinador (S) |
+| T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | hecha | `feat/004-t21-preview` | coordinador (S) |
 | T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | hecha | `feat/004-t22-albums-list` |  |
 | T23 | P-07 Editor de álbum | T11, T13, T14 | `G/galeria/[id]/**`, `L/components/admin/album-editor/**`, `UT/album-editor.ts` | CA-9 | hecha | `feat/004-t23-album-editor` | f004-t23-impl |
 | T24 | P-08 Biblioteca de medios | T08, T11 | `G/medios/**`, `L/components/admin/media-library/**`, `UT/media-library.ts` | CA-10 | hecha | `feat/004-t24-media-library` | f004-t24-impl |
@@ -47,7 +47,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T33 | S-05 Álbum con visor | T06 | `R/(public)/galeria/[slug]/**`, `L/components/public/lightbox/**`, `UT/public-album.ts` | CA-20, CA-48, CA-49, CA-50, CA-51 | hecha | `feat/004-t33-lightbox` | `f004-t33-rev` (Codex) |
 | T34 | S-06 Aviso de privacidad | T06, T07, T29 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | hecha | `feat/004-t34-privacy` | coordinador (S) |
 | T35 | S-09, S-10 y S-11: sitemap, robots y RSS | T06 | `R/(feeds)/**`, `W/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs` … | CA-24, CA-25, CA-26, CA-52 | hecha | `feat/004-t35-feeds` | `f004-t35-impl` (Codex) |
-| T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | en-revision | `feat/004-t36-admin-guide` | coordinador (cambios) |
+| T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | hecha | `feat/004-t36-admin-guide` | coordinador (cambios) |
 | T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | pendiente | `feat/004-t37-hardening` | |
 | T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | hecha | `feat/004-t38-web-lint` | f004-t38-impl |
 | T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | hecha | `feat/004-t39-client-ip` |  |

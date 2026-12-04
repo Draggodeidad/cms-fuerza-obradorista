@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:40 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:41 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
 - Despachos abiertos: ninguno
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** al terminar la suite de T21, marcar T21; integrar T36 (`f58fd46..feat/004-t36-admin-guide`) con `check-guide`, Prettier, lint y `check.sh`; luego preparar y despachar T37 (L).
+- **Siguiente acción:** preparar y despachar T37 (L) y la corrección T52 (`preload-helper` en `bundle-budget.mjs`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:41 CST — T21 y T36 hechas
+- `suite-t21.log` (HEAD `f58fd46`): lint, typecheck, `pnpm test`, `check.sh`, presupuesto y E2E **650 pasaron, 0 fallos**. T21 → `hecha`.
+- T36 integrada en serie (`f58fd46..feat/004-t36-admin-guide`) hasta `bc14d81`; worktree retirado. Solo documentación y un script de Node: `check-guide` (11 secciones, 8 imágenes), Prettier, `pnpm lint` y `check.sh` correctos en la raíz; sin E2E (no toca la app). T36 → `hecha`.
 
 ### 2026-12-04 17:40 CST — Cambios de T36 verificados
 - `851812d`: 2FA con paso **Continuar** propio; álbum: texto alternativo en todas las fotos; nota existente (abrir por título, **Cambiar portada**, guardar actualiza la publicada); álbum: **Mover antes/después**, **Quitar del álbum**, **Retirar de publicación**. `check-guide` y Prettier correctos.
