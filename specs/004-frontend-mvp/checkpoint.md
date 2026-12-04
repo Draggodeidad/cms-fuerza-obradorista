@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:31 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:36 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T25 (f004-t25-impl), T24 cambios (f004-t24-impl), T47 (f004-t47-impl)
+- Despachos abiertos: T25 (f004-t25-impl), T47 (f004-t47-impl), T26 (f004-t26-impl)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** integrar T47 y repetir la suite; T23 hecha si verde; T45 reviewer al siguiente hueco.
+- **Siguiente acción:** integrar T47 y correr la suite; marcar T23, T45 y T24 hechas si queda verde; luego públicas (T21, T29–T35).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:36 CST — T24 integrada (cambios verificados); T26 despachada
+- T24 ronda 1 (`7c9ce36`, `6161e7c`, rebasada sobre `88a0cac`): hoja `!w-full` en móvil; eliminar ligado a id/secuencia capturados (consultas y DELETE tardíos ignorados); aviso 404 tras la paginación; `detalle-acciones` en ambas anchuras; `fullscreen` en subida y destructivo. t24- 30 pasaron. Verificado por el coordinador (diff y capturas). Nota menor: un DELETE correcto que llega tras cambiar de detalle no refresca la rejilla.
+- Integrada en serie (`88a0cac..6161e7c`) hasta `314276e`; `T24-review.md` copiado; worktree retirado. Queda `en-revision` hasta la suite conjunta (T23, T45, T24, T47).
+- T26 despachada en `004-T26` con base `314276e`.
 
 ### 2026-12-03 18:31 CST — T24: excepción para MediaEdit (fullscreen)
 - T24 rebasó sobre `88a0cac` y activó `fullscreen` en subida y destructivo. Se bloqueó porque `admin/media/media-edit.svelte` (T11, compartido con T23) crea su propio `Dialog.Content` sin la opción. Decisión: excepción; T24 no lo toca. **Pendiente para el cierre:** tarea `fix` que propague `fullscreen` en `MediaEdit` y sus diálogos anidados (conflicto, sesión).

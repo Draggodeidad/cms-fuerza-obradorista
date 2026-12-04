@@ -4,7 +4,7 @@
 - ID: T26 (P-10 Datos del sitio y P-12 Categorías)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `314276e`
 - Rama: `feat/004-t26-site-settings`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T26`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md` (CA-12, CA-13, CA-36, S-21, S-43), `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T26 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/settings.md`, `docs/api/content.md`, `docs/api/media.md`, `packages/shared/src/schemas/settings.ts`, `packages/shared/src/schemas/posts.ts` (categorías), `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-10 y P-12 completas, §2/§3/§5 y los componentes compartidos de editor, selector de imagen y aviso de contenido por actualizar), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
