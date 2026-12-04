@@ -1,1 +1,15 @@
-export const categoriesText = {} as const;
+export const categoriesText = {
+  title: 'Categorías',
+  help: 'Cambiar el nombre no cambia la dirección pública de la categoría.',
+  name: 'Nombre',
+  address: 'Dirección pública',
+  edit: 'Editar',
+  save: 'Guardar',
+  cancel: 'Cancelar',
+  loading: 'Cargando categorías…',
+  failure: 'No se pudieron cargar las categorías.',
+  invalid: 'Escribe un nombre de hasta 100 caracteres.',
+  missing: 'No encontramos esta categoría.',
+  conflict: 'Otra persona cambió esta categoría. Se actualizó la fila.',
+  saved: 'Categoría renombrada.',
+};
