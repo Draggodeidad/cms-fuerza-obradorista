@@ -82,6 +82,9 @@ test('error anidado lleva al campo', async ({ newContext, isMobile }) => {
   await main.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(main.getByLabel('Correo electrónico')).toBeFocused();
   await expect(main.getByText('Correo incorrecto.')).toBeVisible();
+  await expect(
+    main.getByText('Correo incorrecto.').locator('svg[aria-hidden="true"]'),
+  ).toBeVisible();
   if (isMobile)
     await expect(main.getByRole('combobox', { name: 'Sección' })).toContainText(
       'Contacto',
@@ -339,6 +342,8 @@ test('advierte antes de abandonar cambios internos', async ({ newContext }) => {
     .click();
   const dialog = page.getByRole('alertdialog');
   await expect(dialog.getByText('¿Salir sin guardar?')).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect.poll(async () => (await dialog.boundingBox())?.width).toBe(375);
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
   await expect(main.getByLabel('Nombre del sitio')).toHaveValue(
     'Cambio pendiente',
@@ -378,4 +383,139 @@ test('valida enlaces y correo antes de enviar', async ({
     main.getByText('Escribe un correo electrónico válido.'),
   ).toBeVisible();
   await expect(main.getByText('Usa una URL https:// válida.')).toBeVisible();
+});
+
+test('durante el PUT el formulario permanece bloqueado', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/admin/settings', async (route) => {
+    if (route.request().method() !== 'PUT') return route.continue();
+    await gate;
+    const response = await context.request.get('/api/admin/settings');
+    await route.fulfill({ json: await response.json() });
+  });
+  await page.goto('/admin/sitio');
+  const main = page.getByRole('main');
+  await expect(main.getByLabel('Nombre del sitio')).toBeVisible({
+    timeout: 30_000,
+  });
+  await main.getByLabel('Nombre del sitio').fill('Antes de guardar');
+  await main.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(main.locator('form[aria-busy="true"]')).toHaveAttribute(
+    'inert',
+    '',
+  );
+  await expect(main.getByText('Guardando cambios…')).toBeVisible();
+  release();
+  await expect(page.getByText('Datos del sitio actualizados.')).toBeVisible();
+});
+
+for (const status of [200, 409] as const) {
+  test(`respuesta tardía ${status} conserva edición de otra categoría`, async ({
+    newContext,
+    isMobile,
+  }) => {
+    const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+    const page = await context.newPage();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const original = await context.request.get('/api/admin/categories');
+    const rows = (await original.json()) as {
+      id: string;
+      slug: string;
+      name: string;
+      updatedAt: string;
+    }[];
+    const first = rows.find((row) => row.slug === 'noticias')!;
+    await page.route('**/api/admin/categories/*', async (route) => {
+      await gate;
+      if (status === 200)
+        await route.fulfill({ json: { ...first, name: 'Nombre anterior' } });
+      else
+        await route.fulfill({
+          status: 409,
+          json: { error: { code: 'EDIT_CONFLICT', message: 'Conflicto.' } },
+        });
+    });
+    await page.goto('/admin/sitio');
+    const main = page.getByRole('main');
+    await expect(main.getByLabel('Nombre del sitio')).toBeVisible({
+      timeout: 30_000,
+    });
+    await tab(page, 'Categorías', isMobile);
+    const region = main.getByRole('region', { name: 'Categorías' });
+    const firstRow = region
+      .getByRole('listitem')
+      .filter({ hasText: 'noticias' });
+    const secondRow = region
+      .getByRole('listitem')
+      .filter({ hasText: 'comunicados' });
+    await firstRow.getByRole('button', { name: 'Editar' }).click();
+    await firstRow.getByLabel('Nombre').fill('Nombre anterior');
+    await firstRow.getByRole('button', { name: 'Guardar' }).click();
+    await firstRow.getByLabel('Nombre').press('Escape');
+    await secondRow.getByRole('button', { name: 'Editar' }).click();
+    await secondRow.getByLabel('Nombre').fill('Segunda edición');
+    release();
+    await expect(
+      page.getByText(
+        status === 200
+          ? 'Categoría renombrada.'
+          : 'Otra persona cambió esta categoría. Se actualizó la fila.',
+      ),
+    ).toBeVisible();
+    await expect(secondRow.getByLabel('Nombre')).toHaveValue('Segunda edición');
+  });
+}
+
+test('identificador e icono en errores del servidor', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  await page.route('**/api/admin/settings', async (route) => {
+    if (route.request().method() !== 'PUT') return route.continue();
+    await route.fulfill({
+      status: 500,
+      headers: { 'x-request-id': 't26-guardado' },
+      json: { error: { code: 'INTERNAL_ERROR', message: 'Error al guardar.' } },
+    });
+  });
+  await page.route('**/api/admin/categories/*', (route) =>
+    route.fulfill({
+      status: 500,
+      headers: { 'x-request-id': 't26-fila' },
+      json: {
+        error: { code: 'INTERNAL_ERROR', message: 'Error de categoría.' },
+      },
+    }),
+  );
+  await page.goto('/admin/sitio');
+  const main = page.getByRole('main');
+  await expect(main.getByLabel('Nombre del sitio')).toBeVisible({
+    timeout: 30_000,
+  });
+  await main.getByLabel('Nombre del sitio').fill('Nuevo');
+  await main.getByRole('button', { name: 'Guardar cambios' }).click();
+  const alert = main.getByRole('alert');
+  await expect(alert).toContainText('t26-guardado');
+  await expect(alert.locator('svg[aria-hidden="true"]')).toBeVisible();
+  await tab(page, 'Categorías', isMobile);
+  const row = main.getByRole('listitem').filter({ hasText: 'noticias' });
+  await row.getByRole('button', { name: 'Editar' }).click();
+  await row.getByLabel('Nombre').fill('Nuevo');
+  await row.getByRole('button', { name: 'Guardar' }).click();
+  await expect(row.getByRole('alert')).toContainText('t26-fila');
+  await expect(
+    row.getByRole('alert').locator('svg[aria-hidden="true"]'),
+  ).toBeVisible();
 });

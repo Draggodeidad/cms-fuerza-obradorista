@@ -152,7 +152,7 @@ for (const width of [375, 1280] as const) {
             );
         }
       }
-      await captureShot(page, 'T26', name, width);
+      await captureShot(page, 'T26', name, width, { fullPage: false });
       await context.close();
     });
   }
