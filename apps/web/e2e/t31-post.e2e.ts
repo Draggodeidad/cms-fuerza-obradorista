@@ -51,13 +51,16 @@ test('@axe compartir y lectura accesible', async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     slug,
   );
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth <=
-        document.documentElement.clientWidth,
-    ),
-  ).toBe(true);
+  const overflow = await page.evaluate(() =>
+    [...document.querySelectorAll('*')]
+      .filter(
+        (el) =>
+          el.getBoundingClientRect().right >
+          document.documentElement.clientWidth + 1,
+      )
+      .map((el) => `${el.tagName}.${el.className}`),
+  );
+  expect(overflow).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

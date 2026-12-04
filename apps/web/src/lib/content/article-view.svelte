@@ -19,7 +19,7 @@
     >
       {post.category.name}
     </a>
-    <h1 class="text-headline-xl">{post.title}</h1>
+    <h1 class="break-words text-headline-xl">{post.title}</h1>
     {#if post.publishedAt}<time
         class="text-body-sm text-muted"
         datetime={post.publishedAt}

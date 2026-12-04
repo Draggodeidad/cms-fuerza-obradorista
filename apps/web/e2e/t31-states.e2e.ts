@@ -11,7 +11,7 @@ test('@seo @estado-http JSON-LD hostil, sin portada y sin relacionadas', async (
   ).json()) as { items: { id: string; altText: string }[] };
   const cover = media.items.find((item) => item.altText.trim())!;
   const slug = `t31-hostil-${testInfo.project.name}`;
-  const title = 'Título </script><script>alert(1)</script> T31';
+  const title = `Título </script><script>alert(1)</script> ${'A'.repeat(120)}`;
   const response = await admin.request.post('/api/admin/posts', {
     data: {
       title,

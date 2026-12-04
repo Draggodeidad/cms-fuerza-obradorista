@@ -18,8 +18,12 @@
       class="mt-2xl border-t border-rule pt-xl"
     >
       <h2 id="related-heading" class="text-headline-lg">{t.related}</h2>
-      <div class="mt-lg grid gap-xl md:grid-cols-3">
-        {#each data.related as post (post.slug)}<CardNews {post} />{/each}
+      <div class="mt-lg grid gap-xl wrap-anywhere md:grid-cols-3">
+        {#each data.related as post (post.slug)}<div
+            class="min-w-0 [&_h2_a]:max-w-full [&_h2_span]:wrap-anywhere"
+          >
+            <CardNews {post} />
+          </div>{/each}
       </div>
     </section>
   {/if}
