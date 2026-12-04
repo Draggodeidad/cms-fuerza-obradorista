@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:13 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:15 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** marcar T23 hecha si la suite queda verde; T24 y T45 a revisión al entregar; luego T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:15 CST — T25 interrumpida al preparar el entorno
+- El `dev-env.sh T25` terminó con 143 durante la semilla (coincidió con la suite raíz del coordinador). Sin commits; solo el checkpoint inicial. Se le pide repetir el entorno y continuar; vuelve a trabajar. Cuota: 5 h al 44 %, semanal 54 %.
 
 ### 2026-12-03 18:13 CST — T23 integrada (cambios verificados); T25 despachada
 - T23 ronda 1 (`b6b0d7a`, `ef89aad`): request-id por respuesta y mensaje propio del conflicto pasado a `ConflictDialog`; recargas descartadas por secuencia y revisión del álbum; capturas móviles sin la barra fija encima más `fotos-barra`; `reordenando` muestra «Guardando orden…»; icono en el error inicial. Verificado por el coordinador (diff y capturas). t23- 31 pasaron, 1 omitida.
