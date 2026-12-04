@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:31 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:36 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T36 (`f004-t36-impl`, `004-T36`, base `f58fd46`)
+- Despachos abiertos: T36 reviewer (`f004-t36-rev`, `004-T36` @ `2bbef79`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** terminar la suite con T21 (`suite-t21.log`) y marcar T21; después T36 (guía del panel) y T37 (endurecimiento; incluir Lighthouse de S-05, gate `editor-temporal` en móvil y `preload-helper`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:36 CST — T36 verificada por el coordinador; reviewer despachado
+- T36 (`fb497e2`, `2bbef79`): `docs/guia-del-panel.md` (1256 palabras, 11 secciones, roles, «Qué hago si…»), 8 capturas de 375 (176 KB en total, ninguna > 300 KB), `check-guide.mjs` (sin prueba `node --test`). `check-guide` rc=0; Prettier correcto.
+- Coordinador: lectura completa de la guía (CA-55): clara, sin jerga salvo la citada y explicada («URL», «SEO»); «5 MiB» es el texto real de `ui-text/upload.ts`. Reglas probadas con cambios temporales restaurados (`git diff --exit-code`): término vetado → rc=1; «multimedia»/«intermedia» → 0; vetado dentro de código → 0; sección faltante → 1; imagen inexistente → 1; imagen sin texto alternativo → 1.
+- T36 es M: reviewer `f004-t36-rev` con `dispatch/T36-reviewer.md` (exactitud de cada etiqueta y paso contra `ui-text` y el código del panel; sin E2E ni builds). Implementer detenido. T36 → `en-revision`.
 
 ### 2026-12-04 17:31 CST — T36 despachada
 - Encargo nuevo `dispatch/T36-implementer.md` (lectores sin perfil técnico, textos reales de `ui-text`, secciones obligatorias, capturas de 375 copiadas con límite de tamaño, `check-guide.mjs` con términos vetados como palabra completa; sin E2E ni builds). Worktree `004-T36` en `f58fd46` (incluye T21), árbol limpio. T36 → `en-curso`.
