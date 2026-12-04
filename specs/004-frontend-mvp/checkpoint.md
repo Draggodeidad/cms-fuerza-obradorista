@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:34 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:39 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T31 impl (`f004-t31-impl`, `004-T31`, base `830e1c8`), T33 impl (`f004-t33-impl`, `004-T33`, base `b437f3d`), T30 reviewer (`f004-t30-rev`, `004-T30`, HEAD `3002e3b`)
+- Despachos abiertos: T31 impl (`f004-t31-impl`, `004-T31`, base `830e1c8`), T33 impl (`f004-t33-impl`, `004-T33`, base `b437f3d`), T30 cambios (`f004-t30-impl`, sesión `01a24244-d36e-7340-bc9e-765440d4306f`)
 - Codex: plus (cuenta `5b40985e…`, la misma); 5 h ~15 % (se restablece 17:13), semanal ~2 % (se restablece 2026-12-11 12:13)
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T31, T30 y T33 (`hc wait <nombre> --timeout 600`); al entregar cada una, verificar en su worktree y despachar su reviewer (tope: 3 procesos Codex). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:39 CST — Revisión de T30: cambios
+- Veredicto: cambios. (1) Bloqueante confirmado: chips con `rounded-full` (`+page.svelte:24`, `:35`) contra `DESIGN.md` §Shapes (botones públicos en `md`, `full` solo en badges y avatares). (2) Sugerencia aceptada en parte: E2E `@estado-http` para `pagina=01` y `categoria` repetida; la conservación del filtro al paginar no se prueba con 13 notas nuevas (lo cubre la paginación de T06), basta con comprobar `categoria` en enlaces y canonical.
+- El reviewer reprodujo con `curl` todos los 404 de S-29 y el 200 de la página 1; presupuesto `/notas` 0 B; `t30-` `t06-` `t03-` 45 pasaron, 1 falló: `t03-session.e2e.ts:15` en escritorio («Verificación lista.» en `/dev/ui#t03`), ajeno a T30. Vigilar en la suite integrada.
+- `T30-review.md` copiado a la raíz. Terminal del reviewer cerrada. Se retoma la sesión del implementer (`01a24244…`) con `dispatch/T30-implementer-cambios.md`.
 
 ### 2026-12-04 12:34 CST — T30 a revisión
 - Capturas `pagina-1-375` y `categoria-vacia-1280` revisadas por el coordinador; `check-tokens` y `screenshots.sh T30 --check` correctos en su worktree. Implementer detenido (`hc kill`/`rm`), árbol limpio en `3002e3b`. Reviewer despachado con `dispatch/T30-reviewer.md`. T30 → `en-revision`.
