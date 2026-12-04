@@ -21,7 +21,7 @@
     <a
       href={base}
       aria-current={data.category === null ? 'page' : undefined}
-      class="inline-flex min-h-touch-target shrink-0 items-center rounded-full border border-rule px-md text-label-md {data.category ===
+      class="inline-flex min-h-touch-target shrink-0 items-center rounded-md border border-rule px-md text-label-md {data.category ===
       null
         ? 'bg-primary text-on-primary'
         : 'text-primary'}"
@@ -32,7 +32,7 @@
       <a
         href={`${base}?categoria=${encodeURIComponent(category.slug)}`}
         aria-current={data.category === category.slug ? 'page' : undefined}
-        class="inline-flex min-h-touch-target shrink-0 items-center rounded-full border border-rule px-md text-label-md {data.category ===
+        class="inline-flex min-h-touch-target shrink-0 items-center rounded-md border border-rule px-md text-label-md {data.category ===
         category.slug
           ? 'bg-primary text-on-primary'
           : 'text-primary'}"
