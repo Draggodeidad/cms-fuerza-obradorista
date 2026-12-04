@@ -12,6 +12,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-04 13:19 CST — T49 relanzada
+- t128 salió con 101: pánico de la interfaz de Codex (ratatui «index outside of buffer», 115×30) antes de trabajar; worktree sin cambios. Relanzada con el mismo encargo (mismo caso que t11n el 2026-12-03).
+
 ### 2026-12-04 13:19 CST — T34 verificada (S); T49 despachada
 - T34 (`03c0780`, `d108a95`): `/aviso-de-privacidad` con `content-body`, «Última actualización» y vacío; DEV `__t34_empty`/`__t34_text`; JSON-LD `WebPage`; 0 B de JS. Verificado por el coordinador: `check` 0 errores, lint, tokens, `t34-` 6/6, `screenshots --check`; captura `texto-375` revisada. La fecha es `updatedAt` de toda la fila de ajustes (riesgo de la tarjeta, aceptado). Implementer detenido; se integra tras T33.
 - T49: worktree `004-T49` en `1a4c44d`, árbol limpio; encargo con base y ritmo nuevo. T49 → `en-curso`.
