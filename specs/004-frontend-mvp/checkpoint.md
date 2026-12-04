@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:29 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:31 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T49 (`f004-t49-impl`, `004-T49`, base `1a4c44d`), T51 (`f004-t51-impl`, `004-T51`, base `1c9541f`)
+- Despachos abiertos: T51 (`f004-t51-impl`, `004-T51`, base `1c9541f`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** integrar T51 con su suite (debe dejar el presupuesto en verde en la raíz); integrar T34; retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre T51 para recortar S-03 (~62 KB estimado) y bajar el LCP 2732 ms; luego T21, T36 y T37.
+- **Siguiente acción:** integrar T51 con su suite (debe dejar el presupuesto en verde en la raíz); después integrar en serie T34 y T49 (verificadas, S); retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre T51 para recortar S-03 y bajar el LCP 2732 ms; luego T21, T36 y T37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:31 CST — T49 verificada (S)
+- T49 (`8c2dee6`, `7d9e629`): `fullscreen` en `media-edit`, `conflict-dialog` y `session-expired-dialog`; `media-edit` con cuerpo desplazable y `Dialog.Footer` `shrink-0`. Solo archivos del alcance. Implementer: `t49- t09- t11- t23- t24-` 119 pasaron y 1 omitida (arrastre móvil); check, lint, Vitest 77, tokens, build y `check.sh` correctos.
+- Coordinador: `t49-` 12/12, `screenshots --check` correcto; captura `media-375` revisada (ocupa el viewport, pie fijo abajo). Implementer detenido. Se integra tras T51 y T34.
+- Suite con T33 en la raíz: lint, typecheck, test y `check.sh` correctos; presupuesto rc=1 (S-05 61 539 B, causa ya registrada → T51); E2E en curso.
 
 ### 2026-12-04 13:29 CST — El JS público crece con cada ruta: T51 (`router.resolution: 'server'`)
 - T31 (rebase sobre `e1df31a`, commits `54e80f7`…`6661e6e`): S-03 **65 382 B**, S-05 61 618 B (> 61 440), sin Zod; Lighthouse 96/100/92/100, CLS 0, **LCP 2732 ms** (portada con `fetchpriority=high`, eager y descubrible; fases sin simular TTFB 170 / retraso 11 / carga 76 / render 21 ms; CSS bloqueante e hidratación). `t31-` `t07-` 20 pasaron; lint, typecheck y `check.sh` correctos. Se bloqueó por el presupuesto.
