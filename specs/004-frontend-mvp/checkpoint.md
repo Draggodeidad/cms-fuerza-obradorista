@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:48 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:52 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T31 cierre (`f004-t31-impl`, `004-T31` @ `6661e6e`, sesión `01a24244-6d85…`)
+- Despachos abiertos: ninguno (T31 en `004-T31` @ `685eb4d`, sesión `01a24244-6d85…`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T31 (rebase sobre T51, S-03 ≤ 61 440 B, LCP); luego reviewer de T31 (M), integración y T21. Después T36 y T37 (T37: endurecer `t05-shell` gate `editor-temporal` en móvil y la excepción `preload-helper`).
+- **Siguiente acción:** decisión del usuario sobre CA-48/CA-49 en S-03 (ver registro); según ella, ajustar spec/tareas y retomar T31. T21 espera a T31; T36 y T37 después.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:52 CST — T31 bloqueada: CA-48 y CA-49 en S-03 necesitan decisión
+- Recorte (`685eb4d`, solo checkpoint): unificar estado de `share` → 62 013 B (+6); integrar `share` en la página → 62 152 B (+145); ambos descartados. Faltan 567 B; los candidatos restantes (icono de `card-news` 305 B, `format` 778 B) son compartidos. Bloqueo legítimo; terminal cerrada.
+- LCP, medido por el coordinador en un worktree temporal de `647a495` (retirado, sin commit), `/notas/actividad-demo-1-actualizada`:
+  - tal cual: **LCP 2860 ms** simulado (FCP 1053); **observado 194 ms**. Desglose: TTFB 102, retraso 52, carga 25, render 14 ms. Elemento LCP: portada (PNG de 4,5 KB, `fetchpriority=high`, en el HTML).
+  - con `inlineStyleThreshold: 100_000`: 2793 ms → el CSS bloqueante no es la causa.
+  - con `csr = false` en la ruta: **LCP 1885 ms**, rendimiento 100.
+  - Causa: en la simulación (4G lenta) la portada compite con ~75 KB de JS en `modulepreload` (alta prioridad) y ~90 KB de fuentes (Libre Franklin precargada, Zilla Slab 600 y 700 y Alfa Slab One). La hidratación completa de S-03 cuesta ~1 s de LCP. S-05 (58 KB) probablemente igual (no medido).
+- Cuota Codex: 5 h al 20 % (renueva 17:53), semanal 40 %. Se pregunta al usuario.
 
 ### 2026-12-04 13:48 CST — T31 tras T51: S-03 62 007 B, LCP 2855 ms; recorte acotado
 - T31 rebasada sobre `c2b064c` (commits `8b9e5d8`…`647a495`, sin conflictos): S-05 58 242, **S-03 62 007 B** (+567), sin Zod; Lighthouse 96/100/92/100, CLS 0, **LCP 2855 ms**; `t31- t07-` 20 pasaron; lint/typecheck/`check.sh` correctos. Avisó «bloqueado» sin intentar el recorte.
