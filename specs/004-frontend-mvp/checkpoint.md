@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 17:58 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:05 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** marcar T46 hecha si la suite queda verde; integrar T24/T23 al entregar; luego T25, T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:05 CST — Falso bloqueo de T45 (formato de t19)
+- T45 se declaró bloqueada porque `pnpm lint` falla por formato de `t19-posts.e2e.ts` (introducido por T46). Ya corregido en integración (`1353de6`, `prettier --write` en la rama T46). Se aclara a T45 que ignore esa advertencia y continúe; sigue `en-curso`.
 
 ### 2026-12-03 17:58 CST — T46 integrada; T45 despachada
 - T46 entregó `63b580c` (+ checkpoint): la prueba de T19 espera el panel de requisitos del editor y comprueba que la clave se consumió. t19-posts ×5 (110) y t20- (30) pasaron. Verificada por el coordinador (S, una prueba) e integrada como `030e71c` y `c41ba0e`; suite raíz en curso.
