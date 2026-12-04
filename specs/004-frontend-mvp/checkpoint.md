@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:38 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:40 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T36 cambios (`f004-t36-impl`, `004-T36` @ `2bbef79`)
+- Despachos abiertos: ninguno
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** terminar la suite con T21 (`suite-t21.log`) y marcar T21; después T36 (guía del panel) y T37 (endurecimiento; incluir Lighthouse de S-05, gate `editor-temporal` en móvil y `preload-helper`).
+- **Siguiente acción:** al terminar la suite de T21, marcar T21; integrar T36 (`f58fd46..feat/004-t36-admin-guide`) con `check-guide`, Prettier, lint y `check.sh`; luego preparar y despachar T37 (L).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:40 CST — Cambios de T36 verificados
+- `851812d`: 2FA con paso **Continuar** propio; álbum: texto alternativo en todas las fotos; nota existente (abrir por título, **Cambiar portada**, guardar actualiza la publicada); álbum: **Mover antes/después**, **Quitar del álbum**, **Retirar de publicación**. `check-guide` y Prettier correctos.
+- Coordinador: comprobado en el código (`posts/service.ts` actualiza la nota publicada al guardar; `ui-text/album-editor.ts` `lastPhoto` y `galeria/[id]/+page.svelte`; `ui-text/post-editor.ts` `changeCover`). Correcciones de hecho verificadas: sin segunda ronda de reviewer. Implementer detenido.
 
 ### 2026-12-04 17:38 CST — Revisión de T36: cambios; devueltos al implementer
 - Veredicto «cambios». Verificados en el código: (1) 2FA: falta tocar **Continuar** entre el QR y el campo del código (`enrollment.svelte`, paso 2→3) → **bloqueante**; (2) álbumes: publicar exige texto alternativo en **todas** las fotos (`albums/service.ts`, `publish`), la guía decía «al menos una» → **bloqueante**. Sugerencias aceptadas por ser tareas habituales: (3) editar nota existente y **Cambiar portada**; (4) reordenar (**Mover antes/después**), **Quitar del álbum** y **Retirar de publicación** en álbumes.
