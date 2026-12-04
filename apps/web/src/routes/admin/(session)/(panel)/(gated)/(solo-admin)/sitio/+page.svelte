@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { SvelteURL } from 'svelte/reactivity';
   import { beforeNavigate, replaceState } from '$app/navigation';
   import { page } from '$app/state';
+  import { resolve } from '$app/paths';
   import type { ContentDocument } from '@fo/shared/content/schema';
   import { contentDocumentSchema } from '@fo/shared/content/schema';
   import {
@@ -84,7 +86,8 @@
     typeof import('$lib/components/admin/editor/editor.svelte').default | null
   >(null);
   let visitedAbout = $state(false),
-    visitedPrivacy = $state(false);
+    visitedPrivacy = $state(false),
+    visitedCategories = $state(false);
   const resource = 'site-settings-texts';
   const draft = () => ({
     about: JSON.stringify(aboutContent),
@@ -122,6 +125,28 @@
     updatedAt: detail?.updatedAt ?? '',
   });
   let dirty = $derived(!!detail && JSON.stringify(values()) !== baseline);
+  function tabChanged(item: Tab): boolean {
+    if (!baseline) return false;
+    const original = JSON.parse(baseline) as ReturnType<typeof values>;
+    const current = values();
+    if (item === 'categorias') return categoryDirty;
+    if (item === 'portada')
+      return (
+        JSON.stringify([original.siteName, original.tagline, original.hero]) !==
+        JSON.stringify([current.siteName, current.tagline, current.hero])
+      );
+    const section =
+      item === 'quienes'
+        ? 'about'
+        : item === 'contacto'
+          ? 'contact'
+          : item === 'privacidad'
+            ? 'privacy'
+            : 'seo';
+    return (
+      JSON.stringify(original[section]) !== JSON.stringify(current[section])
+    );
+  }
   function apply(data: SiteSettingsDetail) {
     detail = data;
     siteName = data.siteName;
@@ -146,10 +171,23 @@
   }
   function switchTab(value: string) {
     if (!tabs.includes(value as Tab)) return;
+    if (
+      tab === 'categorias' &&
+      value !== tab &&
+      categoryDirty &&
+      !confirm(t.unsaved)
+    )
+      return;
     tab = value as Tab;
-    const url = new URL(window.location.href);
+    const url = new SvelteURL(window.location.href);
     url.searchParams.set('tab', tab);
+    url.pathname = resolve(
+      '/admin/(session)/(panel)/(gated)/(solo-admin)/sitio',
+    );
+    // La ruta ya se resolvió; se conserva la query actual.
+    // eslint-disable-next-line svelte/no-navigation-without-resolve
     replaceState(url, page.state);
+    if (tab === 'categorias') visitedCategories = true;
     if (tab === 'quienes') visitedAbout = true;
     if (tab === 'privacidad') visitedPrivacy = true;
     if ((visitedAbout || visitedPrivacy) && !Editor)
@@ -269,11 +307,25 @@
             ? 'about.mediaId'
             : ogMedia && missingMedia.includes(ogMedia.id)
               ? 'seo.ogMediaId'
-              : 'about.contentJson';
+              : JSON.stringify(privacyContent).includes(missingMedia[0] ?? '')
+                ? 'privacy.contentJson'
+                : 'about.contentJson';
     if (!key) return;
     switchTab(tabFor(key));
+    if (key.endsWith('contentJson') && !Editor) {
+      Editor = (await import('$lib/components/admin/editor/editor.svelte'))
+        .default;
+    }
     await tick();
-    document.getElementById('settings-' + key)?.focus();
+    if (key.endsWith('contentJson') && missingMedia.length) {
+      const { imageNodeId } =
+        await import('$lib/components/admin/editor/node-views');
+      document
+        .getElementById(imageNodeId('settings-' + key, missingMedia[0] ?? ''))
+        ?.scrollIntoView({ block: 'center' });
+    }
+    const element = document.getElementById('settings-' + key);
+    (element?.querySelector<HTMLElement>('button') ?? element)?.focus();
   }
   beforeNavigate((navigation) => {
     if (
@@ -340,30 +392,39 @@
       </div>{/if}
     {#if error}<p role="alert" class="text-error">{error}</p>{/if}
     {#if tab !== 'categorias'}<UnsavedBar {dirty} />{/if}
-    <label class="grid gap-sm sm:hidden" for="settings-tab">
-      <span class="text-label-md">{t.tabLabel}</span><select
+    <div class="grid gap-sm sm:hidden">
+      <label class="text-label-md" for="settings-tab">
+        {t.tabLabel}
+      </label><select
         id="settings-tab"
         class="min-h-touch-target w-full rounded-md border border-rule bg-surface p-sm"
         value={tab}
         onchange={(event) => switchTab(event.currentTarget.value)}
       >
-        {#each tabs as item}<option value={item}>{t.tabs[item]}</option>{/each}
+        {#each tabs as item (item)}<option value={item}>
+            {t.tabs[item]}
+          </option>{/each}
       </select>
-    </label>
+    </div>
     <Tabs.Root value={tab} onValueChange={switchTab}>
       <Tabs.List class="hidden sm:flex">
-        {#each tabs as item}<Tabs.Trigger value={item}>
+        {#each tabs as item (item)}<Tabs.Trigger value={item}>
             {t.tabs[
               item
             ]}{#if Object.keys(errors).some((key) => tabFor(key) === item)}
-              <span class="text-error" aria-label={t.invalid}>●</span>{/if}
+              <span class="text-error" aria-label={t.invalid}>
+                ●
+              </span>{/if}{#if tabChanged(item)}
+              <span aria-label={t.changed}>•</span>{/if}
           </Tabs.Trigger>{/each}
       </Tabs.List>
     </Tabs.Root>
-    {#if tab === 'categorias'}<Categories
-        bind:dirty={categoryDirty}
-        onsessionexpired={() => (session = true)}
-      />{/if}
+    {#if visitedCategories}<div hidden={tab !== 'categorias'}>
+        <Categories
+          bind:dirty={categoryDirty}
+          onsessionexpired={() => (session = true)}
+        />
+      </div>{/if}
     <div hidden={tab !== 'portada'} class="grid gap-lg">
       <TextField
         id="settings-siteName"
