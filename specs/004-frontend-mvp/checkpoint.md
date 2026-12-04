@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 00:33 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:20 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
-- Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: ninguno (pausa por cuota semanal)
-- Codex: plus (cuenta `5b40985e…`); 5 h al 78 % (se restablece 04:26), semanal 75 % (se restablece 2026-12-10 02:48)
-- Bloqueo: cuota semanal de Codex: queda ~25 % hasta el 2026-12-10 (esta ventana gastó ~12 % de la semanal)
-- **Siguiente acción:** con cuota (o al cambiar de cuenta): T30–T33, T35 y T21 (públicas y vista previa, camino crítico), luego T34, T49, T36 y T37. Prioridad a decidir por el usuario si la semanal no alcanza.
+- Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
+- Despachos abiertos: T31 (`f004-t31-impl`, worktree `004-T31`, base `830e1c8`)
+- Codex: plus (cuenta `5b40985e…`, la misma); 5 h al 0 % (se restablece 17:13), semanal 0 % (se restablece 2026-12-11 12:13)
+- Bloqueo: ninguno
+- **Siguiente acción:** verificar que T31 arrancó (`hc get f004-t31-impl`); luego despachar T30 y T33 (alcances disjuntos con T31). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:20 CST — Reanudación: cuota restablecida; T31 despachada
+- `/sdd-resume` a petición del usuario («ya se restableció la cuota de Codex»). Cuota (`account/rateLimits/read`): cuenta `5b40985e…` (sin cambio), 5 h 0 %, semanal 0 %. Sin terminales Codex vivas ni worktrees de la 004; rama de integración limpia en `830e1c8`.
+- Herdr ahora es `hc` 0.1.23 (antes 0.1.22): `run` y `send` conservan las opciones que usa `dispatch.sh`.
+- T21, T30, T32–T35 y T49 → `lista` (dependencias `hecha`). T31 (camino crítico público, M) → `en-curso`: worktree `004-T31` en `830e1c8`, árbol limpio, `tasks.md` presente; encargo `dispatch/T31-implementer.md` con la base fijada.
 
 ### 2026-12-04 00:33 CST — T50 hecha; pausa por cuota semanal
 - T50 (`53830fe`, `ce4f833`): el arrastre de `t23-editor` espera la marca de destino de svelte-dnd-action (acotada a `#album-photos`) antes de soltar; `t24-media:5` usa el medio fijo `demo-foto-01.png` de la semilla. Worker: arrastre ×10 con carga, `t24-media:5` ×10 junto a `t23-` (40/40), `t23-` y `t24-` completos. `fix` S verificado por el coordinador e integrado.
