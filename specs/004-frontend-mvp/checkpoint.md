@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:06 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:12 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:12 CST — T33: presupuesto aceptado con 4 B de margen
+- `286a61b` (`csr` en el `+page.server.ts`, manejadores de gestos consolidados): S-05 **61 436/61 440 B**, sin Zod; rutas de 0 B siguen en 0; `t33-` 8/8; `t05-` ×2 80/80; lint y typecheck correctos. No llega al margen de 300 B que pedí.
+- **Decisión del coordinador:** se acepta (cumple CA-49); el margen era preferencia mía y recortar más gasta cuota sin cambiar el criterio. **Riesgo para T37:** cualquier byte nuevo en el runtime compartido de las páginas con CSR (hook `init`, `+layout`) rompe S-05; T31 (S-03) mide aparte. Se pide a T33 cerrar.
 
 ### 2026-12-04 13:06 CST — T35 integrada; suite en curso; T32 despachada
 - T35 ronda 1 (`285f3af`, `6d86d3c`, `59eddca`): `escapeXml` quita los caracteres fuera del rango de XML 1.0 (por punto de código, sustitutos sueltos incluidos) con prueba unitaria; `blocksAllRobots` → `matchesRobotsPolicy`. Verificado por el coordinador (diff); sin segunda revisión (cambio pequeño).
