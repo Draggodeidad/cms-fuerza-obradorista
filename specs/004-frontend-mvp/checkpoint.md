@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:34 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:25 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
 - Despachos abiertos: T31 (`f004-t31-impl`, `004-T31`, base `830e1c8`), T30 (`f004-t30-impl`, `004-T30`, base `b437f3d`), T33 (`f004-t33-impl`, `004-T33`, base `b437f3d`)
-- Codex: plus (cuenta `5b40985e…`, la misma); 5 h al 0 % (se restablece 17:13), semanal 0 % (se restablece 2026-12-11 12:13)
+- Codex: plus (cuenta `5b40985e…`, la misma); 5 h ~15 % (se restablece 17:13), semanal ~2 % (se restablece 2026-12-11 12:13)
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T31, T30 y T33 (`hc wait <nombre> --timeout 600`); al entregar cada una, verificar en su worktree y despachar su reviewer (tope: 3 procesos Codex). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:25 CST — Segundo aviso de T31: intermitente, no bloqueo
+- Nota: las entradas de 12:30 y 12:34 llevan la hora estimada adelantada; ocurrieron hacia 12:18–12:20 (el reloj de `now.sh` marca 12:21 al verificar).
+- T31 aplicó la ampliación sin commit (`article-view`: categoría como enlace con `min-h-touch-target`, portada con `ResponsiveImage priority` dentro de un contenedor con `aspect-ratio`) y se bloqueó porque `t07-` dio 2 fallos con 500 SSR `state_read_outside_render` en `+layout.svelte:10` (`page.url.pathname` en `<svelte:head>`).
+- Verificado por el coordinador: en la raíz `t07-` 8/8; en el worktree de T31 una corrida dio 2 fallos (500 en `/dev/ui`, `@axe`), y en frío con `--repeat-each=2` 16/16; con el servidor caliente, 15 peticiones concurrentes a `/`, `/dev/ui` y `/dev/contenido` → 200. Intermitente del servidor de desarrollo al arrancar (ya visto el 2026-12-03 23:36), ajeno al diff. CSP: `style-src-attr 'unsafe-inline'` admite el `aspect-ratio` en línea.
+- Se pide a T31 que continúe. **Candidato a `fix` (T37 o serial):** `state_read_outside_render` en `+layout.svelte` en frío.
 
 ### 2026-12-04 12:34 CST — Bloqueo de T33 verificado: CA-51 aclarado
 - T33 se bloqueó (12:16) sin commits: el encargo pedía «slug viejo → 301» (regla general de las páginas públicas), pero `getAlbumBySlug` devuelve `PublicAlbum | null` y solo existe `post_slug_redirect`; el inventario (P-07) dice que cambiar el slug de un álbum rompe los enlaces. Verificado.
