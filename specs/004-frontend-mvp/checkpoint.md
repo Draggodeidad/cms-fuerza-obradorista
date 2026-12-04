@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:45 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:50 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** verificar los cambios de T25 (ronda 1); seguir T26 y T29; con hueco, T30–T33, T35 y T21 (T34 tras T29).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:50 CST — Segundo bloqueo de T29 (JSON-LD contra «0 scripts»)
+- T29 lleva `36d608e` (refactor `content-body`) y `83324e6` (landing). La suite completa falló en `t03-csp.e2e.ts:61` y `t06-public.e2e.ts:18`: exigen 0 `script` en `/`, pero el JSON-LD de CA-50 es un `script type="application/ld+json"`. Verificado en el código.
+- Decisión: alcance de T29 ampliado a esas dos aserciones (`script:not([type="application/ld+json"])`), en un commit `test` propio (`dispatch/T29-implementer-ampliacion.md`, sección 2).
 
 ### 2026-12-03 23:45 CST — Revisión de T25: cambios
 - Veredicto del reviewer: cambios, 3 bloqueantes. Verificados en el código y en las capturas: (1) `load` sin secuencia y `toggle` reemplaza la fila completa con la respuesta (respuestas tardías pisan el estado); (2) `busyId` único: con un PATCH en curso, los interruptores de otras filas siguen activos y su acción se descarta en silencio; (3) errores del formulario sin icono (`crear-errores-375.jpg`).
