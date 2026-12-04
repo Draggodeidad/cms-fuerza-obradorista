@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import ResponsiveImage from '$lib/components/public/media/responsive-image.svelte';
   import type { PublicAlbum } from '@fo/shared/schemas/public';
   import { publicAlbumText as t } from '@fo/shared/ui-text/public-album';
@@ -14,6 +15,10 @@
   let startTime = 0;
   let reduced = $state(false);
   let opened = $state(false);
+  let ready = $state(false);
+  onMount(() => {
+    ready = true;
+  });
   const photo = $derived(photos[current]!);
   function open(index: number, event: MouseEvent) {
     opener = event.currentTarget as HTMLButtonElement;
@@ -34,6 +39,24 @@
     current = (current + step + photos.length) % photos.length;
   }
   function keydown(event: KeyboardEvent) {
+    if (event.key === 'Tab') {
+      const buttons = [
+        ...dialog.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+      ];
+      const index = buttons.indexOf(
+        document.activeElement as HTMLButtonElement,
+      );
+      if (event.shiftKey && index <= 0) {
+        event.preventDefault();
+        buttons[buttons.length - 1]?.focus();
+      } else if (
+        !event.shiftKey &&
+        (index === buttons.length - 1 || index < 0)
+      ) {
+        event.preventDefault();
+        buttons[0]?.focus();
+      }
+    }
     if (photos.length > 1 && event.key === 'ArrowRight') {
       event.preventDefault();
       move(1);
@@ -50,7 +73,8 @@
     startY = event.clientY;
     startTime = performance.now();
     active = true;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    if (event.isTrusted)
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   }
   function drag(event: PointerEvent) {
     if (!active || reduced) return;
@@ -100,6 +124,7 @@
     <button
       type="button"
       class="aspect-square min-h-touch-target overflow-hidden focus-visible:outline-focus"
+      disabled={!ready}
       aria-label={t.open(index + 1, photos.length)}
       onclick={(event) => open(index, event)}
     >
