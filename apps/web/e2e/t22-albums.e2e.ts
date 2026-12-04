@@ -204,11 +204,17 @@ test('publicación incompleta entrega requisitos al editor', async ({
     await expect(page).toHaveURL(new RegExp(`/admin/galeria/${id}$`), {
       timeout: 30_000,
     });
+    const requirements = page.getByRole('status').filter({
+      has: page.getByRole('heading', { name: 'Antes de publicar' }),
+    });
+    await expect(
+      requirements.getByRole('link', { name: 'Agrega al menos una foto' }),
+    ).toBeVisible();
     const value = await page.evaluate(
       (id) => sessionStorage.getItem(`fo:publish-missing:${id}`),
       id,
     );
-    expect(JSON.parse(value!)).toEqual([{ field: 'photos' }]);
+    expect(value).toBeNull();
   } finally {
     expect(
       (
