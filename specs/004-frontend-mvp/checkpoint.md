@@ -12,6 +12,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-04 17:36 CST — Reviewer de T36 relanzado
+- t12m salió con 101 al arrancar (pánico de ratatui «index outside of buffer», 115×30); worktree sin cambios. Relanzado con el mismo encargo (tercer caso: t11n, t128).
+
 ### 2026-12-04 17:36 CST — T36 verificada por el coordinador; reviewer despachado
 - T36 (`fb497e2`, `2bbef79`): `docs/guia-del-panel.md` (1256 palabras, 11 secciones, roles, «Qué hago si…»), 8 capturas de 375 (176 KB en total, ninguna > 300 KB), `check-guide.mjs` (sin prueba `node --test`). `check-guide` rc=0; Prettier correcto.
 - Coordinador: lectura completa de la guía (CA-55): clara, sin jerga salvo la citada y explicada («URL», «SEO»); «5 MiB» es el texto real de `ui-text/upload.ts`. Reglas probadas con cambios temporales restaurados (`git diff --exit-code`): término vetado → rc=1; «multimedia»/«intermedia» → 0; vetado dentro de código → 0; sección faltante → 1; imagen inexistente → 1; imagen sin texto alternativo → 1.
