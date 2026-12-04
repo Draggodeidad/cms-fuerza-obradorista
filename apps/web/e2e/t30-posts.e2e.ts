@@ -62,9 +62,8 @@ test('@seo metadatos y enlaces de paginación en HTML del servidor', async ({
   const response = await request.get('/notas?pagina=2');
   expect(response.status()).toBe(200);
   const html = await response.text();
-  expect(html).toContain(
-    'rel="canonical" href="http://127.0.0.1:5230/notas?pagina=2"',
-  );
+  const canonical = new URL('/notas?pagina=2', response.url()).href;
+  expect(html).toContain(`rel="canonical" href="${canonical}"`);
   for (const fragment of [
     'property="og:title"',
     'property="og:url"',
