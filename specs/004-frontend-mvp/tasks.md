@@ -63,7 +63,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T49 | `fix`: `MediaEdit`, `conflict-dialog` y `session-expired-dialog` a pantalla completa en móvil (opción `fullscreen`) | T09, T11, T45 | `L/components/admin/media-picker/media-edit.svelte`, `L/components/admin/dialogs/{conflict,session-expired}-dialog.svelte` | VB | hecha | `feat/004-t49-media-edit-fullscreen` | coordinador (S) |
 | T50 | `fix`: pruebas intermitentes de arrastre (T23) y de detalle de la biblioteca (T24) | T23, T24, T42 | `W/e2e/t23-editor.e2e.ts`, `W/e2e/t24-media.e2e.ts` | VB | hecha | `feat/004-t50-album-drag-test` | f004-t50-impl |
 | T51 | `fix`: resolución de rutas en el servidor para que el JS público no crezca con cada ruta (CA-49) | T01, T33 | `W/vite.config.ts` | CA-49, VB | hecha | `feat/004-t51-server-routing` | `f004-t51-impl` (Codex) |
-| T52 | `fix`: el verificador de presupuesto no exime `preload-helper` por nombre (CA-49) | T02, T33 | `scripts/frontend/bundle-budget.mjs` | CA-49 | en-curso | `feat/004-t52-budget-preload-helper` | `f004-t52-impl` (Codex) |
+| T52 | `fix`: el verificador de presupuesto no exime `preload-helper` por nombre (CA-49) | T02, T33 | `scripts/frontend/bundle-budget.mjs` | CA-49 | hecha | `feat/004-t52-budget-preload-helper` | coordinador (S) |
 
 ---
 

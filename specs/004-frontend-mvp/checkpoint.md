@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:42 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:47 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 (`f004-t37-impl`, `004-T37`, base `d2029ae`), T52 (`f004-t52-impl`, `004-T52`, base `d2029ae`)
+- Despachos abiertos: T37 (`f004-t37-impl`, `004-T37`, base `d2029ae`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar T52 (S) e integrarla; supervisar T37 (L, por bloques con commit); con sus defectos, abrir `fix` en la zona dueña; reviewer de T37; validación integrada final de la feature.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:47 CST — T52 hecha
+- `7260716`: `preload-helper` sin mapa se acepta solo con nombre **y** SHA-256 fijado (`e2faa62a…`), como `rolldown-runtime`; aparece en `galeria/[slug]`. Implementer: mutación temporal de un byte → rc=1, restaurado con `git diff --exit-code`; lint y `check.sh` correctos.
+- Coordinador: presupuesto rc=0 en el worktree (S-05 **58 720 B**, S-03 1683 B). S-05 creció ~480 B desde T51 (58 242) por la reorganización de chunks compartidos al integrar T31/T21: margen 2,7 KB, vigilar.
+- Integrada `d2029ae..feat/004-t52-budget-preload-helper` hasta `6d8a8af`; worktree retirado. Raíz: lint, `check.sh` y presupuesto correctos (solo cambia un script de verificación; sin E2E). T52 → `hecha`.
 
 ### 2026-12-04 17:42 CST — T37 y T52 despachadas
 - **T52** nueva (`fix` S): `preload-helper` exento por nombre en `bundle-budget.mjs` (hallazgo 1 de la revisión de T33) → nombre + hash o eliminar la excepción; prueba temporal de fallo cerrado.
