@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:52 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:55 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno (T31 en `004-T31` @ `685eb4d`, sesión `01a24244-6d85…`)
+- Despachos abiertos: T31 isla (`f004-t31-impl`, `004-T31` @ `685eb4d`, sesión `01a24244-6d85…`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** decisión del usuario sobre CA-48/CA-49 en S-03 (ver registro); según ella, ajustar spec/tareas y retomar T31. T21 espera a T31; T36 y T37 después.
+- **Siguiente acción:** supervisar T31 (ADR-0037: `csr = false` y módulo de mejora); verificar presupuesto, Lighthouse y E2E; reviewer de T31 (M); integrar. Luego T21 (ojo: la vista previa usa `article-view` y `content-body` con CSR, sin cambios), T36 y T37 (T37: medir Lighthouse de S-05).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:55 CST — Decisión del usuario: S-03 sin hidratación (ADR-0037); T31 ampliada
+- Usuario eligió «página sin hidratar + script mínimo» frente a ajustar criterios o recortar lo compartido.
+- Coordinador: ADR-0037 (aceptada), fila en `docs/adr/README.md`, aclaración en CA-49 de la spec, entrada en `MEMORY.md`, ampliación en la tarjeta T31 y encargo `dispatch/T31-implementer-isla.md` (módulo `$lib/enhance/**` que reutiliza `embedFacade` sin tocarlo; URL compilada por Vite sin cambiar `vite.config.ts`; budget cuenta el módulo; E2E con y sin JS; Lighthouse una vez). T31 → `en-curso`.
 
 ### 2026-12-04 13:52 CST — T31 bloqueada: CA-48 y CA-49 en S-03 necesitan decisión
 - Recorte (`685eb4d`, solo checkpoint): unificar estado de `share` → 62 013 B (+6); integrar `share` en la página → 62 152 B (+145); ambos descartados. Faltan 567 B; los candidatos restantes (icono de `card-news` 305 B, `format` 778 B) son compartidos. Bloqueo legítimo; terminal cerrada.

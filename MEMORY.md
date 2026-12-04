@@ -161,3 +161,8 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - Arreglos S (`fix`, rondas de cambios pequeñas) los verifica el coordinador sin reviewer, como ya se hacía. Reviewer solo para tareas M o L, y con pruebas acotadas a la tarea.
 - Lighthouse solo en las rutas que lo exigen (CA-47: `/` y `/notas/[slug]`); no en el resto.
 - El modelo de Codex no se cambia sin decisión del usuario (el diálogo ofrece `gpt-6-luna`).
+
+## 2026-12-04 13:55 — Páginas públicas sin hidratación (ADR-0037)
+- Hidratar una página pública completa con SvelteKit cuesta ~60 KB gzip y ~1 s de LCP simulado (Lighthouse móvil). Si una página pública solo necesita interacciones puntuales, va con `csr = false` y un módulo de mejora propio compilado por Vite (`$lib/enhance/**`), cargado con `<script type="module" src>` del mismo origen. Precedente: S-03 (T31).
+- El LCP observado en local es engañoso (194 ms en S-03); el criterio es el simulado de `lighthouse.sh`.
+

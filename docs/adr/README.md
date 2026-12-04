@@ -47,6 +47,7 @@ plantilla: [`_plantilla.md`](./_plantilla.md).
 | [0034](./0034-plan-gratuito-temporal-de-workers.md) | Plan gratuito de Workers por ahora | aceptada | spec 002 U-2 |
 | [0035](./0035-router-hono-por-isolate.md) | Router de Hono reutilizado por isolate; estado de petición, por petición | aceptada | spec 003 U-3 |
 | [0036](./0036-panel-sin-ssr-y-csp-por-superficie.md) | Panel sin SSR, guardia por layouts y CSP por superficie | supuesto | plan 004 P-7, P-8 |
+| [0037](./0037-detalle-de-nota-sin-hidratacion.md) | Detalle de nota sin hidratación, con un script de mejora propio | aceptada | usuario, bloqueo de T31 (004) |
 
 ## Trazabilidad con `PROYECTO.md` §17
 
