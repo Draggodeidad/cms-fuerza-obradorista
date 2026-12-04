@@ -36,7 +36,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | hecha | `feat/004-t22-albums-list` |  |
 | T23 | P-07 Editor de álbum | T11, T13, T14 | `G/galeria/[id]/**`, `L/components/admin/album-editor/**`, `UT/album-editor.ts` | CA-9 | hecha | `feat/004-t23-album-editor` | f004-t23-impl |
 | T24 | P-08 Biblioteca de medios | T08, T11 | `G/medios/**`, `L/components/admin/media-library/**`, `UT/media-library.ts` | CA-10 | hecha | `feat/004-t24-media-library` | f004-t24-impl |
-| T25 | P-09 Redes sociales | T09, T13, T05 | `G/(solo-admin)/redes/**`, `L/components/admin/social/**`, `UT/social.ts` | CA-11 | integrando | `feat/004-t25-social` | f004-t25-impl |
+| T25 | P-09 Redes sociales | T09, T13, T05 | `G/(solo-admin)/redes/**`, `L/components/admin/social/**`, `UT/social.ts` | CA-11 | hecha | `feat/004-t25-social` | f004-t25-impl |
 | T26 | P-10 Datos del sitio y P-12 Categorías | T09, T11, T12 | `G/(solo-admin)/sitio/**`, `L/components/admin/settings/**`, `L/components/admin/categories/**`, `UT/settings.ts` … | CA-12, CA-13 | bloqueada | `feat/004-t26-site-settings` | f004-t26-impl |
 | T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | hecha | `feat/004-t27-users` | f004-t27-impl |
 | T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | hecha | `feat/004-t28-audit` | f004-t28-rev |
@@ -59,6 +59,8 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T45 | `fix`: diálogos a pantalla completa en móvil (opción `fullscreen`) | T09, T27 | `L/components/ui/dialog/**`, `L/components/ui/alert-dialog/**`, `L/components/admin/dialogs/**`, `R/admin/(session)/(panel)/(gated)/(solo-admin)/usuarios/**`, `W/e2e/t45-*.e2e.ts`, `W/e2e/shots/t45.shots.ts`, `E/T45/**` | VB | hecha | `feat/004-t45-fullscreen-dialogs` | f004-t45-impl |
 | T46 | `fix`: la prueba de entrega de requisitos de T19 sigue al editor real de T20 | T19, T20 | `W/e2e/t19-posts.e2e.ts` | VB | hecha | `feat/004-t46-handoff-test` | f004-t46-impl |
 | T47 | `fix`: la prueba de entrega de requisitos de T22 sigue al editor real de T23 | T22, T23 | `W/e2e/t22-albums.e2e.ts` | VB | hecha | `feat/004-t47-album-handoff-test` | f004-t47-impl |
+| T48 | `fix`: axe espera el fin de las animaciones antes de analizar | T02 | `W/e2e/fixtures/axe.ts` | VB | pendiente | `feat/004-t48-axe-animations` | — |
+| T49 | `fix`: `MediaEdit` a pantalla completa en móvil (opción `fullscreen`) | T11, T45 | `L/components/admin/media-picker/media-edit.svelte` | VB | pendiente | `feat/004-t49-media-edit-fullscreen` | — |
 
 ---
 
@@ -787,6 +789,28 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** tras «Publicar» con `PUBLISH_REQUIREMENTS` en el listado, la prueba espera el editor del álbum con el panel de requisitos de T14 («Antes de publicar») mostrando «Agrega al menos una foto» (localizador acotado) y la clave de `sessionStorage` ya borrada. Sin `.first()`/`.last()` de orden. Formato con Prettier.
 - **Skills:** no aplica.
 - **Verificación:** `FO_TASK=T47 pnpm --filter @fo/web test:e2e t22-albums --repeat-each=5 --workers=2` en verde en los dos proyectos, `t23-` en verde y `pnpm exec prettier --check apps/web/e2e/t22-albums.e2e.ts`.
+
+### T48 — `fix` serial: axe espera el fin de las animaciones
+- **Objetivo:** que ninguna prueba `@axe` mida un diálogo a mitad de su animación de entrada.
+- **Origen:** suites integradas del 2026-12-03 (T25, T29 y la raíz en `b98490a`): `t20-editor.e2e.ts:4` (móvil) falla de forma intermitente con `color-contrast` 4.46 sobre `dialog-content` con `motion-pop` y `dialog-overlay` con `motion-fade` (colores intermedios de la animación). Aislada pasa 10/10.
+- **Rama:** `feat/004-t48-axe-animations` · **Tamaño:** S · **Puerto:** 5248
+- **Depende de:** T02
+- **Criterios:** VB
+- **Alcance:** `apps/web/e2e/fixtures/axe.ts`. Solo el fixture.
+- **Entregable:** `expectNoAxeViolations` espera a que terminen las animaciones en curso (`document.getAnimations()` → `finished`, ignorando las canceladas) antes de `analyze()`. Sin cambiar etiquetas ni reglas de axe.
+- **Skills:** no aplica.
+- **Verificación:** `FO_TASK=T48 pnpm --filter @fo/web test:e2e --grep @axe --workers=3` en verde y `t20-editor.e2e.ts:4 --repeat-each=10` en verde con la suite de fondo; Prettier.
+
+### T49 — `fix` serial: `MediaEdit` a pantalla completa en móvil
+- **Objetivo:** que el diálogo de texto alternativo y crédito (`MediaEdit`, T11) use la opción `fullscreen` de T45 como el resto de los diálogos del panel en móvil.
+- **Origen:** decisión del coordinador del 2026-12-03 18:31 (T24): `media-edit.svelte` crea su propio `Dialog.Content` sin la opción; lo comparten T23 y T24.
+- **Rama:** `feat/004-t49-media-edit-fullscreen` · **Tamaño:** S · **Puerto:** 5249
+- **Depende de:** T11, T45
+- **Criterios:** VB
+- **Alcance:** `apps/web/src/lib/components/admin/media-picker/media-edit.svelte`; E2E `apps/web/e2e/t49-*.e2e.ts`; evidencia `specs/004-frontend-mvp/evidence/T49/**`.
+- **Entregable:** `fullscreen` activo en `MediaEdit` y en los diálogos anidados que abre (conflicto, sesión) si los crea él; bajo `md` ocupa el viewport con el pie fijo. Escritorio sin cambios.
+- **Skills:** no aplica.
+- **Verificación:** E2E a 375 (dimensiones del diálogo, sin desborde, axe) y 1280; `t11-`, `t23-` y `t24-` en verde; capturas 375/1280.
 
 ## Trazabilidad
 

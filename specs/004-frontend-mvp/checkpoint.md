@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:23 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:25 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
 - Despachos abiertos: ninguno (pausa por cuota)
 - Codex: plus (cuenta `ea0fefbd…`); 5 h al 100 % (se restablece 2026-12-04 03:43), semanal ~45 %
 - Bloqueo: cuota de 5 h agotada hasta las 03:43. T26 y T29 cortadas cerca del cierre
-- **Siguiente acción:** cerrar la suite integrada con T25 (`b98490a`) y marcar T25 hecha si queda verde. A las 03:43: retomar T29 y T26 por ID (ver registro de la pausa), verificar, revisar e integrar; luego T30–T33, T35 y T21 (T34 tras T29).
+- **Siguiente acción:** a las 03:43 (leer la cuota antes): retomar T29 y T26 por ID (ver «Pausa por cuota»), verificar, revisar e integrar; T48 (S) en cuanto haya hueco; luego T30–T33, T35, T21 y T49 (T34 tras T29).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:25 CST — Suite con T25: un intermitente conocido; T25 hecha; se abren T48 y T49
+- Suite raíz en `b98490a`: lint, lint web, typecheck (0 errores), `pnpm test` (shared 134, db 56, server 1197 + 1 omitida, web 75, build y despliegue), `check.sh` y presupuesto correctos. E2E: 533 pasaron, 12 omitidas, **1 falló**: `t20-editor.e2e.ts:4` en móvil, axe `color-contrast` 4.46 sobre `dialog-content` (`motion-pop`) y overlay (`motion-fade`) en plena animación. Repetida aislada ×5 en los dos proyectos: 10/10. Es el intermitente que ya vieron T25 y T29, ajeno a T25 (que no toca T20 ni los diálogos compartidos).
+- T25 → `hecha`. Worktree `004-T25` retirado (revisión ya copiada a la raíz); rama conservada.
+- Se abren **T48** (`fix` S: el fixture de axe espera el fin de las animaciones) y **T49** (`fix` S: `MediaEdit` con `fullscreen`, el pendiente de las 18:31), ambas `pendiente`.
 
 ### 2026-12-03 23:23 CST — Pausa por cuota de Codex (se restablece 03:43)
 - La ventana de 5 h pasó del 0 % (22:42) al 100 % hacia las 23:20, con 3 procesos (~2,6 % por minuto). Codex mostró el diálogo de cambio de modelo en T26 y T29: no se eligió ninguna opción; terminales cerradas. T26 y T29 pasan a `bloqueada` (cuota).
