@@ -1,0 +1,49 @@
+import { test, expect } from './fixtures/test';
+
+test('estados HTTP públicos @estado-http', async ({ request }) => {
+  for (const path of [
+    '/',
+    '/notas',
+    '/notas/actividad-demo-1-actualizada',
+    '/galeria',
+    '/galeria/album-demo-1',
+    '/aviso-de-privacidad',
+  ])
+    expect((await request.get(path)).status()).toBe(200);
+  expect((await request.get('/?__t29_error')).status()).toBe(500);
+  const redirect = await request.get('/notas/actividad-demo-1', {
+    maxRedirects: 0,
+  });
+  expect(redirect.status()).toBe(301);
+  expect(redirect.headers().location).toBe(
+    '/notas/actividad-demo-1-actualizada',
+  );
+  for (const path of [
+    '/notas/no-existe-t37',
+    '/notas/actividad-demo-21',
+    '/notas/actividad-demo-26',
+    '/galeria/no-existe-t37',
+    '/galeria/album-demo-11',
+    '/galeria/album-demo-13',
+    '/ruta-inexistente-t37',
+  ])
+    expect((await request.get(path)).status()).toBe(404);
+});
+
+test('lectura y navegación de nota sin JavaScript', async ({ newContext }) => {
+  const context = await newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  const response = await page.goto('/notas/actividad-demo-1-actualizada');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('main').getByRole('heading', { level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Compartir esta nota' })
+      .getByRole('link', { name: 'WhatsApp' }),
+  ).toHaveAttribute('href', /actividad-demo-1-actualizada/);
+  const link = page.getByRole('main').locator('article header a');
+  await link.click();
+  await expect(page).toHaveURL(/\/notas\?categoria=/);
+});
