@@ -9,12 +9,11 @@
   let current = $state(0);
   let dx = $state(0);
   let dy = $state(0);
-  let active = $state(false);
+  let active = false;
   let startX = 0;
   let startY = 0;
   let startTime = 0;
   let reduced = $state(false);
-  let opened = $state(false);
   let ready = $state(false);
   onMount(() => {
     ready = true;
@@ -24,19 +23,19 @@
     opener = event.currentTarget as HTMLButtonElement;
     current = index;
     dialog.showModal();
-    opened = true;
+    preload();
   }
   function close() {
     dialog.close();
   }
   function restore() {
-    opened = false;
     dx = 0;
     dy = 0;
     opener?.focus();
   }
   function move(step: number) {
     current = (current + step + photos.length) % photos.length;
+    preload();
   }
   function keydown(event: KeyboardEvent) {
     if (event.key === 'Tab') {
@@ -93,7 +92,7 @@
     active = false;
     const x = event.clientX - startX;
     const y = event.clientY - startY;
-    const elapsed = Math.max(1, performance.now() - startTime);
+    const elapsed = performance.now() - startTime;
     dx = 0;
     dy = 0;
     if (y > Math.abs(x) && (y > 100 || (y > 30 && y / elapsed > 0.5))) close();
@@ -109,14 +108,14 @@
     dx = 0;
     dy = 0;
   }
-  $effect(() => {
-    if (!opened || photos.length < 2) return;
+  function preload() {
+    if (photos.length < 2) return;
     for (const offset of [-1, 1]) {
       const image = new Image();
       image.src =
         photos[(current + offset + photos.length) % photos.length]!.media.url;
     }
-  });
+  }
 </script>
 
 <div class="grid grid-cols-2 gap-sm py-xl md:grid-cols-3 md:gap-lg">
@@ -157,8 +156,7 @@
       </button>
     </div>
     <div
-      class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
-      style:touch-action="none"
+      class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden touch-none"
       onpointerdown={start}
       onpointermove={drag}
       onpointerup={end}

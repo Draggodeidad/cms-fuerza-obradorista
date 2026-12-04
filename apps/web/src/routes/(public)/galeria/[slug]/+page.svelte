@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { formatEventDate } from '$lib/format';
   import Lightbox from '$lib/components/public/lightbox/lightbox.svelte';
   import { publicAlbumText as t } from '@fo/shared/ui-text/public-album';
   let { data } = $props();
@@ -16,7 +15,7 @@
     {#if data.album.eventDate || data.album.location}
       <p class="mt-md text-body-sm text-muted">
         {#if data.album.eventDate}<time datetime={data.album.eventDate}>
-            {formatEventDate(data.album.eventDate)}
+            {data.eventDateLabel}
           </time>{/if}
         {#if data.album.eventDate && data.album.location}
           ·

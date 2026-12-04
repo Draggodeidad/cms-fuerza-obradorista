@@ -1,3 +1,4 @@
+import { formatEventDate } from '$lib/format';
 import { getReader } from '$lib/server/public-reader';
 import { error } from '@sveltejs/kit';
 import { ZodError } from 'zod';
@@ -19,6 +20,7 @@ export const load: PageServerLoad = async (event) => {
     album.description || settings?.defaultSeoDescription || '';
   return {
     album,
+    eventDateLabel: album.eventDate ? formatEventDate(album.eventDate) : null,
     seo: {
       title: album.title,
       description,
