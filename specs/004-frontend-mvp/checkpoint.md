@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:02 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:04 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,11 @@
 - **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:04 CST — T33: carrera corregida; presupuesto 68 B por encima
+- `083521f` (hook `init` con importación dinámica de `$lib/zod-jitless` en `/admin` y `/dev/ui`) y `b063ca3` (`ClientInit` de `@sveltejs/kit/hooks`). `t05-` ×4 con 3 workers: **160/160**; `t03- t15- t17- t33-`: 61 pasaron, 1 omitida; lint y typecheck correctos.
+- Bloqueo: S-05 61 508 B > 61 440 (la importación dinámica suma al arranque). T33 se limitó a los archivos de la ampliación porque mi encargo de cambios decía «alcance: los mismos archivos de la segunda ampliación». Aclarado: su alcance original (visor, ruta, `public-album.ts`) sigue vigente; recortar ahí con margen ≥ 300 B sin quitar accesibilidad. Enviado a la sesión viva.
+- Nota: `hc send --if` solo admite `idle`/`working`; con el agente en `done` se envía sin `--if` tras leer la pantalla.
 
 ### 2026-12-04 13:02 CST — Revisión de T35: cambios
 - (1) Bloqueante confirmado: `escapeXml` deja pasar caracteres de control prohibidos en XML 1.0; el reviewer publicó una nota con U+0001 y el RSS salió inválido; el esquema de `title` solo limita longitud. Corrección: quitar los caracteres fuera del rango de XML 1.0 dentro de `escapeXml`, con prueba unitaria.
