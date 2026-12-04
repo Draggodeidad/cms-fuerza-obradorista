@@ -5,7 +5,7 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T49 (`f004-t49-impl`, `004-T49`, base `1a4c44d`), T51 (`f004-t51-impl`, `004-T51`)
+- Despachos abiertos: T49 (`f004-t49-impl`, `004-T49`, base `1a4c44d`), T51 (`f004-t51-impl`, `004-T51`, base `1c9541f`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** integrar T51 con su suite (debe dejar el presupuesto en verde en la raíz); integrar T34; retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre T51 para recortar S-03 (~62 KB estimado) y bajar el LCP 2732 ms; luego T21, T36 y T37.

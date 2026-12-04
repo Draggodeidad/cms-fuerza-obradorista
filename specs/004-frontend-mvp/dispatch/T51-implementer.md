@@ -4,7 +4,7 @@
 - ID: T51 (`fix`: resolución de rutas en el servidor, CA-49)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `1c9541f`
 - Rama: `feat/004-t51-server-routing`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T51`
 - Documentos (solo lectura): tarjeta T51 (abajo), `spec.md` (CA-49), `docs/adr/0036*.md`, `apps/web/AGENTS.md`, la documentación de SvelteKit para `router.resolution` (en `apps/web/node_modules/@sveltejs/kit/types/index.d.ts`, busca `resolution`).
