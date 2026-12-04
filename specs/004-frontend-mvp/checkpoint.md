@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:35 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:43 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno
+- Despachos abiertos: T31 cierre (`f004-t31-impl`, `004-T31` @ `6661e6e`, sesión `01a24244-6d85…`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** terminar la suite integrada (`suite-t51.log`); si está en verde, marcar T33, T51, T34 y T49 `hecha`; luego retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración (S-03 y LCP); después T21, T36 y T37.
+- **Siguiente acción:** supervisar T31 (rebase sobre T51, S-03 ≤ 61 440 B, LCP); luego reviewer de T31 (M), integración y T21. Después T36 y T37 (T37: endurecer `t05-shell` gate `editor-temporal` en móvil y la excepción `preload-helper`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:43 CST — T33, T51, T34 y T49 hechas; T31 retomada
+- `suite-t51.log` (HEAD `d521ce8`): lint, typecheck, `pnpm test`, `check.sh` correctos; **presupuesto en verde** (S-05 58 242 B; `/aviso-de-privacidad` 0 B); E2E **627 pasaron, 1 fallo**: `[chromium-mobile] t05-shell` «vista previa respeta gate de editor-temporal» (se quedó en `/admin/notas/1/vista-previa` 30 s).
+- Fallo verificado como intermitencia previa: repetido aislado en la raíz `--repeat-each=4` → 8/8; ya había fallado bajo carga (registro de 12 workers, línea «2 fallos en `t05-shell`»). Carga media durante la suite ~5,6. **Para T37:** endurecer esa prueba o la redirección del gate. T33, T51, T34 y T49 → `hecha`.
+- T31: worktree en `6661e6e`, árbol limpio. Sesión `01a24244-6d85…` retomada con `dispatch/T31-implementer-cierre2.md` (rebase sobre T51, recorte de S-03 en su alcance, LCP con bloqueo con datos si la causa es CSS compartido). T31 → `en-curso`.
 
 ### 2026-12-04 13:35 CST — T51 verificada; T51, T34 y T49 integradas
 - T51 (`87250a8`, `00c9b3c`): `router: { resolution: 'server' }` con comentario CA-49; `t51-routing.e2e.ts` navega en cliente del panel a Notas, Galería e Imágenes (marca en `html` que prueba que no recarga) sin violaciones de CSP. Implementer: presupuesto S-05 61 539 → **58 241 B**; `t51- t05- t03- t33-` 78 pasaron; lint, typecheck, `check.sh` y build correctos. Coordinador: `t51-` 2/2. Implementer detenido.
