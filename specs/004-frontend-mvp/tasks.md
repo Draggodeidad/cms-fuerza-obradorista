@@ -32,7 +32,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T18 | P-02 Inicio | T05 | `G/+page.*`, `L/components/admin/dashboard/**`, `UT/dashboard.ts` | CA-4 | hecha | `feat/004-t18-dashboard` | f004-t18-impl |
 | T19 | P-03 Listado de notas | T08, T14 | `G/notas/+page.*`, `L/components/admin/posts-list/**`, `UT/posts-list.ts` | CA-5 | hecha | `feat/004-t19-posts-list` | f004-t19-rev |
 | T20 | P-04 Editor de nota | T09, T11, T12, T14 | `G/notas/nueva/**`, `G/notas/[id]/**`, `L/components/admin/post-editor/**`, `UT/post-editor.ts` | CA-6 | hecha | `feat/004-t20-post-editor` | f004-t20-impl |
-| T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | en-curso | `feat/004-t21-preview` | `f004-t21-impl` (Codex) |
+| T21 | P-05 Vista previa de nota | T05, T06, T07 | `R/admin/(session)/(sin-marco)/**`, `UT/preview.ts` | CA-7 | integrando | `feat/004-t21-preview` | coordinador (S) |
 | T22 | P-06 Listado de álbumes | T08, T14 | `G/galeria/+page.*`, `L/components/admin/albums-list/**`, `UT/albums-list.ts` | CA-8 | hecha | `feat/004-t22-albums-list` |  |
 | T23 | P-07 Editor de álbum | T11, T13, T14 | `G/galeria/[id]/**`, `L/components/admin/album-editor/**`, `UT/album-editor.ts` | CA-9 | hecha | `feat/004-t23-album-editor` | f004-t23-impl |
 | T24 | P-08 Biblioteca de medios | T08, T11 | `G/medios/**`, `L/components/admin/media-library/**`, `UT/media-library.ts` | CA-10 | hecha | `feat/004-t24-media-library` | f004-t24-impl |
@@ -42,7 +42,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | hecha | `feat/004-t28-audit` | f004-t28-rev |
 | T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts`, `L/content/content-body.svelte` y `L/content/article-view.svelte` (ampliación 23:05); aserciones de `t03-csp.e2e.ts:61` y `t06-public.e2e.ts:18` (23:12) | CA-16, CA-47, CA-48, CA-50 | hecha | `feat/004-t29-home` | f004-t29-impl |
 | T30 | S-02 Listado de notas | T06, TA1 | `R/(public)/notas/+page.*`, `L/components/public/posts/**`, `UT/public-posts.ts` | CA-17, CA-50, CA-51 | hecha | `feat/004-t30-public-posts` | `f004-t30-impl` (Codex) |
-| T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | integrando | `feat/004-t31-public-post` | `f004-t31-rev` (Codex) |
+| T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | hecha | `feat/004-t31-public-post` | `f004-t31-rev` (Codex) |
 | T32 | S-04 Listado de álbumes | T06 | `R/(public)/galeria/+page.*`, `L/components/public/albums/**`, `UT/public-albums.ts` | CA-19, CA-50 | hecha | `feat/004-t32-public-albums` | coordinador (S) |
 | T33 | S-05 Álbum con visor | T06 | `R/(public)/galeria/[slug]/**`, `L/components/public/lightbox/**`, `UT/public-album.ts` | CA-20, CA-48, CA-49, CA-50, CA-51 | hecha | `feat/004-t33-lightbox` | `f004-t33-rev` (Codex) |
 | T34 | S-06 Aviso de privacidad | T06, T07, T29 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | hecha | `feat/004-t34-privacy` | coordinador (S) |

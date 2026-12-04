@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:28 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:30 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T21 (`f004-t21-impl`, `004-T21`, base `061105b`)
+- Despachos abiertos: ninguno
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** terminar la suite con T31 (`suite-t31.log`) y marcar T31; supervisar T21 (S: verificación del coordinador). Luego T36 y T37.
+- **Siguiente acción:** terminar la suite con T21 (`suite-t21.log`) y marcar T21; después T36 (guía del panel) y T37 (endurecimiento; incluir Lighthouse de S-05, gate `editor-temporal` en móvil y `preload-helper`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:30 CST — T31 hecha; T21 verificada (S) e integrada
+- `suite-t31.log` (HEAD `061105b`): lint, typecheck, `pnpm test` (web 79), `check.sh`, presupuesto (S-03 **1683 B**) y E2E **644 pasaron, 0 fallos**. T31 → `hecha`.
+- T21 (`f0ecfd4`, `ed6d900`, `7904629`): `+page.server.ts` usa el lector público solo para ajustes y redes, y pasa al cliente exactamente los campos que usa `Footer` (nombre, lema, contacto; redes `id`/`platform`/`url`); la nota se pide con `createApi` a `/api/admin/posts/:id`; franja fija con estado y «Volver al editor»; `noindex`; error con request-id; sesión expirada → login con `redirectTo`. Verificado por el coordinador: `t21- t05-shell` 46/46, `screenshots --check`, tokens; captura `borrador-375` revisada. Implementer detenido.
+- Integrada `061105b..feat/004-t21-preview` hasta `92e6fe2`; worktree retirado. T21 → `integrando`; suite en segundo plano.
 
 ### 2026-12-04 17:28 CST — Bloqueo de T21 («Probar»): se aceptan las etiquetas existentes
 - T21 (`f0ecfd4`, `ed6d900` + cambios sin commit): `t21-` 6, `t05- t07- t31-` 64 + 2 omitidas, Vitest 79, check/lint/tokens/build/typecheck/`check.sh` correctos. Bloqueó porque el encargo pedía la fachada con «Probar» y el HTML del servidor (`render.ts`) trae «Ver video de YouTube», etc.
