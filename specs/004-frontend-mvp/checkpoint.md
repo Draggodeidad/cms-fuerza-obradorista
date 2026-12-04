@@ -5,12 +5,15 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T33 cierre (`f004-t33-impl`, sesión `01a24244-d77c…`)
+- Despachos abiertos: T33 cierre (`f004-t33-impl`, sesión `01a24244-d77c…`), T35 (`f004-t35-impl`, `004-T35`, base `58c69d0`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:55 CST — T35 despachada
+- Worktree `004-T35` (`feat/004-t35-feeds`) en `58c69d0`, árbol limpio, `tasks.md` presente. Encargo ajustado al ritmo nuevo (sin suite completa, sin lecturas de diseño, sin `ui-text`). Sin archivos en común con T33. 2 procesos. T35 → `en-curso`. Al entregar, revisión por reviewer (regla de seguridad del despliegue) cuando haya hueco.
 
 ### 2026-12-04 12:55 CST — T30 hecha
 - Ronda 2 (`4ab4452`): la aserción `@seo` arma el canonical con `new URL('/notas?pagina=2', response.url())`. Integrada como `cbeb265`. `t30-posts` en la raíz (5200): 8/8. El resto de la suite integrada en `4ce16b8` ya estaba en verde (586 pasaron) y este cambio solo toca la prueba.
