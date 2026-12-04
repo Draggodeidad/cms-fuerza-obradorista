@@ -48,3 +48,39 @@ corrección cuando se integre.
 - Todo lo demás del encargo principal sigue vigente (sin avisos intermedios, bloques con commit,
   checkpoint añadido, sin push, sin `Co-authored-by`).
 - Al terminar o bloquearte: `hc send t6g "T33 implementer <hecho|bloqueado>: specs/004-frontend-mvp/checkpoints/T33.md"`.
+
+---
+
+# Segunda ampliación (respuesta al bloqueo de 12:32)
+
+## Decisión del coordinador
+
+Verificado: `apps/web/src/hooks.client.ts` importa Zod y llama a `z.config({ jitless: true })`
+para **todo** el cliente, también el público. ADR-0036 lo pensó para el panel (CSP sin
+`unsafe-eval`). Las superficies con Zod en el navegador son el panel (`/admin/**`, `ssr = false`)
+y el catálogo de desarrollo `/dev/ui` (formularios del panel). Las páginas públicas no deben
+cargar Zod (CA-49). Los cambios de `7b0e30d` y `2a64be4` quedan para el reviewer.
+
+## Alcance añadido (solo estos archivos)
+
+- `apps/web/src/hooks.client.ts` (se elimina o queda sin Zod)
+- `apps/web/src/lib/zod-jitless.ts` (nuevo)
+- `apps/web/src/routes/admin/+layout.ts`
+- `apps/web/src/routes/dev/ui/+layout.ts`
+
+## Contrato
+
+1. `$lib/zod-jitless.ts`: módulo de efecto (`import { z } from 'zod'; z.config({ jitless: true });`)
+   con un comentario que cite ADR-0036 y explique por qué no va en `hooks.client.ts`.
+2. Lo importan, como **primera** importación, `routes/admin/+layout.ts` y
+   `routes/dev/ui/+layout.ts`. Busca (`rg "from 'zod'|superforms|zod4" apps/web/src`) cualquier
+   otra superficie con CSR que valide con Zod en el navegador; si hay alguna fuera de esos dos
+   layouts, es un **bloqueo** (no amplíes por tu cuenta).
+3. `hooks.client.ts`: elimínalo si queda vacío (SvelteKit no lo exige) o déjalo sin Zod.
+4. Commit `fix(web): …` propio. La CSP no cambia (nada de `unsafe-eval`).
+5. Verificación: `FO_TASK=T33 pnpm --filter @fo/web test:e2e t03- t04- t15- t16- t17- t20-` en
+   verde (son las que capturan violaciones de CSP en formularios del panel y del catálogo); luego
+   `node scripts/frontend/bundle-budget.mjs` sin builds en paralelo: S-05 ≤ 60 KB gzip y sin Zod,
+   y las rutas públicas con 0 KB siguen en 0. Anota en el checkpoint el tamaño de S-05.
+6. Después, lo que seguía: suite completa `--workers=2` sin builds en paralelo, `pnpm build &&
+   pnpm lint && pnpm typecheck && scripts/sdd/check.sh`, Lighthouse y cierre con `## Skills`.

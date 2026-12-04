@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:30 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:33 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,11 @@
 - **Siguiente acción:** supervisar T31, T30 y T33 (`hc wait <nombre> --timeout 600`); al entregar cada una, verificar en su worktree y despachar su reviewer (tope: 3 procesos Codex). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:33 CST — T33: segunda fuente de Zod; segunda ampliación. T30 entregada
+- T33: `7b0e30d` quita la reexportación de `$lib/media` (test 75/75); `2a64be4` hace que `bundle-budget.mjs` acepte sin mapa solo el `rolldown-runtime` con su SHA-256 exacto (falla cerrado ante cualquier cambio; al reviewer). El presupuesto ya mide y halla otra fuente: `hooks.client.ts` importa Zod para `z.config({ jitless: true })` en todo el cliente (ADR-0036). S-05: 66 394 B gzip > 61 440. Verificado.
+- Decisión: `jitless` pasa a `$lib/zod-jitless.ts`, importado primero por `routes/admin/+layout.ts` y `routes/dev/ui/+layout.ts` (únicas superficies con Zod en el navegador); `hooks.client.ts` queda sin Zod. CSP sin cambios. Lo hace T33 (segunda ampliación en `dispatch/T33-implementer-ampliacion.md`), verificado con `t03- t04- t15- t16- t17- t20-` y el presupuesto. ADR-0036 se actualiza al integrar.
+- T30 entregó (`e192917`, `ff1dafa`, `3002e3b`): diff dentro del alcance (17 archivos). Verificado por el coordinador en su worktree: `check` 0 errores, lint, `t30-` 8/8. Según su checkpoint: capturas 10 con `--check`, build, typecheck, `check.sh`, presupuesto (`/notas` 0 B) y suite 587 pasaron / 1 fallo de T28 (timeout de sesión, aislado 1/1).
 
 ### 2026-12-04 12:30 CST — T31: mismo bloqueo de Zod; sigue sin el presupuesto
 - T31 lleva `507cf08` (`article-view` ampliado, `t07-` en verde al repetir) y la página sin commit (`t31-` 4/4, capturas 16 con `--check`). Se bloqueó por el mismo Zod de `$lib/media.ts` en S-03.
