@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:58 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:59 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T33 cambios `jitless` (`f004-t33-impl`, sesión `01a24244-d77c…`), T35 (`f004-t35-impl`, `004-T35`, base `58c69d0`)
+- Despachos abiertos: T33 cambios `jitless` (`f004-t33-impl`, sesión `01a24244-d77c…`), T35 reviewer (`f004-t35-rev`, `004-T35`, HEAD `a7e7f71`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:59 CST — T35 entregada, a revisión
+- T35 (`2f0d636`, `a7e7f71`): diff dentro del alcance (sitemap, RSS, `xml.ts`, `robots.txt` con S-33, `deploy-smoke` exige la política exacta línea a línea, pruebas). Según su checkpoint: `test:deploy` 119, smoke/http 69, `t35-` 4, build, lint, typecheck, `check.sh`.
+- Leído por el coordinador: política exacta (falla cerrada); puntos para el reviewer: caracteres de control de XML 1.0 sin filtrar en `escapeXml` y el nombre `blocksAllRobots`. Implementer detenido; reviewer despachado con `dispatch/T35-reviewer.md` (acotado, sin suite completa). T35 → `en-revision`.
 
 ### 2026-12-04 12:58 CST — T33 entregada; carrera de `jitless` encontrada antes de revisar
 - T33 cerró en `1cc2a41` (`t33-` 8/8; build, lint, typecheck, `check.sh`; presupuesto S-05 61 429 B). Avisó de violaciones CSP `script-src` intermitentes en `t05` (3 en su suite completa, 1 en 40 al repetir).
