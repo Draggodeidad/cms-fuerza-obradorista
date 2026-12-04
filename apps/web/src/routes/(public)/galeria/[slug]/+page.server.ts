@@ -40,3 +40,5 @@ export const load: PageServerLoad = async (event) => {
     },
   };
 };
+
+export const csr = true;

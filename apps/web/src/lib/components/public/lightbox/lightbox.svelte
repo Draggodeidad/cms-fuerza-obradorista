@@ -7,13 +7,12 @@
   let dialog: HTMLDialogElement;
   let opener: HTMLButtonElement;
   let current = $state(0);
-  let dx = $state(0);
-  let dy = $state(0);
+  let image: HTMLImageElement;
   let active = false;
   let startX = 0;
   let startY = 0;
   let startTime = 0;
-  let reduced = $state(false);
+  let reduced = false;
   let ready = $state(false);
   onMount(() => {
     ready = true;
@@ -29,8 +28,7 @@
     dialog.close();
   }
   function restore() {
-    dx = 0;
-    dy = 0;
+    image.style.transform = '';
     opener?.focus();
   }
   function move(step: number) {
@@ -39,22 +37,14 @@
   }
   function keydown(event: KeyboardEvent) {
     if (event.key === 'Tab') {
-      const buttons = [
-        ...dialog.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
-      ];
+      const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('button')];
       const index = buttons.indexOf(
         document.activeElement as HTMLButtonElement,
       );
-      if (event.shiftKey && index <= 0) {
-        event.preventDefault();
-        buttons[buttons.length - 1]?.focus();
-      } else if (
-        !event.shiftKey &&
-        (index === buttons.length - 1 || index < 0)
-      ) {
-        event.preventDefault();
-        buttons[0]?.focus();
-      }
+      event.preventDefault();
+      buttons[
+        (index + (event.shiftKey ? buttons.length - 1 : 1)) % buttons.length
+      ]?.focus();
     }
     if (photos.length > 1 && event.key === 'ArrowRight') {
       event.preventDefault();
@@ -65,48 +55,42 @@
       move(-1);
     }
   }
-  function start(event: PointerEvent) {
-    if (event.pointerType !== 'touch') return;
-    reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    startX = event.clientX;
-    startY = event.clientY;
-    startTime = performance.now();
-    active = true;
-    if (event.isTrusted)
-      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  }
-  function drag(event: PointerEvent) {
-    if (!active || reduced) return;
-    const x = event.clientX - startX;
-    const y = event.clientY - startY;
-    if (Math.abs(x) > Math.abs(y)) {
-      dx = photos.length > 1 ? x : 0;
-      dy = 0;
-    } else {
-      dx = 0;
-      dy = Math.max(0, y);
+  function gesture(event: PointerEvent) {
+    if (event.type === 'pointerdown') {
+      if (event.pointerType !== 'touch') return;
+      reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      startX = event.clientX;
+      startY = event.clientY;
+      startTime = performance.now();
+      active = true;
+      if (event.isTrusted)
+        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+      return;
     }
-  }
-  function end(event: PointerEvent) {
     if (!active) return;
-    active = false;
     const x = event.clientX - startX;
     const y = event.clientY - startY;
+    const horizontal = Math.abs(x) > Math.abs(y);
+    if (event.type === 'pointermove') {
+      if (!reduced) {
+        image.style.transform = horizontal
+          ? `translateX(${photos.length > 1 ? x : 0}px)`
+          : `translateY(${Math.max(0, y)}px)`;
+      }
+      return;
+    }
+    active = false;
+    image.style.transform = '';
+    if (event.type === 'pointercancel') return;
     const elapsed = performance.now() - startTime;
-    dx = 0;
-    dy = 0;
-    if (y > Math.abs(x) && (y > 100 || (y > 30 && y / elapsed > 0.5))) close();
-    else if (
+    if (!horizontal && y > 30 && (y > 100 || y / elapsed > 0.5)) close();
+    if (
+      horizontal &&
       photos.length > 1 &&
-      Math.abs(x) > Math.abs(y) &&
-      (Math.abs(x) > 80 || (Math.abs(x) > 30 && Math.abs(x) / elapsed > 0.5))
+      Math.abs(x) > 30 &&
+      (Math.abs(x) > 80 || Math.abs(x) / elapsed > 0.5)
     )
       move(x < 0 ? 1 : -1);
-  }
-  function cancel() {
-    active = false;
-    dx = 0;
-    dy = 0;
   }
   function preload() {
     if (photos.length < 2) return;
@@ -157,19 +141,19 @@
     </div>
     <div
       class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden touch-none"
-      onpointerdown={start}
-      onpointermove={drag}
-      onpointerup={end}
-      onpointercancel={cancel}
+      onpointerdown={gesture}
+      onpointermove={gesture}
+      onpointerup={gesture}
+      onpointercancel={gesture}
       role="presentation"
     >
       <img
+        bind:this={image}
         src={photo.media.url}
         alt={photo.media.altText}
         width={photo.media.width}
         height={photo.media.height}
         class="max-h-full max-w-full object-contain"
-        style={reduced ? undefined : `transform: translate(${dx}px, ${dy}px)`}
         draggable="false"
       />
     </div>
