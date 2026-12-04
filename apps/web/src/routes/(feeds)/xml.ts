@@ -1,8 +1,17 @@
 function validXmlCharacters(value: string): string {
-  return value.replace(
-    /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,
-    '',
-  );
+  return Array.from(value)
+    .filter((character) => {
+      const code = character.codePointAt(0)!;
+      return (
+        code === 9 ||
+        code === 10 ||
+        code === 13 ||
+        (code >= 0x20 && code <= 0xd7ff) ||
+        (code >= 0xe000 && code <= 0xfffd) ||
+        (code >= 0x10000 && code <= 0x10ffff)
+      );
+    })
+    .join('');
 }
 
 export function escapeXml(value: string): string {
