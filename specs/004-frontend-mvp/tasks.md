@@ -40,12 +40,12 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T26 | P-10 Datos del sitio y P-12 Categorías | T09, T11, T12 | `G/(solo-admin)/sitio/**`, `L/components/admin/settings/**`, `L/components/admin/categories/**`, `UT/settings.ts` … | CA-12, CA-13 | en-curso | `feat/004-t26-site-settings` | f004-t26-impl |
 | T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | hecha | `feat/004-t27-users` | f004-t27-impl |
 | T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | hecha | `feat/004-t28-audit` | f004-t28-rev |
-| T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts` | CA-16, CA-47, CA-48, CA-50 | en-curso | `feat/004-t29-home` | f004-t29-impl |
+| T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts`, `L/content/content-body.svelte` y `L/content/article-view.svelte` (ampliación 23:20) | CA-16, CA-47, CA-48, CA-50 | en-curso | `feat/004-t29-home` | f004-t29-impl |
 | T30 | S-02 Listado de notas | T06, TA1 | `R/(public)/notas/+page.*`, `L/components/public/posts/**`, `UT/public-posts.ts` | CA-17, CA-50, CA-51 | pendiente | `feat/004-t30-public-posts` | |
 | T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | pendiente | `feat/004-t31-public-post` | |
 | T32 | S-04 Listado de álbumes | T06 | `R/(public)/galeria/+page.*`, `L/components/public/albums/**`, `UT/public-albums.ts` | CA-19, CA-50 | pendiente | `feat/004-t32-public-albums` | |
 | T33 | S-05 Álbum con visor | T06 | `R/(public)/galeria/[slug]/**`, `L/components/public/lightbox/**`, `UT/public-album.ts` | CA-20, CA-48, CA-49, CA-50, CA-51 | pendiente | `feat/004-t33-lightbox` | |
-| T34 | S-06 Aviso de privacidad | T06, T07 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | pendiente | `feat/004-t34-privacy` | |
+| T34 | S-06 Aviso de privacidad | T06, T07, T29 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | pendiente | `feat/004-t34-privacy` | |
 | T35 | S-09, S-10 y S-11: sitemap, robots y RSS | T06 | `R/(feeds)/**`, `W/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs` … | CA-24, CA-25, CA-26, CA-52 | pendiente | `feat/004-t35-feeds` | |
 | T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | pendiente | `feat/004-t36-admin-guide` | |
 | T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | pendiente | `feat/004-t37-hardening` | |
@@ -546,7 +546,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Depende de:** T06, T07
 - **Inventario:** S-01
 - **Criterios:** CA-16, CA-47, CA-48, CA-50, CA-56, CA-57
-- **Alcance:** `apps/web/src/routes/(public)/+page.*`, `apps/web/src/lib/components/public/home/**`, `packages/shared/src/ui-text/public-home.ts`.
+- **Alcance:** `apps/web/src/routes/(public)/+page.*`, `apps/web/src/lib/components/public/home/**`, `packages/shared/src/ui-text/public-home.ts`; ampliación 23:20: `apps/web/src/lib/content/content-body.svelte` (nuevo) y `apps/web/src/lib/content/article-view.svelte` (`dispatch/T29-implementer-ampliacion.md`).
 - **Entregable:**
   - Hero, destacada, recientes (S-32), quiénes somos, álbumes, redes y contacto; JSON-LD.
 - **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
@@ -613,7 +613,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 ### T34 — S-06 Aviso de privacidad
 - **Objetivo:** leer el aviso legal.
 - **Rama:** `feat/004-t34-privacy` · **Tanda:** 4 · **Tamaño:** S · **Puerto:** 5234 (`preview` 5434)
-- **Depende de:** T06, T07
+- **Depende de:** T06, T07, T29 (usa `content-body.svelte`, decisión 23:20)
 - **Inventario:** S-06
 - **Criterios:** CA-21, CA-50, CA-56, CA-57
 - **Alcance:** `apps/web/src/routes/(public)/aviso-de-privacidad/**`, `packages/shared/src/ui-text/public-privacy.ts`.

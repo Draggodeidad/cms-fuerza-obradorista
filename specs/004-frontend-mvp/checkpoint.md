@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:13 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:20 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** revisar T25 al entregar (el reviewer ocupa su hueco); seguir T26 y T29; con hueco, T30–T35 y T21.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:20 CST — Bloqueo de T29 verificado: se amplía su alcance
+- T29 se bloqueó (23:04): `article-view.svelte` (T07) exige un `PublicPost | PostDetail` y siempre pinta `h1`, categoría y fecha; no sirve para `aboutContentHtml`. Verificado en el código. T34 (aviso de privacidad, `contentHtml` sin nota) tiene el mismo problema.
+- Decisión: en lugar de abrir un `fix` aparte (sería un cuarto proceso Codex), T29 extrae primero `lib/content/content-body.svelte` (el `div.reading` con `{#key}`, `embedFacade` y estilos) y `article-view` lo usa sin cambio visual, en un commit `refactor` propio verificado con `t07-`. Encargo `dispatch/T29-implementer-ampliacion.md`. T34 pasa a depender de T29.
 
 ### 2026-12-03 23:13 CST — T29 despachada
 - Worktree `004-T29` (`feat/004-t29-home`) en `06fb76a`, árbol limpio, `tasks.md` presente. Encargo `dispatch/T29-implementer.md` con base `06fb76a`. Sin archivos en común con T25 (redes) ni T26 (sitio y categorías). 3 procesos Codex (tope).
