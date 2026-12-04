@@ -48,6 +48,11 @@
     editOpen = $state(false),
     destructive = $state(false),
     deleting = $state(false);
+  let deleteTarget = $state<{
+    id: string;
+    name: string;
+    sequence: number;
+  } | null>(null);
   let stale = $state<StaleContent[]>([]),
     showStale = $state(false);
   let sequence = 0,
@@ -155,6 +160,9 @@
   }
   async function openId(idValue: string | null) {
     const current = ++detailSequence;
+    destructive = false;
+    deleteTarget = null;
+    deleting = false;
     if (!idValue) {
       detailOpen = false;
       selected = null;
@@ -202,21 +210,43 @@
     }
     usages = result.data;
   }
+  function isCurrent(id: string, current: number) {
+    return (
+      current === detailSequence &&
+      detailOpen &&
+      mediaId === id &&
+      selected?.id === id
+    );
+  }
   async function prepareDelete() {
     if (!selected) return;
-    await loadUsage(selected.id);
-    if (!usageError && !usages.length) destructive = true;
+    const target = {
+      id: selected.id,
+      name: selected.originalName ?? t.unnamed,
+      sequence: detailSequence,
+    };
+    await loadUsage(target.id, target.sequence);
+    if (!isCurrent(target.id, target.sequence)) return;
+    if (!usageError && !usages.length) {
+      deleteTarget = target;
+      destructive = true;
+    }
   }
-  async function remove() {
-    if (!selected || deleting) return;
+  async function remove(target: {
+    id: string;
+    name: string;
+    sequence: number;
+  }) {
+    if (deleting || !isCurrent(target.id, target.sequence)) return;
     deleting = true;
     const { api, id } = apiRequest();
     const result = await call(
       api.api.admin.media[':id'].$delete({
-        param: { id: selected.id },
+        param: { id: target.id },
         query: {},
       }),
     );
+    if (!isCurrent(target.id, target.sequence)) return;
     deleting = false;
     if (!result.ok) {
       if (session(result.error)) return;
@@ -261,10 +291,6 @@
     <h1 class="text-ui-title">{t.title}</h1>
     <Button onclick={() => (uploadOpen = true)}>{t.upload}</Button>
   </div>
-  {#if missingError}<ErrorNotice
-      message={missingError}
-      onRetry={() => void openId(mediaId)}
-    />{/if}
   <label class="grid gap-xs text-label-sm">
     {t.search}<Input
       type="search"
@@ -374,6 +400,10 @@
         </Button>
       </div>
     </div>{/if}
+  {#if missingError}<ErrorNotice
+      message={missingError}
+      onRetry={() => void openId(mediaId)}
+    />{/if}
 </div>
 <Dialog.Root bind:open={uploadOpen}>
   <Dialog.Content>
@@ -392,10 +422,16 @@
 <Sheet.Root
   open={detailOpen}
   onOpenChange={(open) => {
-    if (!open) navigate({ media: null });
+    if (!open) {
+      detailSequence++;
+      destructive = false;
+      deleteTarget = null;
+      deleting = false;
+      navigate({ media: null });
+    }
   }}
 >
-  <Sheet.Content class="w-full overflow-y-auto sm:w-3/4">
+  <Sheet.Content class="!w-full overflow-y-auto sm:!w-3/4">
     <Sheet.Header>
       <Sheet.Title>{t.detail}</Sheet.Title><Sheet.Description>
         {t.detailDescription}
@@ -519,11 +555,16 @@
       revision++;
     }}
     onreload={(id) => void openId(id)}
-  /><DestructiveDialog
+  />{/if}
+{#if deleteTarget}<DestructiveDialog
     bind:open={destructive}
     title={t.remove}
     description={t.removeDescription}
-    name={selected.originalName ?? t.unnamed}
+    name={deleteTarget.name}
     confirmLabel={t.remove}
-    onconfirm={() => void remove()}
+    onconfirm={() => {
+      const target = deleteTarget;
+      destructive = false;
+      if (target) void remove(target);
+    }}
   />{/if}

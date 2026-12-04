@@ -247,3 +247,200 @@ for (const [status, code] of [
     await context.close();
   });
 }
+
+test('la hoja de detalle ocupa todo el ancho móvil', async ({ newContext }) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/editor.json',
+    viewport: { width: 375, height: 812 },
+  });
+  const page = await context.newPage();
+  const response = await context.request.get(
+    '/api/admin/media?page=1&pageSize=20',
+  );
+  const data = (await response.json()) as { items: { id: string }[] };
+  await page.goto(`/admin/medios?media=${data.items[0]!.id}`);
+  const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
+  await expect(detail.getByRole('heading', { name: 'Usos' })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect
+    .poll(async () => {
+      const bounds = await detail.boundingBox();
+      return [Math.round(bounds?.x ?? -1), Math.round(bounds?.width ?? 0)];
+    })
+    .toEqual([0, 375]);
+  await context.close();
+});
+
+test('una consulta de usos tardía no abre confirmación para otra imagen', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  const response = await context.request.get(
+    '/api/admin/media?page=1&pageSize=20',
+  );
+  const data = (await response.json()) as {
+    items: { id: string; originalName: string | null }[];
+  };
+  const a = data.items[0]!;
+  const b = data.items.find((item) => item.id !== a.id && item.originalName)!;
+  let count = 0;
+  let release!: () => void;
+  let started!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const received = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  await page.route(`**/api/admin/media/${a.id}/usage**`, async (route) => {
+    count++;
+    if (count === 2) {
+      started();
+      await pending;
+    }
+    await route.fulfill({ json: [] }).catch(() => {});
+  });
+  await page.goto(`/admin/medios?media=${a.id}`);
+  const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
+  await expect(detail.getByText('Esta imagen no tiene usos.')).toBeVisible({
+    timeout: 30_000,
+  });
+  await detail.getByRole('button', { name: 'Eliminar' }).click();
+  await received;
+  await page.keyboard.press('Escape');
+  await expect(page).not.toHaveURL(/media=/);
+  const grid = page.getByRole('region', { name: 'Imágenes' });
+  await grid
+    .getByRole('button', {
+      name: new RegExp(b.originalName!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+    })
+    .click();
+  await expect(detail.getByText(b.originalName!)).toBeVisible({
+    timeout: 30_000,
+  });
+  const oldResponse = page.waitForResponse((response) =>
+    response.url().includes(`/media/${a.id}/usage`),
+  );
+  release();
+  await oldResponse;
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+  );
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`media=${b.id}`));
+  await context.close();
+});
+
+test('el aviso 404 tardío no desplaza el buscador', async ({ newContext }) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  let release!: () => void;
+  let started!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const received = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  await page.route(
+    '**/api/admin/media/00000000-0000-7000-8000-000000000000*',
+    async (route) => {
+      started();
+      await pending;
+      await route.fulfill({
+        status: 404,
+        json: {
+          error: { code: 'NOT_FOUND', message: 'No encontramos esta imagen.' },
+        },
+      });
+    },
+  );
+  await page.goto('/admin/medios?media=00000000-0000-7000-8000-000000000000');
+  await received;
+  const search = page.getByRole('main').getByLabel('Buscar imágenes');
+  const before = await search.evaluate(
+    (element) => element.getBoundingClientRect().top,
+  );
+  release();
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible({
+    timeout: 30_000,
+  });
+  const after = await search.evaluate(
+    (element) => element.getBoundingClientRect().top,
+  );
+  expect(after).toBe(before);
+  await context.close();
+});
+
+test('una eliminación tardía no cierra otro detalle', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  const response = await context.request.get(
+    '/api/admin/media?page=1&pageSize=20',
+  );
+  const data = (await response.json()) as {
+    items: { id: string; originalName: string | null }[];
+  };
+  const a = data.items[0]!;
+  const b = data.items.find((item) => item.id !== a.id && item.originalName)!;
+  let release!: () => void;
+  let started!: () => void;
+  let finished!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const received = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const completed = new Promise<void>((resolve) => {
+    finished = resolve;
+  });
+  await page.route(`**/api/admin/media/${a.id}/usage**`, (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route(`**/api/admin/media/${a.id}**`, async (route) => {
+    if (route.request().method() !== 'DELETE') return route.continue();
+    started();
+    await pending;
+    await route.fulfill({ status: 204, body: '' });
+    finished();
+  });
+  await page.goto(`/admin/medios?media=${a.id}`);
+  const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
+  await expect(detail.getByText('Esta imagen no tiene usos.')).toBeVisible({
+    timeout: 30_000,
+  });
+  await detail.getByRole('button', { name: 'Eliminar' }).click();
+  const confirmation = page.getByRole('alertdialog');
+  await confirmation
+    .getByRole('textbox')
+    .fill(a.originalName ?? 'Imagen sin nombre');
+  await confirmation.getByRole('button', { name: 'Eliminar' }).click();
+  await received;
+  await expect(confirmation).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page).not.toHaveURL(/media=/);
+  await page
+    .getByRole('region', { name: 'Imágenes' })
+    .getByRole('button', {
+      name: new RegExp(b.originalName!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+    })
+    .click();
+  await expect(detail.getByText(b.originalName!)).toBeVisible({
+    timeout: 30_000,
+  });
+  release();
+  await completed;
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+  );
+  await expect(page).toHaveURL(new RegExp(`media=${b.id}`));
+  await expect(detail.getByText(b.originalName!)).toBeVisible();
+  await context.close();
+});

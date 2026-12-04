@@ -5,6 +5,7 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: vacio
 // screenshot: busqueda-vacia
 // screenshot: detalle
+// screenshot: detalle-acciones
 // screenshot: en-uso
 // screenshot: aviso-editor
 // screenshot: aviso-admin
@@ -17,6 +18,7 @@ const names = [
   'vacio',
   'busqueda-vacia',
   'detalle',
+  'detalle-acciones',
   'en-uso',
   'aviso-editor',
   'aviso-admin',
@@ -44,6 +46,7 @@ for (const width of [375, 1280] as const)
       const item = data.items[0]!;
       const detail = [
         'detalle',
+        'detalle-acciones',
         'en-uso',
         'aviso-editor',
         'aviso-admin',
@@ -146,6 +149,10 @@ for (const width of [375, 1280] as const)
         await expect(panel.getByRole('heading', { name: 'Usos' })).toBeVisible({
           timeout: 30_000,
         });
+        if (name === 'detalle-acciones')
+          await panel
+            .getByRole('heading', { name: 'Usos' })
+            .scrollIntoViewIfNeeded();
         if (name === 'en-uso')
           await expect(
             panel.getByText('Esta imagen está en uso y no se puede borrar.'),
