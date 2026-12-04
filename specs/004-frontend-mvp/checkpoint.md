@@ -12,6 +12,10 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-03 18:29 CST — T45 verificada por el coordinador e integrada
+- T45 es `fix` S: la verifica el coordinador sin reviewer aparte. Opción `fullscreen` (por defecto `false`) en `ui/dialog` y `ui/alert-dialog`, propagada por `confirm-dialog`/`destructive-dialog`; bajo `md` ocupa el viewport (`dvh`, sin radio, `safe-area`, pie fijo); activada solo en los diálogos de usuarios. Capturas 375 revisadas (crear y bloquear). Nota menor: regla global `[data-fullscreen] form > button[type=submit]` algo amplia, acotada a diálogos fullscreen en móvil.
+- Integrada (`fdcef77`, `0ba8d36`). Queda `en-revision` hasta la suite conjunta con T47.
+
 ### 2026-12-03 18:29 CST — T45 entregada (0ba8d36); T47 despachada
 - T45: árbol limpio; `fdcef77` + checkpoint. t45- 6 pasaron; suite en su worktree 455 pasaron, 11 omitidas; build, typecheck, check.sh correctos (lint raíz solo con la advertencia de t19 ya corregida en integración). Espera hueco para el reviewer.
 - T47 despachada en `004-T47` con base `c5ea0c8` (prioridad: desbloquea T23).
