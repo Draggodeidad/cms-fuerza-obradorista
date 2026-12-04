@@ -4,13 +4,19 @@
   import type { PostDetail } from '@fo/shared/schemas/posts';
   import { formatDate } from '$lib/format';
   import ContentBody from './content-body.svelte';
+  import ResponsiveImage from '$lib/components/public/media/responsive-image.svelte';
 
   let { post }: { post: PublicPost | PostDetail } = $props();
 </script>
 
 <article class="article-view mx-auto max-w-reading-max text-ink">
   <header class="flex flex-col gap-md">
-    <p class="text-kicker uppercase text-primary">{post.category.name}</p>
+    <a
+      href={`/notas?categoria=${encodeURIComponent(post.category.slug)}`}
+      class="inline-flex min-h-touch-target items-center self-start text-kicker uppercase text-primary focus-visible:outline-focus"
+    >
+      {post.category.name}
+    </a>
     <h1 class="text-headline-xl">{post.title}</h1>
     {#if post.publishedAt}<time
         class="text-body-sm text-muted"
@@ -20,15 +26,13 @@
       </time>{/if}
     {#if post.cover}
       <figure>
-        <img
-          class="h-auto w-full"
-          src={post.cover.url}
-          srcset={`${post.cover.thumbUrl} 400w, ${post.cover.url} 1920w`}
-          width={post.cover.width}
-          height={post.cover.height}
-          alt={post.cover.altText}
-          fetchpriority="high"
-        />
+        <div style:aspect-ratio={`${post.cover.width} / ${post.cover.height}`}>
+          <ResponsiveImage
+            media={post.cover}
+            priority
+            sizes="(max-width: 712px) calc(100vw - 32px), 680px"
+          />
+        </div>
         {#if post.cover.credit}<figcaption
             class="mt-sm text-body-sm text-muted"
           >
