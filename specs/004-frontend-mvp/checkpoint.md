@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:24 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
 - Despachos abiertos: T45 (f004-t45-impl), T25 (f004-t25-impl), T24 cambios (f004-t24-impl)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** marcar T23 hecha si la suite queda verde; T24 y T45 a revisión al entregar; luego T26 y públicas.
+- **Siguiente acción:** despachar T47 al primer hueco; integrarla y repetir la suite; marcar T23 hecha si queda verde.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:27 CST — Suite tras T23: 2 fallos de T22; se abre T47
+- Suite raíz en `f3ce5c2`+: 478 pasaron, 12 omitidas, 2 fallaron: `t22-albums.e2e.ts:166` «publicación incompleta entrega requisitos al editor» (desktop y móvil) recibe `null` porque el editor de T23 consume la clave con `takePublishMissing`. Comportamiento correcto; prueba vieja (mismo caso que T46).
+- Se abre **T47** (`fix`, S, solo `t22-albums.e2e.ts`) con encargo `dispatch/T47-implementer.md`. T23 sigue `en-revision` hasta que la suite quede verde con T47. Se despacha T47 en cuanto haya un hueco (3 procesos ocupados).
 
 ### 2026-12-03 18:24 CST — Revisión de T24: cambios
 - Verificados los cuatro hallazgos: hoja de detalle al 75 % en móvil (`data-[side=right]:w-3/4` gana a `w-full`); `prepareDelete`/`remove` no validan que el detalle siga vigente tras el await; el aviso 404 desplaza el buscador; `detalle-1280` cortado antes de acciones y usos.

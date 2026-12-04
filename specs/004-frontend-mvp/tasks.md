@@ -58,6 +58,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T44 | `fix`: prueba intermitente del selector móvil en el catálogo (T04) | T04 | `W/e2e/t04-catalog.e2e.ts` | VB | hecha | `feat/004-t44-catalog-select-test` |  |
 | T45 | `fix`: diálogos a pantalla completa en móvil (opción `fullscreen`) | T09, T27 | `L/components/ui/dialog/**`, `L/components/ui/alert-dialog/**`, `L/components/admin/dialogs/**`, `R/admin/(session)/(panel)/(gated)/(solo-admin)/usuarios/**`, `W/e2e/t45-*.e2e.ts`, `W/e2e/shots/t45.shots.ts`, `E/T45/**` | VB | en-curso | `feat/004-t45-fullscreen-dialogs` | f004-t45-impl |
 | T46 | `fix`: la prueba de entrega de requisitos de T19 sigue al editor real de T20 | T19, T20 | `W/e2e/t19-posts.e2e.ts` | VB | hecha | `feat/004-t46-handoff-test` | f004-t46-impl |
+| T47 | `fix`: la prueba de entrega de requisitos de T22 sigue al editor real de T23 | T22, T23 | `W/e2e/t22-albums.e2e.ts` | VB | pendiente | `feat/004-t47-album-handoff-test` |  |
 
 ---
 
@@ -775,6 +776,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** tras «Publicar» con `PUBLISH_REQUIREMENTS` en el listado, la prueba espera el editor de la nota con el panel de requisitos de T14 mostrando el requisito de título (localizador acotado) y la clave de `sessionStorage` ya borrada. Sin `.first()`/`.last()` de orden.
 - **Skills:** no aplica.
 - **Verificación:** `FO_TASK=T46 pnpm --filter @fo/web test:e2e t19-posts --repeat-each=5 --workers=2` en verde en los dos proyectos, y `t20-` en verde.
+
+### T47 — `fix` serial: prueba de entrega de requisitos (T22) con el editor de T23
+- **Objetivo:** que «publicación incompleta entrega requisitos al editor» de T22 pruebe la entrega completa ahora que existe el editor de álbum.
+- **Origen:** suite integrada tras T23 (2026-12-03): `t22-albums.e2e.ts:211` espera `sessionStorage['fo:publish-missing:{id}']` en el editor, pero T23 la consume al cargar con `takePublishMissing`, así que llega `null` (desktop y móvil). Mismo caso que T46.
+- **Rama:** `feat/004-t47-album-handoff-test` · **Tamaño:** S · **Puerto:** 5247
+- **Depende de:** T22, T23
+- **Criterios:** VB
+- **Alcance:** `apps/web/e2e/t22-albums.e2e.ts`. Solo la prueba.
+- **Entregable:** tras «Publicar» con `PUBLISH_REQUIREMENTS` en el listado, la prueba espera el editor del álbum con el panel de requisitos de T14 («Antes de publicar») mostrando «Agrega al menos una foto» (localizador acotado) y la clave de `sessionStorage` ya borrada. Sin `.first()`/`.last()` de orden. Formato con Prettier.
+- **Skills:** no aplica.
+- **Verificación:** `FO_TASK=T47 pnpm --filter @fo/web test:e2e t22-albums --repeat-each=5 --workers=2` en verde en los dos proyectos, `t23-` en verde y `pnpm exec prettier --check apps/web/e2e/t22-albums.e2e.ts`.
 
 ## Trazabilidad
 
