@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:36 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** terminar la suite con T21 (`suite-t21.log`) y marcar T21; después T36 (guía del panel) y T37 (endurecimiento; incluir Lighthouse de S-05, gate `editor-temporal` en móvil y `preload-helper`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:37 CST — Reviewer de T36 en marcha (t12p) tras dos pánicos
+- t12n repitió el pánico de ratatui (índice en la columna 119 con el panel a 115). Hipótesis: carrera entre el arranque de Codex y `herdr-app do terminal.keep` de `dispatch.sh`, que encoge el panel mientras Codex dibuja. Lanzado con el mismo comando y la misma tarea que `dispatch.sh`, pero colocando el panel 12 s después: arrancó y sigue trabajando (t12p). Registrado en `MEMORY.md`.
 
 ### 2026-12-04 17:36 CST — Reviewer de T36 relanzado
 - t12m salió con 101 al arrancar (pánico de ratatui «index outside of buffer», 115×30); worktree sin cambios. Relanzado con el mismo encargo (tercer caso: t11n, t128).

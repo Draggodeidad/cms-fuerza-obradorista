@@ -166,3 +166,6 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - Hidratar una página pública completa con SvelteKit cuesta ~60 KB gzip y ~1 s de LCP simulado (Lighthouse móvil). Si una página pública solo necesita interacciones puntuales, va con `csr = false` y un módulo de mejora propio compilado por Vite (`$lib/enhance/**`), cargado con `<script type="module" src>` del mismo origen. Precedente: S-03 (T31).
 - El LCP observado en local es engañoso (194 ms en S-03); el criterio es el simulado de `lighthouse.sh`.
 
+## 2026-12-04 17:37 — Pánico de Codex al despachar (exit 101)
+- Codex cae al arrancar con «index outside of buffer» (ratatui) cuando `dispatch.sh` coloca el panel (`herdr-app do terminal.keep`) mientras Codex dibuja a más ancho. Si se repite: relanzar con la misma tarea de `dispatch.sh` vía `hc run` y colocar el panel ~12 s después. Corregir `dispatch.sh` queda pendiente (requiere decisión del usuario sobre las herramientas SDD).
+
