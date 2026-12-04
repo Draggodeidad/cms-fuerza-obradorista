@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:25 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:26 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: ninguno (pausa por cuota)
-- Codex: plus (cuenta `ea0fefbd…`); 5 h al 100 % (se restablece 2026-12-04 03:43), semanal ~45 %
-- Bloqueo: cuota de 5 h agotada hasta las 03:43. T26 y T29 cortadas cerca del cierre
-- **Siguiente acción:** a las 03:43 (leer la cuota antes): retomar T29 y T26 por ID (ver «Pausa por cuota»), verificar, revisar e integrar; T48 (S) en cuanto haya hueco; luego T30–T33, T35, T21 y T49 (T34 tras T29).
+- Despachos abiertos: T29 (`f004-t29-impl`, retomada), T26 (`f004-t26-impl`, retomada) y T48 (`f004-t48-impl`, nueva)
+- Codex: plus (cuenta `5b40985e…`, distinta de la anterior); 5 h al 0 % (se restablece 2026-12-04 04:25), semanal 63 %
+- Bloqueo: ninguno
+- **Siguiente acción:** verificar T29 (suite completa y `## Skills` pendientes) y T48 al entregar; seguir T26; luego T30–T33, T35, T21 y T49 (T34 tras T29).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:26 CST — Reanudación con otra cuenta de Codex
+- Cuota (`account/rateLimits/read`): cuenta `5b40985e…` (cambió respecto de `ea0fefbd…`), 5 h al 0 %, semanal 63 %. Sin terminales Codex vivas. Worktrees `004-T29` (`48734b8`) y `004-T26` (`c6ddef1`) en el estado registrado en la pausa.
+- Se retoman T29 (`01a23f6f…`) y T26 (`01a23e7b…`) por ID; T48 despachada en `004-T48` (base `a627616`, árbol limpio) con `dispatch/T48-implementer.md`. 3 procesos (tope). T26, T29 y T48 → `en-curso`.
 
 ### 2026-12-03 23:25 CST — Suite con T25: un intermitente conocido; T25 hecha; se abren T48 y T49
 - Suite raíz en `b98490a`: lint, lint web, typecheck (0 errores), `pnpm test` (shared 134, db 56, server 1197 + 1 omitida, web 75, build y despliegue), `check.sh` y presupuesto correctos. E2E: 533 pasaron, 12 omitidas, **1 falló**: `t20-editor.e2e.ts:4` en móvil, axe `color-contrast` 4.46 sobre `dialog-content` (`motion-pop`) y overlay (`motion-fade`) en plena animación. Repetida aislada ×5 en los dos proyectos: 10/10. Es el intermitente que ya vieron T25 y T29, ajeno a T25 (que no toca T20 ni los diálogos compartidos).
