@@ -20,6 +20,7 @@
   import { unsavedGuard } from '$lib/drafts/unsaved-guard';
   import { dialogsText } from '@fo/shared/ui-text/dialogs';
   import ConfirmDialog from '$lib/components/admin/dialogs/confirm-dialog.svelte';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import { Button } from '$lib/components/ui/button';
   import * as Tabs from '$lib/components/ui/tabs';
   import * as Select from '$lib/components/ui/select';
@@ -247,19 +248,26 @@
         },
       );
   }
+  let loadSequence = 0;
   async function load() {
+    const sequence = ++loadSequence;
+    const before = detail ? JSON.stringify(values()) : null;
+    let responseId = '';
     loading = true;
     error = '';
     requestId = '';
     const fetchWithId: typeof fetch = async (...args) => {
       const result = await fetch(...args);
-      requestId = result.headers.get('x-request-id') ?? '';
+      responseId = result.headers.get('x-request-id') ?? '';
       return result;
     };
     const response = await call(
       createApi(fetchWithId).api.admin.settings.$get({ query: {} }),
     );
+    if (sequence !== loadSequence) return;
     loading = false;
+    if (before !== null && JSON.stringify(values()) !== before) return;
+    requestId = responseId;
     if (!response.ok) {
       if (response.error.kind === 'session-expired') session = true;
       error =
@@ -297,6 +305,7 @@
   }
   async function save() {
     if (!detail || busy) return;
+    busy = true;
     errors = {};
     missingMedia = [];
     $siteData = values();
@@ -320,11 +329,13 @@
         }
       if (!aboutValid) errors['about.contentJson'] = t.invalid;
       if (!privacyValid) errors['privacy.contentJson'] = t.invalid;
+      busy = false;
       await focusError();
       return;
     }
-    busy = true;
     error = '';
+    requestId = '';
+    ++loadSequence;
     const fetchWithId: typeof fetch = async (...args) => {
       const result = await fetch(...args);
       requestId = result.headers.get('x-request-id') ?? '';
@@ -349,14 +360,16 @@
     }
     if (response.error.kind === 'api') {
       if (response.error.code === 'EDIT_CONFLICT') {
-        conflictMessage = response.error.message;
+        conflictMessage = requestId
+          ? `${response.error.message} (${t.requestId}: ${requestId})`
+          : response.error.message;
         conflict = true;
         return;
       }
       if (response.error.code === 'VALIDATION_ERROR') {
         errors = fieldErrors(response.error.details, response.error.message);
         missingMedia = mediaErrors(response.error.details);
-        if (missingMedia.length) error = t.mediaMissing;
+        error = missingMedia.length ? t.mediaMissing : response.error.message;
         await focusError();
         return;
       }
@@ -476,9 +489,12 @@
           {t.discard}
         </Button>
       </div>{/if}
-    <div class="min-h-3xl">
-      {#if error}<p role="alert" class="text-error">
-          {error}{#if requestId && error === t.missing}
+    <div class="min-h-touch-target">
+      {#if error}<p role="alert" class="flex items-start gap-sm text-error">
+          <CircleAlert
+            aria-hidden="true"
+            class="shrink-0"
+          />{error}{#if requestId}
             ({t.requestId}: {requestId}){/if}
         </p>{:else if tab !== 'categorias'}<UnsavedBar {dirty} />{/if}
     </div>
@@ -521,6 +537,8 @@
       </div>{/if}
     <form
       class="grid gap-lg"
+      inert={busy}
+      aria-busy={busy}
       novalidate
       onsubmit={(event) => {
         event.preventDefault();
@@ -712,6 +730,7 @@
             else void load();
           }}
         />{/if}
+      {#if busy}<p role="status">{t.saving}</p>{/if}
       {#if tab !== 'categorias'}<div
           class="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface p-md sm:static sm:border-0 sm:p-0"
         >
@@ -751,6 +770,7 @@
 />
 
 <ConfirmDialog
+  fullscreen
   bind:open={leaveOpen}
   title={dialogsText.leaveTitle}
   description={dialogsText.leaveDescription}

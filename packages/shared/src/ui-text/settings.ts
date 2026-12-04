@@ -43,6 +43,7 @@ export const settingsText = {
   changeImage: 'Cambiar',
   removeImage: 'Quitar',
   save: 'Guardar cambios',
+  saving: 'Guardando cambios…',
   saved: 'Datos del sitio actualizados.',
   mediaMissing:
     'Algunas imágenes ya no están disponibles. Selecciónalas de nuevo.',

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { MediaItem } from '@fo/shared/dto';
   import { settingsText as t } from '@fo/shared/ui-text/settings';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import { Button } from '$lib/components/ui/button';
   let {
     id,
@@ -46,5 +47,7 @@
         {t.removeImage}
       </Button>{/if}
   </div>
-  {#if invalid}<p class="text-error text-body-sm">{t.mediaMissing}</p>{/if}
+  {#if invalid}<p class="flex items-start gap-sm text-error text-body-sm">
+      <CircleAlert aria-hidden="true" class="shrink-0" />{t.mediaMissing}
+    </p>{/if}
 </div>

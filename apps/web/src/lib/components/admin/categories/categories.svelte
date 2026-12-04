@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  import { settingsText } from '@fo/shared/ui-text/settings';
   import { superForm } from 'sveltekit-superforms';
   import { zod4Client } from 'sveltekit-superforms/adapters';
   import * as Form from '$lib/components/ui/form';
@@ -25,6 +27,9 @@
   let editing = $state<string | null>(null);
   let name = $state('');
   let fieldError = $state('');
+  let rowErrors = $state<Record<string, string>>({});
+  let loadRequestId = $state('');
+  let editSequence = 0;
   let saving = $state(false);
   const categoryForm = superForm<RenameCategoryInput>(
     { name: '' },
@@ -49,10 +54,17 @@
   });
   async function load() {
     loading = true;
+    let responseId = '';
+    const fetchWithId: typeof fetch = async (...args) => {
+      const response = await fetch(...args);
+      responseId = response.headers.get('x-request-id') ?? '';
+      return response;
+    };
     const response = await call(
-      createApi(fetch).api.admin.categories.$get({ query: {} }),
+      createApi(fetchWithId).api.admin.categories.$get({ query: {} }),
     );
     loading = false;
+    loadRequestId = responseId;
     if (!response.ok) {
       if (response.error.kind === 'session-expired') onsessionexpired();
       error =
@@ -63,11 +75,13 @@
     error = '';
   }
   function cancel() {
+    ++editSequence;
     editing = null;
     fieldError = '';
   }
   async function save(row: CategoryItem) {
     if (saving) return;
+    const sequence = editSequence;
     $categoryData = { name, updatedAt: row.updatedAt };
     const validated = await categoryForm.validateForm({
       update: true,
@@ -78,8 +92,14 @@
       return;
     }
     saving = true;
+    let responseId = '';
+    const fetchWithId: typeof fetch = async (...args) => {
+      const response = await fetch(...args);
+      responseId = response.headers.get('x-request-id') ?? '';
+      return response;
+    };
     const response = await call(
-      createApi(fetch).api.admin.categories[':id'].$patch({
+      createApi(fetchWithId).api.admin.categories[':id'].$patch({
         param: { id: row.id },
         query: {},
         json: validated.data,
@@ -88,7 +108,7 @@
     saving = false;
     if (response.ok) {
       rows = rows.map((entry) => (entry.id === row.id ? response.data : entry));
-      cancel();
+      if (editing === row.id && editSequence === sequence) cancel();
       toast.success(t.saved);
       return;
     }
@@ -107,19 +127,25 @@
             rows = rows.map((entry) =>
               entry.id === row.id ? replacement : entry,
             );
-          cancel();
+          if (editing === row.id && editSequence === sequence) cancel();
           toast.error(t.conflict);
-        } else fieldError = t.failure;
+        } else rowErrors[row.id] = t.failure;
         return;
       }
-      fieldError =
+      const message =
         response.error.code === 'NOT_FOUND'
           ? t.missing
           : response.error.code === 'VALIDATION_ERROR'
             ? (fieldErrors(response.error.details).name ??
               response.error.message)
             : response.error.message;
-    } else fieldError = t.failure;
+      rowErrors[row.id] = responseId
+        ? `${message} (${settingsText.requestId}: ${responseId})`
+        : message;
+    } else
+      rowErrors[row.id] = responseId
+        ? `${t.failure} (${settingsText.requestId}: ${responseId})`
+        : t.failure;
   }
 </script>
 
@@ -127,7 +153,12 @@
   <h2 id="categories-title" class="text-ui-section">{t.title}</h2>
   <p class="text-body-sm text-muted">{t.help}</p>
   {#if loading}<p role="status">{t.loading}</p>
-  {:else if error}<ErrorNotice message={error} onRetry={load} />
+  {:else if error}<ErrorNotice
+      message={loadRequestId
+        ? `${error} (${settingsText.requestId}: ${loadRequestId})`
+        : error}
+      onRetry={load}
+    />
   {:else}<ul class="divide-y divide-rule border-y border-rule">
       {#each rows as row (row.id)}
         <li
@@ -160,14 +191,25 @@
                     {#if fieldError}<p
                         id={'category-error-' + row.id}
                         role="alert"
-                        class="text-error text-body-sm"
+                        class="flex items-start gap-sm text-error text-body-sm"
                       >
-                        {fieldError}
+                        <CircleAlert
+                          aria-hidden="true"
+                          class="shrink-0"
+                        />{fieldError}
                       </p>{/if}
                   {/snippet}
                 </Form.Control>
               </Form.Field>
             {:else}<span class="text-label-md">{row.name}</span>{/if}
+            {#if rowErrors[row.id]}<p
+                role="alert"
+                class="flex items-start gap-sm text-error text-body-sm"
+              >
+                <CircleAlert aria-hidden="true" class="shrink-0" />{rowErrors[
+                  row.id
+                ]}
+              </p>{/if}
             <span class="break-all text-body-sm text-muted">
               {t.address}: {row.slug}
             </span>
@@ -189,7 +231,9 @@
                 variant="outline"
                 disabled={editing !== null}
                 onclick={() => {
+                  ++editSequence;
                   editing = row.id;
+                  delete rowErrors[row.id];
                   name = row.name;
                   fieldError = '';
                 }}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { SuperForm } from 'sveltekit-superforms';
   import * as Form from '$lib/components/ui/form';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import { Input } from '$lib/components/ui/input';
   import { Textarea } from '$lib/components/ui/textarea';
   let {
@@ -60,9 +61,9 @@
         {#if error}<p
             id={id + '-error'}
             role="alert"
-            class="text-error text-body-sm"
+            class="flex items-start gap-sm text-error text-body-sm"
           >
-            {error}
+            <CircleAlert aria-hidden="true" class="shrink-0" />{error}
           </p>{/if}
       </div>
     {/snippet}
