@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:43 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:48 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,11 @@
 - **Siguiente acción:** supervisar T31 (rebase sobre T51, S-03 ≤ 61 440 B, LCP); luego reviewer de T31 (M), integración y T21. Después T36 y T37 (T37: endurecer `t05-shell` gate `editor-temporal` en móvil y la excepción `preload-helper`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:48 CST — T31 tras T51: S-03 62 007 B, LCP 2855 ms; recorte acotado
+- T31 rebasada sobre `c2b064c` (commits `8b9e5d8`…`647a495`, sin conflictos): S-05 58 242, **S-03 62 007 B** (+567), sin Zod; Lighthouse 96/100/92/100, CLS 0, **LCP 2855 ms**; `t31- t07-` 20 pasaron; lint/typecheck/`check.sh` correctos. Avisó «bloqueado» sin intentar el recorte.
+- Coordinador (desglose de chunks de S-03, gzip): runtime común 26 287 + 16 693; layout público 3084; exclusivos: página+compartir 1493, fachadas 1471, `article-view` 892, `card-news` 826 + icono 305, `format` 778, `content-body` 320.
+- Cuota de Codex: ventana de 5 h al **20 %** (renueva 17:53), semanal 40 %. Encargo acotado `dispatch/T31-implementer-recorte.md` (solo presupuesto, sin Lighthouse ni suite). El LCP lo mide el coordinador aparte (sin commit): CSS bloqueante → probar `kit.inlineStyleThreshold`.
 
 ### 2026-12-04 13:43 CST — T33, T51, T34 y T49 hechas; T31 retomada
 - `suite-t51.log` (HEAD `d521ce8`): lint, typecheck, `pnpm test`, `check.sh` correctos; **presupuesto en verde** (S-05 58 242 B; `/aviso-de-privacidad` 0 B); E2E **627 pasaron, 1 fallo**: `[chromium-mobile] t05-shell` «vista previa respeta gate de editor-temporal» (se quedó en `/admin/notas/1/vista-previa` 30 s).
