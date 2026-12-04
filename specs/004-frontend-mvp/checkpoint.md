@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:29 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:31 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** integrar T47 y repetir la suite; T23 hecha si verde; T45 reviewer al siguiente hueco.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:31 CST — T24: excepción para MediaEdit (fullscreen)
+- T24 rebasó sobre `88a0cac` y activó `fullscreen` en subida y destructivo. Se bloqueó porque `admin/media/media-edit.svelte` (T11, compartido con T23) crea su propio `Dialog.Content` sin la opción. Decisión: excepción; T24 no lo toca. **Pendiente para el cierre:** tarea `fix` que propague `fullscreen` en `MediaEdit` y sus diálogos anidados (conflicto, sesión).
 
 ### 2026-12-03 18:29 CST — T45 verificada por el coordinador e integrada
 - T45 es `fix` S: la verifica el coordinador sin reviewer aparte. Opción `fullscreen` (por defecto `false`) en `ui/dialog` y `ui/alert-dialog`, propagada por `confirm-dialog`/`destructive-dialog`; bajo `md` ocupa el viewport (`dvh`, sin radio, `safe-area`, pie fijo); activada solo en los diálogos de usuarios. Capturas 375 revisadas (crear y bloquear). Nota menor: regla global `[data-fullscreen] form > button[type=submit]` algo amplia, acotada a diálogos fullscreen en móvil.
