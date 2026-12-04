@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:40 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:43 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T31 impl (`f004-t31-impl`, `004-T31`, base `830e1c8`), T33 impl (`f004-t33-impl`, `004-T33`, base `b437f3d`), T30 cambios (`f004-t30-impl`, sesión `01a24244-d36e-7340-bc9e-765440d4306f`)
+- Despachos abiertos: T31 impl (`f004-t31-impl`, `004-T31`, base `830e1c8`), T33 impl (`f004-t33-impl`, `004-T33`, base `b437f3d`)
 - Codex: plus (cuenta `5b40985e…`); a las 12:40: 5 h con 27 % restante (se restablece 17:13), semanal con 89 % restante (se restablece 2026-12-11 12:13)
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T30 (cambios), T31 y T33; integrar T33 antes que T31 (rebase de T31 y presupuesto). Sin despachos nuevos mientras la ventana de 5 h esté por debajo del 15 %; T35, T32, T34, T21 y T49 esperan.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:43 CST — T30 integrada (cambios verificados); suite en curso
+- T30 ronda 1 (`5bd7b28`, `bc16cd8`, `d9fbabc`): chips en `rounded-md`; E2E con `pagina=01`, `categoria` repetida y canonical filtrado; prueba renombrada. Diff verificado por el coordinador; `t30-` 8/8 en su worktree. Sin segunda revisión completa (cambio pequeño, criterio de `MEMORY.md` 2026-12-02).
+- Implementer detenido. Integrada en serie (`b437f3d..feat/004-t30-public-posts`) como `21e0027..6aa3ec2`. Suite raíz en curso (`--workers=3`, con T31 y T33 activas).
 
 ### 2026-12-04 12:40 CST — Ritmo de cuota
 - Pantalla de T30 al retomar: «5h 27% left · weekly 89% left». La ventana bajó ~73 % en ~25 min con 3 procesos (más rápido que el 3 % por minuto anotado el 2026-12-02). No se abren tareas nuevas; se cierran las tres en curso.
