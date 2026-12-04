@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:50 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:52 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
 - Despachos abiertos: ninguno (pausa por la ventana de 5 h de Codex)
 - Codex: plus (cuenta `5b40985e…`); ventana de 5 h agotada («try again at 5:15 PM»); semanal ~89 % restante a las 12:40
 - Bloqueo: cuota de 5 h de Codex hasta las 17:15
-- **Siguiente acción:** al restablecerse la cuota (≥ 17:15, leer `account/rateLimits/read`): retomar T33 (`01a24244-d77c-7f82-90b8-547df1781d0d`) y T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) por ID con `dispatch.sh … resume <id>`; integrar T33 antes que T31 (rebase de T31 y presupuesto). Mientras tanto, terminar la suite integrada de T30.
+- **Siguiente acción:** al restablecerse la cuota (≥ 17:15, leer `account/rateLimits/read`): primero T30 ronda 2 (`dispatch/T30-implementer-cambios.md` §Ronda 2, sesión `01a24244-d36e-7340-bc9e-765440d4306f`, S); luego retomar T33 (`01a24244-d77c-7f82-90b8-547df1781d0d`) y T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) por ID con `dispatch.sh … resume <id>`; integrar T33 antes que T31 (rebase de T31 y presupuesto). 
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:52 CST — Suite integrada con T30: un defecto de la prueba de T30
+- Suite raíz en `4ce16b8`: lint, typecheck, `pnpm test` (shared 134, db 56, server 1197 + 1 omitida, web 75), `check.sh` y presupuesto correctos. E2E (`--workers=3`): **586 pasaron, 12 omitidas, 2 fallaron**, ambas `t30-posts.e2e.ts:59` (`@seo`): la aserción fija `http://127.0.0.1:5230` (puerto del worktree) y la raíz sirve en 5200. HTML correcto; defecto de la prueba. Verificado en el código (línea 66).
+- El `t03-session` que vio el reviewer no falló aquí. T30 → `cambios` (ronda 2 en `dispatch/T30-implementer-cambios.md`), pendiente de cuota. No se revierte la integración: es solo la prueba.
 
 ### 2026-12-04 12:50 CST — Pausa por cuota de Codex (se restablece 17:15)
 - T31 y T33 cayeron en `error` con «You've hit your usage limit … try again at 5:15 PM» y el diálogo de cambio de modelo (gpt-6-luna). No se eligió ninguna opción; terminales cerradas. T31 y T33 → `bloqueada` (cuota). La ventana completa se gastó en ~30 min con 3 procesos.

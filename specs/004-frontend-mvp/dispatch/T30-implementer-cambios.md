@@ -21,3 +21,13 @@
 - Verificación: `pnpm --filter @fo/web check && pnpm --filter @fo/web lint && scripts/frontend/check-tokens.sh && FO_TASK=T30 pnpm --filter @fo/web test:e2e t30- --workers=2`.
 - Checkpoint: añade una sección «Cambios de revisión (ronda 1)» con commits y resultados.
 - Sin avisos intermedios. Al terminar: `hc send t6g "T30 implementer hecho: specs/004-frontend-mvp/checkpoints/T30.md"`.
+
+---
+
+# Ronda 2 (suite integrada, 2026-12-04)
+
+- Rama: `feat/004-t30-public-posts` (HEAD `d9fbabc`; ya integrada hasta `6aa3ec2` en `feat/004-frontend-mvp`).
+- **Defecto verificado por el coordinador:** `apps/web/e2e/t30-posts.e2e.ts:66` espera `rel="canonical" href="http://127.0.0.1:5230/notas?pagina=2"` con el puerto del worktree. En la raíz (puerto 5200) falla en los dos proyectos (suite integrada: 586 pasaron, 12 omitidas, 2 fallaron, ambas esta). El HTML es correcto.
+- **Corrección:** construir la URL esperada con el origen real, p. ej. `new URL('/notas?pagina=2', response.url()).href`, y comprobar `rel="canonical" href="<esa URL>"`; igual para `rel="prev"` si se quiere más precisión. Sin puertos ni hosts fijos en ninguna aserción de `t30-*.e2e.ts`.
+- Un commit `test(notas): …`. Verificación: `FO_TASK=T30 pnpm --filter @fo/web test:e2e t30- --workers=2` en el worktree **y**, desde la raíz del worktree con otro puerto, `FO_TASK=T00 pnpm --filter @fo/web test:e2e t30-posts --workers=2` si el entorno de la raíz está preparado (si no, anótalo).
+- Sin avisos intermedios. Al terminar: `hc send t6g "T30 implementer hecho: specs/004-frontend-mvp/checkpoints/T30.md"`.
