@@ -1,13 +1,7 @@
-import type { ClientInit } from '@sveltejs/kit';
+import type { ClientInit } from '@sveltejs/kit/hooks';
 
 export const init: ClientInit = async () => {
-  const path = location.pathname;
-  if (
-    path === '/admin' ||
-    path.startsWith('/admin/') ||
-    path === '/dev/ui' ||
-    path.startsWith('/dev/ui/')
-  ) {
+  if (/^\/(?:admin|dev\/ui)(?:\/|$)/.test(location.pathname)) {
     await import('$lib/zod-jitless');
   }
 };
