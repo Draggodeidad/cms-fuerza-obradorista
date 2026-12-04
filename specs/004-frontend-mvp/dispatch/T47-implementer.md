@@ -4,7 +4,7 @@
 - ID: T47 (`fix`: prueba de entrega de requisitos de T22 con el editor de T23)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `c5ea0c8`
 - Rama: `feat/004-t47-album-handoff-test`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T47`
 - Documentos (solo lectura): tarjeta T47 (abajo), `apps/web/src/lib/components/admin/posts-list/publish-handoff.ts`, `apps/web/src/routes/admin/(session)/(panel)/(gated)/galeria/[id]/+page.svelte`, `apps/web/src/lib/components/admin/editorial/requirements.svelte`, `apps/web/AGENTS.md`.

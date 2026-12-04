@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:27 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:29 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T45 (f004-t45-impl), T25 (f004-t25-impl), T24 cambios (f004-t24-impl)
+- Despachos abiertos: T25 (f004-t25-impl), T24 cambios (f004-t24-impl), T47 (f004-t47-impl)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** despachar T47 al primer hueco; integrarla y repetir la suite; marcar T23 hecha si queda verde.
+- **Siguiente acción:** integrar T47 y repetir la suite; T23 hecha si verde; T45 reviewer al siguiente hueco.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:29 CST — T45 entregada (0ba8d36); T47 despachada
+- T45: árbol limpio; `fdcef77` + checkpoint. t45- 6 pasaron; suite en su worktree 455 pasaron, 11 omitidas; build, typecheck, check.sh correctos (lint raíz solo con la advertencia de t19 ya corregida en integración). Espera hueco para el reviewer.
+- T47 despachada en `004-T47` con base `c5ea0c8` (prioridad: desbloquea T23).
 
 ### 2026-12-03 18:27 CST — Suite tras T23: 2 fallos de T22; se abre T47
 - Suite raíz en `f3ce5c2`+: 478 pasaron, 12 omitidas, 2 fallaron: `t22-albums.e2e.ts:166` «publicación incompleta entrega requisitos al editor» (desktop y móvil) recibe `null` porque el editor de T23 consume la clave con `takePublishMissing`. Comportamiento correcto; prueba vieja (mismo caso que T46).
