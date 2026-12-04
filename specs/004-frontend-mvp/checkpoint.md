@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:30 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:34 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** supervisar T31, T30 y T33 (`hc wait <nombre> --timeout 600`); al entregar cada una, verificar en su worktree y despachar su reviewer (tope: 3 procesos Codex). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:34 CST — Bloqueo de T33 verificado: CA-51 aclarado
+- T33 se bloqueó (12:16) sin commits: el encargo pedía «slug viejo → 301» (regla general de las páginas públicas), pero `getAlbumBySlug` devuelve `PublicAlbum | null` y solo existe `post_slug_redirect`; el inventario (P-07) dice que cambiar el slug de un álbum rompe los enlaces. Verificado.
+- Decisión: CA-51 se aclara en `spec.md` (el 301 es solo de notas; slug viejo de álbum → 404) y el encargo de T33 lo dice en su contrato. Se envía a la sesión viva. T31 sigue con la ampliación (enviada 12:31). Encargo de T49 redactado (`dispatch/T49-implementer.md`, base por fijar).
 
 ### 2026-12-04 12:30 CST — Bloqueo de T31 verificado: se amplía su alcance
 - T31 se bloqueó (12:15) sin commits: `article-view.svelte` (T07) pinta la categoría como `<p>` sin enlace y la portada con un `<img>` propio; el encargo pide categoría enlazada a `/notas?categoria=` y portada con `responsive-image`. Verificado en el código.

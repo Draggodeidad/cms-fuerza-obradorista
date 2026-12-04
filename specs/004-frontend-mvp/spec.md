@@ -143,7 +143,7 @@ Reglas comunes a **todos** los CA de pantalla (no se repiten abajo):
 - **CA-48** — LCP < 2.5 s, CLS < 0.1 (Lighthouse móvil) e INP < 200 ms (Event Timing con CPU 4× en el visor, la fachada y compartir). · `scripts/frontend/lighthouse.sh` y `pnpm --filter @fo/web test:e2e --grep @inp`.
 - **CA-49** — JS público: 0 KB de cliente en S-01, S-02, S-04, S-06, S-07 y S-08; ≤ 60 KB gzip en S-03 y S-05; nada de Tiptap, Zod, Better Auth ni `components/admin`. · `node scripts/frontend/bundle-budget.mjs`.
 - **CA-50** — Open Graph, Twitter Card, canonical y JSON-LD correctos en S-01…S-06. · `pnpm --filter @fo/web test:e2e --grep @seo`.
-- **CA-51** — Slug viejo → 301; borrador, archivado o inexistente → 404 real (estado HTTP). · `pnpm --filter @fo/web test:e2e --grep @estado-http`.
+- **CA-51** — Slug viejo de una nota → 301; borrador, archivado o inexistente → 404 real (estado HTTP). Aclaración 2026-12-04 (bloqueo de T33): los álbumes no tienen redirecciones (solo existe `post_slug_redirect`; inventario P-07, ayuda del slug), así que un slug viejo de álbum es un slug inexistente → 404. · `pnpm --filter @fo/web test:e2e --grep @estado-http`.
 - **CA-52** — `X-Robots-Tag: noindex` en toda respuesta. · `pnpm test:deploy`.
 - **CA-53** — CSP separada para público y panel, sin `unsafe-inline` ni `unsafe-eval` en `script-src`, sin violaciones en la consola durante los E2E; `frame-ancestors 'none'`, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`; panel con `no-store`. · `pnpm --filter @fo/web test:e2e --grep @csp`.
 - **CA-54** — E2E críticos de §16.2: login, crear y publicar nota con portada y verla en público, crear álbum, editar redes, un editor no puede borrar. · `pnpm --filter @fo/web test:e2e --grep @critico`.
