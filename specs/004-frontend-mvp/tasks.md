@@ -61,6 +61,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T47 | `fix`: la prueba de entrega de requisitos de T22 sigue al editor real de T23 | T22, T23 | `W/e2e/t22-albums.e2e.ts` | VB | hecha | `feat/004-t47-album-handoff-test` | f004-t47-impl |
 | T48 | `fix`: axe espera el fin de las animaciones antes de analizar | T02 | `W/e2e/fixtures/axe.ts` | VB | integrando | `feat/004-t48-axe-animations` | f004-t48-impl |
 | T49 | `fix`: `MediaEdit` a pantalla completa en móvil (opción `fullscreen`) | T11, T45 | `L/components/admin/media-picker/media-edit.svelte` | VB | pendiente | `feat/004-t49-media-edit-fullscreen` | — |
+| T50 | `fix`: prueba intermitente de arrastre con ratón en el editor de álbum (T23) | T23, T42 | `W/e2e/t23-editor.e2e.ts` | VB | pendiente | `feat/004-t50-album-drag-test` | — |
 
 ---
 
@@ -811,6 +812,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** `fullscreen` activo en `MediaEdit` y en los diálogos anidados que abre (conflicto, sesión) si los crea él; bajo `md` ocupa el viewport con el pie fijo. Escritorio sin cambios.
 - **Skills:** no aplica.
 - **Verificación:** E2E a 375 (dimensiones del diálogo, sin desborde, axe) y 1280; `t11-`, `t23-` y `t24-` en verde; capturas 375/1280.
+
+### T50 — `fix` serial: prueba de arrastre del editor de álbum (T23)
+- **Objetivo:** que «arrastre envía el orden completo» de `t23-editor.e2e.ts` no falle bajo carga.
+- **Origen:** 2026-12-03: la suite de T29 la reprodujo y, en la raíz sin T29, `--repeat-each=3` dio 1 fallo (`order` sigue `[]` o en el orden original). Suelta el ratón antes de que svelte-dnd-action marque el destino; mismo caso que T42 resolvió en T13.
+- **Rama:** `feat/004-t50-album-drag-test` · **Tamaño:** S · **Puerto:** 5250
+- **Depende de:** T23, T42
+- **Criterios:** VB
+- **Alcance:** `apps/web/e2e/t23-editor.e2e.ts`. Solo esa prueba.
+- **Entregable:** como T42 en T13: arrastrar por pasos, esperar a que el destino se marque (`[data-is-dnd-shadow-item-hint="true"]` acotado a la lista de fotos) antes de `mouse.up()`, y `expect.poll` del orden. Sin tiempos fijos ni `.first()`/`.last()` de orden.
+- **Skills:** no aplica.
+- **Verificación:** `FO_TASK=T50 pnpm --filter @fo/web test:e2e t23-editor --grep 'arrastre envía' --repeat-each=10 --workers=4` en verde con carga (a la vez `FO_TASK=T50 pnpm --filter @fo/web test:e2e t08- t11-`); `t23-` en verde; Prettier.
 
 ## Trazabilidad
 
