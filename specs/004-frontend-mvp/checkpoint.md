@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:14 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:23 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T26 (`f004-t26-impl`, t11c) y T29 (`f004-t29-impl`, t11d)
-- Codex: plus (cuenta `ea0fefbd…`); 5 h al ~55 % a las 23:08 (se restablece 03:42), semanal ~40 %
-- Bloqueo: ninguno
-- **Siguiente acción:** suite integrada con T25 (`5bae580`); seguir T26 y T29; con hueco, T30–T33, T35 y T21 (T34 tras T29).
+- Despachos abiertos: ninguno (pausa por cuota)
+- Codex: plus (cuenta `ea0fefbd…`); 5 h al 100 % (se restablece 2026-12-04 03:43), semanal ~45 %
+- Bloqueo: cuota de 5 h agotada hasta las 03:43. T26 y T29 cortadas cerca del cierre
+- **Siguiente acción:** cerrar la suite integrada con T25 (`b98490a`) y marcar T25 hecha si queda verde. A las 03:43: retomar T29 y T26 por ID (ver registro de la pausa), verificar, revisar e integrar; luego T30–T33, T35 y T21 (T34 tras T29).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:23 CST — Pausa por cuota de Codex (se restablece 03:43)
+- La ventana de 5 h pasó del 0 % (22:42) al 100 % hacia las 23:20, con 3 procesos (~2,6 % por minuto). Codex mostró el diálogo de cambio de modelo en T26 y T29: no se eligió ninguna opción; terminales cerradas. T26 y T29 pasan a `bloqueada` (cuota).
+- Sesiones para retomar por ID:
+  - T29 `01a23f6f-9b4d-7551-bc81-344a65f66011` (worktree `004-T29` @ `48734b8`: `36d608e` refactor `content-body`, `83324e6` landing, `7c9892a` + `48734b8` aserciones JSON-LD). Sin commit: checkpoint y `evidence/T29/lighthouse.json`. Ya pasó: E2E t29- 10, Vitest, capturas 12 + `--check`, lint, typecheck, check.sh, build, presupuesto (inicio 0 B) y Lighthouse 100/100/100/100 (LCP 1697 ms, CLS 0). Falta: la suite completa (dos intentos cortados por el proceso) y la autorrevisión con `## Skills`.
+  - T26 `01a23e7b-7658-7481-bf9d-b9984d95d2d9` (worktree `004-T26` @ `c6ddef1`, 5 commits: categorías, datos del sitio, pruebas, estados y evidencia, formularios compartidos). Sin commit: 8 capturas regeneradas en `evidence/T26/`; estaba revisando el montaje de las capturas de 375.
+- Intermitente recurrente: axe de `t20-editor` en móvil falla por contraste transitorio (4.46) durante la animación de apertura de un diálogo (visto por T25 y T29 en suites con carga; aislada pasa). Candidata a `fix` S: esperar el fin de la animación antes de axe.
 
 ### 2026-12-03 23:14 CST — T25 integrada (cambios verificados); suite en curso
 - T25 ronda 1 (`ae0c142`): secuencia en `load`; `toggle` aplica solo `visible`/`updatedAt` si la fila no cambió y descarta cargas anteriores; ocupado por id (`SvelteSet`); interruptor con `bind:checked` de función (muestra siempre el valor confirmado); icono `CircleAlert` en errores de campo y del formulario; 4 E2E nuevas. Verificado por el coordinador: `check` 0 errores, lint, tokens, `t25-` 18/18, `screenshots --check`; captura `crear-errores-375` revisada. Sin segunda revisión completa (mismo criterio que T23/T24 ronda 1).
