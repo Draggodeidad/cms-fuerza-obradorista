@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 16:53 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:16 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno. **Codex en pausa por cuota** (5 h al 6 %; el usuario indica que se reinicia a las 17:15; semanal 38 %)
+- Despachos abiertos: T31 reviewer (`f004-t31-rev`, `004-T31` @ `9acbec9`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** tras las 17:15 (confirmar la cuota con `account/rateLimits/read`), despachar el reviewer de T31 (`dispatch/T31-reviewer.md`, HEAD `9acbec9`) en un worktree verificado; verificar hallazgos; integrar T31 con su suite. Luego T21, T36 y T37 (T37: Lighthouse de S-05, gate `editor-temporal` en móvil, `preload-helper`).
+- **Siguiente acción:** verificar hallazgos del reviewer de T31; integrar T31 con su suite; crear worktree de T21 (fijar `BASE`) y despacharlo. Luego T36 y T37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:16 CST — Cuota renovada; reviewer de T31 despachado
+- `account/rateLimits/read`: 5 h al 100 % (renueva 22:16), semanal 84 %. Fin de la pausa.
+- Worktree `004-T31` en `9acbec9`, árbol limpio. Reviewer `f004-t31-rev` con `dispatch/T31-reviewer.md`.
 
 ### 2026-12-04 14:00 CST — Encargo de T21 actualizado (pausa de cuota)
 - `dispatch/T21-implementer.md` (del 2026-12-03) contrastado con el código: marcador existente de la vista previa y pruebas de gate de `t05-shell`, `article-view` con cambios de T31, fachadas con CSR en el panel, ritmo de cuota (sin suite completa ni Lighthouse; `t05- t07- t31-`). `Commit base` sigue como `BASE`: se fija al crear el worktree, **después** de integrar T31.
