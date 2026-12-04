@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:25 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:30 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,11 @@
 - **Siguiente acción:** supervisar T31, T30 y T33 (`hc wait <nombre> --timeout 600`); al entregar cada una, verificar en su worktree y despachar su reviewer (tope: 3 procesos Codex). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:30 CST — Bloqueo de T33 (presupuesto JS) verificado: se amplía su alcance
+- T33 lleva `b1f435c` (álbum y visor), `5434983` (pruebas y evidencia) y `abd97b0` (bloqueo). Según su checkpoint: `check`, lint, test, tokens, `t33-` 8/8, capturas 12/12, build, typecheck y `check.sh` correctos.
+- Bloqueo: `bundle-budget.mjs` detecta Zod en S-05 y luego `ENOENT` en un `.map`. Verificado: `$lib/media.ts` reexporta `mediaUrl` de `@fo/shared/media`, que crea un esquema Zod al cargar; solo `media.test.ts` lo usa desde ahí. Antes no se veía porque ninguna página pública enviaba JS. T31 (que hidrata por compartir) también lo necesita.
+- Decisión: T33 amplía su alcance a `$lib/media.ts` y `media.test.ts` (commit `fix` propio) y, solo si el `ENOENT` persiste y la causa está en el verificador, a `bundle-budget.mjs` sin relajar reglas. Encargo `dispatch/T33-implementer-ampliacion.md`. T31 hereda la corrección al integrarse T33 (se integrará antes que T31).
 
 ### 2026-12-04 12:25 CST — Segundo aviso de T31: intermitente, no bloqueo
 - Nota: las entradas de 12:30 y 12:34 llevan la hora estimada adelantada; ocurrieron hacia 12:18–12:20 (el reloj de `now.sh` marca 12:21 al verificar).

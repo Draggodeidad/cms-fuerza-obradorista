@@ -605,7 +605,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Depende de:** T06
 - **Inventario:** S-05
 - **Criterios:** CA-20, CA-48, CA-49, CA-50, CA-51, CA-56, CA-57
-- **Alcance:** `apps/web/src/routes/(public)/galeria/[slug]/**`, `apps/web/src/lib/components/public/lightbox/**`, `packages/shared/src/ui-text/public-album.ts`.
+- **Alcance:** `apps/web/src/routes/(public)/galeria/[slug]/**`, `apps/web/src/lib/components/public/lightbox/**`, `packages/shared/src/ui-text/public-album.ts`; ampliación 2026-12-04 12:30: `apps/web/src/lib/media.ts`, `apps/web/src/lib/media.test.ts` (sin Zod en el cliente público) y, solo si hace falta, `scripts/frontend/bundle-budget.mjs` (`dispatch/T33-implementer-ampliacion.md`).
 - **Entregable:**
   - Rejilla, visor con teclado, gestos, foco, contador, pie y crédito; sin Bits UI si rompe el presupuesto.
 - **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.
