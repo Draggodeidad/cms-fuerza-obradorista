@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:55 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 14:00 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T31 isla (`f004-t31-impl`, `004-T31` @ `685eb4d`, sesión `01a24244-6d85…`)
+- Despachos abiertos: ninguno. **Codex en pausa por cuota** (5 h al 6 %, renueva 17:53; semanal 38 %)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T31 (ADR-0037: `csr = false` y módulo de mejora); verificar presupuesto, Lighthouse y E2E; reviewer de T31 (M); integrar. Luego T21 (ojo: la vista previa usa `article-view` y `content-body` con CSR, sin cambios), T36 y T37 (T37: medir Lighthouse de S-05).
+- **Siguiente acción:** tras las 17:53, despachar el reviewer de T31 (`dispatch/T31-reviewer.md`, HEAD `9acbec9`) en un worktree verificado; verificar hallazgos; integrar T31 con su suite. Luego T21, T36 y T37 (T37: Lighthouse de S-05, gate `editor-temporal` en móvil, `preload-helper`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 14:00 CST — T31 con ADR-0037 verificada; reviewer en espera de cuota
+- T31 `9acbec9` (`perf(notas): mejorar lectura sin hidratar la página`): `csr = false`; `$lib/enhance/post.ts` (aplica `embedFacade` a `.reading`, copiar con aviso `role="status"`, `navigator.share` si existe) cargado con `?worker&url` en `<svelte:head>`; `share.svelte` estático con botones `hidden`; Vitest `post.test.ts`. Implementer: módulo servido compilado (3889 B, sin imports sin resolver), HTML sin arranque de SvelteKit, Zod temporal rechazado por el verificador, Lighthouse **100/100/92/100, LCP 1878 ms**, CLS 0.
+- Coordinador en el worktree: presupuesto **S-03 1683 B**, S-05 58 364 B; `t31- t07-` 24 pasaron y 2 omitidas; Vitest 79. Implementer detenido.
+- Cuota Codex: 5 h al **6 %** (renueva 17:53). **Despachos en pausa** (§9). Encargo del reviewer preparado (`dispatch/T31-reviewer.md`). T31 → `en-revision` (reviewer pendiente).
 
 ### 2026-12-04 13:55 CST — Decisión del usuario: S-03 sin hidratación (ADR-0037); T31 ampliada
 - Usuario eligió «página sin hidratar + script mínimo» frente a ajustar criterios o recortar lo compartido.
