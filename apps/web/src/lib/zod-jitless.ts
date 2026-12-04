@@ -1,4 +1,5 @@
 import { z } from 'zod';
 
-// ADR-0036: el panel necesita jitless por CSP; el hook global cargaría Zod en el público.
+// ADR-0036: init configura antes del router; los layouts cubren navegación cliente.
+// El hook importa este módulo solo en panel y catálogo para no cargar Zod en público.
 z.config({ jitless: true });
