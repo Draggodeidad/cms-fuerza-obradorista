@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:32 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:45 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T25 reviewer (`f004-t25-rev`), T26 (`f004-t26-impl`, t11c) y T29 (`f004-t29-impl`, t11d)
-- Codex: plus (cuenta `ea0fefbd…`); 5 h al 0 % (se restablece 2026-12-04 03:42), semanal 31 %
+- Despachos abiertos: T25 cambios (`f004-t25-impl`, sesión `01a23e65…`), T26 (`f004-t26-impl`, t11c) y T29 (`f004-t29-impl`, t11d)
+- Codex: plus (cuenta `ea0fefbd…`); 5 h al ~55 % a las 23:40 (se restablece 03:42), semanal ~40 %
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar la revisión de T25; seguir T26 y T29; con hueco, T30–T33, T35 y T21 (T34 tras T29).
+- **Siguiente acción:** verificar los cambios de T25 (ronda 1); seguir T26 y T29; con hueco, T30–T33, T35 y T21 (T34 tras T29).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:45 CST — Revisión de T25: cambios
+- Veredicto del reviewer: cambios, 3 bloqueantes. Verificados en el código y en las capturas: (1) `load` sin secuencia y `toggle` reemplaza la fila completa con la respuesta (respuestas tardías pisan el estado); (2) `busyId` único: con un PATCH en curso, los interruptores de otras filas siguen activos y su acción se descarta en silencio; (3) errores del formulario sin icono (`crear-errores-375.jpg`).
+- `T25-review.md` copiado a la raíz. Se retoma la sesión del implementer con `dispatch/T25-implementer-cambios.md`. Cuota: 5 h ~55 % usada en ~55 min con 3 procesos.
 
 ### 2026-12-03 23:32 CST — T25 entregada (d5a5cfd), a revisión
 - T25 se declaró bloqueada (23:05) por fallos de la suite completa ajenos a su diff: `t22-albums:211` (lo corrige T47, ya integrada; la base `88a0cac` de T25 no la tiene) y axe de `t20-editor` en móvil (la suite integrada en `75574fe` pasó con 0 fallos: intermitente por carga). No es bloqueo; cerró su checkpoint en `d5a5cfd`.
