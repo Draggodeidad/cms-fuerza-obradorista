@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:10 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:13 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T25 (`f004-t25-impl`, t11b) y T26 (`f004-t26-impl`, t11c), retomadas por ID
+- Despachos abiertos: T25 (`f004-t25-impl`, t11b), T26 (`f004-t26-impl`, t11c) y T29 (`f004-t29-impl`)
 - Codex: plus (cuenta `ea0fefbd…`); 5 h al 0 % (se restablece 2026-12-04 03:42), semanal 31 %
 - Bloqueo: ninguno
-- **Siguiente acción:** revisar T25 al entregar; seguir T26; con hueco, despachar públicas (T29–T35) y T21.
+- **Siguiente acción:** revisar T25 al entregar (el reviewer ocupa su hueco); seguir T26 y T29; con hueco, T30–T35 y T21.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:13 CST — T29 despachada
+- Worktree `004-T29` (`feat/004-t29-home`) en `06fb76a`, árbol limpio, `tasks.md` presente. Encargo `dispatch/T29-implementer.md` con base `06fb76a`. Sin archivos en común con T25 (redes) ni T26 (sitio y categorías). 3 procesos Codex (tope).
 
 ### 2026-12-03 23:10 CST — Suite verde en 75574fe; T23, T24, T45 y T47 hechas
 - `pnpm lint`, lint web, typecheck (0 errores), `pnpm test` (shared 134, db 56, server 1197 + 1 omitida, web 75, build y despliegue), `check.sh`, presupuesto y E2E `FO_TASK=T00 --workers=3`: **516 pasaron, 12 omitidas, 0 fallos** (exit 0), con T25 y T26 activas.
