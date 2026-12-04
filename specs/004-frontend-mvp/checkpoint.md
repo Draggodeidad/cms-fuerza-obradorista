@@ -1,14 +1,14 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 14:00 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 16:53 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno. **Codex en pausa por cuota** (5 h al 6 %, renueva 17:53; semanal 38 %)
+- Despachos abiertos: ninguno. **Codex en pausa por cuota** (5 h al 6 %; el usuario indica que se reinicia a las 17:15; semanal 38 %)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** tras las 17:53, despachar el reviewer de T31 (`dispatch/T31-reviewer.md`, HEAD `9acbec9`) en un worktree verificado; verificar hallazgos; integrar T31 con su suite. Luego T21, T36 y T37 (T37: Lighthouse de S-05, gate `editor-temporal` en móvil, `preload-helper`).
+- **Siguiente acción:** tras las 17:15 (confirmar la cuota con `account/rateLimits/read`), despachar el reviewer de T31 (`dispatch/T31-reviewer.md`, HEAD `9acbec9`) en un worktree verificado; verificar hallazgos; integrar T31 con su suite. Luego T21, T36 y T37 (T37: Lighthouse de S-05, gate `editor-temporal` en móvil, `preload-helper`).
 
 ## Registro (más reciente arriba)
 
