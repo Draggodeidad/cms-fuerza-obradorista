@@ -28,3 +28,12 @@ scripts/frontend/screenshots.sh T29 --check && node scripts/frontend/bundle-budg
 
 Las de los encargos vigentes. Commits acotados (`fix(inicio): …`), checkpoint añadido (no reescrito) con la ronda 1 y `## Skills` actualizado. Trabaja por bloques sin parar; avisa solo al final:
 `hc send t6g "T29 implementer hecho: specs/004-frontend-mvp/checkpoints/T29.md"`.
+
+## Ronda 2 (coordinador, tras verificar `ba3175f`)
+
+Lo demás de la ronda 1 queda aceptado (secuencia de pruebas 62/62, parámetros DEV protegidos, separador en `ui-text`). Dos ajustes visuales, vistos en `cinco-recientes-1280.jpg`:
+
+1. **Degradado del hero a todo el ancho.** El degradado está en el contenedor centrado (`max-w-page-max`), así que a 1280 quedan franjas más claras a los lados. Muévelo a una capa `absolute inset-0` del `section` (junto a la capa del 55 %), p. ej. `bg-linear-to-r from-ink/60 to-transparent` en escritorio y hacia abajo en móvil, con el mismo resultado de contraste (≥ 4.5:1 con foto blanca; la prueba que ya tienes debe seguir verde).
+2. **Cinco recientes sin vacío.** Con la primera a dos columnas, la tarjeta de la derecha deja un gran vacío debajo (la imagen grande es mucho más alta). Elige una disposición equilibrada sin celdas ni zonas vacías: p. ej. 2 tarjetas en la primera fila (`md:grid-cols-2` para las dos primeras) y 3 en la segunda, con la misma proporción de imagen en todas. La prueba geométrica debe comprobar también que las tarjetas de cada fila tienen la misma altura de imagen.
+
+Verificación: la de la ronda 1 (incluye Lighthouse si cambia el hero). Commit `fix(inicio): …`, checkpoint añadido. Avisa solo al final: `hc send t6g "T29 implementer hecho: specs/004-frontend-mvp/checkpoints/T29.md"`.

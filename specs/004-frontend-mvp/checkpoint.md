@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:46 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:55 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T26 cambios (`f004-t26-impl`, t11q) y T29 cambios (`f004-t29-impl`, sesión `01a23f6f…`)
-- Codex: plus (cuenta `5b40985e…`); 5 h al 42 % a las 23:40 (se restablece 04:25), semanal 69 %
+- Despachos abiertos: T29 ronda 2 (`f004-t29-impl`, sesión `01a23f6f…`)
+- Codex: plus (cuenta `5b40985e…`); 5 h al 68 % a las 23:55 (se restablece 04:25), semanal 73 %
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar los cambios de T26 y T29 (ronda 1) e integrar; suite integrada (T48) en curso.
+- **Siguiente acción:** verificar T29 ronda 2 e integrarla; suite integrada con T26 y T29; marcar hechas si queda verde.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:55 CST — T48 hecha; T26 integrada; T29 a ronda 2
+- Suite raíz con T48 (`c84398d`): lint, typecheck (0 errores), `pnpm test`, `check.sh`, presupuesto y E2E **534 pasaron, 12 omitidas, 0 fallos**. T48 → `hecha`; worktree retirado.
+- **T26 ronda 1** (`a8e6521`, `edc3592`, `3f17855`): formulario `inert` + «Guardando…» durante el `PUT`; `load()` con secuencia y sin pisar ediciones; secuencia de edición por fila en categorías; errores por fila; icono `CircleAlert`; request-id en carga, guardado, conflicto y filas; `ConfirmDialog` con `fullscreen`; reserva del aviso reducida a `min-h-touch-target`. Verificado: `check` 0 errores, lint, tokens, `t26-` 30/30, `screenshots --check`, captura `portada-375` sin la barra encima de campos. Integrada sin segunda revisión completa (criterio de T23–T25) hasta `9906c8c`. **Nota menor para T37:** el espacio entre la descripción y el selector sigue en ~80 px (línea reservada de 44 px + separaciones).
+- **T29 ronda 1** (`1816114`, `ba3175f`): primera reciente a 2 columnas con 5; degradado `from-ink/80 to-ink/60` en el contenedor del texto; enlaces de redes con `max-w-full` y `break-all`; separador en `ui-text`; parámetro DEV `__t29_long_social`. Verificado: `check`, lint, tokens, `t29-`/`t07-`/`t06-`/`t03-` 62/62, `screenshots --check`, presupuesto 0 B. En `cinco-recientes-1280`: el degradado no cubre todo el ancho (franjas claras a los lados) y la tarjeta derecha deja un vacío grande junto a la ancha → ronda 2 (`dispatch/T29-implementer-cambios.md`, sección «Ronda 2»).
 
 ### 2026-12-03 23:46 CST — Revisión de T29: cambios
 - Veredicto: cambios, 3 bloqueantes, verificados: (1) 5 recientes en rejilla de 3 dejan una celda vacía (CA-16/S-32 piden «sin huecos»; `DESIGN.md` §Landing prevé 6); (2) la capa `ink` al 55 % de `DESIGN.md` §Hero da ~4.06:1 al subtítulo `body-lg` sobre una foto blanca; (3) enlaces de redes sin límite de ancho ni partición de palabras (label/handle de hasta 200). Sugerencia aceptada: separador «Nombre · @cuenta» legible.
