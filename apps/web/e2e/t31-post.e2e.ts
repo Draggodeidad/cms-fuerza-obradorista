@@ -154,3 +154,47 @@ test('@axe página 404', async ({ page }) => {
   ).toBe(404);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test('sin JavaScript conserva enlaces y oculta controles', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  const response = await page.goto(slug, { timeout: 30_000 });
+  const html = await response!.text();
+  expect(html).not.toContain('_app/immutable/entry/start');
+  const share = page.getByRole('region', { name: 'Compartir esta nota' });
+  for (const name of ['WhatsApp', 'Facebook', 'X'])
+    await expect(share.getByRole('link', { name, exact: true })).toBeVisible();
+  await expect(share.locator('[data-copy]')).toBeHidden();
+  await expect(share.locator('[data-share]')).toBeHidden();
+  const youtube = page
+    .locator('.embed-facade')
+    .filter({ has: page.locator('button[data-provider="youtube"]') });
+  await expect(youtube.locator('a')).toBeVisible();
+  await expect(youtube.locator('button')).toBeHidden();
+  await context.close();
+});
+
+test('@csp módulo mejora copia y fachada sin violaciones', async ({
+  page,
+  context,
+}) => {
+  const { captureCspViolations } = await import('./fixtures/csp');
+  const violations = await captureCspViolations(page);
+  await context.grantPermissions(['clipboard-write']);
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<title>Video</title>',
+    }),
+  );
+  const response = await page.goto(slug, { timeout: 30_000 });
+  expect(await response!.text()).not.toContain('_app/immutable/entry/start');
+  await page.getByRole('button', { name: 'Copiar enlace' }).click();
+  await expect(page.getByRole('status')).toHaveText('Enlace copiado.');
+  await page.locator('button[data-provider="youtube"]').click();
+  await expect(page.locator('.embed-facade iframe')).toHaveCount(1);
+  expect(violations).toEqual([]);
+});

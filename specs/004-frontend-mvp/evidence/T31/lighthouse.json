@@ -1,11 +1,11 @@
 [
   {
     "route": "/notas/actividad-demo-1-actualizada",
-    "performance": 96,
+    "performance": 100,
     "accessibility": 100,
     "bestPractices": 92,
     "seo": 100,
-    "lcp": 2855.2453250000003,
+    "lcp": 1878.0835499999998,
     "cls": 0
   }
 ]

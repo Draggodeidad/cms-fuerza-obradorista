@@ -1,4 +1,5 @@
 <script lang="ts">
+  import enhanceUrl from '$lib/enhance/post.ts?worker&url';
   import ArticleView from '$lib/content/article-view.svelte';
   import Share from '$lib/components/public/post/share.svelte';
   import CardNews from '$lib/components/public/cards/card-news.svelte';
@@ -7,6 +8,7 @@
 </script>
 
 <svelte:head>
+  <script type="module" src={enhanceUrl}></script>
   <meta property="article:published_time" content={data.post.publishedAt} />
 </svelte:head>
 <main id="contenido" class="mx-auto w-full max-w-page-max px-gutter py-2xl">
