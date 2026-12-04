@@ -7,6 +7,16 @@ export const load: PageServerLoad = async (event) => {
   }
   const home = await getReader(event).getHome();
   if (import.meta.env.DEV) {
+    if (
+      event.url.searchParams.has('__t29_long_social') &&
+      home.socialLinks[0]
+    ) {
+      home.socialLinks[0] = {
+        ...home.socialLinks[0],
+        label: 'L'.repeat(200),
+        handle: 'H'.repeat(200),
+      };
+    }
     if (event.url.searchParams.has('__t29_no_featured'))
       home.featuredPost = null;
     if (event.url.searchParams.has('__t29_no_hero_image'))

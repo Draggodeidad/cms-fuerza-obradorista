@@ -76,3 +76,65 @@ test('@axe estados de la landing', async ({ page }) => {
     await expectNoAxeViolations(page);
   }
 });
+
+test('rejilla de cinco y seis llena la última fila en escritorio', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const query of ['', '?__t29_no_featured']) {
+    await page.goto('/' + query, { timeout: 30_000 });
+    const result = await page
+      .getByRole('region', { name: 'Lo más reciente' })
+      .locator('article')
+      .evaluateAll((items) => {
+        const boxes = items.map((item) => item.getBoundingClientRect());
+        const right = Math.max(...boxes.map((box) => box.right));
+        const bottom = Math.max(...boxes.map((box) => box.top));
+        const final = boxes.filter((box) => Math.abs(box.top - bottom) < 1);
+        return {
+          right,
+          lastRight: Math.max(...final.map((box) => box.right)),
+          count: boxes.length,
+        };
+      });
+    expect(result.count).toBe(query ? 6 : 5);
+    expect(Math.abs(result.right - result.lastRight)).toBeLessThan(1);
+  }
+});
+
+test('redes largas no desbordan y conservan separación', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto('/?__t29_long_social', { timeout: 30_000 });
+  const region = page.getByRole('region', { name: 'Redes sociales' });
+  const link = region.getByRole('link', { name: /L{200}/ });
+  await expect(link).toContainText(`${'L'.repeat(200)} · ${'H'.repeat(200)}`);
+  expect(
+    await link.evaluate((el) => el.getBoundingClientRect().height),
+  ).toBeGreaterThanOrEqual(44);
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+});
+
+test('@axe hero contrasta sobre imagen blanca', async ({ page }) => {
+  await page.route('**/media/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAEAQAAAACBiqPTAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAACYktHRAAB3YoTpAAAAAd0SU1FB+oMBAUwAgYafSYAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMTItMDRUMDU6NDg6MDIrMDA6MDCSMdwOAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTEyLTA0VDA1OjQ4OjAyKzAwOjAw42xksgAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0xMi0wNFQwNTo0ODowMiswMDowMLR5RW0AAAAMSURBVAjXY/jAAIYADwgDwV5b48EAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    }),
+  );
+  await page.goto('/', { timeout: 30_000 });
+  await page
+    .getByRole('region', { name: 'Encuentros y actividades' })
+    .locator('img')
+    .evaluate((img: HTMLImageElement) => img.decode());
+  await expectNoAxeViolations(page);
+});

@@ -30,7 +30,9 @@
     <div
       class:relative={!!settings.heroMedia}
       class:text-on-primary={!!settings.heroMedia}
-      class="mx-auto max-w-page-max px-gutter py-4xl md:py-4xl"
+      class="mx-auto max-w-page-max px-gutter py-4xl md:py-4xl {settings.heroMedia
+        ? 'bg-linear-to-r from-ink/80 to-ink/60'
+        : ''}"
     >
       <h1
         id="hero-title"
@@ -107,7 +109,15 @@
       >
         <h2 id="recent-title" class="text-headline-lg">{t.recent}</h2>
         <div class="mt-lg grid gap-xl md:grid-cols-3">
-          {#each recent as post (post.slug)}<CardNews {post} />{/each}
+          {#each recent as post, index (post.slug)}
+            <div
+              class="min-w-0 {recent.length === 5 && index === 0
+                ? 'md:col-span-2'
+                : ''}"
+            >
+              <CardNews {post} />
+            </div>
+          {/each}
         </div>
         <a
           class="mt-lg inline-flex min-h-touch-target items-center text-label-md text-primary underline"
@@ -162,13 +172,16 @@
         <h2 id="social-title" class="text-headline-lg">{t.social}</h2>
         <div class="mt-lg flex flex-wrap gap-md">
           {#each home.socialLinks as social (social.id)}<a
-              class="inline-flex min-h-touch-target items-center rounded-md border border-rule px-md text-label-md text-primary underline"
+              class="inline-flex min-h-touch-target min-w-0 max-w-full items-center rounded-md border border-rule px-md text-label-md text-primary underline"
               href={social.url}
               rel="noopener"
             >
-              {social.label ||
-                publicText.socialNames[social.platform]}{#if social.handle}
-                · {social.handle}{/if}
+              <span class="break-all">
+                {social.label ||
+                  publicText.socialNames[social.platform]}{social.handle
+                  ? t.socialSeparator + social.handle
+                  : ''}
+              </span>
             </a>{/each}
         </div>
       </section>

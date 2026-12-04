@@ -5,6 +5,7 @@ export const publicHomeText = {
   gallery: 'Galería',
   allAlbums: 'Ver galería',
   social: 'Redes sociales',
+  socialSeparator: ' · ',
   contact: 'Contacto',
   map: 'Ver mapa',
 } as const;
