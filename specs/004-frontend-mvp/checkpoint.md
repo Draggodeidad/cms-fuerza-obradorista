@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:59 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:02 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T33 cambios `jitless` (`f004-t33-impl`, sesión `01a24244-d77c…`), T35 reviewer (`f004-t35-rev`, `004-T35`, HEAD `a7e7f71`)
+- Despachos abiertos: T33 cambios `jitless` (`f004-t33-impl`, sesión `01a24244-d77c…`), T35 cambios (`f004-t35-impl`, sesión `01a24269-8606-7993-af62-2ac364c40b9d`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:02 CST — Revisión de T35: cambios
+- (1) Bloqueante confirmado: `escapeXml` deja pasar caracteres de control prohibidos en XML 1.0; el reviewer publicó una nota con U+0001 y el RSS salió inválido; el esquema de `title` solo limita longitud. Corrección: quitar los caracteres fuera del rango de XML 1.0 dentro de `escapeXml`, con prueba unitaria.
+- (2) BOM aceptado por el smoke: **descartado**. El encargo del reviewer era ambiguo (pedía rechazar comentarios y BOM y aceptar comentarios); un BOM no abre nada (como mucho el primer grupo cae en `*`) y `Response.text()` lo quita antes del smoke.
+- Reviewer: smoke rechaza bots extra, aperturas de `/admin`/`/api`, `Allow` en `*`, falta de `Disallow: /`, cambios de mayúsculas y orden; exige `noindex`. `test:deploy` 119, smoke/http 69, `t35-` 4.
+- `T35-review.md` copiado a la raíz; reviewer cerrado. Se retoma la sesión del implementer con `dispatch/T35-implementer-cambios.md` (incluye renombrar `blocksAllRobots`).
 
 ### 2026-12-04 12:59 CST — T35 entregada, a revisión
 - T35 (`2f0d636`, `a7e7f71`): diff dentro del alcance (sitemap, RSS, `xml.ts`, `robots.txt` con S-33, `deploy-smoke` exige la política exacta línea a línea, pruebas). Según su checkpoint: `test:deploy` 119, smoke/http 69, `t35-` 4, build, lint, typecheck, `check.sh`.
