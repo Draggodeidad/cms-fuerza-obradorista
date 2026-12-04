@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { superForm, type SuperForm } from 'sveltekit-superforms';
+  import { zod4Client } from 'sveltekit-superforms/adapters';
   import { SvelteURL } from 'svelte/reactivity';
   import { goto, replaceState } from '$app/navigation';
   import { page } from '$app/state';
@@ -130,6 +132,16 @@
       ogMediaId: ogMedia?.id ?? null,
     },
     updatedAt: detail?.updatedAt ?? '',
+  });
+  const siteForm = superForm(values(), {
+    SPA: true,
+    validators: zod4Client(updateSettingsSchema),
+    dataType: 'json',
+  });
+  const { form: siteData } = siteForm;
+  const fieldsForm = siteForm as unknown as SuperForm<Record<string, unknown>>;
+  $effect(() => {
+    $siteData = values();
   });
   let dirty = $derived(!!detail && JSON.stringify(values()) !== baseline);
   function tabChanged(item: Tab): boolean {
@@ -287,11 +299,25 @@
     if (!detail || busy) return;
     errors = {};
     missingMedia = [];
+    $siteData = values();
+    const validation = await siteForm.validateForm({
+      update: true,
+      focusOnError: false,
+    });
     const parsed = updateSettingsSchema.safeParse(values());
-    if (!parsed.success || !aboutValid || !privacyValid) {
+    if (!validation.valid || !parsed.success || !aboutValid || !privacyValid) {
       if (!parsed.success)
-        for (const issue of parsed.error.issues)
-          errors[issue.path.join('.')] = issue.message;
+        for (const issue of parsed.error.issues) {
+          const path = issue.path.join('.');
+          errors[path] =
+            path === 'hero.ctaUrl'
+              ? t.invalidCtaUrl
+              : path === 'contact.mapUrl'
+                ? t.invalidMapUrl
+                : path === 'contact.email'
+                  ? t.invalidEmail
+                  : t.invalidField;
+        }
       if (!aboutValid) errors['about.contentJson'] = t.invalid;
       if (!privacyValid) errors['privacy.contentJson'] = t.invalid;
       await focusError();
@@ -307,7 +333,7 @@
     const response = await call(
       createApi(fetchWithId).api.admin.settings.$put({
         query: {},
-        json: parsed.data,
+        json: validation.data,
       }),
     );
     busy = false;
@@ -503,21 +529,29 @@
     >
       <div hidden={tab !== 'portada'} class="grid gap-lg">
         <TextField
+          form={fieldsForm}
+          name="siteName"
           id="settings-siteName"
           label={t.siteName}
           bind:value={siteName}
           error={errors.siteName}
         /><TextField
+          form={fieldsForm}
+          name="tagline"
           id="settings-tagline"
           label={t.tagline}
           bind:value={tagline}
           error={errors.tagline}
         /><TextField
+          form={fieldsForm}
+          name="hero.title"
           id="settings-hero.title"
           label={t.heroTitle}
           bind:value={heroTitle}
           error={errors['hero.title']}
         /><TextField
+          form={fieldsForm}
+          name="hero.subtitle"
           id="settings-hero.subtitle"
           label={t.heroSubtitle}
           bind:value={heroSubtitle}
@@ -534,11 +568,15 @@
           }}
           onremove={() => (heroMedia = null)}
         /><TextField
+          form={fieldsForm}
+          name="hero.ctaLabel"
           id="settings-hero.ctaLabel"
           label={t.ctaLabel}
           bind:value={ctaLabel}
           error={errors['hero.ctaLabel']}
         /><TextField
+          form={fieldsForm}
+          name="hero.ctaUrl"
           id="settings-hero.ctaUrl"
           label={t.ctaUrl}
           bind:value={ctaUrl}
@@ -547,6 +585,8 @@
       </div>
       <div hidden={tab !== 'quienes'} class="grid gap-lg">
         <TextField
+          form={fieldsForm}
+          name="about.title"
           id="settings-about.title"
           label={t.aboutTitle}
           bind:value={aboutTitle}
@@ -577,24 +617,32 @@
       </div>
       <div hidden={tab !== 'contacto'} class="grid gap-lg">
         <TextField
+          form={fieldsForm}
+          name="contact.email"
           id="settings-contact.email"
           label={t.email}
           type="email"
           bind:value={email}
           error={errors['contact.email']}
         /><TextField
+          form={fieldsForm}
+          name="contact.phone"
           id="settings-contact.phone"
           label={t.phone}
           type="tel"
           bind:value={phone}
           error={errors['contact.phone']}
         /><TextField
+          form={fieldsForm}
+          name="contact.address"
           id="settings-contact.address"
           label={t.address}
           bind:value={address}
           error={errors['contact.address']}
           multiline
         /><TextField
+          form={fieldsForm}
+          name="contact.mapUrl"
           id="settings-contact.mapUrl"
           label={t.mapUrl}
           type="url"
@@ -620,11 +668,15 @@
       </div>
       <div hidden={tab !== 'seo'} class="grid gap-lg">
         <TextField
+          form={fieldsForm}
+          name="seo.title"
           id="settings-seo.title"
           label={t.seoTitle}
           bind:value={seoTitle}
           error={errors['seo.title']}
         /><TextField
+          form={fieldsForm}
+          name="seo.description"
           id="settings-seo.description"
           label={t.seoDescription}
           bind:value={seoDescription}

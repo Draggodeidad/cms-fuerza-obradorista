@@ -1,6 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { CategoryItem } from '@fo/shared/schemas/posts';
+  import { superForm } from 'sveltekit-superforms';
+  import { zod4Client } from 'sveltekit-superforms/adapters';
+  import * as Form from '$lib/components/ui/form';
+  import type {
+    CategoryItem,
+    RenameCategoryInput,
+  } from '@fo/shared/schemas/posts';
   import { renameCategorySchema } from '@fo/shared/schemas/posts';
   import { categoriesText as t } from '@fo/shared/ui-text/categories';
   import { call, createApi, fieldErrors } from '$lib/api-client';
@@ -20,6 +26,19 @@
   let name = $state('');
   let fieldError = $state('');
   let saving = $state(false);
+  const categoryForm = superForm<RenameCategoryInput>(
+    { name: '' },
+    {
+      SPA: true,
+      validators: zod4Client(renameCategorySchema),
+      dataType: 'json',
+    },
+  );
+  const { form: categoryData } = categoryForm;
+  $effect(() => {
+    const row = rows.find((entry) => entry.id === editing);
+    $categoryData = row ? { name, updatedAt: row.updatedAt } : { name };
+  });
   $effect(() => {
     dirty =
       editing !== null &&
@@ -49,11 +68,12 @@
   }
   async function save(row: CategoryItem) {
     if (saving) return;
-    const parsed = renameCategorySchema.safeParse({
-      name,
-      updatedAt: row.updatedAt,
+    $categoryData = { name, updatedAt: row.updatedAt };
+    const validated = await categoryForm.validateForm({
+      update: true,
+      focusOnError: false,
     });
-    if (!parsed.success) {
+    if (!validated.valid) {
       fieldError = t.invalid;
       return;
     }
@@ -62,7 +82,7 @@
       createApi(fetch).api.admin.categories[':id'].$patch({
         param: { id: row.id },
         query: {},
-        json: parsed.data,
+        json: validated.data,
       }),
     );
     saving = false;
@@ -115,31 +135,38 @@
         >
           <div class="grid min-w-0 gap-xs">
             {#if editing === row.id}
-              <label for={'category-' + row.id} class="text-label-md">
-                {t.name}
-              </label>
-              <Input
-                id={'category-' + row.id}
-                bind:value={name}
-                aria-invalid={!!fieldError}
-                aria-describedby={fieldError
-                  ? 'category-error-' + row.id
-                  : undefined}
-                onkeydown={(event) => {
-                  if (event.key === 'Escape') cancel();
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    void save(row);
-                  }
-                }}
-              />
-              {#if fieldError}<p
-                  id={'category-error-' + row.id}
-                  role="alert"
-                  class="text-error text-body-sm"
-                >
-                  {fieldError}
-                </p>{/if}
+              <Form.Field form={categoryForm} name="name">
+                <Form.Control>
+                  {#snippet children({ props })}
+                    <label for={'category-' + row.id} class="text-label-md">
+                      {t.name}
+                    </label>
+                    <Input
+                      {...props}
+                      id={'category-' + row.id}
+                      bind:value={name}
+                      aria-invalid={!!fieldError}
+                      aria-describedby={fieldError
+                        ? 'category-error-' + row.id
+                        : undefined}
+                      onkeydown={(event) => {
+                        if (event.key === 'Escape') cancel();
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          void save(row);
+                        }
+                      }}
+                    />
+                    {#if fieldError}<p
+                        id={'category-error-' + row.id}
+                        role="alert"
+                        class="text-error text-body-sm"
+                      >
+                        {fieldError}
+                      </p>{/if}
+                  {/snippet}
+                </Form.Control>
+              </Form.Field>
             {:else}<span class="text-label-md">{row.name}</span>{/if}
             <span class="break-all text-body-sm text-muted">
               {t.address}: {row.slug}

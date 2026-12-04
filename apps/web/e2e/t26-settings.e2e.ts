@@ -344,3 +344,38 @@ test('advierte antes de abandonar cambios internos', async ({ newContext }) => {
     'Cambio pendiente',
   );
 });
+
+test('valida enlaces y correo antes de enviar', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  let writes = 0;
+  await page.route('**/api/admin/settings', async (route) => {
+    if (route.request().method() === 'PUT') writes++;
+    await route.continue();
+  });
+  await page.goto('/admin/sitio');
+  const main = page.getByRole('main');
+  await expect(main.getByLabel('Dirección del botón')).toBeVisible({
+    timeout: 30_000,
+  });
+  await main.getByLabel('Dirección del botón').fill('//ejemplo');
+  await tab(page, 'Contacto', isMobile);
+  await main.getByLabel('Correo electrónico').fill('correo incorrecto');
+  await main.getByLabel('Enlace al mapa').fill('http://ejemplo.test');
+  await main.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(
+    main.getByText(
+      'Usa una URL https:// o una ruta que empiece por /, sin //.',
+    ),
+  ).toBeVisible();
+  await expect(main.getByLabel('Dirección del botón')).toBeFocused();
+  expect(writes).toBe(0);
+  await tab(page, 'Contacto', isMobile);
+  await expect(
+    main.getByText('Escribe un correo electrónico válido.'),
+  ).toBeVisible();
+  await expect(main.getByText('Usa una URL https:// válida.')).toBeVisible();
+});
