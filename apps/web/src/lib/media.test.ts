@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { mediaSrcset, mediaUrl } from './media';
+import { mediaUrl } from '@fo/shared/media';
+import { mediaSrcset } from './media';
 
 it('construye URLs y candidatos de imagen seguros', () => {
   expect(mediaUrl('fotos/una foto.webp', 'https://example.test')).toBe(
