@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:13 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:14 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T33 reviewer (`f004-t33-rev`, `004-T33`, HEAD `aff28b1`)
+- Despachos abiertos: T33 reviewer (`f004-t33-rev`, `004-T33`, HEAD `aff28b1`), T34 (`f004-t34-impl`, `004-T34`, base `b06cc4f`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:14 CST — T34 despachada
+- Worktree `004-T34` (`feat/004-t34-privacy`) en `b06cc4f`, árbol limpio, `tasks.md` presente. Encargo con `content-body` (decisión 23:05), ritmo nuevo y lecciones de T30. Sin archivos en común con T33. T34 → `en-curso`. 2 procesos.
 
 ### 2026-12-04 13:13 CST — T32 verificada (S); T33 a revisión
 - T32 (`90ee9b7`): listado `/galeria` con `card-album` y `pagination` de T06, 404 de S-29, `csr = false` (0 B), parámetros DEV `__t32_pages`/`__t32_empty`. Verificado por el coordinador sin reviewer (S, ritmo nuevo): `check` 0 errores, lint, tokens, `t32-` 8/8, `screenshots --check`; captura `pagina-1-1280` revisada; sin `rounded-full` ni puertos fijos. Se integra al terminar la E2E de la suite de T35. Implementer detenido.

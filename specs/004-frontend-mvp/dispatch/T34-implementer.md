@@ -4,7 +4,7 @@
 - ID: T34 (S-06 Aviso de privacidad)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `b06cc4f`
 - Rama: `feat/004-t34-privacy`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T34`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md`, `plan.md` (§Árbol de rutas, §Datos por superficie, §CSP y cabeceras, §Catálogo de componentes, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T34 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/frontend/inventario-pantallas.md` (S-06 completa y §4), `packages/server/src/public/index.ts` (`getPrivacyNotice`), `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
@@ -18,7 +18,9 @@
 - Pruebas esperadas:
   - `pnpm install --frozen-lockfile && scripts/frontend/dev-env.sh T34`
   - `pnpm --filter @fo/web check && pnpm --filter @fo/web lint && pnpm --filter @fo/web test && scripts/frontend/check-tokens.sh && FO_TASK=T34 pnpm --filter @fo/web test:e2e t34- && scripts/frontend/screenshots.sh T34 && scripts/frontend/screenshots.sh T34 --check && grep -q '^## Skills' specs/004-frontend-mvp/checkpoints/T34.md`
-  - `FO_TASK=T34 pnpm --filter @fo/web test:e2e --workers=2` (suite completa, una vez al final; 2 workers porque la máquina la comparten otros workers) · `pnpm build && pnpm lint && pnpm typecheck && scripts/sdd/check.sh && node scripts/frontend/bundle-budget.mjs`
+  - `pnpm build && pnpm lint && pnpm typecheck && scripts/sdd/check.sh && node scripts/frontend/bundle-budget.mjs`, una vez al final, sin otros builds tuyos en paralelo
+  - **Ritmo de cuota (2026-12-04):** no corras la suite E2E completa ni Lighthouse (los corre el coordinador). Filtra las salidas (`| tail -n 40` o `grep -E 'passed|failed|✘'`).
+  - **Lecciones de T30 (2026-12-04):** en las aserciones de URL absolutas usa el origen real (`new URL('/aviso-de-privacidad', response.url()).href`), nunca un puerto fijo: la raíz sirve en 5200. Controles del sitio público en `rounded-md` (`DESIGN.md` §Shapes).
 - Checkpoint: `specs/004-frontend-mvp/checkpoints/T34.md` (plantilla `specs/_templates/checkpoint-worker.md`, más `## Skills`)
 - Coordinador: terminal `t6g`
 
