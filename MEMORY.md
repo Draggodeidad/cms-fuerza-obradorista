@@ -151,6 +151,6 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 - Con 3 procesos Codex, la ventana de 5 h pasó de 0 % a 100 % en ~32 min (unos 3 % por minuto). Conviene empezar cada ventana por el camino crítico y por los cierres pequeños (arreglos, rondas de cambios) antes que por tareas L.
 - Los cambios pequeños tras una segunda revisión (pocas líneas, verificados por el coordinador con diff y pruebas) se integran sin tercera revisión completa; queda anotado en el checkpoint.
 
-## 2026-12-04 12:40 CST (America/Mexico_City) — Frontend 004: reanudación y encargos preparados
+## 2026-12-04 12:20 CST (America/Mexico_City) — Frontend 004: reanudación y encargos preparados
 - Herdr pasó a `hc` 0.1.23; `run --bg --outlive-parent --name --cwd` y `send --if` siguen igual (`dispatch.sh` sin cambios). Codex muestra el aviso de actualización 0.169 → 0.174 al arrancar con encargo, sin bloquear.
 - Los encargos de T30–T35 se redactaron el 2026-12-03 13:01, antes de decisiones posteriores: al despacharlos, contrastarlos con los componentes compartidos actuales. T31 se bloqueó por `article-view` (categoría sin enlace, portada sin `responsive-image`) y T33 por un «slug viejo → 301» que los álbumes no tienen (CA-51 aclarado: el 301 es solo de notas).
