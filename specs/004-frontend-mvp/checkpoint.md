@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:43 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:50 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T31 impl (`f004-t31-impl`, `004-T31`, base `830e1c8`), T33 impl (`f004-t33-impl`, `004-T33`, base `b437f3d`)
-- Codex: plus (cuenta `5b40985e…`); a las 12:40: 5 h con 27 % restante (se restablece 17:13), semanal con 89 % restante (se restablece 2026-12-11 12:13)
-- Bloqueo: ninguno
-- **Siguiente acción:** supervisar T30 (cambios), T31 y T33; integrar T33 antes que T31 (rebase de T31 y presupuesto). Sin despachos nuevos mientras la ventana de 5 h esté por debajo del 15 %; T35, T32, T34, T21 y T49 esperan.
+- Despachos abiertos: ninguno (pausa por la ventana de 5 h de Codex)
+- Codex: plus (cuenta `5b40985e…`); ventana de 5 h agotada («try again at 5:15 PM»); semanal ~89 % restante a las 12:40
+- Bloqueo: cuota de 5 h de Codex hasta las 17:15
+- **Siguiente acción:** al restablecerse la cuota (≥ 17:15, leer `account/rateLimits/read`): retomar T33 (`01a24244-d77c-7f82-90b8-547df1781d0d`) y T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) por ID con `dispatch.sh … resume <id>`; integrar T33 antes que T31 (rebase de T31 y presupuesto). Mientras tanto, terminar la suite integrada de T30.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:50 CST — Pausa por cuota de Codex (se restablece 17:15)
+- T31 y T33 cayeron en `error` con «You've hit your usage limit … try again at 5:15 PM» y el diálogo de cambio de modelo (gpt-6-luna). No se eligió ninguna opción; terminales cerradas. T31 y T33 → `bloqueada` (cuota). La ventana completa se gastó en ~30 min con 3 procesos.
+- Sesiones para retomar por ID:
+  - **T33** `01a24244-d77c-7f82-90b8-547df1781d0d` (worktree `004-T33` @ `e5178e7`, árbol limpio): `b1f435c` visor, `5434983` pruebas/evidencia, `7b0e30d` sin reexportación de Zod en `$lib/media`, `2a64be4` verificador acepta solo el `rolldown-runtime` con SHA-256 fijo, `0388860` `jitless` en `$lib/zod-jitless.ts` (layouts de `/admin` y `/dev/ui`; `hooks.client.ts` eliminado), `e5178e7` menos JS en el visor (fecha formateada en servidor). Ya pasó: E2E de CSP/formularios (110, un timeout de T04 móvil que aislado pasa), presupuesto S-05 **61 429 B** gzip (límite 61 440: 11 B de margen, sin Zod; resto público 0 B), `t33-` 8/8. Falta: suite completa aislada, build/lint/typecheck/check.sh, Lighthouse y cierre con `## Skills`.
+  - **T31** `01a24244-6d85-75d2-a4b3-ce81f3a9c1b8` (worktree `004-T31` @ `473137f`): `507cf08` `article-view`, `ddb9dc1` página y compartir, `473137f` títulos largos. Sin commit: checkpoint y `evidence/T31/lighthouse.json`. Ya pasó: `t31-` 12/12 (título y JSON-LD hostiles), lint, typecheck, build, `check.sh`. Lighthouse: 94/100/92/100, CLS 0, **LCP 3013 ms** (> 2500, falla CA-47/48): investigar. Dos corridas de la suite completa terminaron con 143 desde fuera (máquina compartida). Falta: suite completa, Lighthouse, presupuesto tras integrar T33 (rebase).
+- Observaciones para el reviewer: margen de 11 B en S-05 (frágil); el hash fijo del runtime falla cerrado al actualizar rolldown.
 
 ### 2026-12-04 12:43 CST — T30 integrada (cambios verificados); suite en curso
 - T30 ronda 1 (`5bd7b28`, `bc16cd8`, `d9fbabc`): chips en `rounded-md`; E2E con `pagina=01`, `categoria` repetida y canonical filtrado; prueba renombrada. Diff verificado por el coordinador; `t30-` 8/8 en su worktree. Sin segunda revisión completa (cambio pequeño, criterio de `MEMORY.md` 2026-12-02).
