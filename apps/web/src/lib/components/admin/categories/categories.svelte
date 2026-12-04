@@ -128,7 +128,11 @@
               entry.id === row.id ? replacement : entry,
             );
           if (editing === row.id && editSequence === sequence) cancel();
-          toast.error(t.conflict);
+          toast.error(
+            responseId
+              ? `${t.conflict} (${settingsText.requestId}: ${responseId})`
+              : t.conflict,
+          );
         } else rowErrors[row.id] = t.failure;
         return;
       }
