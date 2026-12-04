@@ -58,7 +58,7 @@ test('cabeceras por superficie y CSP sin violaciones @csp', async ({
     if (panel) expect(headers['cache-control']).toContain('no-store');
     else {
       expect(script).not.toContain('challenges.cloudflare.com');
-      if (path === '/') expect(await page.locator('script').count()).toBe(0);
+      if (path === '/') expect(await page.locator('script:not([type="application/ld+json"])').count()).toBe(0);
     }
     expect(violations).toEqual([]);
   }

@@ -15,7 +15,7 @@ test('shell, errores y CSP sin JavaScript público @axe @csp', async ({
     const response = await page.goto(path);
     expect(response?.status()).toBe(status);
     expect(response?.headers()['x-robots-tag']).toBe('noindex');
-    expect(await page.locator('script').count()).toBe(0);
+    expect(await page.locator('script:not([type="application/ld+json"])').count()).toBe(0);
     expect(
       await page.evaluate(
         () =>
