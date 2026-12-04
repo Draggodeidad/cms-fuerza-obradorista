@@ -5,12 +5,15 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno
+- Despachos abiertos: T21 (`f004-t21-impl`, `004-T21`, base `061105b`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar hallazgos del reviewer de T31; integrar T31 con su suite; crear worktree de T21 (fijar `BASE`) y despacharlo. Luego T36 y T37.
+- **Siguiente acción:** terminar la suite con T31 (`suite-t31.log`) y marcar T31; supervisar T21 (S: verificación del coordinador). Luego T36 y T37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:19 CST — T21 despachada
+- Worktree `004-T21` en `061105b` (incluye T31), árbol limpio; `Commit base` fijado en el encargo. T21 → `en-curso`.
 
 ### 2026-12-04 17:19 CST — Revisión de T31 aprobada; T31 integrada
 - Reviewer: **aprobado** sin hallazgos. Vitest 79; `t31- t07-` 24 pasaron y 2 omitidas; presupuesto S-03 1683 B; Zod temporal en `post.ts` rechazado (rc=1) y restaurado con `git diff --exit-code`; objetivos táctiles de compartir ≥ 44 px a 375; capturas 375/1280 sin desborde. No comprobó la caché del módulo ni T21.
