@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:19 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:28 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** terminar la suite con T31 (`suite-t31.log`) y marcar T31; supervisar T21 (S: verificación del coordinador). Luego T36 y T37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:28 CST — Bloqueo de T21 («Probar»): se aceptan las etiquetas existentes
+- T21 (`f0ecfd4`, `ed6d900` + cambios sin commit): `t21-` 6, `t05- t07- t31-` 64 + 2 omitidas, Vitest 79, check/lint/tokens/build/typecheck/`check.sh` correctos. Bloqueó porque el encargo pedía la fachada con «Probar» y el HTML del servidor (`render.ts`) trae «Ver video de YouTube», etc.
+- **Decisión del coordinador:** «Probar» viene del inventario (P-05, l. 286) como descripción de la acción de cargar el contenido real; CA-7 solo exige «embeds con fachada». La vista previa debe mostrar lo mismo que el público: se aceptan las etiquetas del renderizador sin cambios. El error es del encargo, no de T21. Se pide cerrar (commit pendiente y aviso).
 
 ### 2026-12-04 17:19 CST — T21 despachada
 - Worktree `004-T21` en `061105b` (incluye T31), árbol limpio; `Commit base` fijado en el encargo. T21 → `en-curso`.
