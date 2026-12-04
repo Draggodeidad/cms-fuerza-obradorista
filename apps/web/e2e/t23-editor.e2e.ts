@@ -553,10 +553,11 @@ test('arrastre envía el orden completo', async ({ page, isMobile }) => {
   await expect(main.getByRole('heading', { name: 'Editar álbum' })).toBeVisible(
     { timeout: 30_000 },
   );
-  const origin = main.locator(
+  const list = main.locator('#album-photos [role="list"]');
+  const origin = list.locator(
     `[data-item-id="${photo.id}"] [data-drag-handle]`,
   );
-  const target = main.locator(`[data-item-id="${second.id}"]`);
+  const target = list.locator(`[data-item-id="${second.id}"]`);
   await origin.scrollIntoViewIfNeeded();
   const start = await origin.boundingBox();
   const end = await target.boundingBox();
@@ -568,8 +569,13 @@ test('arrastre envía el orden completo', async ({ page, isMobile }) => {
   );
   await page.mouse.down();
   await page.mouse.move(end!.x + end!.width * 0.8, end!.y + end!.height / 2, {
-    steps: 15,
+    steps: 20,
   });
+  await expect(
+    list.locator(
+      `[data-item-id="${second.id}"] ~ [data-is-dnd-shadow-item-hint="true"]`,
+    ),
+  ).toHaveCount(1);
   await page.mouse.up();
   await expect.poll(() => order).toEqual([second.id, photo.id]);
 });

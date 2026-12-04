@@ -14,21 +14,23 @@ for (const role of ['editor', 'admin'] as const) {
     });
     const page = await context.newPage();
     const response = await context.request.get(
-      '/api/admin/media?page=1&pageSize=20',
+      '/api/admin/media?page=1&pageSize=20&q=demo-foto-01.png',
     );
     const data = (await response.json()) as {
       items: { id: string; originalName: string | null }[];
     };
-    expect(data.items.length).toBeGreaterThan(0);
-    const item = data.items[0]!;
-    await page.goto(`/admin/medios?media=${item.id}`);
+    const item = data.items.find(
+      (entry) => entry.originalName === 'demo-foto-01.png',
+    );
+    expect(item).toBeDefined();
+    await page.goto(`/admin/medios?media=${item!.id}`);
     const main = page.getByRole('main');
     await expect(
       main.getByRole('heading', { name: 'Biblioteca de medios' }),
     ).toBeVisible({ timeout: 30_000 });
     const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
     await expect(
-      detail.getByText(item.originalName ?? 'Imagen sin nombre'),
+      detail.getByText(item!.originalName ?? 'Imagen sin nombre'),
     ).toBeVisible({ timeout: 30_000 });
     await expect(detail.getByRole('heading', { name: 'Usos' })).toBeVisible();
     if (role === 'editor')
