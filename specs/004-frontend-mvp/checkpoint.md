@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:23 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:29 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T49 (`f004-t49-impl`, `004-T49`, base `1a4c44d`), T31 cierre (`f004-t31-impl`, sesión `01a24244-6d85…`)
+- Despachos abiertos: T49 (`f004-t49-impl`, `004-T49`, base `1a4c44d`), T51 (`f004-t51-impl`, `004-T51`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** terminar la suite con T33 (`suite-t33.log`) e integrar T34; supervisar T49 y T31 (rebase, presupuesto, LCP); T31 a reviewer (M). Después T21 (tras T31) y luego T36 y T37.
+- **Siguiente acción:** integrar T51 con su suite (debe dejar el presupuesto en verde en la raíz); integrar T34; retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre T51 para recortar S-03 (~62 KB estimado) y bajar el LCP 2732 ms; luego T21, T36 y T37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:29 CST — El JS público crece con cada ruta: T51 (`router.resolution: 'server'`)
+- T31 (rebase sobre `e1df31a`, commits `54e80f7`…`6661e6e`): S-03 **65 382 B**, S-05 61 618 B (> 61 440), sin Zod; Lighthouse 96/100/92/100, CLS 0, **LCP 2732 ms** (portada con `fetchpriority=high`, eager y descubrible; fases sin simular TTFB 170 / retraso 11 / carga 76 / render 21 ms; CSS bloqueante e hidratación). `t31-` `t07-` 20 pasaron; lint, typecheck y `check.sh` correctos. Se bloqueó por el presupuesto.
+- Verificado por el coordinador: **en la raíz sin T31** el presupuesto ya falla: S-05 61 539 B (suite de T33, rc=1). En el worktree de T33 medía 61 436 B. Causa: SvelteKit envía al cliente la lista de todas las rutas en el chunk de entrada; cada ruta integrada (T32, y luego T34, T21…) suma bytes a toda página pública con CSR. El margen de 4 B no era real.
+- Medición del coordinador en un worktree temporal (sin commit, ya retirado): con `router: { resolution: 'server' }` S-05 baja a **58 241 B** (−3,3 KB) y deja de depender del número de rutas.
+- **Decisión del coordinador (reversible):** nueva tarea **T51** (`fix` serial S) con esa opción en `vite.config.ts`, verificada con E2E de navegación en cliente del panel sin violaciones de CSP. T33 queda `integrando` hasta que T51 deje el presupuesto en verde. T31 espera a T51 (rebase y recorte de ~1 KB en S-03 más el LCP); terminal cerrada, se retoma por ID.
 
 ### 2026-12-04 13:23 CST — T31 retomada para cierre
 - Worktree `004-T31` en `473137f` (checkpoint y `lighthouse.json` sin commit). Sesión `01a24244-6d85…` retomada con `dispatch/T31-implementer-cierre.md`: rebase sobre `feat/004-frontend-mvp` (ya trae T33), presupuesto S-03, diagnóstico del LCP 3013 ms con el informe de Lighthouse, `t31-` y `t07-`. T31 → `en-curso`. 2 procesos.

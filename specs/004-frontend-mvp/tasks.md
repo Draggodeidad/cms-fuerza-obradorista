@@ -42,7 +42,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | hecha | `feat/004-t28-audit` | f004-t28-rev |
 | T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts`, `L/content/content-body.svelte` y `L/content/article-view.svelte` (ampliación 23:05); aserciones de `t03-csp.e2e.ts:61` y `t06-public.e2e.ts:18` (23:12) | CA-16, CA-47, CA-48, CA-50 | hecha | `feat/004-t29-home` | f004-t29-impl |
 | T30 | S-02 Listado de notas | T06, TA1 | `R/(public)/notas/+page.*`, `L/components/public/posts/**`, `UT/public-posts.ts` | CA-17, CA-50, CA-51 | hecha | `feat/004-t30-public-posts` | `f004-t30-impl` (Codex) |
-| T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | en-curso | `feat/004-t31-public-post` | `f004-t31-impl` (Codex) |
+| T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | bloqueada (espera T51) | `feat/004-t31-public-post` | `f004-t31-impl` (Codex) |
 | T32 | S-04 Listado de álbumes | T06 | `R/(public)/galeria/+page.*`, `L/components/public/albums/**`, `UT/public-albums.ts` | CA-19, CA-50 | hecha | `feat/004-t32-public-albums` | coordinador (S) |
 | T33 | S-05 Álbum con visor | T06 | `R/(public)/galeria/[slug]/**`, `L/components/public/lightbox/**`, `UT/public-album.ts` | CA-20, CA-48, CA-49, CA-50, CA-51 | integrando | `feat/004-t33-lightbox` | `f004-t33-rev` (Codex) |
 | T34 | S-06 Aviso de privacidad | T06, T07, T29 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | en-revision | `feat/004-t34-privacy` | coordinador (S) |
@@ -62,6 +62,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T48 | `fix`: axe espera el fin de las animaciones antes de analizar | T02 | `W/e2e/fixtures/axe.ts` | VB | hecha | `feat/004-t48-axe-animations` | f004-t48-impl |
 | T49 | `fix`: `MediaEdit`, `conflict-dialog` y `session-expired-dialog` a pantalla completa en móvil (opción `fullscreen`) | T09, T11, T45 | `L/components/admin/media-picker/media-edit.svelte`, `L/components/admin/dialogs/{conflict,session-expired}-dialog.svelte` | VB | en-curso | `feat/004-t49-media-edit-fullscreen` | `f004-t49-impl` (Codex) |
 | T50 | `fix`: pruebas intermitentes de arrastre (T23) y de detalle de la biblioteca (T24) | T23, T24, T42 | `W/e2e/t23-editor.e2e.ts`, `W/e2e/t24-media.e2e.ts` | VB | hecha | `feat/004-t50-album-drag-test` | f004-t50-impl |
+| T51 | `fix`: resolución de rutas en el servidor para que el JS público no crezca con cada ruta (CA-49) | T01, T33 | `W/vite.config.ts` | CA-49, VB | en-curso | `feat/004-t51-server-routing` | `f004-t51-impl` (Codex) |
 
 ---
 
@@ -824,6 +825,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** como T42 en T13: arrastrar por pasos, esperar a que el destino se marque (`[data-is-dnd-shadow-item-hint="true"]` acotado a la lista de fotos) antes de `mouse.up()`, y `expect.poll` del orden. Sin tiempos fijos ni `.first()`/`.last()` de orden.
 - **Skills:** no aplica.
 - **Verificación:** `FO_TASK=T50 pnpm --filter @fo/web test:e2e t23-editor --grep 'arrastre envía' --repeat-each=10 --workers=4` en verde con carga (a la vez `FO_TASK=T50 pnpm --filter @fo/web test:e2e t08- t11-`); `t24-media.e2e.ts:5 --repeat-each=10` a la vez que `t23-`; `t23-` y `t24-` en verde; Prettier.
+
+### T51 — `fix` serial: resolución de rutas en el servidor (CA-49)
+- **Objetivo:** que S-03 y S-05 no crezcan con cada ruta nueva y vuelvan a caber en ≤ 60 KB gzip.
+- **Origen:** 2026-12-04: tras integrar T32 y T33, S-05 mide 61 539 B en la raíz (61 436 B en el worktree de T33). SvelteKit envía al cliente la lista completa de rutas en el chunk de entrada, así que cada ruta nueva suma bytes a toda página pública con CSR. Medición del coordinador (sin commit) con `router: { resolution: 'server' }`: S-05 58 241 B.
+- **Rama:** `feat/004-t51-server-routing` · **Tamaño:** S · **Puerto:** 5251
+- **Depende de:** T01, T33
+- **Criterios:** CA-49, VB
+- **Alcance:** `apps/web/vite.config.ts` (solo la opción `router` de `sveltekit()`), `apps/web/e2e/t51-*.e2e.ts`, `specs/004-frontend-mvp/checkpoints/T51.md`.
+- **Entregable:** `router: { resolution: 'server' }` con un comentario que cite CA-49 y este origen. El panel (CSR) sigue navegando; CSP sin cambios.
+- **Skills:** no aplica.
+- **Verificación:** `node scripts/frontend/bundle-budget.mjs` (S-05 ≤ 61 440 B y menor que antes; anota S-05 y el resto); E2E `t51-` que navegue en cliente dentro del panel (p. ej. de Inicio a Notas y a Galería) y a una ruta del panel no visitada, sin violaciones de CSP; `t05-`, `t03-`, `t33-` en verde; `pnpm build && pnpm lint && pnpm typecheck`.
 
 ## Trazabilidad
 
