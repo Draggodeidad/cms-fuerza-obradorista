@@ -38,7 +38,7 @@ function requireCheck(condition) {
   if (!condition) throw new Error('response');
 }
 
-function blocksAllRobots(body) {
+function matchesRobotsPolicy(body) {
   const lines = body
     .split(/\r?\n/)
     .map((line) => line.split('#')[0].trim())
@@ -110,7 +110,7 @@ async function check(origin, method, path) {
       );
     } else {
       requireCheck(
-        type?.toLowerCase() === 'text/plain' && blocksAllRobots(body),
+        type?.toLowerCase() === 'text/plain' && matchesRobotsPolicy(body),
       );
     }
   }
