@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:50 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 22:44 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
-- Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: ninguno (pausa por cuota)
-- Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
-- Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** a las 22:53 (o al cambiar de cuenta): retomar T47, T25 y T26 por ID; integrar T47 y repetir la suite; marcar T23, T45 y T24 hechas si queda verde; luego públicas.
+- Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
+- Despachos abiertos: T47, T25 y T26 (retomadas por ID: `f004-t47-impl`, `f004-t25-impl`, `f004-t26-impl`)
+- Codex: plus (cuenta `ea0fefbd…`); 5 h al 0 % (se restablece 2026-12-04 03:42), semanal 31 %
+- Bloqueo: ninguno
+- **Siguiente acción:** verificar e integrar T47 y repetir la suite; marcar T23, T45 y T24 hechas si queda verde; revisar T25 al entregar; seguir T26; luego públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 22:44 CST — Reanudación tras el restablecimiento de la cuota
+- Cuota leída por `account/rateLimits/read`: 5 h al 0 %, semanal 31 % (cuenta `ea0fefbd…`). Sin terminales Codex vivas.
+- Estado en disco: T47 con cambio sin commit en `t22-albums.e2e.ts` (su E2E ×5 ya pasó, 150) y checkpoint sin commit; T25 en `8c043fc` (3 commits) con checkpoint sin commit; T26 en `314276e` sin cambios.
+- Se retoman las tres por ID con `codex resume` (3 procesos, el tope). T25, T26 y T47 pasan a `en-curso`.
 
 ### 2026-12-03 18:50 CST — Suite integrada en 74404d8 (T23, T45, T24)
 - Lint, typecheck, test, build, check.sh, tokens, cabeceras y presupuesto correctos. E2E: 514 pasaron, 12 omitidas, 2 fallaron: solo `t22-albums.e2e.ts:166` (desktop y móvil), el caso conocido que corrige T47. Sin otras regresiones de T23, T45 ni T24.
