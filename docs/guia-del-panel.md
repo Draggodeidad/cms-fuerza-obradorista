@@ -19,9 +19,10 @@ Esta protección añade un código de una aplicación autenticadora a tu contras
 
 1. Entra a **Mi cuenta** y toca **Activar verificación en dos pasos**.
 2. Confirma tu contraseña y toca **Continuar**. Escanea el código con tu aplicación autenticadora o copia la clave en ella.
-3. Escribe el código de seis dígitos de la aplicación y continúa.
-4. Guarda los códigos de respaldo en un lugar seguro. Cada uno sirve una sola vez. Marca **Guardé mis códigos en un lugar seguro** y toca **Terminar**.
-5. Si eres editor, puedes elegir **Desactivar** y confirmar tu contraseña. Los administradores deben mantenerla activada.
+3. Toca **Continuar**.
+4. Escribe el código de seis dígitos de la aplicación y continúa.
+5. Guarda los códigos de respaldo en un lugar seguro. Cada uno sirve una sola vez. Marca **Guardé mis códigos en un lugar seguro** y toca **Terminar**.
+6. Si eres editor, puedes elegir **Desactivar** y confirmar tu contraseña. Los administradores deben mantenerla activada.
 
 ## Notas
 
@@ -31,8 +32,9 @@ Esta protección añade un código de una aplicación autenticadora a tu contras
 2. Abre **Detalles**, elige **Categoría** y toca **Elegir portada**. Añade texto alternativo: describe la imagen para quien no puede verla. Completa también el texto alternativo de las imágenes del contenido.
 3. Toca **Guardar** para guardar el borrador. Para revisar cómo se verá, toca **Vista previa**; si hay cambios pendientes, elige **Guardar y abrir**. Usa **Volver al editor** para regresar.
 4. Para publicar, guarda los cambios y toca **Publicar**. Si aparece **Antes de publicar**, completa lo que se indique y vuelve a intentarlo.
-5. Para retirar una nota del sitio, toca **Retirar de publicación**. Para guardarla en el archivo, toca **Archivar**. Puedes usar **Restaurar a borrador** para volver a trabajar en ella.
-6. Solo una persona administradora puede usar **Eliminar definitivamente**. Revisa el nombre antes de confirmar.
+5. Para editar una nota existente, abre **Notas** y toca su título. En **Detalles**, usa **Cambiar portada** para elegir otra imagen. Toca **Guardar** para guardar los cambios; si la nota está publicada, se actualiza en el sitio al guardar.
+6. Para retirar una nota del sitio, toca **Retirar de publicación**. Para guardarla en el archivo, toca **Archivar**. Puedes usar **Restaurar a borrador** para volver a trabajar en ella.
+7. Solo una persona administradora puede usar **Eliminar definitivamente**. Revisa el nombre antes de confirmar.
 
 ## Publicaciones de redes en una nota
 
@@ -48,8 +50,9 @@ Esta protección añade un código de una aplicación autenticadora a tu contras
 1. Abre **Galería**, toca **Nuevo álbum**, escribe el **Título** y toca **Crear álbum**.
 2. En **Datos del álbum**, completa la descripción, fecha y lugar si corresponden; toca **Guardar**.
 3. En **Fotos del álbum**, toca **Subir fotos** o **Agregar desde la biblioteca**. Describe cada foto con **Editar texto alternativo y crédito**. Puedes añadir un **Pie de foto** y tocar **Guardar pie**.
-4. Elige **Usar como portada** en una foto si quieres una portada. Para publicar, agrega al menos una foto con texto alternativo y toca **Publicar**.
-5. Usa **Archivar** para retirar el álbum del sitio o **Restaurar a borrador** para volver a editarlo. Solo una persona administradora puede elegir **Eliminar definitivamente**.
+4. Usa **Mover antes** o **Mover después** para ordenar las fotos. Para quitar una, toca **Quitar del álbum** y confirma. Un álbum publicado debe conservar al menos una foto.
+5. Elige **Usar como portada** en una foto si quieres una portada. Para publicar, agrega al menos una foto, pon texto alternativo en todas las fotos y toca **Publicar**.
+6. Para retirar un álbum publicado del sitio y devolverlo a borrador, toca **Retirar de publicación**. También puedes usar **Archivar** para retirarlo y guardarlo en el archivo; usa **Restaurar a borrador** para volver a editarlo. Solo una persona administradora puede elegir **Eliminar definitivamente**.
 
 ## Imágenes
 
