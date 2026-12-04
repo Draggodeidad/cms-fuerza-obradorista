@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:37 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:38 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T36 reviewer (`f004-t36-rev`, `004-T36` @ `2bbef79`)
+- Despachos abiertos: T36 cambios (`f004-t36-impl`, `004-T36` @ `2bbef79`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** terminar la suite con T21 (`suite-t21.log`) y marcar T21; después T36 (guía del panel) y T37 (endurecimiento; incluir Lighthouse de S-05, gate `editor-temporal` en móvil y `preload-helper`).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:38 CST — Revisión de T36: cambios; devueltos al implementer
+- Veredicto «cambios». Verificados en el código: (1) 2FA: falta tocar **Continuar** entre el QR y el campo del código (`enrollment.svelte`, paso 2→3) → **bloqueante**; (2) álbumes: publicar exige texto alternativo en **todas** las fotos (`albums/service.ts`, `publish`), la guía decía «al menos una» → **bloqueante**. Sugerencias aceptadas por ser tareas habituales: (3) editar nota existente y **Cambiar portada**; (4) reordenar (**Mover antes/después**), **Quitar del álbum** y **Retirar de publicación** en álbumes.
+- `T36-review.md` copiado a la raíz; reviewer cerrado. Encargo `dispatch/T36-implementer-cambios.md` (nuevo proceso: la sesión del implementer no quedó registrada). T36 → `en-curso`.
 
 ### 2026-12-04 17:37 CST — Reviewer de T36 en marcha (t12p) tras dos pánicos
 - t12n repitió el pánico de ratatui (índice en la columna 119 con el panel a 115). Hipótesis: carrera entre el arranque de Codex y `herdr-app do terminal.keep` de `dispatch.sh`, que encoge el panel mientras Codex dibuja. Lanzado con el mismo comando y la misma tarea que `dispatch.sh`, pero colocando el panel 12 s después: arrancó y sigue trabajando (t12p). Registrado en `MEMORY.md`.
