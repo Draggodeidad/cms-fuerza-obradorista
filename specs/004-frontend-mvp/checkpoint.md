@@ -12,6 +12,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-03 23:42 CST — Reviewer de T29 relanzado
+- El primer reviewer (t11n) salió con 101: pánico de la interfaz de Codex (ratatui «index outside of buffer», panel de 55 columnas) antes de crear sesión. Sin cambios en el worktree. Relanzado como t11p con el mismo encargo.
+
 ### 2026-12-03 23:41 CST — T26 y T29 entregadas, a revisión
 - **T26** (`517e0d2`, 7 commits): declaró bloqueo por `t22-albums` (lo corrige T47; su base `314276e` no la tiene) y un timeout de `t05` (pasó aislado). Diagnóstico enviado; cerró en hecho. Verificado por el coordinador: diff dentro del alcance; `check` 0 errores, lint, tokens, `t26-` 22/22, `screenshots --check` (24) y `## Skills`. Capturas `portada-375` y `categorias-1280` revisadas: hueco vacío grande bajo el encabezado y barra fija encima del campo de imagen en 375 → al reviewer.
 - **T29** (`b1b546e`): declaró bloqueo por `t23-editor › arrastre envía el orden completo`, que en la raíz (sin T29) también falla 1 de 3 con `--repeat-each=3`: intermitente de la prueba de arrastre con ratón de T23 bajo carga (como T42 en T13). Cerró en hecho. Verificado: `check`, lint, tokens, `t29-` + `t07-` 18/18, `screenshots --check`; aserciones de `t03`/`t06` solo excluyen JSON-LD. En `completa-1280`: 5 recientes dejan un hueco en la rejilla de 3 (CA-16 pide «sin huecos»), imagen del hero sin cubrir y enlaces de redes pequeños → al reviewer.
