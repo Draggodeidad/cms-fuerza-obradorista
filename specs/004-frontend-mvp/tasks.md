@@ -48,7 +48,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T34 | S-06 Aviso de privacidad | T06, T07, T29 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | hecha | `feat/004-t34-privacy` | coordinador (S) |
 | T35 | S-09, S-10 y S-11: sitemap, robots y RSS | T06 | `R/(feeds)/**`, `W/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs` … | CA-24, CA-25, CA-26, CA-52 | hecha | `feat/004-t35-feeds` | `f004-t35-impl` (Codex) |
 | T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | hecha | `feat/004-t36-admin-guide` | coordinador (cambios) |
-| T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | pendiente | `feat/004-t37-hardening` | |
+| T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | en-curso | `feat/004-t37-hardening` | `f004-t37-impl` (Codex) |
 | T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | hecha | `feat/004-t38-web-lint` | f004-t38-impl |
 | T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | hecha | `feat/004-t39-client-ip` |  |
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
@@ -63,6 +63,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T49 | `fix`: `MediaEdit`, `conflict-dialog` y `session-expired-dialog` a pantalla completa en móvil (opción `fullscreen`) | T09, T11, T45 | `L/components/admin/media-picker/media-edit.svelte`, `L/components/admin/dialogs/{conflict,session-expired}-dialog.svelte` | VB | hecha | `feat/004-t49-media-edit-fullscreen` | coordinador (S) |
 | T50 | `fix`: pruebas intermitentes de arrastre (T23) y de detalle de la biblioteca (T24) | T23, T24, T42 | `W/e2e/t23-editor.e2e.ts`, `W/e2e/t24-media.e2e.ts` | VB | hecha | `feat/004-t50-album-drag-test` | f004-t50-impl |
 | T51 | `fix`: resolución de rutas en el servidor para que el JS público no crezca con cada ruta (CA-49) | T01, T33 | `W/vite.config.ts` | CA-49, VB | hecha | `feat/004-t51-server-routing` | `f004-t51-impl` (Codex) |
+| T52 | `fix`: el verificador de presupuesto no exime `preload-helper` por nombre (CA-49) | T02, T33 | `scripts/frontend/bundle-budget.mjs` | CA-49 | en-curso | `feat/004-t52-budget-preload-helper` | `f004-t52-impl` (Codex) |
 
 ---
 
@@ -837,6 +838,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** `router: { resolution: 'server' }` con un comentario que cite CA-49 y este origen. El panel (CSR) sigue navegando; CSP sin cambios.
 - **Skills:** no aplica.
 - **Verificación:** `node scripts/frontend/bundle-budget.mjs` (S-05 ≤ 61 440 B y menor que antes; anota S-05 y el resto); E2E `t51-` que navegue en cliente dentro del panel (p. ej. de Inicio a Notas y a Galería) y a una ruta del panel no visitada, sin violaciones de CSP; `t05-`, `t03-`, `t33-` en verde; `pnpm build && pnpm lint && pnpm typecheck`.
+
+### T52 — `fix` serial: `preload-helper` sin excepción por nombre (CA-49)
+- **Objetivo:** que `bundle-budget.mjs` no acepte sin inspeccionar un chunk solo porque se llame `preload-helper`.
+- **Origen:** revisión de T33 (2026-12-04, hallazgo 1, `checkpoints/T33-review.md`): excepción preexistente de `87e2c38` (T02); el runtime `rolldown-runtime` ya se fija por hash.
+- **Rama:** `feat/004-t52-budget-preload-helper` · **Tamaño:** S · **Puerto:** 5252
+- **Depende de:** T02, T33
+- **Criterios:** CA-49
+- **Alcance:** `scripts/frontend/bundle-budget.mjs`, `specs/004-frontend-mvp/checkpoints/T52.md`.
+- **Entregable:** el chunk sin mapa se acepta solo si es el `rolldown-runtime` fijado o un `preload-helper` cuyo contenido coincide con un hash fijado (o se inspecciona); cualquier otro chunk sin mapa falla cerrado.
+- **Skills:** no aplica.
+- **Verificación:** `node scripts/frontend/bundle-budget.mjs` en verde; comprobación temporal (restaurada) de que un `preload-helper` con contenido distinto hace fallar el verificador; `pnpm lint`.
 
 ## Trazabilidad
 

@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:41 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:42 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno
+- Despachos abiertos: T37 (`f004-t37-impl`, `004-T37`, base `d2029ae`), T52 (`f004-t52-impl`, `004-T52`, base `d2029ae`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** preparar y despachar T37 (L) y la corrección T52 (`preload-helper` en `bundle-budget.mjs`).
+- **Siguiente acción:** verificar T52 (S) e integrarla; supervisar T37 (L, por bloques con commit); con sus defectos, abrir `fix` en la zona dueña; reviewer de T37; validación integrada final de la feature.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:42 CST — T37 y T52 despachadas
+- **T52** nueva (`fix` S): `preload-helper` exento por nombre en `bundle-budget.mjs` (hallazgo 1 de la revisión de T33) → nombre + hash o eliminar la excepción; prueba temporal de fallo cerrado.
+- **T37** (L): encargo `dispatch/T37-implementer.md` por bloques con commit (E2E críticos §16.2, barridos axe/teclado/movimiento/SEO/HTTP/CSP/INP, capturas, Lighthouse de **todas** las públicas incluida S-05, clon limpio con suite completa una sola vez, auditoría conjunta, `evidencia.md`). No corrige código: `## Defectos para el coordinador`. Incluye comprobar la intermitencia de `t05-shell` (gate `editor-temporal`, móvil).
+- Worktrees `004-T52` y `004-T37` en `d2029ae`, limpios. Cuota: 5 h 81 %, semanal 81 %. Ambas → `en-curso` (2 procesos; archivos disjuntos).
 
 ### 2026-12-04 17:41 CST — T21 y T36 hechas
 - `suite-t21.log` (HEAD `f58fd46`): lint, typecheck, `pnpm test`, `check.sh`, presupuesto y E2E **650 pasaron, 0 fallos**. T21 → `hecha`.
