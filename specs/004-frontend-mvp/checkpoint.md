@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:26 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:36 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T29 (`f004-t29-impl`, retomada), T26 (`f004-t26-impl`, retomada) y T48 (`f004-t48-impl`, nueva)
-- Codex: plus (cuenta `5b40985e…`, distinta de la anterior); 5 h al 0 % (se restablece 2026-12-04 04:25), semanal 63 %
+- Despachos abiertos: T29 (`f004-t29-impl`, t11h) y T26 (`f004-t26-impl`, t11j)
+- Codex: plus (cuenta `5b40985e…`); 5 h al 35 % a las 23:36 (se restablece 04:25), semanal 68 %
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T29 (suite completa y `## Skills` pendientes) y T48 al entregar; seguir T26; luego T30–T33, T35, T21 y T49 (T34 tras T29).
+- **Siguiente acción:** verificar T29 y T26 al entregar y revisarlas (sin abrir tareas nuevas en esta ventana); suite integrada con T48 junto con T29.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:36 CST — T48 verificada e integrada; sin despachos nuevos por ritmo de cuota
+- T48 (`c539afe`, `ed73159`): `expectNoAxeViolations` espera las animaciones en curso (excepto las infinitas) antes de `analyze()`. Solo el fixture. Worker: `t20-editor:4` ×10 → 20/20; `@axe` 80/80 (una primera corrida tuvo 2 fallos ajenos: `t06` «script inesperado» y un timeout de `t08`, con un error SSR `state_read_outside_render` en el servidor; al repetir, 12/12). `fix` S verificado por el coordinador; integrada (`126d651`, `29b5869`); queda `integrando` hasta la suite. Terminal t11k cerrada.
+- Cuota: 35 % de 5 h en 11 min con 3 procesos. Se reserva el resto para cerrar T29 y T26 (implementación y revisión); no se abre T30/T49 en esta ventana.
+- Vigilar en la suite: `t06` «script inesperado» y `state_read_outside_render` (posible intermitente del servidor de desarrollo).
 
 ### 2026-12-03 23:26 CST — Reanudación con otra cuenta de Codex
 - Cuota (`account/rateLimits/read`): cuenta `5b40985e…` (cambió respecto de `ea0fefbd…`), 5 h al 0 %, semanal 63 %. Sin terminales Codex vivas. Worktrees `004-T29` (`48734b8`) y `004-T26` (`c6ddef1`) en el estado registrado en la pausa.
