@@ -577,7 +577,7 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Depende de:** T06, T07
 - **Inventario:** S-03
 - **Criterios:** CA-18, CA-48, CA-49, CA-50, CA-51, CA-56, CA-57
-- **Alcance:** `apps/web/src/routes/(public)/notas/[slug]/**`, `apps/web/src/lib/components/public/post/**`, `packages/shared/src/ui-text/public-post.ts`.
+- **Alcance:** `apps/web/src/routes/(public)/notas/[slug]/**`, `apps/web/src/lib/components/public/post/**`, `packages/shared/src/ui-text/public-post.ts`; ampliación 2026-12-04 12:30: `apps/web/src/lib/content/article-view.svelte` (categoría enlazada y portada con `responsive-image`; `dispatch/T31-implementer-ampliacion.md`).
 - **Entregable:**
   - Lectura, compartir, relacionadas, fachadas, OG y JSON-LD `NewsArticle`, 301 y 404.
 - **Skills:** Taste Skill e Impeccable · **Emil Kowalski** (hay interacción o movimiento). Rutas en `docs/frontend/skills.md`; registro en `## Skills`.

@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:24 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:30 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** supervisar T31, T30 y T33 (`hc wait <nombre> --timeout 600`); al entregar cada una, verificar en su worktree y despachar su reviewer (tope: 3 procesos Codex). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:30 CST — Bloqueo de T31 verificado: se amplía su alcance
+- T31 se bloqueó (12:15) sin commits: `article-view.svelte` (T07) pinta la categoría como `<p>` sin enlace y la portada con un `<img>` propio; el encargo pide categoría enlazada a `/notas?categoria=` y portada con `responsive-image`. Verificado en el código.
+- Decisión: ampliar T31 a `article-view.svelte` (commit propio, verificado con `t07-`), en lugar de duplicar la cabecera en `public/post/**`, para que T21 (vista previa, CA-7) muestre lo mismo que el público. Encargo `dispatch/T31-implementer-ampliacion.md`; se envía a la sesión viva.
 
 ### 2026-12-04 12:24 CST — T30 y T33 despachadas
 - T31 arrancó (t11v, `working`). Worktrees `004-T30` (`feat/004-t30-public-posts`) y `004-T33` (`feat/004-t33-lightbox`) en `b437f3d`, árboles limpios, `tasks.md` presente. Alcances disjuntos entre sí y con T31 (`notas/+page.*` / `notas/[slug]/**` / `galeria/[slug]/**`, módulos `ui-text` propios). 3 procesos Codex (tope). T30 y T33 → `en-curso`.
