@@ -1,9 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from './fixtures/axe';
 
-test('listado, filtros y paginación conservan la categoría', async ({
-  page,
-}) => {
+test('listado, filtros y páginas muestran resultados', async ({ page }) => {
   await page.goto('/notas', { timeout: 30_000 });
   await expect(page.locator('main article')).toHaveCount(12);
   await expect(
@@ -19,6 +17,10 @@ test('listado, filtros y paginación conservan la categoría', async ({
       .getByRole('navigation', { name: 'Categorías' })
       .getByRole('link', { name: 'Noticia', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    /\/notas\?categoria=noticias$/,
+  );
   expect(
     await page.evaluate(
       () =>
@@ -37,6 +39,7 @@ test('@estado-http parámetros inválidos y páginas fuera de rango devuelven 40
 }) => {
   for (const query of [
     'pagina=0',
+    'pagina=01',
     'pagina=-1',
     'pagina=1.5',
     'pagina=x',
@@ -45,6 +48,7 @@ test('@estado-http parámetros inválidos y páginas fuera de rango devuelven 40
     'categoria=',
     'categoria=Mal',
     'categoria=inexistente',
+    'categoria=noticias&categoria=comunicados',
     'pagina=1&pagina=2',
   ]) {
     expect((await request.get(`/notas?${query}`)).status(), query).toBe(404);
