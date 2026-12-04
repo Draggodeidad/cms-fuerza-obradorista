@@ -1,2 +1,18 @@
+User-agent: facebookexternalhit
+Disallow: /admin
+Disallow: /api
+
+User-agent: Facebot
+Disallow: /admin
+Disallow: /api
+
+User-agent: Twitterbot
+Disallow: /admin
+Disallow: /api
+
+User-agent: WhatsApp
+Disallow: /admin
+Disallow: /api
+
 User-agent: *
 Disallow: /

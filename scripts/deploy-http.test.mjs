@@ -285,7 +285,10 @@ test(
     const robots = await get('/robots.txt');
     assert.equal(robots.status, 200);
     assert.match(robots.headers.get('content-type'), /^text\/plain\b/);
-    assert.equal(await robots.text(), 'User-agent: *\nDisallow: /\n');
+    assert.equal(
+      await robots.text(),
+      readFileSync(join(web, 'static/robots.txt'), 'utf8'),
+    );
 
     const assetPath = `/${build.asset}`;
     const asset = await get(assetPath);
