@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:20 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:24 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T31 (`f004-t31-impl`, worktree `004-T31`, base `830e1c8`)
+- Despachos abiertos: T31 (`f004-t31-impl`, `004-T31`, base `830e1c8`), T30 (`f004-t30-impl`, `004-T30`, base `b437f3d`), T33 (`f004-t33-impl`, `004-T33`, base `b437f3d`)
 - Codex: plus (cuenta `5b40985e…`, la misma); 5 h al 0 % (se restablece 17:13), semanal 0 % (se restablece 2026-12-11 12:13)
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar que T31 arrancó (`hc get f004-t31-impl`); luego despachar T30 y T33 (alcances disjuntos con T31). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
+- **Siguiente acción:** supervisar T31, T30 y T33 (`hc wait <nombre> --timeout 600`); al entregar cada una, verificar en su worktree y despachar su reviewer (tope: 3 procesos Codex). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:24 CST — T30 y T33 despachadas
+- T31 arrancó (t11v, `working`). Worktrees `004-T30` (`feat/004-t30-public-posts`) y `004-T33` (`feat/004-t33-lightbox`) en `b437f3d`, árboles limpios, `tasks.md` presente. Alcances disjuntos entre sí y con T31 (`notas/+page.*` / `notas/[slug]/**` / `galeria/[slug]/**`, módulos `ui-text` propios). 3 procesos Codex (tope). T30 y T33 → `en-curso`.
 
 ### 2026-12-04 12:20 CST — Reanudación: cuota restablecida; T31 despachada
 - `/sdd-resume` a petición del usuario («ya se restableció la cuota de Codex»). Cuota (`account/rateLimits/read`): cuenta `5b40985e…` (sin cambio), 5 h 0 %, semanal 0 %. Sin terminales Codex vivas ni worktrees de la 004; rama de integración limpia en `830e1c8`.
