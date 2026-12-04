@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:31 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:35 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T51 (`f004-t51-impl`, `004-T51`, base `1c9541f`)
+- Despachos abiertos: ninguno
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** integrar T51 con su suite (debe dejar el presupuesto en verde en la raíz); después integrar en serie T34 y T49 (verificadas, S); retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre T51 para recortar S-03 y bajar el LCP 2732 ms; luego T21, T36 y T37.
+- **Siguiente acción:** terminar la suite integrada (`suite-t51.log`); si está en verde, marcar T33, T51, T34 y T49 `hecha`; luego retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración (S-03 y LCP); después T21, T36 y T37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:35 CST — T51 verificada; T51, T34 y T49 integradas
+- T51 (`87250a8`, `00c9b3c`): `router: { resolution: 'server' }` con comentario CA-49; `t51-routing.e2e.ts` navega en cliente del panel a Notas, Galería e Imágenes (marca en `html` que prueba que no recarga) sin violaciones de CSP. Implementer: presupuesto S-05 61 539 → **58 241 B**; `t51- t05- t03- t33-` 78 pasaron; lint, typecheck, `check.sh` y build correctos. Coordinador: `t51-` 2/2. Implementer detenido.
+- Integradas en serie: T51 (`1c9541f..`), T34 (`b06cc4f..`), T49 (`1a4c44d..`), sin conflictos, hasta `ecc9fc7`. Worktrees retirados. Una sola suite para las tres (tareas S independientes; si falla, se aísla por commit). T51, T34 y T49 → `integrando`.
 
 ### 2026-12-04 13:31 CST — Suite con T33: E2E en verde, presupuesto en rojo
 - `suite-t33.log`: lint, typecheck, `pnpm test`, `check.sh` correctos; E2E **608 pasaron, 0 fallos**; presupuesto rc=1 (solo S-05 61 539 B > 61 440). T33 sigue `integrando` hasta que T51 deje el presupuesto en verde.
