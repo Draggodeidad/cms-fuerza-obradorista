@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:52 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:53 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
 - Despachos abiertos: ninguno (pausa por la ventana de 5 h de Codex)
-- Codex: plus (cuenta `5b40985e…`); ventana de 5 h agotada («try again at 5:15 PM»); semanal ~89 % restante a las 12:40
-- Bloqueo: cuota de 5 h de Codex hasta las 17:15
+- Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
+- Bloqueo: ninguno
 - **Siguiente acción:** al restablecerse la cuota (≥ 17:15, leer `account/rateLimits/read`): primero T30 ronda 2 (`dispatch/T30-implementer-cambios.md` §Ronda 2, sesión `01a24244-d36e-7340-bc9e-765440d4306f`, S); luego retomar T33 (`01a24244-d77c-7f82-90b8-547df1781d0d`) y T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) por ID con `dispatch.sh … resume <id>`; integrar T33 antes que T31 (rebase de T31 y presupuesto). 
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:53 CST — Reanudación con otra cuenta; ritmo económico
+- El usuario cambió la cuenta de Codex y pidió no gastar tan rápido la cuota. Lectura: cuenta `ea0fefbd…`, 5 h 0 %, semanal 47 %.
+- Nuevas reglas (en `MEMORY.md`): tope de 2 procesos; los workers no corren la suite E2E completa (solo el coordinador al integrar); salidas filtradas; S sin reviewer; Lighthouse solo en `/` y `/notas/[slug]`.
+- Orden: T30 ronda 2 (S) y T33 (retomar por ID) en paralelo; T31 después de integrar T33.
 
 ### 2026-12-04 12:52 CST — Suite integrada con T30: un defecto de la prueba de T30
 - Suite raíz en `4ce16b8`: lint, typecheck, `pnpm test` (shared 134, db 56, server 1197 + 1 omitida, web 75), `check.sh` y presupuesto correctos. E2E (`--workers=3`): **586 pasaron, 12 omitidas, 2 fallaron**, ambas `t30-posts.e2e.ts:59` (`@seo`): la aserción fija `http://127.0.0.1:5230` (puerto del worktree) y la raíz sirve en 5200. HTML correcto; defecto de la prueba. Verificado en el código (línea 66).

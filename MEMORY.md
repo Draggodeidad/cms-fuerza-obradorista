@@ -154,3 +154,10 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 ## 2026-12-04 12:20 CST (America/Mexico_City) — Frontend 004: reanudación y encargos preparados
 - Herdr pasó a `hc` 0.1.23; `run --bg --outlive-parent --name --cwd` y `send --if` siguen igual (`dispatch.sh` sin cambios). Codex muestra el aviso de actualización 0.169 → 0.174 al arrancar con encargo, sin bloquear.
 - Los encargos de T30–T35 se redactaron el 2026-12-03 13:01, antes de decisiones posteriores: al despacharlos, contrastarlos con los componentes compartidos actuales. T31 se bloqueó por `article-view` (categoría sin enlace, portada sin `responsive-image`) y T33 por un «slug viejo → 301» que los álbumes no tienen (CA-51 aclarado: el 301 es solo de notas).
+
+## 2026-12-04 12:54 CST (America/Mexico_City) — Frontend 004: ritmo de cuota (petición del usuario)
+- El usuario pidió «optimiza el ritmo para no gastar tan rápido la cuota» y cambió la cuenta de Codex a `ea0fefbd…`. Con 3 procesos, una ventana de 5 h duró ~30 min.
+- Reglas desde ahora: **máximo 2 procesos Codex** (implementers más reviewers). Los workers **no** corren la suite E2E completa: corren sus pruebas de tarea y las globales baratas (`check`, lint, typecheck, `check.sh`, presupuesto si aplica); la suite completa la corre solo el coordinador al integrar. Salidas largas siempre filtradas (`| tail -n 40` o `grep -E 'passed|failed|✘'`).
+- Arreglos S (`fix`, rondas de cambios pequeñas) los verifica el coordinador sin reviewer, como ya se hacía. Reviewer solo para tareas M o L, y con pruebas acotadas a la tarea.
+- Lighthouse solo en las rutas que lo exigen (CA-47: `/` y `/notas/[slug]`); no en el resto.
+- El modelo de Codex no se cambia sin decisión del usuario (el diálogo ofrece `gpt-6-luna`).
