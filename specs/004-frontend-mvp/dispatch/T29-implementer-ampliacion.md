@@ -45,7 +45,7 @@ de lectura a un componente compartido. T34 pasa a depender de T29.
 Las del encargo principal. Trabaja por bloques con commit y no pares entre ellos; avisa solo al
 final: `hc send t6g "T29 implementer <hecho|bloqueado>: specs/004-frontend-mvp/checkpoints/T29.md"`.
 
-## Ampliación 2 — 23:50 (respuesta al bloqueo de pruebas con JSON-LD)
+## Ampliación 2 — 23:12 (respuesta al bloqueo de pruebas con JSON-LD)
 
 Bloqueo verificado: `apps/web/e2e/t03-csp.e2e.ts:61` y `apps/web/e2e/t06-public.e2e.ts:18` cuentan
 `page.locator('script')` = 0 en `/`, y CA-50 exige JSON-LD (`script type="application/ld+json"`, no ejecutable).

@@ -1,38 +1,43 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:50 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:14 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T25 cambios (`f004-t25-impl`, sesión `01a23e65…`), T26 (`f004-t26-impl`, t11c) y T29 (`f004-t29-impl`, t11d)
-- Codex: plus (cuenta `ea0fefbd…`); 5 h al ~55 % a las 23:40 (se restablece 03:42), semanal ~40 %
+- Despachos abiertos: T26 (`f004-t26-impl`, t11c) y T29 (`f004-t29-impl`, t11d)
+- Codex: plus (cuenta `ea0fefbd…`); 5 h al ~55 % a las 23:08 (se restablece 03:42), semanal ~40 %
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar los cambios de T25 (ronda 1); seguir T26 y T29; con hueco, T30–T33, T35 y T21 (T34 tras T29).
+- **Siguiente acción:** suite integrada con T25 (`5bae580`); seguir T26 y T29; con hueco, T30–T33, T35 y T21 (T34 tras T29).
 
 ## Registro (más reciente arriba)
 
-### 2026-12-03 23:50 CST — Segundo bloqueo de T29 (JSON-LD contra «0 scripts»)
+### 2026-12-03 23:14 CST — T25 integrada (cambios verificados); suite en curso
+- T25 ronda 1 (`ae0c142`): secuencia en `load`; `toggle` aplica solo `visible`/`updatedAt` si la fila no cambió y descarta cargas anteriores; ocupado por id (`SvelteSet`); interruptor con `bind:checked` de función (muestra siempre el valor confirmado); icono `CircleAlert` en errores de campo y del formulario; 4 E2E nuevas. Verificado por el coordinador: `check` 0 errores, lint, tokens, `t25-` 18/18, `screenshots --check`; captura `crear-errores-375` revisada. Sin segunda revisión completa (mismo criterio que T23/T24 ronda 1).
+- Nota menor: un PATCH confirmado invalida también una carga en vuelo posterior (p. ej. la recarga tras crear); poco probable porque el diálogo es modal.
+- Integrada en serie (`88a0cac..ae0c142`) hasta `5bae580`. Terminal t11g cerrada. Corrección: las entradas de 23:02 a 23:12 llevaban horas estimadas por delante del reloj; se corrigieron con la hora de sus commits.
+
+### 2026-12-03 23:12 CST — Segundo bloqueo de T29 (JSON-LD contra «0 scripts»)
 - T29 lleva `36d608e` (refactor `content-body`) y `83324e6` (landing). La suite completa falló en `t03-csp.e2e.ts:61` y `t06-public.e2e.ts:18`: exigen 0 `script` en `/`, pero el JSON-LD de CA-50 es un `script type="application/ld+json"`. Verificado en el código.
 - Decisión: alcance de T29 ampliado a esas dos aserciones (`script:not([type="application/ld+json"])`), en un commit `test` propio (`dispatch/T29-implementer-ampliacion.md`, sección 2).
 
-### 2026-12-03 23:45 CST — Revisión de T25: cambios
+### 2026-12-03 23:09 CST — Revisión de T25: cambios
 - Veredicto del reviewer: cambios, 3 bloqueantes. Verificados en el código y en las capturas: (1) `load` sin secuencia y `toggle` reemplaza la fila completa con la respuesta (respuestas tardías pisan el estado); (2) `busyId` único: con un PATCH en curso, los interruptores de otras filas siguen activos y su acción se descarta en silencio; (3) errores del formulario sin icono (`crear-errores-375.jpg`).
-- `T25-review.md` copiado a la raíz. Se retoma la sesión del implementer con `dispatch/T25-implementer-cambios.md`. Cuota: 5 h ~55 % usada en ~55 min con 3 procesos.
+- `T25-review.md` copiado a la raíz. Se retoma la sesión del implementer con `dispatch/T25-implementer-cambios.md`. Cuota: 5 h ~55 % usada en ~25 min con 3 procesos.
 
-### 2026-12-03 23:32 CST — T25 entregada (d5a5cfd), a revisión
+### 2026-12-03 23:07 CST — T25 entregada (d5a5cfd), a revisión
 - T25 se declaró bloqueada (23:05) por fallos de la suite completa ajenos a su diff: `t22-albums:211` (lo corrige T47, ya integrada; la base `88a0cac` de T25 no la tiene) y axe de `t20-editor` en móvil (la suite integrada en `75574fe` pasó con 0 fallos: intermitente por carga). No es bloqueo; cerró su checkpoint en `d5a5cfd`.
 - Verificado por el coordinador en su worktree: diff dentro del alcance (19 archivos: ruta `redes`, `ui-text/social.ts`, E2E, capturas y checkpoint); `check` 0 errores, lint, tokens, `t25-` 14/14 y `screenshots.sh T25 --check` correctos; capturas `datos` 375/1280 revisadas. Terminal t11b cerrada.
 - Reviewer despachado en `004-T25` con `dispatch/T25-reviewer.md` (base `88a0cac`, HEAD `d5a5cfd`).
 
-### 2026-12-03 23:20 CST — Bloqueo de T29 verificado: se amplía su alcance
+### 2026-12-03 23:05 CST — Bloqueo de T29 verificado: se amplía su alcance
 - T29 se bloqueó (23:04): `article-view.svelte` (T07) exige un `PublicPost | PostDetail` y siempre pinta `h1`, categoría y fecha; no sirve para `aboutContentHtml`. Verificado en el código. T34 (aviso de privacidad, `contentHtml` sin nota) tiene el mismo problema.
 - Decisión: en lugar de abrir un `fix` aparte (sería un cuarto proceso Codex), T29 extrae primero `lib/content/content-body.svelte` (el `div.reading` con `{#key}`, `embedFacade` y estilos) y `article-view` lo usa sin cambio visual, en un commit `refactor` propio verificado con `t07-`. Encargo `dispatch/T29-implementer-ampliacion.md`. T34 pasa a depender de T29.
 
-### 2026-12-03 23:13 CST — T29 despachada
+### 2026-12-03 23:03 CST — T29 despachada
 - Worktree `004-T29` (`feat/004-t29-home`) en `06fb76a`, árbol limpio, `tasks.md` presente. Encargo `dispatch/T29-implementer.md` con base `06fb76a`. Sin archivos en común con T25 (redes) ni T26 (sitio y categorías). 3 procesos Codex (tope).
 
-### 2026-12-03 23:10 CST — Suite verde en 75574fe; T23, T24, T45 y T47 hechas
+### 2026-12-03 23:02 CST — Suite verde en 75574fe; T23, T24, T45 y T47 hechas
 - `pnpm lint`, lint web, typecheck (0 errores), `pnpm test` (shared 134, db 56, server 1197 + 1 omitida, web 75, build y despliegue), `check.sh`, presupuesto y E2E `FO_TASK=T00 --workers=3`: **516 pasaron, 12 omitidas, 0 fallos** (exit 0), con T25 y T26 activas.
 - T23, T24, T45 y T47 → `hecha`. Worktrees `004-T23`, `004-T45` y `004-T47` retirados; ramas conservadas.
 - Pendiente del cierre (de 18:31): `fix` que propague `fullscreen` a `MediaEdit` y sus diálogos anidados.
