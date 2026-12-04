@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:04 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:06 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T33 cambios `jitless` (`f004-t33-impl`, sesión `01a24244-d77c…`), T35 cambios (`f004-t35-impl`, sesión `01a24269-8606-7993-af62-2ac364c40b9d`)
+- Despachos abiertos: T33 cambios (`f004-t33-impl`, sesión `01a24244-d77c…`), T32 (`f004-t32-impl`, `004-T32`, base `189e959`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:06 CST — T35 integrada; suite en curso; T32 despachada
+- T35 ronda 1 (`285f3af`, `6d86d3c`, `59eddca`): `escapeXml` quita los caracteres fuera del rango de XML 1.0 (por punto de código, sustitutos sueltos incluidos) con prueba unitaria; `blocksAllRobots` → `matchesRobotsPolicy`. Verificado por el coordinador (diff); sin segunda revisión (cambio pequeño).
+- Integrada en serie (`58c69d0..feat/004-t35-feeds`) como `eb3e0d9..189e959`. En la raíz: Vitest web 77/77, `test:deploy` 119/119, `t35-` 4/4. Worktree retirado (revisión ya en la raíz). T35 → `integrando`; suite completa en segundo plano.
+- T32: worktree `004-T32` en `189e959`, árbol limpio, `tasks.md` presente; encargo con base fijada, ritmo nuevo y lecciones de T30 (origen real en URLs, `rounded-md`). Sin archivos en común con T33. T32 → `en-curso`. 2 procesos.
 
 ### 2026-12-04 13:04 CST — T33: carrera corregida; presupuesto 68 B por encima
 - `083521f` (hook `init` con importación dinámica de `$lib/zod-jitless` en `/admin` y `/dev/ui`) y `b063ca3` (`ClientInit` de `@sveltejs/kit/hooks`). `t05-` ×4 con 3 workers: **160/160**; `t03- t15- t17- t33-`: 61 pasaron, 1 omitida; lint y typecheck correctos.
