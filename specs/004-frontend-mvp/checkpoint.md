@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:15 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:21 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T24 (f004-t24-impl), T45 (f004-t45-impl), T25 (f004-t25-impl)
+- Despachos abiertos: T45 (f004-t45-impl), T25 (f004-t25-impl), T24 reviewer (f004-t24-rev)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
 - **Siguiente acción:** marcar T23 hecha si la suite queda verde; T24 y T45 a revisión al entregar; luego T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:21 CST — T24 entregada (37a7c29), a revisión
+- Árbol limpio; t24- 20 pasaron; suite completa en su worktree 439 pasaron, 11 omitidas; build, lint, typecheck, check.sh, tokens y capturas correctos.
+- Se despacha el reviewer en `004-T24` con `dispatch/T24-reviewer.md` (HEAD `37a7c29`).
 
 ### 2026-12-03 18:15 CST — T25 interrumpida al preparar el entorno
 - El `dev-env.sh T25` terminó con 143 durante la semilla (coincidió con la suite raíz del coordinador). Sin commits; solo el checkpoint inicial. Se le pide repetir el entorno y continuar; vuelve a trabajar. Cuota: 5 h al 44 %, semanal 54 %.
