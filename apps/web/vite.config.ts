@@ -37,6 +37,8 @@ export default defineConfig({
     sveltekit({
       adapter: adapter({ config: './wrangler.jsonc' }),
       compilerOptions: { runes: true },
+      // CA-49: sin lista de rutas en el cliente, el JS público no crece por cada ruta.
+      router: { resolution: 'server' },
       csp: {
         mode: 'auto',
         directives: {
