@@ -327,10 +327,79 @@ test('conflicto en foto recarga sin perder datos sin guardar', async ({
     await main.getByText('Datos del álbum', { exact: true }).click();
   await main.getByLabel('Título', { exact: true }).fill('Datos pendientes');
   await main.getByRole('button', { name: 'Usar como portada' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('t23-conflicto');
   await expect(main.getByLabel('Título', { exact: true })).toHaveValue(
     'Datos pendientes',
   );
+});
+
+test('descarta una recarga de alt que responde después de guardar la portada', async ({
+  page,
+}) => {
+  let releaseReload!: () => void;
+  const delayedReload = new Promise<void>((resolve) => {
+    releaseReload = resolve;
+  });
+  let releaseSignal!: () => void;
+  const reloadStarted = new Promise<void>((resolve) => {
+    releaseSignal = resolve;
+  });
+  let albumGets = 0;
+  const freshAlbum = {
+    ...album,
+    updatedAt: '2026-01-02T00:00:00.000Z',
+    coverMediaId: photoId,
+  };
+  await page.route(`**/api/admin/albums/${id}**`, async (route) => {
+    if (route.request().method() === 'GET') {
+      albumGets++;
+      if (albumGets === 2) {
+        releaseSignal();
+        await delayedReload;
+      }
+      return route.fulfill({ json: album });
+    }
+    if (route.request().method() === 'PATCH')
+      return route.fulfill({ json: freshAlbum });
+    return route.fulfill({ json: album });
+  });
+  await page.route(`**/api/admin/media/${photoId}`, (route) =>
+    route.fulfill({
+      json: { ...photo, altText: 'Texto nuevo', staleContent: [] },
+    }),
+  );
+  try {
+    await page.goto(`/admin/galeria/${id}`);
+    const main = page.getByRole('main');
+    await expect(
+      main.getByRole('heading', { name: 'Editar álbum' }),
+    ).toBeVisible({ timeout: 30_000 });
+    await main
+      .locator(`[data-item-id="${photoId}"]`)
+      .getByRole('button', { name: 'Editar texto alternativo y crédito' })
+      .click();
+    const dialog = page.getByRole('dialog', {
+      name: 'Editar texto alternativo y crédito',
+    });
+    await dialog.getByLabel('Texto alternativo').fill('Texto nuevo');
+    await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
+    await reloadStarted;
+    await main
+      .locator(`[data-item-id="${photoId}"]`)
+      .getByRole('button', { name: 'Usar como portada' })
+      .click();
+    await expect(
+      main.getByText('Portada actual', { exact: true }),
+    ).toBeVisible();
+    releaseReload();
+    await expect(
+      main.getByText('Portada actual', { exact: true }),
+    ).toBeVisible();
+  } finally {
+    releaseReload();
+  }
 });
 
 test('carga fallida permite reintentar', async ({ page }) => {
@@ -352,6 +421,9 @@ test('carga fallida permite reintentar', async ({ page }) => {
   await expect(main.getByRole('alert')).toContainText('t23-carga', {
     timeout: 30_000,
   });
+  await expect(
+    main.getByRole('alert').locator('svg[aria-hidden="true"]'),
+  ).toBeVisible();
   await main.getByRole('button', { name: 'Reintentar' }).click();
   await expect(
     main.getByRole('heading', { name: 'Fotos del álbum' }),

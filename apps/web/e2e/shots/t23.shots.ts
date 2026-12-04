@@ -11,6 +11,7 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: ultima
 // screenshot: conflicto
 // screenshot: movil
+// screenshot: fotos-barra
 const id = '01900000-0000-7000-8000-000000000001';
 const photoId = '01900000-0000-7000-8000-000000000002';
 const photos = [photoId, '01900000-0000-7000-8000-000000000003'].map(
@@ -54,6 +55,14 @@ for (const width of [375, 1280] as const)
         viewport: { width, height: 900 },
       });
       const page = await context.newPage();
+      let releaseOrderSave!: () => void;
+      const orderSavePending = new Promise<void>((resolve) => {
+        releaseOrderSave = resolve;
+      });
+      let orderSaveStarted!: () => void;
+      const orderSaveSignal = new Promise<void>((resolve) => {
+        orderSaveStarted = resolve;
+      });
       const album = {
         id,
         title: 'Asamblea comunitaria',
@@ -84,7 +93,12 @@ for (const width of [375, 1280] as const)
           ),
         }),
       );
-      await page.route(`**/api/admin/albums/${id}**`, (route) => {
+      await page.route(`**/api/admin/albums/${id}**`, async (route) => {
+        if (name === 'reordenando' && route.request().method() === 'PATCH') {
+          orderSaveStarted();
+          await orderSavePending;
+          return route.fulfill({ json: album });
+        }
         if (name === 'conflicto' && route.request().method() === 'PATCH')
           return route.fulfill({
             status: 409,
@@ -163,12 +177,29 @@ for (const width of [375, 1280] as const)
             main.getByRole('button', { name: /Reintentar/ }),
           ).toBeVisible({ timeout: 30_000 });
       }
-      if (name === 'reordenando')
+      if (name === 'reordenando') {
         await main
           .locator(`[data-item-id="${photoId}"]`)
           .getByRole('button', { name: /Mover después/ })
           .click();
+        await orderSaveSignal;
+        await expect(main.getByText('Guardando orden…')).toBeVisible();
+      }
+      if (width === 375)
+        await page.addStyleTag({
+          content: '.fixed-upload { display: none !important; }',
+        });
       await captureShot(page, 'T23', name, width);
+      if (name === 'fotos') {
+        if (width === 375)
+          await page.addStyleTag({
+            content: '.fixed-upload { display: block !important; }',
+          });
+        await captureShot(page, 'T23', 'fotos-barra', width, {
+          fullPage: false,
+        });
+      }
+      releaseOrderSave();
       await context.close();
     });
   }

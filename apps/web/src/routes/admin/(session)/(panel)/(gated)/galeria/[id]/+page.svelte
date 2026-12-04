@@ -35,12 +35,7 @@
   } from '$lib/components/admin/posts-list/publish-handoff';
   import { toast } from '$lib/components/admin/toaster';
 
-  let requestId: string | null = null;
-  const api = createApi(async (input, init) => {
-    const response = await fetch(input, init);
-    requestId = response.headers.get('x-request-id');
-    return response;
-  });
+  const api = createApi(fetch);
   const id = page.params.id ?? '';
   let album = $state<AlbumDetail | null>(null);
   let loading = $state(true),
@@ -53,8 +48,11 @@
     date = $state(''),
     location = $state('');
   let baseline = $state('');
+  let albumRevision = 0;
+  let loadSequence = 0;
   let missing = $state<Missing[]>([]),
     conflict = $state(false),
+    conflictMessage = $state(''),
     deleteOpen = $state(false),
     removeOpen = $state(false);
   let removing = $state(''),
@@ -91,6 +89,7 @@
     baseline = fields();
   }
   function accept(value: AlbumDetail) {
+    albumRevision++;
     const prior = album;
     captions = Object.fromEntries(
       value.photos.map((photo) => {
@@ -105,20 +104,55 @@
     );
     album = value;
   }
-  function message(failure: ApiFailure) {
+  type PageFailure = ApiFailure & { requestId?: string | null };
+  type PageResult<T> =
+    { ok: true; data: T } | { ok: false; error: PageFailure };
+  async function callWithRequestId<T>(
+    promise: Promise<{
+      ok: boolean;
+      status: number;
+      headers: Headers;
+      json(): Promise<unknown>;
+    }>,
+  ): Promise<PageResult<T>> {
+    let response;
+    try {
+      response = await promise;
+    } catch {
+      return call<T>(promise as Parameters<typeof call<T>>[0]);
+    }
+    const result = await call<T>(
+      Promise.resolve(response) as Parameters<typeof call<T>>[0],
+    );
+    return result.ok
+      ? result
+      : {
+          ok: false,
+          error: {
+            ...result.error,
+            requestId: response.headers.get('x-request-id'),
+          },
+        };
+  }
+  function message(failure: PageFailure) {
     if (failure.kind === 'session-expired') session = true;
     if (failure.kind === 'api')
-      return requestId ? `${failure.message} (${requestId})` : failure.message;
-    if (failure.kind === 'unexpected' && failure.requestId)
+      return failure.requestId
+        ? `${failure.message} (${failure.requestId})`
+        : failure.message;
+    if (failure.kind !== 'session-expired' && failure.requestId)
       return `${t.error} (${failure.requestId})`;
     return t.error;
   }
   async function load(reset = true) {
+    const sequence = ++loadSequence;
+    const revision = albumRevision;
     loading = !album;
     error = '';
-    const result = await call(
+    const result = await callWithRequestId<AlbumDetail>(
       api.api.admin.albums[':id'].$get({ param: { id }, query: {} }),
     );
+    if (sequence !== loadSequence || revision !== albumRevision) return;
     loading = false;
     if (!result.ok) {
       error = message(result.error);
@@ -131,7 +165,7 @@
     queue = queue.then(work, work);
     return queue;
   }
-  async function apply(result: Awaited<ReturnType<typeof call<AlbumDetail>>>) {
+  async function apply(result: PageResult<AlbumDetail>) {
     if (result.ok) {
       accept(result.data);
       return true;
@@ -169,6 +203,7 @@
     }
     if (result.error.kind === 'api' && result.error.code === 'EDIT_CONFLICT') {
       conflict = true;
+      conflictMessage = message(result.error);
       await load(false);
     }
     return false;
@@ -193,7 +228,7 @@
         json.eventDate = date ? eventDateToUtc(date) : null;
       if (location !== old.location) json.location = location || null;
       busy = true;
-      const result = await call(
+      const result = await callWithRequestId<AlbumDetail>(
         api.api.admin.albums[':id'].$patch({ param: { id }, query: {}, json }),
       );
       busy = false;
@@ -206,7 +241,7 @@
   function add(ids: string[]) {
     if (!ids.length) return;
     void serial(async () => {
-      const result = await call(
+      const result = await callWithRequestId<AlbumDetail>(
         api.api.admin.albums[':id'].photos.$post({
           param: { id },
           query: {},
@@ -224,7 +259,7 @@
         ...ids.filter((photoId) => current.includes(photoId)),
         ...current.filter((photoId) => !ids.includes(photoId)),
       ];
-      const result = await call(
+      const result = await callWithRequestId<AlbumDetail>(
         api.api.admin.albums[':id'].photos.order.$patch({
           param: { id },
           query: {},
@@ -239,7 +274,7 @@
     void serial(async () => {
       captionStates[photo.id] = t.saving;
       const sent = captions[photo.id] ?? '';
-      const result = await call(
+      const result = await callWithRequestId<AlbumDetail>(
         api.api.admin.albums[':id'].photos[':mediaId'].$patch({
           param: { id, mediaId: photo.id },
           query: {},
@@ -258,7 +293,7 @@
     void serial(async () => {
       if (!album) return;
       await apply(
-        await call(
+        await callWithRequestId<AlbumDetail>(
           api.api.admin.albums[':id'].$patch({
             param: { id },
             query: {},
@@ -277,7 +312,7 @@
         error = t.lastPhoto;
         return;
       }
-      const result = await call(
+      const result = await callWithRequestId<AlbumDetail>(
         api.api.admin.albums[':id'].photos[':mediaId'].$delete({
           param: { id, mediaId },
           query: {},
@@ -296,7 +331,7 @@
     await serial(async () => {
       const route = api.api.admin.albums[':id'];
       const options = { param: { id }, query: {}, json: {} };
-      const result = await call(
+      const result = await callWithRequestId<AlbumDetail>(
         action === 'publish'
           ? route.publish.$post(options)
           : action === 'unpublish'
@@ -317,7 +352,7 @@
     return failure;
   }
   async function deleteAlbum() {
-    const result = await call(
+    const result = await callWithRequestId<void>(
       api.api.admin.albums[':id'].$delete({
         param: { id },
         query: {},
@@ -369,8 +404,11 @@
 </script>
 
 <h1 class="text-ui-title">{t.heading}</h1>
-{#if loading}<p role="status">{t.loading}</p>{:else if !album}<p role="alert">
-    {error || t.failed}
+{#if loading}<p role="status">{t.loading}</p>{:else if !album}<p
+    role="alert"
+    class="flex items-center gap-sm text-error"
+  >
+    <CircleAlert aria-hidden="true" />{error || t.failed}
   </p>
   <Button onclick={() => void load()}>{t.retry}</Button>{:else}
   <div class="grid gap-lg pb-4xl">
@@ -616,6 +654,7 @@
   <ConflictDialog
     bind:open={conflict}
     changes={fields()}
+    message={conflictMessage}
     onreload={() => void load(false)}
   />
 {/if}
