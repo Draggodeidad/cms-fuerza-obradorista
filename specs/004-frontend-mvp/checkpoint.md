@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:55 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:58 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T33 cierre (`f004-t33-impl`, sesión `01a24244-d77c…`), T35 (`f004-t35-impl`, `004-T35`, base `58c69d0`)
+- Despachos abiertos: T33 cambios `jitless` (`f004-t33-impl`, sesión `01a24244-d77c…`), T35 (`f004-t35-impl`, `004-T35`, base `58c69d0`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:58 CST — T33 entregada; carrera de `jitless` encontrada antes de revisar
+- T33 cerró en `1cc2a41` (`t33-` 8/8; build, lint, typecheck, `check.sh`; presupuesto S-05 61 429 B). Avisó de violaciones CSP `script-src` intermitentes en `t05` (3 en su suite completa, 1 en 40 al repetir).
+- Reproducido por el coordinador en su worktree: `t05-` ×2 → 79 pasaron, 1 falló (`t05-shell.e2e.ts:8`, móvil, `script-src`). En la integración sin T33 `t05-` pasó entero. Causa (deducida del código): `0388860` movió `jitless` de `hooks.client.ts` a `routes/admin/+layout.ts`; SvelteKit importa en paralelo los módulos de cada nodo de la ruta, así que Zod puede validar con JIT antes de que se configure. Carrera.
+- Decisión: `hooks.client.ts` vuelve con el hook `init` (`ClientInit`, Kit 3), que importa dinámicamente `$lib/zod-jitless` en `/admin` y `/dev/ui` antes de arrancar el router; sin importación estática de Zod en lo público. Se conservan las importaciones en los layouts (navegación en cliente). Encargo `dispatch/T33-implementer-cambios.md`; verificación `t05-` ×4 sin fallos y presupuesto. T33 → `cambios`; revisión después.
 
 ### 2026-12-04 12:55 CST — T35 despachada
 - Worktree `004-T35` (`feat/004-t35-feeds`) en `58c69d0`, árbol limpio, `tasks.md` presente. Encargo ajustado al ritmo nuevo (sin suite completa, sin lecturas de diseño, sin `ui-text`). Sin archivos en común con T33. 2 procesos. T35 → `en-curso`. Al entregar, revisión por reviewer (regla de seguridad del despliegue) cuando haya hueco.
