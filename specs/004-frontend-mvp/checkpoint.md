@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:22 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:23 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T49 (`f004-t49-impl`, `004-T49`, base `1a4c44d`)
+- Despachos abiertos: T49 (`f004-t49-impl`, `004-T49`, base `1a4c44d`), T31 cierre (`f004-t31-impl`, sesión `01a24244-6d85…`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** al terminar la suite de T32 (`suite-t32.log`), marcar T32 y cherry-pick de T33 (`b437f3d..feat/004-t33-lightbox`) con su suite; luego retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración, presupuesto y LCP. Después T21 (tras T31, usa `article-view`) y T49; T36 y T37 al final.
+- **Siguiente acción:** terminar la suite con T33 (`suite-t33.log`) e integrar T34; supervisar T49 y T31 (rebase, presupuesto, LCP); T31 a reviewer (M). Después T21 (tras T31) y luego T36 y T37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:23 CST — T31 retomada para cierre
+- Worktree `004-T31` en `473137f` (checkpoint y `lighthouse.json` sin commit). Sesión `01a24244-6d85…` retomada con `dispatch/T31-implementer-cierre.md`: rebase sobre `feat/004-frontend-mvp` (ya trae T33), presupuesto S-03, diagnóstico del LCP 3013 ms con el informe de Lighthouse, `t31-` y `t07-`. T31 → `en-curso`. 2 procesos.
 
 ### 2026-12-04 13:22 CST — T32 hecha; T33 integrada, suite en curso
 - Suite raíz con T32 (`a1e1912` + registros): lint, typecheck, `pnpm test` (web 77), `check.sh`, presupuesto y E2E **600 pasaron, 0 fallos**. T32 → `hecha`.
