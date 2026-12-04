@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:37 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:50 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** a las 22:53 (o al cambiar de cuenta): retomar T47, T25 y T26 por ID; integrar T47 y repetir la suite; marcar T23, T45 y T24 hechas si queda verde; luego públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:50 CST — Suite integrada en 74404d8 (T23, T45, T24)
+- Lint, typecheck, test, build, check.sh, tokens, cabeceras y presupuesto correctos. E2E: 514 pasaron, 12 omitidas, 2 fallaron: solo `t22-albums.e2e.ts:166` (desktop y móvil), el caso conocido que corrige T47. Sin otras regresiones de T23, T45 ni T24.
 
 ### 2026-12-03 18:37 CST — Pausa por cuota de Codex (reinicia 22:52)
 - Ventana de 5 h al 100 % (reinicia 22:52); semanal 63 %. Codex mostró el diálogo de cambio de modelo en T47, T26 y T25: no se eligió; terminales cerradas. T25, T26 y T47 pasan a `bloqueada` (cuota).
