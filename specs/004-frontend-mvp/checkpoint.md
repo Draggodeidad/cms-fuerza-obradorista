@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:16 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 17:19 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T31 reviewer (`f004-t31-rev`, `004-T31` @ `9acbec9`)
+- Despachos abiertos: ninguno
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar hallazgos del reviewer de T31; integrar T31 con su suite; crear worktree de T21 (fijar `BASE`) y despacharlo. Luego T36 y T37.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 17:19 CST — Revisión de T31 aprobada; T31 integrada
+- Reviewer: **aprobado** sin hallazgos. Vitest 79; `t31- t07-` 24 pasaron y 2 omitidas; presupuesto S-03 1683 B; Zod temporal en `post.ts` rechazado (rc=1) y restaurado con `git diff --exit-code`; objetivos táctiles de compartir ≥ 44 px a 375; capturas 375/1280 sin desborde. No comprobó la caché del módulo ni T21.
+- Coordinador: el módulo sale en `_app/immutable/workers/post-*.js`, cubierto por la regla `/_app/immutable/*` → `Cache-Control: public, immutable, max-age=31536000` del adaptador de Cloudflare.
+- `T31-review.md` copiado a la raíz; reviewer cerrado. Cherry-pick `c2b064c..feat/004-t31-public-post` hasta `386dfd0`; worktree retirado. T31 → `integrando`; suite en segundo plano.
 
 ### 2026-12-04 17:16 CST — Cuota renovada; reviewer de T31 despachado
 - `account/rateLimits/read`: 5 h al 100 % (renueva 22:16), semanal 84 %. Fin de la pausa.
