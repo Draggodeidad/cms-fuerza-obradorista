@@ -5,12 +5,16 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno (pausa por la ventana de 5 h de Codex)
+- Despachos abiertos: T30 ronda 2 (`f004-t30-impl`, sesión `01a24244-d36e…`), T33 cierre (`f004-t33-impl`, sesión `01a24244-d77c…`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** al restablecerse la cuota (≥ 17:15, leer `account/rateLimits/read`): primero T30 ronda 2 (`dispatch/T30-implementer-cambios.md` §Ronda 2, sesión `01a24244-d36e-7340-bc9e-765440d4306f`, S); luego retomar T33 (`01a24244-d77c-7f82-90b8-547df1781d0d`) y T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) por ID con `dispatch.sh … resume <id>`; integrar T33 antes que T31 (rebase de T31 y presupuesto). 
+- **Siguiente acción:** supervisar T30 (ronda 2) y T33 (cierre); verificar T30 y repetir `t30-` en la raíz; T33 a reviewer (M) y luego integrar; después retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración y presupuesto, e investigar su LCP 3013 ms.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:53 CST — T30 ronda 2 y cierre de T33 despachados
+- T30: sesión `01a24244-d36e…` retomada con `dispatch/T30-implementer-ronda2.md` (solo la aserción del puerto). Worktree en `d9fbabc`; la revisión sin commit se conserva.
+- T33: worktree `004-T33` en `e5178e7`, árbol limpio. Sesión `01a24244-d77c…` retomada con `dispatch/T33-implementer-cierre.md` (sin suite completa ni Lighthouse, por el ritmo nuevo). T33 → `en-curso`. 2 procesos.
 
 ### 2026-12-04 12:53 CST — Reanudación con otra cuenta; ritmo económico
 - El usuario cambió la cuenta de Codex y pidió no gastar tan rápido la cuota. Lectura: cuenta `ea0fefbd…`, 5 h 0 %, semanal 47 %.
