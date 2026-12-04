@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 00:16 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 00:33 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T50 (`f004-t50-impl`)
-- Codex: plus (cuenta `5b40985e…`); 5 h al 72 % a las 00:15 (se restablece 04:25), semanal 74 %
-- Bloqueo: ninguno
-- **Siguiente acción:** verificar e integrar T50 y repetir la suite; después pausar (cuota semanal cerca del umbral) y, en la siguiente ventana, T30–T33, T35, T21, T49 y T34.
+- Despachos abiertos: ninguno (pausa por cuota semanal)
+- Codex: plus (cuenta `5b40985e…`); 5 h al 78 % (se restablece 04:26), semanal 75 % (se restablece 2026-12-10 02:48)
+- Bloqueo: cuota semanal de Codex: queda ~25 % hasta el 2026-12-10 (esta ventana gastó ~12 % de la semanal)
+- **Siguiente acción:** con cuota (o al cambiar de cuenta): T30–T33, T35 y T21 (públicas y vista previa, camino crítico), luego T34, T49, T36 y T37. Prioridad a decidir por el usuario si la semanal no alcanza.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 00:33 CST — T50 hecha; pausa por cuota semanal
+- T50 (`53830fe`, `ce4f833`): el arrastre de `t23-editor` espera la marca de destino de svelte-dnd-action (acotada a `#album-photos`) antes de soltar; `t24-media:5` usa el medio fijo `demo-foto-01.png` de la semilla. Worker: arrastre ×10 con carga, `t24-media:5` ×10 junto a `t23-` (40/40), `t23-` y `t24-` completos. `fix` S verificado por el coordinador e integrado.
+- Suite raíz con T50: lint, typecheck, `pnpm test`, `check.sh`, presupuesto y E2E **580 pasaron, 12 omitidas, 0 fallos**. T50 → `hecha`; worktree retirado.
+- Cuota: 5 h al 78 %, semanal al 75 % (se restablece el 2026-12-10). La ventana 23:25–00:33 gastó ~12 % de la semanal con 2–3 procesos. Quedan ~2 ventanas completas esta semana para T30–T37, T21 y T49: se pausan los despachos y se informa al usuario.
 
 ### 2026-12-04 00:16 CST — T26 y T29 hechas; T50 ampliada y despachada
 - Suite raíz con T26 (`2c49103`): lint, typecheck (0 errores), `pnpm test`, `check.sh`, presupuesto y E2E **564 pasaron, 12 omitidas, 0 fallos**. T26 → `hecha`; worktree retirado.

@@ -61,7 +61,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T47 | `fix`: la prueba de entrega de requisitos de T22 sigue al editor real de T23 | T22, T23 | `W/e2e/t22-albums.e2e.ts` | VB | hecha | `feat/004-t47-album-handoff-test` | f004-t47-impl |
 | T48 | `fix`: axe espera el fin de las animaciones antes de analizar | T02 | `W/e2e/fixtures/axe.ts` | VB | hecha | `feat/004-t48-axe-animations` | f004-t48-impl |
 | T49 | `fix`: `MediaEdit`, `conflict-dialog` y `session-expired-dialog` a pantalla completa en móvil (opción `fullscreen`) | T09, T11, T45 | `L/components/admin/media-picker/media-edit.svelte`, `L/components/admin/dialogs/{conflict,session-expired}-dialog.svelte` | VB | pendiente | `feat/004-t49-media-edit-fullscreen` | — |
-| T50 | `fix`: pruebas intermitentes de arrastre (T23) y de detalle de la biblioteca (T24) | T23, T24, T42 | `W/e2e/t23-editor.e2e.ts`, `W/e2e/t24-media.e2e.ts` | VB | en-curso | `feat/004-t50-album-drag-test` | f004-t50-impl |
+| T50 | `fix`: pruebas intermitentes de arrastre (T23) y de detalle de la biblioteca (T24) | T23, T24, T42 | `W/e2e/t23-editor.e2e.ts`, `W/e2e/t24-media.e2e.ts` | VB | hecha | `feat/004-t50-album-drag-test` | f004-t50-impl |
 
 ---
 
