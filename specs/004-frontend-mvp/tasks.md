@@ -57,7 +57,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T43 | `fix`: tarjetas móviles de la tabla sin contenedor con borde (T08) | T08 | `L/components/admin/data-table/**`, `W/e2e/t08-table.e2e.ts`, `W/e2e/shots/t08.shots.ts`, `E/T08/**` | CA-35 | hecha | `feat/004-t43-table-cards` |  |
 | T44 | `fix`: prueba intermitente del selector móvil en el catálogo (T04) | T04 | `W/e2e/t04-catalog.e2e.ts` | VB | hecha | `feat/004-t44-catalog-select-test` |  |
 | T45 | `fix`: diálogos a pantalla completa en móvil (opción `fullscreen`) | T09, T27 | `L/components/ui/dialog/**`, `L/components/ui/alert-dialog/**`, `L/components/admin/dialogs/**`, `R/admin/(session)/(panel)/(gated)/(solo-admin)/usuarios/**`, `W/e2e/t45-*.e2e.ts`, `W/e2e/shots/t45.shots.ts`, `E/T45/**` | VB | en-curso | `feat/004-t45-fullscreen-dialogs` | f004-t45-impl |
-| T46 | `fix`: la prueba de entrega de requisitos de T19 sigue al editor real de T20 | T19, T20 | `W/e2e/t19-posts.e2e.ts` | VB | en-revision | `feat/004-t46-handoff-test` | f004-t46-impl |
+| T46 | `fix`: la prueba de entrega de requisitos de T19 sigue al editor real de T20 | T19, T20 | `W/e2e/t19-posts.e2e.ts` | VB | hecha | `feat/004-t46-handoff-test` | f004-t46-impl |
 
 ---
 
