@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:19 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:22 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** al terminar la suite de T32 (`suite-t32.log`), marcar T32 y cherry-pick de T33 (`b437f3d..feat/004-t33-lightbox`) con su suite; luego retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración, presupuesto y LCP. Después T21 (tras T31, usa `article-view`) y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:22 CST — T32 hecha; T33 integrada, suite en curso
+- Suite raíz con T32 (`a1e1912` + registros): lint, typecheck, `pnpm test` (web 77), `check.sh`, presupuesto y E2E **600 pasaron, 0 fallos**. T32 → `hecha`.
+- T33 integrada en serie (`b437f3d..feat/004-t33-lightbox`, 12 commits) hasta `8c80fb7`; worktree retirado (revisión ya en la raíz). Suite en segundo plano (presupuesto S-05 a vigilar).
 
 ### 2026-12-04 13:19 CST — T49 relanzada
 - t128 salió con 101: pánico de la interfaz de Codex (ratatui «index outside of buffer», 115×30) antes de trabajar; worktree sin cambios. Relanzada con el mismo encargo (mismo caso que t11n el 2026-12-03).
