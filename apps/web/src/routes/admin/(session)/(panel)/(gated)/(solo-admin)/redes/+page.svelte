@@ -326,6 +326,7 @@
     </section>{/if}
 </div>
 <DestructiveDialog
+  fullscreen
   bind:open={deleting}
   title={t.deleteTitle(selected ? name(selected) : '')}
   description={t.deleteDescription}
@@ -334,9 +335,7 @@
   onconfirm={remove}
 />
 <Dialog.Root bind:open={formOpen}>
-  <Dialog.Content
-    class="max-sm:h-dvh max-sm:max-h-dvh max-sm:w-full max-sm:max-w-none max-sm:rounded-none"
-  >
+  <Dialog.Content fullscreen>
     <Dialog.Header>
       <Dialog.Title>
         {selected ? t.editTitle : t.add}

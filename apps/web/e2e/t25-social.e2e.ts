@@ -52,13 +52,42 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', { name: 'Agregar red' }).click();
     const form = page.getByRole('dialog', { name: 'Agregar red' });
     await expect(form).toBeVisible();
+    if (width === 375) {
+      await expect
+        .poll(async () => {
+          const box = await form.boundingBox();
+          const viewport = page.viewportSize();
+          return (
+            box &&
+            viewport &&
+            Math.abs(box.width - viewport.width) < 1 &&
+            Math.abs(box.height - viewport.height) < 1
+          );
+        })
+        .toBe(true);
+    }
     await form.getByRole('button', { name: 'Guardar' }).click();
     await expect(form.getByText(/Escribe una URL válida/)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.keyboard.press('Escape');
     await row.getByRole('button', { name: 'Acciones de Primera' }).click();
     await page.getByRole('menuitem', { name: 'Eliminar' }).click();
-    await expect(page.getByRole('alertdialog')).toBeVisible();
+    const confirmation = page.getByRole('alertdialog');
+    await expect(confirmation).toBeVisible();
+    if (width === 375) {
+      await expect
+        .poll(async () => {
+          const box = await confirmation.boundingBox();
+          const viewport = page.viewportSize();
+          return (
+            box &&
+            viewport &&
+            Math.abs(box.width - viewport.width) < 1 &&
+            Math.abs(box.height - viewport.height) < 1
+          );
+        })
+        .toBe(true);
+    }
     await page
       .locator('[data-slot=dropdown-menu-content]')
       .waitFor({ state: 'detached' });
