@@ -38,6 +38,23 @@ for (const role of ['editor', 'admin'] as const) {
     await expectNoAxeViolations(page);
     await page.keyboard.press('Escape');
     await expect(page).not.toHaveURL(/media=/);
+    if (isMobile) {
+      const targets = await main
+        .locator('button:not(:disabled), input, a')
+        .evaluateAll((elements) =>
+          elements
+            .filter((element) => element.getClientRects().length > 0)
+            .map((element) => {
+              const rect = element.getBoundingClientRect();
+              return [rect.width, rect.height];
+            }),
+        );
+      expect(
+        targets.every(
+          ([width, height]) => (width ?? 0) >= 44 && (height ?? 0) >= 44,
+        ),
+      ).toBe(true);
+    }
     await main.getByLabel('Buscar imágenes').fill('resultado imposible t24');
     await expect(
       main.getByText('No encontramos imágenes con ese texto.'),
@@ -172,3 +189,62 @@ test('carrera al eliminar muestra los usos recibidos', async ({
   await expect(detail.getByRole('alert')).toContainText('t24-carrera');
   await context.close();
 });
+
+test('la miniatura abre el detalle y sincroniza la URL', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+  const page = await context.newPage();
+  const response = await context.request.get(
+    '/api/admin/media?page=1&pageSize=20',
+  );
+  const data = (await response.json()) as {
+    items: { id: string; originalName: string | null }[];
+  };
+  const item = data.items.find((entry) => entry.originalName !== null)!;
+  await page.goto(`/admin/medios?q=${encodeURIComponent(item.originalName!)}`);
+  const grid = page.getByRole('region', { name: 'Imágenes' });
+  await grid
+    .getByRole('button', {
+      name: new RegExp(
+        item.originalName!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      ),
+    })
+    .click({ timeout: 30_000 });
+  await expect(
+    page.getByRole('dialog', { name: 'Detalle de imagen' }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`media=${item.id}`));
+  await context.close();
+});
+
+for (const [status, code] of [
+  [400, 'VALIDATION_ERROR'],
+  [403, 'FORBIDDEN'],
+  [500, 'INTERNAL_ERROR'],
+] as const) {
+  test(`error ${code} al consultar usos incluye identificador`, async ({
+    newContext,
+  }) => {
+    const context = await newContext({ storageState: 'e2e/.auth/editor.json' });
+    const page = await context.newPage();
+    const response = await context.request.get(
+      '/api/admin/media?page=1&pageSize=20',
+    );
+    const data = (await response.json()) as { items: { id: string }[] };
+    const id = data.items[0]!.id;
+    await page.route(`**/api/admin/media/${id}/usage**`, (route) =>
+      route.fulfill({
+        status,
+        headers: { 'x-request-id': `t24-${status}` },
+        json: { error: { code, message: 'Error de prueba' } },
+      }),
+    );
+    await page.goto(`/admin/medios?media=${id}`);
+    const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
+    await expect(detail.getByRole('alert')).toContainText(`t24-${status}`, {
+      timeout: 30_000,
+    });
+    await context.close();
+  });
+}

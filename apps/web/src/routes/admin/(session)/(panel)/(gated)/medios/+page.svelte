@@ -6,6 +6,7 @@
   import { call, createApi, type ApiFailure } from '$lib/api-client';
   import { normalizePagination } from '$lib/components/admin/data-table/pagination';
   import { Button } from '$lib/components/ui/button';
+  import { Badge } from '$lib/components/ui/badge';
   import { Input } from '$lib/components/ui/input';
   import * as Sheet from '$lib/components/ui/sheet';
   import * as Dialog from '$lib/components/ui/dialog';
@@ -311,11 +312,9 @@
               /><span class="grid gap-xs p-sm">
                 <span class="break-words text-label-md">
                   {item.originalName ?? t.unnamed}
-                </span>{#if !item.altText.trim()}<span
-                    class="text-body-sm text-warning"
-                  >
+                </span>{#if !item.altText.trim()}<Badge variant="archived">
                     {t.noAlt}
-                  </span>{/if}
+                  </Badge>{/if}
               </span>
             </button>
           </li>{/each}
