@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 13:17 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 13:19 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T34 (`f004-t34-impl`, `004-T34`, base `b06cc4f`)
+- Despachos abiertos: T49 (`f004-t49-impl`, `004-T49`, base `1a4c44d`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** al terminar la suite de T32 (`suite-t32.log`), marcar T32 y cherry-pick de T33 (`b437f3d..feat/004-t33-lightbox`) con su suite; luego retomar T31 (`01a24244-6d85-75d2-a4b3-ce81f3a9c1b8`) con rebase sobre la integración, presupuesto y LCP. Después T21 (tras T31, usa `article-view`) y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 13:19 CST — T34 verificada (S); T49 despachada
+- T34 (`03c0780`, `d108a95`): `/aviso-de-privacidad` con `content-body`, «Última actualización» y vacío; DEV `__t34_empty`/`__t34_text`; JSON-LD `WebPage`; 0 B de JS. Verificado por el coordinador: `check` 0 errores, lint, tokens, `t34-` 6/6, `screenshots --check`; captura `texto-375` revisada. La fecha es `updatedAt` de toda la fila de ajustes (riesgo de la tarjeta, aceptado). Implementer detenido; se integra tras T33.
+- T49: worktree `004-T49` en `1a4c44d`, árbol limpio; encargo con base y ritmo nuevo. T49 → `en-curso`.
 
 ### 2026-12-04 13:17 CST — Revisión de T33: aceptada
 - Reviewer: 76 E2E (`t33- t05- t03-`), Vitest 75, tokens y presupuesto (61 436 B) correctos; reintroducir la reexportación de `mediaUrl` hace fallar el presupuesto (89 154 B, dependencia prohibida). Ruta de `init` cubre `/admin`, `/dev/ui` y descendientes; CSP sin cambios.

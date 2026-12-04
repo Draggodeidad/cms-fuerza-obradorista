@@ -4,7 +4,7 @@
 - ID: T49 (`fix`: `MediaEdit`, `conflict-dialog` y `session-expired-dialog` a pantalla completa en móvil)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `1a4c44d`
 - Rama: `feat/004-t49-media-edit-fullscreen`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T49`
 - Documentos (solo lectura): tarjeta T49 (abajo), `docs/frontend/inventario-pantallas.md` (P-08, P-09, P-11: «Consideraciones móviles»), `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/skills.md`, `specs/004-frontend-mvp/checkpoints/T45.md` (cómo se hizo la opción), `specs/004-frontend-mvp/checkpoints/T26-review.md` (hallazgo de los diálogos compartidos), `apps/web/src/lib/components/ui/dialog/dialog-content.svelte`.
@@ -17,7 +17,8 @@
 - Pruebas esperadas:
   - `pnpm install --frozen-lockfile && scripts/frontend/dev-env.sh T49`
   - `pnpm --filter @fo/web check && pnpm --filter @fo/web lint && pnpm --filter @fo/web test && scripts/frontend/check-tokens.sh && FO_TASK=T49 pnpm --filter @fo/web test:e2e t49- t09- t11- t23- t24- && scripts/frontend/screenshots.sh T49 && scripts/frontend/screenshots.sh T49 --check`
-  - `FO_TASK=T49 pnpm --filter @fo/web test:e2e --workers=2` (suite completa, una vez al final; la máquina la comparten otros workers) · `pnpm build && pnpm lint && pnpm typecheck && scripts/sdd/check.sh`
+  - `pnpm build && pnpm lint && pnpm typecheck && scripts/sdd/check.sh`, una vez al final
+  - **Ritmo de cuota (2026-12-04):** no corras la suite E2E completa (la corre el coordinador). Filtra las salidas (`| tail -n 40` o `grep -E 'passed|failed|✘'`).
 - Checkpoint: `specs/004-frontend-mvp/checkpoints/T49.md` (plantilla `specs/_templates/checkpoint-worker.md`)
 - Coordinador: terminal `t6g`
 
