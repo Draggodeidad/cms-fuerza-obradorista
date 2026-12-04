@@ -12,6 +12,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-04 14:00 CST — Encargo de T21 actualizado (pausa de cuota)
+- `dispatch/T21-implementer.md` (del 2026-12-03) contrastado con el código: marcador existente de la vista previa y pruebas de gate de `t05-shell`, `article-view` con cambios de T31, fachadas con CSR en el panel, ritmo de cuota (sin suite completa ni Lighthouse; `t05- t07- t31-`). `Commit base` sigue como `BASE`: se fija al crear el worktree, **después** de integrar T31.
+
 ### 2026-12-04 14:00 CST — T31 con ADR-0037 verificada; reviewer en espera de cuota
 - T31 `9acbec9` (`perf(notas): mejorar lectura sin hidratar la página`): `csr = false`; `$lib/enhance/post.ts` (aplica `embedFacade` a `.reading`, copiar con aviso `role="status"`, `navigator.share` si existe) cargado con `?worker&url` en `<svelte:head>`; `share.svelte` estático con botones `hidden`; Vitest `post.test.ts`. Implementer: módulo servido compilado (3889 B, sin imports sin resolver), HTML sin arranque de SvelteKit, Zod temporal rechazado por el verificador, Lighthouse **100/100/92/100, LCP 1878 ms**, CLS 0.
 - Coordinador en el worktree: presupuesto **S-03 1683 B**, S-05 58 364 B; `t31- t07-` 24 pasaron y 2 omitidas; Vitest 79. Implementer detenido.

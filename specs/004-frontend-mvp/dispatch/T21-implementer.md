@@ -18,7 +18,8 @@
 - Pruebas esperadas:
   - `pnpm install --frozen-lockfile && scripts/frontend/dev-env.sh T21`
   - `pnpm --filter @fo/web check && pnpm --filter @fo/web lint && pnpm --filter @fo/web test && scripts/frontend/check-tokens.sh && FO_TASK=T21 pnpm --filter @fo/web test:e2e t21- && scripts/frontend/screenshots.sh T21 && scripts/frontend/screenshots.sh T21 --check && grep -q '^## Skills' specs/004-frontend-mvp/checkpoints/T21.md`
-  - `FO_TASK=T21 pnpm --filter @fo/web test:e2e --workers=2` (suite completa, una vez al final; 2 workers porque la máquina la comparten otros workers) · `pnpm build && pnpm lint && pnpm typecheck && scripts/sdd/check.sh && node scripts/frontend/bundle-budget.mjs`
+  - `FO_TASK=T21 pnpm --filter @fo/web test:e2e t05- t07- t31- --workers=2` (gates de la vista previa, contenido y detalle público) · `pnpm build && pnpm lint && pnpm typecheck && scripts/sdd/check.sh`, una vez al final
+  - **Ritmo de cuota (2026-12-04):** no corras la suite E2E completa ni Lighthouse (los corre el coordinador). Filtra las salidas (`| tail -n 40` o `grep -E 'passed|failed|✘'`). Sin avisos intermedios.
 - Checkpoint: `specs/004-frontend-mvp/checkpoints/T21.md` (plantilla `specs/_templates/checkpoint-worker.md`, más `## Skills`)
 - Coordinador: terminal `t6g`
 
@@ -49,6 +50,14 @@
 Supuestos de la spec que aplican:
 
 | S-26 | Vista previa: encabezado y pie con el servicio público en el `load` del servidor (**única excepción** a «el panel no importa servicios»); solo lo guardado; sin relacionadas. | 7 | T21 |
+
+## Estado actual del código (2026-12-04, contrástalo con lo que encuentres)
+
+- **Ya existe** `admin/(session)/(sin-marco)/notas/[id]/vista-previa/+page.svelte` (marcador de T05) y `t05-shell.e2e.ts` comprueba que la ruta respeta los gates de `editor-temporal` y `admin-sin-2fa`: esas pruebas deben seguir en verde. Sustituye el marcador; no dupliques la ruta.
+- `article-view.svelte` (T31, integrado): la categoría es un enlace a `/notas?categoria=…` y la portada usa `responsive-image` con `priority`. Reutilízalo tal cual (está fuera de tu alcance); comprueba que el enlace de categoría no rompe la vista previa.
+- `content-body.svelte` (T07) aplica `use:embedFacade` con CSR: en el panel las fachadas funcionan sin más. El detalle público (S-03) ya no hidrata (ADR-0037); no copies ese patrón al panel.
+- El panel corre con `ssr = false` y Zod en `jitless` desde `hooks.client.ts` (`init`) y `admin/+layout.ts`; la CSP del panel no cambia.
+- Lecciones de otras tareas: en E2E usa URLs relativas o derivadas de `page.url()` (nada de puertos fijos), localizadores acotados a una región (sin `.first()`/`.last()` de orden) y `{ timeout: 30_000 }` tras cada navegación.
 
 ## Instrucciones
 
