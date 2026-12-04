@@ -5,6 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import {
   effectiveCsr,
   htmlLocalScripts,
@@ -161,7 +162,13 @@ try {
       try {
         sources = JSON.parse(await readFile(`${disk}.map`, 'utf8')).sources;
       } catch (error) {
-        if (entry && entry.name !== 'preload-helper') {
+        // Rolldown emits this exact generated runtime without a source map.
+        // Pin its bytes: a changed chunk must have a map or fail closed.
+        const generatedRuntime =
+          entry?.name === 'rolldown-runtime' &&
+          createHash('sha256').update(content).digest('hex') ===
+            'a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6';
+        if (!generatedRuntime && entry?.name !== 'preload-helper') {
           const [imports] = parse(content.toString());
           let rest = content.toString();
           for (const item of [...imports].reverse())
