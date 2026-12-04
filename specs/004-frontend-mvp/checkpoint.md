@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:12 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:13 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T24 (f004-t24-impl), T23 cambios (f004-t23-impl), T45 (f004-t45-impl)
+- Despachos abiertos: T24 (f004-t24-impl), T45 (f004-t45-impl), T25 (f004-t25-impl)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** integrar T24/T23/T45 al entregar (T23 tras verificar cambios, T24 y T45 con revisión); luego T25, T26 y públicas.
+- **Siguiente acción:** marcar T23 hecha si la suite queda verde; T24 y T45 a revisión al entregar; luego T26 y públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:13 CST — T23 integrada (cambios verificados); T25 despachada
+- T23 ronda 1 (`b6b0d7a`, `ef89aad`): request-id por respuesta y mensaje propio del conflicto pasado a `ConflictDialog`; recargas descartadas por secuencia y revisión del álbum; capturas móviles sin la barra fija encima más `fotos-barra`; `reordenando` muestra «Guardando orden…»; icono en el error inicial. Verificado por el coordinador (diff y capturas). t23- 31 pasaron, 1 omitida.
+- Integrada en serie (`6976ea9..ef89aad`, 14 commits) hasta `f3ce5c2`; suite raíz en curso. T23 queda en `en-revision` hasta que la suite esté verde.
+- T25 despachada en `004-T25` con base `f3ce5c2`.
 
 ### 2026-12-03 18:12 CST — T46 hecha
 - Suite raíz en `1353de6` verde: lint, typecheck, test, build, check.sh, tokens, cabeceras, presupuesto y E2E 449 pasaron, 11 omitidas, 0 fallos (la primera corrida falló solo por Prettier en `t19-posts.e2e.ts`, corregido en `1353de6`).

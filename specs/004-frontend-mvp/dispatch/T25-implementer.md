@@ -4,7 +4,7 @@
 - ID: T25 (P-09 Redes sociales)
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `f3ce5c2`
 - Rama: `feat/004-t25-social`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T25`
 - Documentos (solo lectura): `specs/004-frontend-mvp/spec.md` (CA-11, S-38), `plan.md` (§Diseño, §Pruebas, §Protocolo de diseño en tres capas, §Propiedad de archivos), tarjeta T25 (abajo), `docs/constitution.md`, `docs/adr/0026*.md`, `docs/adr/0036*.md`, `docs/api/social.md`, `packages/shared/src/schemas/social.ts`, `apps/web/AGENTS.md`, `DESIGN.md`, `docs/frontend/inventario-pantallas.md` (P-09 completa y §2/§3/§5), `docs/frontend/skills.md`, `docs/frontend/herramientas.md`
