@@ -12,6 +12,10 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-04 13:14 CST — T35 hecha; T32 integrada, suite en curso
+- Suite raíz con T35 (`189e959` + registros): lint, typecheck, `pnpm test` (shared 134, db 56, server 1197 + 1 omitida, web 77), `check.sh`, presupuesto y E2E **592 pasaron, 0 fallos**. T35 → `hecha`.
+- T32 integrada en serie (`189e959..feat/004-t32-public-albums`) como `a1e1912`; worktree retirado. T32 → `integrando`; suite en segundo plano.
+
 ### 2026-12-04 13:14 CST — T34 despachada
 - Worktree `004-T34` (`feat/004-t34-privacy`) en `b06cc4f`, árbol limpio, `tasks.md` presente. Encargo con `content-body` (decisión 23:05), ritmo nuevo y lecciones de T30. Sin archivos en común con T33. T34 → `en-curso`. 2 procesos.
 
