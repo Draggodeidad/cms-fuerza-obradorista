@@ -406,7 +406,7 @@
     />{/if}
 </div>
 <Dialog.Root bind:open={uploadOpen}>
-  <Dialog.Content>
+  <Dialog.Content fullscreen>
     <Dialog.Header>
       <Dialog.Title>{t.upload}</Dialog.Title><Dialog.Description>
         {t.uploadDescription}
@@ -557,6 +557,7 @@
     onreload={(id) => void openId(id)}
   />{/if}
 {#if deleteTarget}<DestructiveDialog
+    fullscreen
     bind:open={destructive}
     title={t.remove}
     description={t.removeDescription}

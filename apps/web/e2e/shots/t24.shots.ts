@@ -149,10 +149,14 @@ for (const width of [375, 1280] as const)
         await expect(panel.getByRole('heading', { name: 'Usos' })).toBeVisible({
           timeout: 30_000,
         });
-        if (name === 'detalle-acciones')
-          await panel
-            .getByRole('heading', { name: 'Usos' })
-            .scrollIntoViewIfNeeded();
+        if (name === 'detalle-acciones') {
+          await expect(
+            panel.getByText('Esta imagen no tiene usos.'),
+          ).toBeVisible({ timeout: 30_000 });
+          await panel.evaluate((element) => {
+            element.scrollTop = element.scrollHeight;
+          });
+        }
         if (name === 'en-uso')
           await expect(
             panel.getByText('Esta imagen está en uso y no se puede borrar.'),

@@ -444,3 +444,59 @@ test('una eliminación tardía no cierra otro detalle', async ({
   await expect(detail.getByText(b.originalName!)).toBeVisible();
   await context.close();
 });
+
+test('subida y confirmación destructiva ocupan el viewport móvil', async ({
+  newContext,
+}) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    viewport: { width: 375, height: 812 },
+  });
+  const page = await context.newPage();
+  const response = await context.request.get(
+    '/api/admin/media?page=1&pageSize=20',
+  );
+  const data = (await response.json()) as { items: { id: string }[] };
+  const id = data.items[0]!.id;
+  await page.route(`**/api/admin/media/${id}/usage**`, (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.goto('/admin/medios');
+  const main = page.getByRole('main');
+  await expect(
+    main.getByRole('heading', { name: 'Biblioteca de medios' }),
+  ).toBeVisible({ timeout: 30_000 });
+  await main.getByRole('button', { name: 'Subir imágenes' }).click();
+  const upload = page.getByRole('dialog', { name: 'Subir imágenes' });
+  await expect
+    .poll(async () => {
+      const rect = await upload.boundingBox();
+      return [
+        Math.round(rect?.x ?? -1),
+        Math.round(rect?.y ?? -1),
+        Math.round(rect?.width ?? 0),
+        Math.round(rect?.height ?? 0),
+      ];
+    })
+    .toEqual([0, 0, 375, 812]);
+  await page.keyboard.press('Escape');
+  await page.goto(`/admin/medios?media=${id}`);
+  const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
+  await expect(detail.getByText('Esta imagen no tiene usos.')).toBeVisible({
+    timeout: 30_000,
+  });
+  await detail.getByRole('button', { name: 'Eliminar' }).click();
+  const confirm = page.getByRole('alertdialog');
+  await expect
+    .poll(async () => {
+      const rect = await confirm.boundingBox();
+      return [
+        Math.round(rect?.x ?? -1),
+        Math.round(rect?.y ?? -1),
+        Math.round(rect?.width ?? 0),
+        Math.round(rect?.height ?? 0),
+      ];
+    })
+    .toEqual([0, 0, 375, 812]);
+  await context.close();
+});
