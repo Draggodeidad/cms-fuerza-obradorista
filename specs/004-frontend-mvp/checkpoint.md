@@ -1,16 +1,28 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 22:44 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:10 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T47, T25 y T26 (retomadas por ID: `f004-t47-impl`, `f004-t25-impl`, `f004-t26-impl`)
+- Despachos abiertos: T25 (`f004-t25-impl`, t11b) y T26 (`f004-t26-impl`, t11c), retomadas por ID
 - Codex: plus (cuenta `ea0fefbd…`); 5 h al 0 % (se restablece 2026-12-04 03:42), semanal 31 %
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar e integrar T47 y repetir la suite; marcar T23, T45 y T24 hechas si queda verde; revisar T25 al entregar; seguir T26; luego públicas.
+- **Siguiente acción:** revisar T25 al entregar; seguir T26; con hueco, despachar públicas (T29–T35) y T21.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:10 CST — Suite verde en 75574fe; T23, T24, T45 y T47 hechas
+- `pnpm lint`, lint web, typecheck (0 errores), `pnpm test` (shared 134, db 56, server 1197 + 1 omitida, web 75, build y despliegue), `check.sh`, presupuesto y E2E `FO_TASK=T00 --workers=3`: **516 pasaron, 12 omitidas, 0 fallos** (exit 0), con T25 y T26 activas.
+- T23, T24, T45 y T47 → `hecha`. Worktrees `004-T23`, `004-T45` y `004-T47` retirados; ramas conservadas.
+- Pendiente del cierre (de 18:31): `fix` que propague `fullscreen` a `MediaEdit` y sus diálogos anidados.
+
+### 2026-12-03 22:53 CST — T26 cortó su turno sin causa
+- T26 avisó «interrumpido» tras preparar el entorno (`dev-env.sh T26` correcto), sin commits ni bloqueo (mismo patrón que T11). Se le pide continuar por bloques con commit y aviso solo al final (`hc send`).
+
+### 2026-12-03 22:50 CST — T47 verificada e integrada; suite en curso
+- T47 entregó `7ad0e3b` (prueba de T22 espera el panel «Antes de publicar» del editor con el enlace «Agrega al menos una foto» y comprueba que la clave se consumió). t22-albums ×5 (150) y t23- (31, 1 omitida) pasaron en su worktree. Es un `fix` S como T46: lo verifica el coordinador sin reviewer aparte.
+- Integrada (`75574fe`); terminal t119 cerrada. `T23-review.md` copiado del worktree. Suite raíz completa en curso (`--workers=3`, con T25 y T26 activas).
 
 ### 2026-12-03 22:44 CST — Reanudación tras el restablecimiento de la cuota
 - Cuota leída por `account/rateLimits/read`: 5 h al 0 %, semanal 31 % (cuenta `ea0fefbd…`). Sin terminales Codex vivas.
