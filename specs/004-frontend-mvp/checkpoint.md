@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:55 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 00:16 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T29 ronda 2 (`f004-t29-impl`, sesión `01a23f6f…`)
-- Codex: plus (cuenta `5b40985e…`); 5 h al 68 % a las 23:55 (se restablece 04:25), semanal 73 %
+- Despachos abiertos: T50 (`f004-t50-impl`)
+- Codex: plus (cuenta `5b40985e…`); 5 h al 72 % a las 00:15 (se restablece 04:25), semanal 74 %
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T29 ronda 2 e integrarla; suite integrada con T26 y T29; marcar hechas si queda verde.
+- **Siguiente acción:** verificar e integrar T50 y repetir la suite; después pausar (cuota semanal cerca del umbral) y, en la siguiente ventana, T30–T33, T35, T21, T49 y T34.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 00:16 CST — T26 y T29 hechas; T50 ampliada y despachada
+- Suite raíz con T26 (`2c49103`): lint, typecheck (0 errores), `pnpm test`, `check.sh`, presupuesto y E2E **564 pasaron, 12 omitidas, 0 fallos**. T26 → `hecha`; worktree retirado.
+- **T29 ronda 2** (`6b05aa9`, `12f6dc3`): protección del hero en una capa `absolute inset-0` a todo el ancho; recientes con 5 en 2 + 3 (misma altura de imagen por fila) y prueba geométrica. Verificado: `check`, lint, tokens, `t29-` 16/16, `screenshots --check`; captura `cinco-recientes-1280` revisada; Lighthouse del worker 100/100/100/100 (LCP 1692 ms, CLS 0). Integrada (`06fb76a..12f6dc3`) hasta `4b5de8c`.
+- Suite raíz en `4b5de8c`: todo verde salvo E2E 578 pasaron, 12 omitidas, **2 fallaron**: `t23-editor:519` (arrastre, intermitente conocido de T50) y `t24-media:5` editor (el detalle esperaba `t23.webp`, la imagen más reciente que una prueba de T23 crea y borra en paralelo; aislada ×3 en los dos proyectos: 12/12). Ninguno toca T29. T29 → `hecha`; worktree retirado.
+- **T50 ampliada** a `t24-media.e2e.ts` (usar un medio estable) y despachada en `004-T50` (base `4b5de8c`) con `dispatch/T50-implementer.md`.
 
 ### 2026-12-03 23:55 CST — T48 hecha; T26 integrada; T29 a ronda 2
 - Suite raíz con T48 (`c84398d`): lint, typecheck (0 errores), `pnpm test`, `check.sh`, presupuesto y E2E **534 pasaron, 12 omitidas, 0 fallos**. T48 → `hecha`; worktree retirado.

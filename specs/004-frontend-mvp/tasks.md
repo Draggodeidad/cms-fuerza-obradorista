@@ -40,7 +40,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T26 | P-10 Datos del sitio y P-12 Categorías | T09, T11, T12 | `G/(solo-admin)/sitio/**`, `L/components/admin/settings/**`, `L/components/admin/categories/**`, `UT/settings.ts` … | CA-12, CA-13 | hecha | `feat/004-t26-site-settings` | f004-t26-impl |
 | T27 | P-11 Usuarios | T08, T09 | `G/(solo-admin)/usuarios/**`, `L/components/admin/users/**`, `UT/users.ts` | CA-14 | hecha | `feat/004-t27-users` | f004-t27-impl |
 | T28 | P-13 Bitácora | T08 | `G/(solo-admin)/bitacora/**`, `L/components/admin/audit/**`, `UT/audit.ts` | CA-15 | hecha | `feat/004-t28-audit` | f004-t28-rev |
-| T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts`, `L/content/content-body.svelte` y `L/content/article-view.svelte` (ampliación 23:05); aserciones de `t03-csp.e2e.ts:61` y `t06-public.e2e.ts:18` (23:12) | CA-16, CA-47, CA-48, CA-50 | cambios | `feat/004-t29-home` | f004-t29-impl |
+| T29 | S-01 Landing | T06, T07 | `R/(public)/+page.*`, `L/components/public/home/**`, `UT/public-home.ts`, `L/content/content-body.svelte` y `L/content/article-view.svelte` (ampliación 23:05); aserciones de `t03-csp.e2e.ts:61` y `t06-public.e2e.ts:18` (23:12) | CA-16, CA-47, CA-48, CA-50 | hecha | `feat/004-t29-home` | f004-t29-impl |
 | T30 | S-02 Listado de notas | T06, TA1 | `R/(public)/notas/+page.*`, `L/components/public/posts/**`, `UT/public-posts.ts` | CA-17, CA-50, CA-51 | pendiente | `feat/004-t30-public-posts` | |
 | T31 | S-03 Detalle de nota | T06, T07 | `R/(public)/notas/[slug]/**`, `L/components/public/post/**`, `UT/public-post.ts` | CA-18, CA-48, CA-49, CA-50, CA-51 | pendiente | `feat/004-t31-public-post` | |
 | T32 | S-04 Listado de álbumes | T06 | `R/(public)/galeria/+page.*`, `L/components/public/albums/**`, `UT/public-albums.ts` | CA-19, CA-50 | pendiente | `feat/004-t32-public-albums` | |
@@ -61,7 +61,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T47 | `fix`: la prueba de entrega de requisitos de T22 sigue al editor real de T23 | T22, T23 | `W/e2e/t22-albums.e2e.ts` | VB | hecha | `feat/004-t47-album-handoff-test` | f004-t47-impl |
 | T48 | `fix`: axe espera el fin de las animaciones antes de analizar | T02 | `W/e2e/fixtures/axe.ts` | VB | hecha | `feat/004-t48-axe-animations` | f004-t48-impl |
 | T49 | `fix`: `MediaEdit`, `conflict-dialog` y `session-expired-dialog` a pantalla completa en móvil (opción `fullscreen`) | T09, T11, T45 | `L/components/admin/media-picker/media-edit.svelte`, `L/components/admin/dialogs/{conflict,session-expired}-dialog.svelte` | VB | pendiente | `feat/004-t49-media-edit-fullscreen` | — |
-| T50 | `fix`: prueba intermitente de arrastre con ratón en el editor de álbum (T23) | T23, T42 | `W/e2e/t23-editor.e2e.ts` | VB | pendiente | `feat/004-t50-album-drag-test` | — |
+| T50 | `fix`: pruebas intermitentes de arrastre (T23) y de detalle de la biblioteca (T24) | T23, T24, T42 | `W/e2e/t23-editor.e2e.ts`, `W/e2e/t24-media.e2e.ts` | VB | en-curso | `feat/004-t50-album-drag-test` | f004-t50-impl |
 
 ---
 
@@ -817,12 +817,13 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Objetivo:** que «arrastre envía el orden completo» de `t23-editor.e2e.ts` no falle bajo carga.
 - **Origen:** 2026-12-03: la suite de T29 la reprodujo y, en la raíz sin T29, `--repeat-each=3` dio 1 fallo (`order` sigue `[]` o en el orden original). Suelta el ratón antes de que svelte-dnd-action marque el destino; mismo caso que T42 resolvió en T13.
 - **Rama:** `feat/004-t50-album-drag-test` · **Tamaño:** S · **Puerto:** 5250
-- **Depende de:** T23, T42
+- **Depende de:** T23, T24, T42
 - **Criterios:** VB
-- **Alcance:** `apps/web/e2e/t23-editor.e2e.ts`. Solo esa prueba.
+- **Alcance:** `apps/web/e2e/t23-editor.e2e.ts` y `apps/web/e2e/t24-media.e2e.ts` (ampliación del 2026-12-04). Solo esas pruebas.
+- **Entregable (T24, ampliación):** «biblioteca y detalle @axe» (`t24-media.e2e.ts:5`) toma `items[0]` de `/api/admin/media`, que puede ser una imagen que otra prueba (p. ej. `t23.webp`) crea y borra en paralelo; falló así en la suite de T29 y aislada pasa 12/12. Usar un medio estable de la semilla (por nombre o id conocido) o uno propio creado y borrado por la prueba.
 - **Entregable:** como T42 en T13: arrastrar por pasos, esperar a que el destino se marque (`[data-is-dnd-shadow-item-hint="true"]` acotado a la lista de fotos) antes de `mouse.up()`, y `expect.poll` del orden. Sin tiempos fijos ni `.first()`/`.last()` de orden.
 - **Skills:** no aplica.
-- **Verificación:** `FO_TASK=T50 pnpm --filter @fo/web test:e2e t23-editor --grep 'arrastre envía' --repeat-each=10 --workers=4` en verde con carga (a la vez `FO_TASK=T50 pnpm --filter @fo/web test:e2e t08- t11-`); `t23-` en verde; Prettier.
+- **Verificación:** `FO_TASK=T50 pnpm --filter @fo/web test:e2e t23-editor --grep 'arrastre envía' --repeat-each=10 --workers=4` en verde con carga (a la vez `FO_TASK=T50 pnpm --filter @fo/web test:e2e t08- t11-`); `t24-media.e2e.ts:5 --repeat-each=10` a la vez que `t23-`; `t23-` y `t24-` en verde; Prettier.
 
 ## Trazabilidad
 
