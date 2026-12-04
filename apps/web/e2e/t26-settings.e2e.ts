@@ -7,11 +7,11 @@ async function tab(
   mobile: boolean,
 ) {
   const main = page.getByRole('main');
-  if (mobile)
-    await main
-      .getByLabel('Sección', { exact: true })
-      .selectOption({ label: name });
-  else await main.getByRole('tab', { name }).click();
+  if (mobile) {
+    await main.getByRole('combobox', { name: 'Sección' }).click();
+    await page.getByRole('option', { name, exact: false }).click();
+    await expect(page.locator('[data-slot=select-content]')).toHaveCount(0);
+  } else await main.getByRole('tab', { name }).click();
 }
 
 test('conserva cambios entre pestañas y envía el objeto completo @axe', async ({
@@ -83,8 +83,8 @@ test('error anidado lleva al campo', async ({ newContext, isMobile }) => {
   await expect(main.getByLabel('Correo electrónico')).toBeFocused();
   await expect(main.getByText('Correo incorrecto.')).toBeVisible();
   if (isMobile)
-    await expect(main.getByLabel('Sección', { exact: true })).toHaveValue(
-      'contacto',
+    await expect(main.getByRole('combobox', { name: 'Sección' })).toContainText(
+      'Contacto',
     );
 });
 
@@ -159,6 +159,187 @@ test('conflicto y sesión conservan cambios', async ({ newContext }) => {
   status = 401;
   await main.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(dialog).toBeVisible();
+  await expect(main.getByLabel('Nombre del sitio')).toHaveValue(
+    'Cambio pendiente',
+  );
+});
+
+test('recupera respaldo local de ambos textos', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const session = await context.request.get('/api/auth/get-session');
+  const data = (await session.json()) as { user: { id: string } };
+  const page = await context.newPage();
+  await page.goto('/admin/sitio');
+  await expect(
+    page.getByRole('main').getByLabel('Nombre del sitio'),
+  ).toBeVisible({ timeout: 30_000 });
+  await page.evaluate((userId) => {
+    const document = (text: string) =>
+      JSON.stringify({
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+      });
+    localStorage.setItem(
+      `fo:draft:${encodeURIComponent(userId)}:site-settings-texts`,
+      JSON.stringify({
+        value: {
+          about: document('Respaldo de equipo'),
+          privacy: document('Respaldo jurídico'),
+          savedAt: Date.now() + 1000,
+        },
+        expiresAt: Date.now() + 60000,
+      }),
+    );
+  }, data.user.id);
+  await page.reload();
+  const main = page.getByRole('main');
+  await expect(
+    main.getByText('Hay un respaldo local más reciente de los textos.'),
+  ).toBeVisible({ timeout: 30_000 });
+  await main.getByRole('button', { name: 'Recuperar', exact: true }).click();
+  await tab(page, 'Quiénes somos', isMobile);
+  await expect(main.getByLabel('Texto de quiénes somos')).toContainText(
+    'Respaldo de equipo',
+  );
+  await tab(page, 'Aviso de privacidad', isMobile);
+  await expect(
+    main.getByLabel('Aviso de privacidad', { exact: true }),
+  ).toContainText('Respaldo jurídico');
+});
+
+test('datos ausentes muestran el identificador de solicitud', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  await page.route('**/api/admin/settings', (route) =>
+    route.fulfill({
+      status: 404,
+      headers: { 'x-request-id': 't26-ausente' },
+      json: { error: { code: 'NOT_FOUND', message: 'Ausente' } },
+    }),
+  );
+  await page.goto('/admin/sitio');
+  const main = page.getByRole('main');
+  await expect(
+    main.getByText('No encontramos los datos del sitio.'),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(main.getByText(/t26-ausente/)).toBeVisible();
+});
+
+test('los editores se cargan al abrir sus pestañas y el móvil conserva objetivos táctiles', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/admin/editor/')) requests.push(request.url());
+  });
+  await page.goto('/admin/sitio');
+  const main = page.getByRole('main');
+  await expect(main.getByLabel('Nombre del sitio')).toBeVisible({
+    timeout: 30_000,
+  });
+  expect(requests).toHaveLength(0);
+  await tab(page, 'Quiénes somos', isMobile);
+  await expect(main.getByLabel('Texto de quiénes somos')).toBeVisible({
+    timeout: 30_000,
+  });
+  expect(requests.length).toBeGreaterThan(0);
+  if (isMobile) {
+    const sizes = await main
+      .locator('button:not(:disabled), input, select, textarea')
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((node) => node.getClientRects().length > 0)
+          .map((node) => {
+            const box = node.getBoundingClientRect();
+            return { width: box.width, height: box.height };
+          }),
+      );
+    expect(sizes.every((box) => box.width >= 44 && box.height >= 44)).toBe(
+      true,
+    );
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  }
+});
+
+test('imagen inexistente marca el selector correspondiente', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const settings = await context.request.get('/api/admin/settings');
+  const original = (await settings.json()) as { hero: { mediaId: string } };
+  const page = await context.newPage();
+  await page.route('**/api/admin/settings', async (route) => {
+    if (route.request().method() !== 'PUT') return route.continue();
+    await route.fulfill({
+      status: 400,
+      json: {
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Imagen inexistente.',
+          details: { mediaIds: [original.hero.mediaId] },
+        },
+      },
+    });
+  });
+  await page.goto('/admin/sitio');
+  const main = page.getByRole('main');
+  await expect(main.getByLabel('Nombre del sitio')).toBeVisible({
+    timeout: 30_000,
+  });
+  await main.getByLabel('Nombre del sitio').fill('Cambio');
+  await main.getByRole('button', { name: 'Guardar cambios' }).click();
+  const image = main.locator('[id="settings-hero.mediaId"]');
+  await expect(image.getByRole('button', { name: 'Cambiar' })).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  await expect(
+    image.getByText(
+      'Algunas imágenes ya no están disponibles. Selecciónalas de nuevo.',
+    ),
+  ).toBeVisible();
+});
+
+test('advierte antes de abandonar cambios internos', async ({ newContext }) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    viewport: { width: 1280, height: 800 },
+  });
+  const page = await context.newPage();
+  await page.goto('/admin/sitio');
+  const main = page.getByRole('main');
+  await expect(main.getByLabel('Nombre del sitio')).toBeVisible({
+    timeout: 30_000,
+  });
+  await main.getByLabel('Nombre del sitio').fill('Cambio pendiente');
+  await page
+    .getByRole('navigation', { name: 'Navegación del panel' })
+    .getByRole('link', { name: 'Inicio', exact: true })
+    .click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByText('¿Salir sin guardar?')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
   await expect(main.getByLabel('Nombre del sitio')).toHaveValue(
     'Cambio pendiente',
   );

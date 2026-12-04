@@ -26,7 +26,9 @@
       alt={media.altText ?? ''}
       width={media.width}
       height={media.height}
-      class="max-h-48 max-w-full object-contain object-left"
+      class="max-h-4xl max-w-full w-auto justify-self-start object-contain object-left"
+      class:ring-2={invalid}
+      class:ring-error={invalid}
     />{/if}
   <div class="flex flex-wrap gap-sm">
     <Button

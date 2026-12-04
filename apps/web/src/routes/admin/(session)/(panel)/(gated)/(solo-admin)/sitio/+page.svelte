@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { SvelteURL } from 'svelte/reactivity';
-  import { beforeNavigate, replaceState } from '$app/navigation';
+  import { goto, replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import type { ContentDocument } from '@fo/shared/content/schema';
@@ -15,8 +15,12 @@
   import { settingsText as t } from '@fo/shared/ui-text/settings';
   import { call, createApi, fieldErrors, mediaErrors } from '$lib/api-client';
   import { readDraft, saveDraft, removeDraft, watchDraft } from '$lib/drafts';
+  import { unsavedGuard } from '$lib/drafts/unsaved-guard';
+  import { dialogsText } from '@fo/shared/ui-text/dialogs';
+  import ConfirmDialog from '$lib/components/admin/dialogs/confirm-dialog.svelte';
   import { Button } from '$lib/components/ui/button';
   import * as Tabs from '$lib/components/ui/tabs';
+  import * as Select from '$lib/components/ui/select';
   import { toast } from '$lib/components/admin/toaster';
   import TextField from '$lib/components/admin/settings/text-field.svelte';
   import ImageField from '$lib/components/admin/settings/image-field.svelte';
@@ -72,7 +76,10 @@
     categoryDirty = $state(false),
     conflict = $state(false),
     conflictMessage = $state(''),
-    session = $state(false);
+    session = $state(false),
+    leaveOpen = $state(false);
+  let destination: URL | null = null;
+  let leaveAllowed = false;
   let recovery = $state<{
     about: string;
     privacy: string;
@@ -147,6 +154,44 @@
       JSON.stringify(original[section]) !== JSON.stringify(current[section])
     );
   }
+  function markMissingImages(ids: string[]) {
+    for (const image of document.querySelectorAll<HTMLElement>(
+      '[data-editor-media-id]',
+    )) {
+      const invalid = ids.includes(image.dataset.editorMediaId ?? '');
+      image.classList.toggle('ring-2', invalid);
+      image.classList.toggle('ring-error', invalid);
+    }
+  }
+  $effect(() => {
+    const ids = missingMedia;
+    void tick().then(() => markMissingImages(ids));
+  });
+  function editorError(path: string): string {
+    return (
+      Object.entries(errors).find(
+        ([key]) => key === path || key.startsWith(path + '.'),
+      )?.[1] ?? ''
+    );
+  }
+  function tabHasError(item: Tab): boolean {
+    if (Object.keys(errors).some((key) => tabFor(key) === item)) return true;
+    return (
+      (item === 'portada' &&
+        !!heroMedia &&
+        missingMedia.includes(heroMedia.id)) ||
+      (item === 'quienes' &&
+        ((!!aboutMedia && missingMedia.includes(aboutMedia.id)) ||
+          missingMedia.some((id) =>
+            JSON.stringify(aboutContent).includes(id),
+          ))) ||
+      (item === 'privacidad' &&
+        missingMedia.some((id) =>
+          JSON.stringify(privacyContent).includes(id),
+        )) ||
+      (item === 'seo' && !!ogMedia && missingMedia.includes(ogMedia.id))
+    );
+  }
   function apply(data: SiteSettingsDetail) {
     detail = data;
     siteName = data.siteName;
@@ -171,13 +216,6 @@
   }
   function switchTab(value: string) {
     if (!tabs.includes(value as Tab)) return;
-    if (
-      tab === 'categorias' &&
-      value !== tab &&
-      categoryDirty &&
-      !confirm(t.unsaved)
-    )
-      return;
     tab = value as Tab;
     const url = new SvelteURL(window.location.href);
     url.searchParams.set('tab', tab);
@@ -261,8 +299,13 @@
     }
     busy = true;
     error = '';
+    const fetchWithId: typeof fetch = async (...args) => {
+      const result = await fetch(...args);
+      requestId = result.headers.get('x-request-id') ?? '';
+      return result;
+    };
     const response = await call(
-      createApi(fetch).api.admin.settings.$put({
+      createApi(fetchWithId).api.admin.settings.$put({
         query: {},
         json: parsed.data,
       }),
@@ -298,7 +341,12 @@
     } else error = t.failure;
   }
   async function focusError() {
-    let key = Object.keys(errors)[0];
+    const keys = Object.keys(errors);
+    let key = tabs.flatMap((item) =>
+      keys.filter((path) => tabFor(path) === item),
+    )[0];
+    if (key?.startsWith('about.contentJson.')) key = 'about.contentJson';
+    if (key?.startsWith('privacy.contentJson.')) key = 'privacy.contentJson';
     if (!key && missingMedia.length)
       key =
         heroMedia && missingMedia.includes(heroMedia.id)
@@ -320,33 +368,45 @@
     if (key.endsWith('contentJson') && missingMedia.length) {
       const { imageNodeId } =
         await import('$lib/components/admin/editor/node-views');
-      document
-        .getElementById(imageNodeId('settings-' + key, missingMedia[0] ?? ''))
-        ?.scrollIntoView({ block: 'center' });
+      const imageId = imageNodeId('settings-' + key, missingMedia[0] ?? '');
+      if (!document.getElementById(imageId))
+        await new Promise<void>((resolve) => {
+          const observer = new MutationObserver(() => {
+            if (document.getElementById(imageId)) {
+              observer.disconnect();
+              clearTimeout(timeout);
+              resolve();
+            }
+          });
+          const timeout = setTimeout(() => {
+            observer.disconnect();
+            resolve();
+          }, 2000);
+          observer.observe(document.body, { childList: true, subtree: true });
+        });
+      const image = document.getElementById(imageId);
+      image?.classList.add('ring-2', 'ring-error');
+      image?.scrollIntoView({ block: 'center' });
     }
     const element = document.getElementById('settings-' + key);
     (element?.querySelector<HTMLElement>('button') ?? element)?.focus();
   }
-  beforeNavigate((navigation) => {
-    if (
-      (dirty || categoryDirty) &&
-      !navigation.willUnload &&
-      !confirm(t.unsaved)
-    )
-      navigation.cancel();
-  });
+  unsavedGuard(
+    () => !leaveAllowed && (dirty || categoryDirty),
+    (url) => {
+      destination = url;
+      leaveOpen = true;
+    },
+  );
   onMount(() => {
     switchTab(
       new URL(window.location.href).searchParams.get('tab') ?? 'portada',
     );
     void load();
-    const unload = (event: BeforeUnloadEvent) => {
-      if (dirty || categoryDirty) {
-        event.preventDefault();
-        event.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', unload);
+    const observer = new MutationObserver(() => {
+      if (missingMedia.length) markMissingImages(missingMedia);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
     const timer = window.setInterval(() => {
       if (dirty && !recovery) saveDraft(page.data.user.id, resource, draft());
     }, 3000);
@@ -360,7 +420,7 @@
         recovery = saved;
     });
     return () => {
-      window.removeEventListener('beforeunload', unload);
+      observer.disconnect();
       window.clearInterval(timer);
       unwatch();
     };
@@ -378,7 +438,7 @@
       </p>{/if}
   </div>
 {:else}
-  <div class="mt-lg grid gap-lg pb-3xl">
+  <div class="mt-lg grid min-w-0 gap-lg pb-3xl">
     {#if recovery}<div
         class="flex flex-wrap items-center gap-sm rounded-md border border-warning bg-warning-soft p-md"
       >
@@ -390,32 +450,40 @@
           {t.discard}
         </Button>
       </div>{/if}
-    {#if error}<p role="alert" class="text-error">{error}</p>{/if}
-    {#if tab !== 'categorias'}<UnsavedBar {dirty} />{/if}
-    <div class="grid gap-sm sm:hidden">
-      <label class="text-label-md" for="settings-tab">
-        {t.tabLabel}
-      </label><select
-        id="settings-tab"
-        class="min-h-touch-target w-full rounded-md border border-rule bg-surface p-sm"
-        value={tab}
-        onchange={(event) => switchTab(event.currentTarget.value)}
-      >
-        {#each tabs as item (item)}<option value={item}>
-            {t.tabs[item]}
-          </option>{/each}
-      </select>
+    <div class="min-h-3xl">
+      {#if error}<p role="alert" class="text-error">
+          {error}{#if requestId && error === t.missing}
+            ({t.requestId}: {requestId}){/if}
+        </p>{:else if tab !== 'categorias'}<UnsavedBar {dirty} />{/if}
+    </div>
+    <div class="grid min-w-0 gap-sm sm:hidden">
+      <span class="text-label-md">{t.tabLabel}</span>
+      <Select.Root type="single" value={tab} onValueChange={switchTab}>
+        <Select.Trigger class="w-full min-w-0" aria-label={t.tabLabel}>
+          <span class="min-w-0 truncate">
+            {t.tabs[tab]}{tabHasError(tab) ? ` — ${t.invalid}` : ''}{tabChanged(
+              tab,
+            )
+              ? ` — ${t.changed}`
+              : ''}
+          </span>
+        </Select.Trigger>
+        <Select.Content>
+          {#each tabs as item (item)}<Select.Item
+              value={item}
+              label={`${t.tabs[item]}${tabHasError(item) ? ` — ${t.invalid}` : ''}${tabChanged(item) ? ` — ${t.changed}` : ''}`}
+            />{/each}
+        </Select.Content>
+      </Select.Root>
     </div>
     <Tabs.Root value={tab} onValueChange={switchTab}>
       <Tabs.List class="hidden sm:flex">
         {#each tabs as item (item)}<Tabs.Trigger value={item}>
-            {t.tabs[
-              item
-            ]}{#if Object.keys(errors).some((key) => tabFor(key) === item)}
-              <span class="text-error" aria-label={t.invalid}>
+            {t.tabs[item]}{#if tabHasError(item)}
+              <span role="img" class="text-error" aria-label={t.invalid}>
                 ●
               </span>{/if}{#if tabChanged(item)}
-              <span aria-label={t.changed}>•</span>{/if}
+              <span role="img" aria-label={t.changed}>•</span>{/if}
           </Tabs.Trigger>{/each}
       </Tabs.List>
     </Tabs.Root>
@@ -425,166 +493,179 @@
           onsessionexpired={() => (session = true)}
         />
       </div>{/if}
-    <div hidden={tab !== 'portada'} class="grid gap-lg">
-      <TextField
-        id="settings-siteName"
-        label={t.siteName}
-        bind:value={siteName}
-        error={errors.siteName}
-      /><TextField
-        id="settings-tagline"
-        label={t.tagline}
-        bind:value={tagline}
-        error={errors.tagline}
-      /><TextField
-        id="settings-hero.title"
-        label={t.heroTitle}
-        bind:value={heroTitle}
-        error={errors['hero.title']}
-      /><TextField
-        id="settings-hero.subtitle"
-        label={t.heroSubtitle}
-        bind:value={heroSubtitle}
-        error={errors['hero.subtitle']}
-        multiline
-      /><ImageField
-        id="settings-hero.mediaId"
-        label={t.heroImage}
-        media={heroMedia}
-        invalid={!!heroMedia && missingMedia.includes(heroMedia.id)}
-        onchoose={() => {
-          pickerTarget = 'hero';
-          picker = true;
-        }}
-        onremove={() => (heroMedia = null)}
-      /><TextField
-        id="settings-hero.ctaLabel"
-        label={t.ctaLabel}
-        bind:value={ctaLabel}
-        error={errors['hero.ctaLabel']}
-      /><TextField
-        id="settings-hero.ctaUrl"
-        label={t.ctaUrl}
-        bind:value={ctaUrl}
-        error={errors['hero.ctaUrl']}
-      />
-    </div>
-    <div hidden={tab !== 'quienes'} class="grid gap-lg">
-      <TextField
-        id="settings-about.title"
-        label={t.aboutTitle}
-        bind:value={aboutTitle}
-        error={errors['about.title']}
-      /><ImageField
-        id="settings-about.mediaId"
-        label={t.aboutImage}
-        media={aboutMedia}
-        invalid={!!aboutMedia && missingMedia.includes(aboutMedia.id)}
-        onchoose={() => {
-          pickerTarget = 'about';
-          picker = true;
-        }}
-        onremove={() => (aboutMedia = null)}
-      />{#if visitedAbout && Editor}<Editor
-          id="settings-about.contentJson"
-          label={t.aboutContent}
-          userId={page.data.user.id}
+    <form
+      class="grid gap-lg"
+      novalidate
+      onsubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <div hidden={tab !== 'portada'} class="grid gap-lg">
+        <TextField
+          id="settings-siteName"
+          label={t.siteName}
+          bind:value={siteName}
+          error={errors.siteName}
+        /><TextField
+          id="settings-tagline"
+          label={t.tagline}
+          bind:value={tagline}
+          error={errors.tagline}
+        /><TextField
+          id="settings-hero.title"
+          label={t.heroTitle}
+          bind:value={heroTitle}
+          error={errors['hero.title']}
+        /><TextField
+          id="settings-hero.subtitle"
+          label={t.heroSubtitle}
+          bind:value={heroSubtitle}
+          error={errors['hero.subtitle']}
+          multiline
+        /><ImageField
+          id="settings-hero.mediaId"
+          label={t.heroImage}
+          media={heroMedia}
+          invalid={!!heroMedia && missingMedia.includes(heroMedia.id)}
+          onchoose={() => {
+            pickerTarget = 'hero';
+            picker = true;
+          }}
+          onremove={() => (heroMedia = null)}
+        /><TextField
+          id="settings-hero.ctaLabel"
+          label={t.ctaLabel}
+          bind:value={ctaLabel}
+          error={errors['hero.ctaLabel']}
+        /><TextField
+          id="settings-hero.ctaUrl"
+          label={t.ctaUrl}
+          bind:value={ctaUrl}
+          error={errors['hero.ctaUrl']}
+        />
+      </div>
+      <div hidden={tab !== 'quienes'} class="grid gap-lg">
+        <TextField
+          id="settings-about.title"
+          label={t.aboutTitle}
+          bind:value={aboutTitle}
+          error={errors['about.title']}
+        /><ImageField
+          id="settings-about.mediaId"
+          label={t.aboutImage}
+          media={aboutMedia}
+          invalid={!!aboutMedia && missingMedia.includes(aboutMedia.id)}
+          onchoose={() => {
+            pickerTarget = 'about';
+            picker = true;
+          }}
+          onremove={() => (aboutMedia = null)}
+        />{#if visitedAbout && Editor}<Editor
+            id="settings-about.contentJson"
+            label={t.aboutContent}
+            describedby="settings-about-error"
+            userId={page.data.user.id}
+            isAdmin
+            bind:value={aboutContent}
+            bind:valid={aboutValid}
+            bind:stale
+          />{/if}
+        <p id="settings-about-error" class="text-error" aria-live="polite">
+          {editorError('about.contentJson')}
+        </p>
+      </div>
+      <div hidden={tab !== 'contacto'} class="grid gap-lg">
+        <TextField
+          id="settings-contact.email"
+          label={t.email}
+          type="email"
+          bind:value={email}
+          error={errors['contact.email']}
+        /><TextField
+          id="settings-contact.phone"
+          label={t.phone}
+          type="tel"
+          bind:value={phone}
+          error={errors['contact.phone']}
+        /><TextField
+          id="settings-contact.address"
+          label={t.address}
+          bind:value={address}
+          error={errors['contact.address']}
+          multiline
+        /><TextField
+          id="settings-contact.mapUrl"
+          label={t.mapUrl}
+          type="url"
+          bind:value={mapUrl}
+          error={errors['contact.mapUrl']}
+        />
+      </div>
+      <div hidden={tab !== 'privacidad'} class="grid gap-lg">
+        <p class="text-body-sm text-muted">{t.privacyHelp}</p>
+        {#if visitedPrivacy && Editor}<Editor
+            id="settings-privacy.contentJson"
+            label={t.privacyContent}
+            describedby="settings-privacy-error"
+            userId={page.data.user.id}
+            isAdmin
+            bind:value={privacyContent}
+            bind:valid={privacyValid}
+            bind:stale
+          />{/if}
+        <p id="settings-privacy-error" class="text-error" aria-live="polite">
+          {editorError('privacy.contentJson')}
+        </p>
+      </div>
+      <div hidden={tab !== 'seo'} class="grid gap-lg">
+        <TextField
+          id="settings-seo.title"
+          label={t.seoTitle}
+          bind:value={seoTitle}
+          error={errors['seo.title']}
+        /><TextField
+          id="settings-seo.description"
+          label={t.seoDescription}
+          bind:value={seoDescription}
+          error={errors['seo.description']}
+          multiline
+        />
+        <p class="text-body-sm text-muted">{t.ogHelp}</p>
+        <ImageField
+          id="settings-seo.ogMediaId"
+          label={t.ogImage}
+          media={ogMedia}
+          invalid={!!ogMedia && missingMedia.includes(ogMedia.id)}
+          onchoose={() => {
+            pickerTarget = 'seo';
+            picker = true;
+          }}
+          onremove={() => (ogMedia = null)}
+        />
+      </div>
+      {#if stale.length && showStale}<StaleNotice
+          items={stale}
           isAdmin
-          bind:value={aboutContent}
-          bind:valid={aboutValid}
-          bind:stale
-        />{/if}{#if errors['about.contentJson']}<p class="text-error">
-          {errors['about.contentJson']}
-        </p>{/if}
-    </div>
-    <div hidden={tab !== 'contacto'} class="grid gap-lg">
-      <TextField
-        id="settings-contact.email"
-        label={t.email}
-        type="email"
-        bind:value={email}
-        error={errors['contact.email']}
-      /><TextField
-        id="settings-contact.phone"
-        label={t.phone}
-        type="tel"
-        bind:value={phone}
-        error={errors['contact.phone']}
-      /><TextField
-        id="settings-contact.address"
-        label={t.address}
-        bind:value={address}
-        error={errors['contact.address']}
-        multiline
-      /><TextField
-        id="settings-contact.mapUrl"
-        label={t.mapUrl}
-        type="url"
-        bind:value={mapUrl}
-        error={errors['contact.mapUrl']}
-      />
-    </div>
-    <div hidden={tab !== 'privacidad'} class="grid gap-lg">
-      <p class="text-body-sm text-muted">{t.privacyHelp}</p>
-      {#if visitedPrivacy && Editor}<Editor
-          id="settings-privacy.contentJson"
-          label={t.privacyContent}
-          userId={page.data.user.id}
-          isAdmin
-          bind:value={privacyContent}
-          bind:valid={privacyValid}
-          bind:stale
-        />{/if}{#if errors['privacy.contentJson']}<p class="text-error">
-          {errors['privacy.contentJson']}
-        </p>{/if}
-    </div>
-    <div hidden={tab !== 'seo'} class="grid gap-lg">
-      <TextField
-        id="settings-seo.title"
-        label={t.seoTitle}
-        bind:value={seoTitle}
-        error={errors['seo.title']}
-      /><TextField
-        id="settings-seo.description"
-        label={t.seoDescription}
-        bind:value={seoDescription}
-        error={errors['seo.description']}
-        multiline
-      />
-      <p class="text-body-sm text-muted">{t.ogHelp}</p>
-      <ImageField
-        id="settings-seo.ogMediaId"
-        label={t.ogImage}
-        media={ogMedia}
-        invalid={!!ogMedia && missingMedia.includes(ogMedia.id)}
-        onchoose={() => {
-          pickerTarget = 'seo';
-          picker = true;
-        }}
-        onremove={() => (ogMedia = null)}
-      />
-    </div>
-    {#if stale.length && showStale}<StaleNotice
-        items={stale}
-        isAdmin
-        onclose={() => (showStale = false)}
-        onsessionexpired={() => (session = true)}
-        onupdated={(updated) => {
-          stale = stale.filter(
-            (item) =>
-              !updated.some(
-                (entry) => entry.type === item.type && entry.id === item.id,
-              ),
-          );
-          if (dirty) toast.warning(t.versionAdvanced);
-          else void load();
-        }}
-      />{/if}
-    {#if tab !== 'categorias'}<div
-        class="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface p-md sm:static sm:border-0 sm:p-0"
-      >
-        <Button disabled={busy || !dirty} onclick={save}>{t.save}</Button>
-      </div>{/if}
+          onclose={() => (showStale = false)}
+          onsessionexpired={() => (session = true)}
+          onupdated={(updated) => {
+            stale = stale.filter(
+              (item) =>
+                !updated.some(
+                  (entry) => entry.type === item.type && entry.id === item.id,
+                ),
+            );
+            if (dirty) toast.warning(t.versionAdvanced);
+            else void load();
+          }}
+        />{/if}
+      {#if tab !== 'categorias'}<div
+          class="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface p-md sm:static sm:border-0 sm:p-0"
+        >
+          <Button type="submit" disabled={busy || !dirty}>{t.save}</Button>
+        </div>{/if}
+    </form>
   </div>
   <MediaPicker
     bind:open={picker}
@@ -615,4 +696,19 @@
   userId={page.data.user.id}
   resourceKey={resource}
   value={draft()}
+/>
+
+<ConfirmDialog
+  bind:open={leaveOpen}
+  title={dialogsText.leaveTitle}
+  description={dialogsText.leaveDescription}
+  confirmLabel={dialogsText.leave}
+  onconfirm={() => {
+    if (destination) {
+      leaveAllowed = true;
+      /* eslint-disable-next-line svelte/no-navigation-without-resolve */ void goto(
+        destination,
+      );
+    }
+  }}
 />
