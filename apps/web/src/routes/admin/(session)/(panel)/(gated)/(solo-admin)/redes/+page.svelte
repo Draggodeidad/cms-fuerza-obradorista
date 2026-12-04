@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { socialPlatforms, type SocialPlatform } from '@fo/shared/enums';
   import {
     createSocialLinkSchema,
@@ -26,6 +27,7 @@
   import { Switch } from '$lib/components/ui/switch';
   import * as Dialog from '$lib/components/ui/dialog';
   import * as Menu from '$lib/components/ui/dropdown-menu';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import Globe from '@lucide/svelte/icons/globe';
   import MoreHorizontal from '@lucide/svelte/icons/more-horizontal';
 
@@ -34,8 +36,9 @@
     loading = $state(true),
     forbidden = $state(false);
   let error = $state(''),
-    requestId = $state<string | null>(null),
-    busyId = $state<string | null>(null);
+    requestId = $state<string | null>(null);
+  const busyIds = new SvelteSet<string>();
+  let loadSequence = 0;
   let formOpen = $state(false),
     deleting = $state(false),
     selected = $state<SocialLinkItem | null>(null),
@@ -78,6 +81,7 @@
     return id ? `${text} (${t.requestId}: ${id})` : text;
   }
   async function load(preserveError = false) {
+    const sequence = ++loadSequence;
     loading = true;
     if (!preserveError) error = '';
     forbidden = false;
@@ -87,6 +91,7 @@
         'social-links'
       ].$get({ query: { pageSize: '50' } }),
     );
+    if (sequence !== loadSequence) return;
     if (result.ok) {
       items = result.data.items;
       total = result.data.total;
@@ -182,8 +187,8 @@
     }
   }
   async function toggle(item: SocialLinkItem, checked: boolean) {
-    if (busyId) return;
-    busyId = item.id;
+    if (busyIds.has(item.id)) return;
+    busyIds.add(item.id);
     error = '';
     let id: string | null = null;
     const result = await call(
@@ -196,7 +201,20 @@
       }),
     );
     if (result.ok) {
-      items = items.map((row) => (row.id === item.id ? result.data : row));
+      const current = items.find((row) => row.id === item.id);
+      if (current && current.updatedAt === item.updatedAt) {
+        loadSequence++;
+        loading = false;
+        items = items.map((row) =>
+          row.id === item.id
+            ? {
+                ...row,
+                visible: result.data.visible,
+                updatedAt: result.data.updatedAt,
+              }
+            : row,
+        );
+      }
       toast.success(checked ? t.shown : t.hidden);
     } else {
       error = message(result.error);
@@ -204,7 +222,7 @@
       if (result.error.kind === 'api' && result.error.code === 'NOT_FOUND')
         void load(true);
     }
-    busyId = null;
+    busyIds.delete(item.id);
   }
   async function remove() {
     if (!selected) return;
@@ -290,10 +308,11 @@
                 class="flex w-full items-center justify-end gap-sm sm:w-auto"
               >
                 <span>{t.visible}</span><Switch
-                  checked={item.visible}
-                  disabled={busyId === item.id}
+                  bind:checked={
+                    () => item.visible, (value) => void toggle(item, value)
+                  }
+                  disabled={busyIds.has(item.id)}
                   aria-label={t.visibleName(name(item))}
-                  onCheckedChange={(value) => void toggle(item, value)}
                 />
                 <Menu.Root>
                   <Menu.Trigger
@@ -366,9 +385,12 @@
             </select>
           </span>{#if fields.platform}<span
               id="platform-error"
-              class="text-error"
+              class="flex gap-xs text-error"
             >
-              {fields.platform}
+              <CircleAlert
+                aria-hidden="true"
+                class="size-md shrink-0"
+              />{fields.platform}
             </span>{/if}
         </label>
         <label class="grid gap-xs">
@@ -377,8 +399,11 @@
             bind:value={url}
             aria-invalid={!!fields.url}
             aria-describedby={fields.url ? 'url-error' : undefined}
-          />{#if fields.url}<span id="url-error" class="text-error">
-              {fields.url}
+          />{#if fields.url}<span id="url-error" class="flex gap-xs text-error">
+              <CircleAlert
+                aria-hidden="true"
+                class="size-md shrink-0"
+              />{fields.url}
             </span>{/if}
         </label>
         <label class="grid gap-xs">
@@ -388,9 +413,14 @@
             aria-describedby="label-help"
           /><span
             id="label-help"
-            class={fields.label ? 'text-error' : 'text-body-sm text-muted'}
+            class={fields.label
+              ? 'flex gap-xs text-error'
+              : 'text-body-sm text-muted'}
           >
-            {fields.label || t.labelHelp}
+            {#if fields.label}<CircleAlert
+                aria-hidden="true"
+                class="size-md shrink-0"
+              />{/if}{fields.label || t.labelHelp}
           </span>
         </label>
         <label class="grid gap-xs">
@@ -400,9 +430,14 @@
             aria-describedby="handle-help"
           /><span
             id="handle-help"
-            class={fields.handle ? 'text-error' : 'text-body-sm text-muted'}
+            class={fields.handle
+              ? 'flex gap-xs text-error'
+              : 'text-body-sm text-muted'}
           >
-            {fields.handle || t.handleHelp}
+            {#if fields.handle}<CircleAlert
+                aria-hidden="true"
+                class="size-md shrink-0"
+              />{/if}{fields.handle || t.handleHelp}
           </span>
         </label>
         <div class="flex items-center gap-sm">
@@ -412,8 +447,11 @@
           />
         </div>
       </fieldset>
-      {#if formError}<p role="alert" class="text-error">
-          {withId(formError, formId)}
+      {#if formError}<p role="alert" class="flex gap-xs text-error">
+          <CircleAlert aria-hidden="true" class="size-md shrink-0" />{withId(
+            formError,
+            formId,
+          )}
         </p>{:else if formId}<p class="text-body-sm text-muted">
           {t.requestId}: {formId}
         </p>{/if}

@@ -68,6 +68,9 @@ for (const width of [375, 1280]) {
     }
     await form.getByRole('button', { name: 'Guardar' }).click();
     await expect(form.getByText(/Escribe una URL válida/)).toBeVisible();
+    await expect(
+      form.locator('#url-error svg[aria-hidden=true]'),
+    ).toBeVisible();
     await expectNoAxeViolations(page);
     await page.keyboard.press('Escape');
     await row.getByRole('button', { name: 'Acciones de Primera' }).click();
@@ -300,5 +303,92 @@ test('normaliza opcionales y evita PATCH sin cambios', async ({
   await create.getByLabel('Usuario').fill('   ');
   await create.getByRole('button', { name: 'Guardar' }).click();
   await expect.poll(() => posts).toBe(1);
+  await context.close();
+});
+
+test('dos interruptores guardan independientemente con una respuesta lenta', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  let release!: () => void;
+  const slow = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let firstStarted = false,
+    secondStarted = false;
+  await page.route('**/api/admin/social-links**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'GET') return route.fulfill({ json: list([a, b]) });
+    if (req.method() === 'PATCH') {
+      if (req.url().endsWith(a.id)) {
+        firstStarted = true;
+        await slow;
+        return route.fulfill({ json: { ...a, visible: false } });
+      }
+      secondStarted = true;
+      return route.fulfill({ json: { ...b, visible: false } });
+    }
+    return route.continue();
+  });
+  await page.goto('/admin/redes');
+  const region = page.getByRole('region', { name: 'Redes sociales' });
+  const one = region.getByRole('listitem').filter({ hasText: 'Primera' });
+  const two = region.getByRole('listitem').filter({ hasText: 'Segunda' });
+  await expect(one).toBeVisible({ timeout: 30_000 });
+  await one.getByRole('switch').click();
+  await expect.poll(() => firstStarted).toBe(true);
+  await two.getByRole('switch').click();
+  await expect.poll(() => secondStarted).toBe(true);
+  await expect(two.getByRole('switch')).not.toBeChecked();
+  release();
+  await expect(one.getByRole('switch')).not.toBeChecked();
+  await context.close();
+});
+
+test('una carga anterior no pisa visibilidad confirmada', async ({
+  newContext,
+}) => {
+  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const page = await context.newPage();
+  let releaseGet!: () => void, releasePatch!: () => void;
+  const waitGet = new Promise<void>((resolve) => {
+    releaseGet = resolve;
+  });
+  const waitPatch = new Promise<void>((resolve) => {
+    releasePatch = resolve;
+  });
+  let gets = 0,
+    patchStarted = false;
+  await page.route('**/api/admin/social-links**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'GET') {
+      gets++;
+      if (gets > 1) await waitGet;
+      return route.fulfill({ json: list([a]) });
+    }
+    if (req.method() === 'PATCH') {
+      patchStarted = true;
+      await waitPatch;
+      return route.fulfill({ json: { ...a, visible: false } });
+    }
+    if (req.method() === 'POST') return route.fulfill({ status: 201, json: a });
+    return route.continue();
+  });
+  await page.goto('/admin/redes');
+  const region = page.getByRole('region', { name: 'Redes sociales' });
+  const row = region.getByRole('listitem').filter({ hasText: 'Primera' });
+  await expect(row).toBeVisible({ timeout: 30_000 });
+  await row.getByRole('switch').click();
+  await expect.poll(() => patchStarted).toBe(true);
+  await page.getByRole('button', { name: 'Agregar red' }).click();
+  const form = page.getByRole('dialog', { name: 'Agregar red' });
+  await form.getByLabel('URL').fill('https://example.test/otra');
+  await form.getByRole('button', { name: 'Guardar' }).click();
+  await expect.poll(() => gets).toBe(2);
+  releasePatch();
+  await expect(row.getByRole('switch')).not.toBeChecked();
+  releaseGet();
+  await expect(row.getByRole('switch')).not.toBeChecked();
   await context.close();
 });
