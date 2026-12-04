@@ -12,6 +12,9 @@
 
 ## Registro (más reciente arriba)
 
+### 2026-12-04 13:31 CST — Suite con T33: E2E en verde, presupuesto en rojo
+- `suite-t33.log`: lint, typecheck, `pnpm test`, `check.sh` correctos; E2E **608 pasaron, 0 fallos**; presupuesto rc=1 (solo S-05 61 539 B > 61 440). T33 sigue `integrando` hasta que T51 deje el presupuesto en verde.
+
 ### 2026-12-04 13:31 CST — T49 verificada (S)
 - T49 (`8c2dee6`, `7d9e629`): `fullscreen` en `media-edit`, `conflict-dialog` y `session-expired-dialog`; `media-edit` con cuerpo desplazable y `Dialog.Footer` `shrink-0`. Solo archivos del alcance. Implementer: `t49- t09- t11- t23- t24-` 119 pasaron y 1 omitida (arrastre móvil); check, lint, Vitest 77, tokens, build y `check.sh` correctos.
 - Coordinador: `t49-` 12/12, `screenshots --check` correcto; captura `media-375` revisada (ocupa el viewport, pie fijo abajo). Implementer detenido. Se integra tras T51 y T34.
