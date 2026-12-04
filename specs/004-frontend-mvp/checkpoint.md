@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 23:41 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 23:46 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T26 reviewer (`f004-t26-rev`) y T29 reviewer (`f004-t29-rev`)
+- Despachos abiertos: T26 cambios (`f004-t26-impl`, sesión `01a23e7b…`)
 - Codex: plus (cuenta `5b40985e…`); 5 h al 42 % a las 23:40 (se restablece 04:25), semanal 69 %
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar las revisiones de T26 y T29; despachar cambios o integrar; suite integrada (T48 incluida). Abrir `fix` de la prueba de arrastre de `t23-editor`.
+- **Siguiente acción:** verificar la revisión de T29 y despachar sus cambios; verificar los cambios de T26; suite integrada (T48) en curso.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:46 CST — Revisión de T26: cambios
+- Veredicto: cambios, 7 bloqueantes, verificados en el código: (1) el `PUT` deja el formulario editable y `apply()`/`discard()` pisan lo editado después (reproducido por el reviewer); (2) respuestas tardías de una categoría llaman a `cancel()` y cierran la edición de otra fila; (3) `min-h-3xl` reserva ~100 px vacíos bajo el encabezado; (4) capturas móviles de página completa con la barra fija encima de campos y diálogos partidos (solo encuadre: en navegador la barra no tapa); (5) errores sin icono; (6) `ConfirmDialog` de salida sin `fullscreen`; (7) request-id solo en `NOT_FOUND` y no en categorías. Más: `load()` sin secuencia.
+- Compartidos (no de T26): `conflict-dialog` y `session-expired-dialog` (T09) sin `fullscreen` → se amplía **T49**.
+- `T26-review.md` copiado a la raíz. Se retoma la sesión del implementer con `dispatch/T26-implementer-cambios.md`. Terminal del reviewer t11m cerrada; reviewer de T29 terminó (t11p cerrada).
 
 ### 2026-12-03 23:42 CST — Reviewer de T29 relanzado
 - El primer reviewer (t11n) salió con 101: pánico de la interfaz de Codex (ratatui «index outside of buffer», panel de 55 columnas) antes de crear sesión. Sin cambios en el worktree. Relanzado como t11p con el mismo encargo.
