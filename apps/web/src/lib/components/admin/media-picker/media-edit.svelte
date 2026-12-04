@@ -73,38 +73,42 @@
 </script>
 
 <Dialog.Root bind:open>
-  <Dialog.Content>
+  <Dialog.Content fullscreen>
     <Dialog.Header>
       <Dialog.Title>{t.edit}</Dialog.Title><Dialog.Description>
         {t.altHelp}
       </Dialog.Description>
     </Dialog.Header>
     <form
-      class="flex min-w-0 flex-col gap-md"
+      class="flex min-h-0 min-w-0 flex-col gap-md"
       onsubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <label class="grid gap-sm">
-        <span>{t.alt}</span><textarea
-          class="min-h-touch-target w-full rounded-md border border-rule p-sm"
-          maxlength="1000"
-          bind:value={alt}></textarea><span class="text-body-sm text-muted">
-          {alt.length}/1000
-        </span>
-      </label>
-      <label class="grid gap-sm">
-        <span>{t.credit}</span><input
-          class="min-h-touch-target w-full rounded-md border border-rule p-sm"
-          maxlength="500"
-          bind:value={credit}
-        /><span class="text-body-sm text-muted">{credit.length}/500</span>
-      </label>
-      {#if error}<p role="alert" class="flex gap-sm text-error">
-          <CircleAlert aria-hidden="true" />{error}
-        </p>{/if}
-      <Dialog.Footer>
+      <div
+        class="grid min-h-0 gap-md max-md:-m-xs max-md:overflow-y-auto max-md:p-xs"
+      >
+        <label class="grid gap-sm">
+          <span>{t.alt}</span><textarea
+            class="min-h-touch-target w-full rounded-md border border-rule p-sm"
+            maxlength="1000"
+            bind:value={alt}></textarea><span class="text-body-sm text-muted">
+            {alt.length}/1000
+          </span>
+        </label>
+        <label class="grid gap-sm">
+          <span>{t.credit}</span><input
+            class="min-h-touch-target w-full rounded-md border border-rule p-sm"
+            maxlength="500"
+            bind:value={credit}
+          /><span class="text-body-sm text-muted">{credit.length}/500</span>
+        </label>
+        {#if error}<p role="alert" class="flex gap-sm text-error">
+            <CircleAlert aria-hidden="true" />{error}
+          </p>{/if}
+      </div>
+      <Dialog.Footer class="shrink-0">
         <Button variant="outline" onclick={() => (open = false)}>
           {t.cancel}
         </Button><Button type="submit" disabled={busy}>

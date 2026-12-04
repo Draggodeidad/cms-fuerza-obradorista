@@ -43,6 +43,7 @@
 
 <Dialog.Root bind:open>
   <Dialog.Content
+    fullscreen
     onOpenAutoFocus={rememberFocus}
     onCloseAutoFocus={restoreFocus}
   >

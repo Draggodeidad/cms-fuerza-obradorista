@@ -68,6 +68,7 @@
 <svelte:window onfocus={checkSession} />
 <Dialog.Root bind:open>
   <Dialog.Content
+    fullscreen
     onOpenAutoFocus={rememberFocus}
     onCloseAutoFocus={restoreFocus}
     aria-busy={checking}
