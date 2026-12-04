@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-03 18:36 CST (America/Mexico_City)
+- Actualizado: 2026-12-03 18:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-3` (`claude-code:82ad4ef5`)
-- Despachos abiertos: T25 (f004-t25-impl), T47 (f004-t47-impl), T26 (f004-t26-impl)
+- Despachos abiertos: ninguno (pausa por cuota)
 - Codex: plus (cuenta de las 02:47); 5 h al 100 % (se restablece 07:48), semanal por leer
 - Bloqueo: cuota agotada hasta las 07:48. T20 y T43 cortadas a media ronda
-- **Siguiente acción:** integrar T47 y correr la suite; marcar T23, T45 y T24 hechas si queda verde; luego públicas (T21, T29–T35).
+- **Siguiente acción:** a las 22:53 (o al cambiar de cuenta): retomar T47, T25 y T26 por ID; integrar T47 y repetir la suite; marcar T23, T45 y T24 hechas si queda verde; luego públicas.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 18:37 CST — Pausa por cuota de Codex (reinicia 22:52)
+- Ventana de 5 h al 100 % (reinicia 22:52); semanal 63 %. Codex mostró el diálogo de cambio de modelo en T47, T26 y T25: no se eligió; terminales cerradas. T25, T26 y T47 pasan a `bloqueada` (cuota).
+- Sesiones para retomar por ID:
+  - T47 `01a23e74-d91b-7b41-90af-c1adb7285d89` (worktree `004-T47` @ `c5ea0c8`; cambio sin commit en `t22-albums.e2e.ts` y checkpoint).
+  - T26 `01a23e7b-7658-7481-bf9d-b9984d95d2d9` (worktree `004-T26` @ `314276e`; recién iniciada, sin cambios).
+  - T25 `01a23e65-fecb-7da3-9477-2072eef571f7` (worktree `004-T25` @ `8c043fc`, rebasada sobre `88a0cac`; 3 commits; checkpoint sin commit; corría su E2E).
+- Mientras tanto, el coordinador corre la suite integrada en `74404d8` (se esperan solo los 2 fallos conocidos de T22 que corrige T47).
 
 ### 2026-12-03 18:36 CST — T24 integrada (cambios verificados); T26 despachada
 - T24 ronda 1 (`7c9ce36`, `6161e7c`, rebasada sobre `88a0cac`): hoja `!w-full` en móvil; eliminar ligado a id/secuencia capturados (consultas y DELETE tardíos ignorados); aviso 404 tras la paginación; `detalle-acciones` en ambas anchuras; `fullscreen` en subida y destructivo. t24- 30 pasaron. Verificado por el coordinador (diff y capturas). Nota menor: un DELETE correcto que llega tras cambiar de detalle no refresca la rejilla.
