@@ -1,7 +1,8 @@
 # Encargo T33 — cierre tras la pausa por cuota
 
 - Feature: 004-frontend-mvp · ID: T33 · Rol: implementer
-- Rama: `feat/004-t33-lightbox` · HEAD esperado: `e5178e7` (árbol limpio)
+- Rama: `feat/004-t33-lightbox`
+- HEAD esperado: `e5178e7` (árbol limpio)
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T33`
 - Encargos vigentes: `dispatch/T33-implementer.md` y `dispatch/T33-implementer-ampliacion.md` (las dos ampliaciones ya están hechas)
 - Coordinador: terminal `t6g`
