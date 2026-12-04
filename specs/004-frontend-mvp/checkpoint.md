@@ -5,12 +5,18 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-4` (`claude-code:982d8e22`)
-- Despachos abiertos: T26 cambios (`f004-t26-impl`, sesión `01a23e7b…`)
+- Despachos abiertos: T26 cambios (`f004-t26-impl`, t11q) y T29 cambios (`f004-t29-impl`, sesión `01a23f6f…`)
 - Codex: plus (cuenta `5b40985e…`); 5 h al 42 % a las 23:40 (se restablece 04:25), semanal 69 %
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar la revisión de T29 y despachar sus cambios; verificar los cambios de T26; suite integrada (T48) en curso.
+- **Siguiente acción:** verificar los cambios de T26 y T29 (ronda 1) e integrar; suite integrada (T48) en curso.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-03 23:46 CST — Revisión de T29: cambios
+- Veredicto: cambios, 3 bloqueantes, verificados: (1) 5 recientes en rejilla de 3 dejan una celda vacía (CA-16/S-32 piden «sin huecos»; `DESIGN.md` §Landing prevé 6); (2) la capa `ink` al 55 % de `DESIGN.md` §Hero da ~4.06:1 al subtítulo `body-lg` sobre una foto blanca; (3) enlaces de redes sin límite de ancho ni partición de palabras (label/handle de hasta 200). Sugerencia aceptada: separador «Nombre · @cuenta» legible.
+- Puntos del coordinador: el hero sí cubre con `object-fit: cover` (el «Foto» es la imagen de prueba) y los enlaces miden 44 px de alto: descartados.
+- **Decisión del coordinador (reversible):** se mantiene la capa al 55 % de `DESIGN.md` y se añade un degradado de protección con el token `ink` solo bajo el bloque de texto del hero, hasta ≥ 4.5:1 con fotos claras. Propuesta para `DESIGN.md` pendiente del usuario.
+- `T29-review.md` copiado a la raíz. Se retoma la sesión del implementer con `dispatch/T29-implementer-cambios.md`.
 
 ### 2026-12-03 23:46 CST — Revisión de T26: cambios
 - Veredicto: cambios, 7 bloqueantes, verificados en el código: (1) el `PUT` deja el formulario editable y `apply()`/`discard()` pisan lo editado después (reproducido por el reviewer); (2) respuestas tardías de una categoría llaman a `cancel()` y cierran la edición de otra fila; (3) `min-h-3xl` reserva ~100 px vacíos bajo el encabezado; (4) capturas móviles de página completa con la barra fija encima de campos y diálogos partidos (solo encuadre: en navegador la barra no tapa); (5) errores sin icono; (6) `ConfirmDialog` de salida sin `fullscreen`; (7) request-id solo en `NOT_FOUND` y no en categorías. Más: `load()` sin secuencia.
