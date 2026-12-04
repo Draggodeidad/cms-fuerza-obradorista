@@ -35,3 +35,14 @@ intermitente de la CSP.
 - `node scripts/frontend/bundle-budget.mjs` sin otros builds: S-05 ≤ 61 440 B y sin Zod; rutas públicas con 0 B siguen en 0. Anota el tamaño (el margen era de 11 B).
 - `pnpm lint && pnpm typecheck`.
 - Sin suite completa. Añade una sección al checkpoint y avisa: `hc send t6g "T33 implementer hecho: specs/004-frontend-mvp/checkpoints/T33.md"`.
+
+## Aclaración (respuesta al bloqueo de 13:03)
+
+El alcance de este encargo **suma** los archivos de la segunda ampliación a tu alcance original;
+no lo sustituye. Para recuperar los 68 B (S-05 61 508 > 61 440) puedes editar tu propio código:
+`apps/web/src/lib/components/public/lightbox/**`, `apps/web/src/routes/(public)/galeria/[slug]/**`
+y `packages/shared/src/ui-text/public-album.ts`. No relajes CA-49 ni el verificador, no quites
+gestos, foco, teclado, precarga ni `prefers-reduced-motion`, y no muevas código a componentes de
+otras tareas. Deja un margen razonable (objetivo: ≥ 300 B bajo el límite) para que la próxima
+tarea no vuelva a chocar. Luego repite `t33-`, `t05-` (×2 basta), el presupuesto, `pnpm lint &&
+pnpm typecheck`, y si cambia algo visible del visor, regenera y mira sus capturas.
