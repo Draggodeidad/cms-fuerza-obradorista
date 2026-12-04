@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 12:33 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 12:34 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T31 (`f004-t31-impl`, `004-T31`, base `830e1c8`), T30 (`f004-t30-impl`, `004-T30`, base `b437f3d`), T33 (`f004-t33-impl`, `004-T33`, base `b437f3d`)
+- Despachos abiertos: T31 impl (`f004-t31-impl`, `004-T31`, base `830e1c8`), T33 impl (`f004-t33-impl`, `004-T33`, base `b437f3d`), T30 reviewer (`f004-t30-rev`, `004-T30`, HEAD `3002e3b`)
 - Codex: plus (cuenta `5b40985e…`, la misma); 5 h ~15 % (se restablece 17:13), semanal ~2 % (se restablece 2026-12-11 12:13)
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T31, T30 y T33 (`hc wait <nombre> --timeout 600`); al entregar cada una, verificar en su worktree y despachar su reviewer (tope: 3 procesos Codex). Después T35, T32, T34, T21 y T49; T36 y T37 al final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 12:34 CST — T30 a revisión
+- Capturas `pagina-1-375` y `categoria-vacia-1280` revisadas por el coordinador; `check-tokens` y `screenshots.sh T30 --check` correctos en su worktree. Implementer detenido (`hc kill`/`rm`), árbol limpio en `3002e3b`. Reviewer despachado con `dispatch/T30-reviewer.md`. T30 → `en-revision`.
 
 ### 2026-12-04 12:33 CST — T33: segunda fuente de Zod; segunda ampliación. T30 entregada
 - T33: `7b0e30d` quita la reexportación de `$lib/media` (test 75/75); `2a64be4` hace que `bundle-budget.mjs` acepte sin mapa solo el `rolldown-runtime` con su SHA-256 exacto (falla cerrado ante cualquier cambio; al reviewer). El presupuesto ya mide y halla otra fuente: `hooks.client.ts` importa Zod para `z.config({ jitless: true })` en todo el cliente (ADR-0036). S-05: 66 394 B gzip > 61 440. Verificado.
