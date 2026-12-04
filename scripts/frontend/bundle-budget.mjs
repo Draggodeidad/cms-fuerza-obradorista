@@ -168,7 +168,12 @@ try {
           entry?.name === 'rolldown-runtime' &&
           createHash('sha256').update(content).digest('hex') ===
             'a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6';
-        if (!generatedRuntime && entry?.name !== 'preload-helper') {
+        // Vite emits this preload helper without a map; pin the current build's bytes.
+        const generatedPreloadHelper =
+          entry?.name === 'preload-helper' &&
+          createHash('sha256').update(content).digest('hex') ===
+            'e2faa62aa611967c75e29a5cd2cbc3c6d06a9a3086c8aaa99cb2bd8ae3015886';
+        if (!generatedRuntime && !generatedPreloadHelper) {
           const [imports] = parse(content.toString());
           let rest = content.toString();
           for (const item of [...imports].reverse())
