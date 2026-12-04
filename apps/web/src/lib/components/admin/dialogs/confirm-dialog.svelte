@@ -1,16 +1,19 @@
 <script lang="ts">
+  /** P-08/P-09/P-11: fullscreen en móvil. */
   import { dialogsText as t } from '@fo/shared/ui-text/dialogs';
   import * as Alert from '$lib/components/ui/alert-dialog';
   let {
     open = $bindable(false),
     title,
     description,
+    fullscreen = false,
     confirmLabel,
     onconfirm,
   }: {
     open?: boolean;
     title: string;
     description: string;
+    fullscreen?: boolean;
     confirmLabel: string;
     onconfirm: () => void;
   } = $props();
@@ -31,6 +34,7 @@
 
 <Alert.Root bind:open>
   <Alert.Content
+    {fullscreen}
     onOpenAutoFocus={rememberFocus}
     onCloseAutoFocus={restoreFocus}
   >

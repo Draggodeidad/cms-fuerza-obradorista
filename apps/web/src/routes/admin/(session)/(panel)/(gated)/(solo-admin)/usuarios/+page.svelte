@@ -393,6 +393,7 @@
     </section>{/if}
 </div>
 <ConfirmDialog
+  fullscreen
   bind:open={
     () => action === 'role',
     (value) => {
@@ -407,6 +408,7 @@
   onconfirm={mutate}
 />
 <ConfirmDialog
+  fullscreen
   bind:open={
     () => action === 'unban',
     (value) => {
@@ -419,6 +421,7 @@
   onconfirm={mutate}
 />
 <DestructiveDialog
+  fullscreen
   bind:open={
     () => action === 'ban',
     (value) => {
@@ -443,6 +446,7 @@
   }
 >
   <Dialog.Content
+    fullscreen
     showCloseButton={!busy}
     onEscapeKeydown={(event) => {
       if (busy) event.preventDefault();

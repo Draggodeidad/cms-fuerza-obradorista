@@ -1,4 +1,5 @@
 <script lang="ts">
+  /** P-08/P-09/P-11: fullscreen en móvil. */
   import { commonText } from '@fo/shared/ui-text/common';
   import { Dialog as DialogPrimitive } from 'bits-ui';
   import XIcon from '@lucide/svelte/icons/x';
@@ -15,11 +16,13 @@
     portalProps,
     children,
     showCloseButton = true,
+    fullscreen = false,
     ...restProps
   }: WithoutChildrenOrChild<DialogPrimitive.ContentProps> & {
     portalProps?: WithoutChildrenOrChild<ComponentProps<typeof DialogPortal>>;
     children: Snippet;
     showCloseButton?: boolean;
+    fullscreen?: boolean;
   } = $props();
 </script>
 
@@ -28,13 +31,21 @@
   <DialogPrimitive.Content
     bind:ref
     data-slot="dialog-content"
+    data-fullscreen={fullscreen ? 'true' : undefined}
     class={cn(
       'motion-pop bg-popover text-popover-foreground grid rounded-lg text-body-sm shadow-float fixed top-1/2 left-1/2 z-50 dialog-frame -translate-x-1/2 -translate-y-1/2',
+      fullscreen &&
+        'max-md:inset-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none',
       className,
     )}
     {...restProps}
   >
-    <div class="grid min-h-0 gap-lg overflow-y-auto p-lg">
+    <div
+      class={cn(
+        'grid min-h-0 gap-lg overflow-y-auto p-lg',
+        fullscreen && 'max-md:flex max-md:flex-col',
+      )}
+    >
       {@render children?.()}
     </div>
     {#if showCloseButton}
@@ -54,3 +65,37 @@
     {/if}
   </DialogPrimitive.Content>
 </DialogPortal>
+
+<style>
+  @media (width < 48rem) {
+    :global([data-slot='dialog-content'][data-fullscreen='true']) > div {
+      padding-top: max(var(--spacing-lg), env(safe-area-inset-top));
+      padding-right: max(var(--spacing-lg), env(safe-area-inset-right));
+      padding-bottom: max(var(--spacing-lg), env(safe-area-inset-bottom));
+      padding-left: max(var(--spacing-lg), env(safe-area-inset-left));
+    }
+    :global(
+      [data-slot='dialog-content'][data-fullscreen='true']
+        [data-slot='dialog-close']
+    ) {
+      top: max(var(--spacing-sm), env(safe-area-inset-top));
+      right: max(var(--spacing-sm), env(safe-area-inset-right));
+    }
+    :global([data-fullscreen='true'] [data-slot='dialog-footer']) {
+      margin-top: auto;
+      position: sticky;
+      bottom: 0;
+      background: var(--color-popover);
+    }
+    :global([data-fullscreen='true'] form) {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    :global([data-fullscreen='true'] form > button[type='submit']) {
+      margin-top: auto;
+      position: sticky;
+      bottom: 0;
+    }
+  }
+</style>
