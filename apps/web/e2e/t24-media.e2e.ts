@@ -107,14 +107,13 @@ test('enlace ausente muestra 404 y permite volver a la rejilla', async ({
       }),
   );
   await page.goto('/admin/medios?media=00000000-0000-7000-8000-000000000000');
-  const detail = page.getByRole('dialog', { name: 'Detalle de imagen' });
-  await expect(detail.getByRole('alert')).toContainText('t24-404', {
+  const main = page.getByRole('main');
+  await expect(main.getByRole('alert')).toContainText('t24-404', {
     timeout: 30_000,
   });
-  await page.keyboard.press('Escape');
-  await expect(
-    page.getByRole('main').getByRole('region', { name: 'Imágenes' }),
-  ).toBeVisible();
+  await expect(main.getByRole('region', { name: 'Imágenes' })).toBeVisible();
+  await main.getByLabel('Buscar imágenes').fill('búsqueda disponible');
+  await expect(page).toHaveURL(/q=/);
   await context.close();
 });
 

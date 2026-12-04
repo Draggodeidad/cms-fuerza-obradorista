@@ -38,6 +38,7 @@
     revision = $state(0);
   let error = $state(''),
     detailError = $state(''),
+    missingError = $state(''),
     usageError = $state('');
   let selected = $state<MediaItem | null>(null),
     usages = $state<MediaUsage[]>([]),
@@ -157,11 +158,13 @@
     if (!idValue) {
       detailOpen = false;
       selected = null;
+      missingError = '';
       return;
     }
     detailOpen = true;
     selected = null;
     detailError = '';
+    missingError = '';
     usageError = '';
     usages = [];
     const { api, id } = apiRequest();
@@ -170,7 +173,12 @@
     );
     if (current !== detailSequence) return;
     if (!result.ok) {
-      if (!session(result.error)) detailError = message(result.error, id());
+      if (!session(result.error)) {
+        if (result.error.kind === 'api' && result.error.code === 'NOT_FOUND') {
+          detailOpen = false;
+          missingError = message(result.error, id());
+        } else detailError = message(result.error, id());
+      }
       return;
     }
     selected = result.data;
@@ -253,6 +261,10 @@
     <h1 class="text-ui-title">{t.title}</h1>
     <Button onclick={() => (uploadOpen = true)}>{t.upload}</Button>
   </div>
+  {#if missingError}<ErrorNotice
+      message={missingError}
+      onRetry={() => void openId(mediaId)}
+    />{/if}
   <label class="grid gap-xs text-label-sm">
     {t.search}<Input
       type="search"
