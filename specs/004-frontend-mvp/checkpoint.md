@@ -1,16 +1,30 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 23:37 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 23:40 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T55 reviewer (`f004-t55-rev`), T37 reviewer (`f004-t37-rev`, `004-T37` @ `dc3f4e7`)
+- Despachos abiertos: T37 ronda 4 (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`, HEAD `dc3f4e7`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar las revisiones de T55 y T37; integrar T55 (con ADR-0038) y T37 con su suite; despachar T56 (D5/D6) cuando haya hueco; validación integrada final.
+- **Siguiente acción:** cerrar T55 si la suite integrada pasa (log del servidor en el scratchpad); verificar la revisión de T37 e integrarla; despachar T56; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:40 CST — Revisión de T37: cambios; ronda 4
+- Reviewer (`checkpoints/T37-review.md`): veredicto **cambios**. Verificados por el coordinador en el código:
+  1. `t37-inp.e2e.ts:35`: `durations.every(...)` aprueba con lista vacía → válido. Se pide `performance.interactionCount` como señal de que la interacción ocurrió.
+  2. `t37-seo.e2e.ts:20-38`: solo presencia (`/\S/`, `toBeTruthy()`) → válido. Se pide comparar valores y `@type` de JSON-LD; si la app no cumple CA-50, defecto.
+  3. `evidencia.md`: CA-44 cita un comando y hora (19:36, `--workers=1`) que no constan (ronda 3: `--repeat-each=10 --workers=3`); CA-48 dice 18:05 y el checkpoint 17:59; CA-56 sin hora → válido.
+  4. Movimiento reducido solo en reposo: sugerencia, ya declarado como límite.
+- Sin mutaciones de prueba (el reviewer no edita código): aceptado; los hallazgos 1 y 2 son verificables por lectura. Encargo `dispatch/T37-implementer-ronda4.md`; T37 reanudada por ID. Reviewer detenido.
+
+### 2026-12-04 23:38 CST — Revisión de T55 verificada; T55 integrada en la raíz, suite en curso
+- Reviewer (`checkpoints/T55-review.md`): veredicto **cambios**, dos bloqueantes. Verificación del coordinador:
+  1. «Causa sin confirmar»: **parcialmente válido**. El mecanismo está reproducido (429 a las 150 lecturas desde una IP) y la ruta es estructural: `hooks.server.ts` (`handleFetch`) reenvía `cf-connecting-ip` del cliente en las peticiones internas, así que toda la suite comparte la cubeta `IP|/get-session`. Criterio ajustado por el coordinador: la confirmación final es la suite integrada con `FO_E2E_SERVER_LOG` (y `readSession` ya informa el código HTTP si reaparece).
+  2. «Consumo de sesión sin límite»: **refutado** con el código de Better Auth 1.7.28 (`dist/api/rate-limiter/index.mjs`): con `storage: 'database'` el limitador lee `rate_limit` en cada petición (también al rechazar) y escribe en las admitidas, así que nunca acotó el coste de D1; la exención lo reduce. El abuso por volumen corresponde al perímetro (Rate Limiting de Cloudflare, ADR-0010). Comprobaciones del reviewer que sí confirman la corrección: la regla es por igualdad exacta (sin prefijos), `/sign-in/*`, `/two-factor/*` y `/change-password` conservan sus límites, ninguna otra ruta de auth se llama en cada navegación; servidor `auth` 267, E2E filtrada 92, lint y typecheck correctos.
+- Integrada: `1aef594`, `a579d2a`, `097bc22`, `c4055c8` (cherry-pick de `0eba4e6`…`4d97393`). ADR-0038 (supuesto) con estos hallazgos y fila en `docs/adr/README.md`. Suite integrada en curso con captura del servidor.
 
 ### 2026-12-04 23:37 CST — T37 entregada; D5/D6 → T56; reviewer de T37
 - T37 `dc3f4e7`: D3/D4 descartados en reposo (esperando animaciones antes de axe); movimiento reducido en todas las rutas; Escape/foco en los diálogos barridos; tabla de límites explícita en el checkpoint y `evidencia.md`. Nuevos **D5** (Escape en «Tu sesión expiró» deja el foco en `body`) y **D6** (igual en «Hay cambios más recientes»), reproducidos en escritorio y móvil; casos con `test.fixme`.
