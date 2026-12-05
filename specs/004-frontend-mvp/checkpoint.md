@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 19:17 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 19:19 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
 - Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T37 y T53; integrar T53 con su suite; despachar T54; reviewer de T37; validación integrada final.
+- **Siguiente acción:** terminar la suite con T54 (`suite-t54.log`); con el informe de T37, abrir `fix` para el 500 del gate bajo carga; reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 19:19 CST — T53 hecha; T54 integrada; el fallo intermitente del gate es un 500
+- `suite-t53.log` (HEAD `e226944`): lint, typecheck, `pnpm test`, `check.sh`, presupuesto correctos; E2E **649 pasaron, 1 fallo**: de nuevo `[chromium-mobile] t05-shell` «vista previa respeta gate de editor-temporal». Aislado `--repeat-each=4` → 8/8. T53 solo cambia `cross-spawn` (ESLint): no relacionado. T53 → `hecha`.
+- **Hallazgo del coordinador:** el `error-context` muestra «Ocurrió un error» (página de error del panel), no la vista previa esperando: bajo carga, un `load` del servidor de la cadena del gate responde **500** en vez de redirigir. Ya pasaba antes de T21 (registro de 12 workers). Es un defecto de robustez, no de la prueba. T37 lo investiga; con su informe se abre un `fix` en la zona dueña (sesión/gate, T03/T05).
+- T54 integrada (`e226944..feat/004-t54-root-layout-state`) hasta `cebba1e`; worktree retirado. T54 → `integrando`; suite en segundo plano.
 
 ### 2026-12-04 19:17 CST — T54 verificada (S)
 - `9e89d3f`: comentario junto a cada `import.meta.glob` (motivo y equivalencia en build). Implementer: en `.svelte-kit/output/server/entries/pages/` las precargas apuntan a `alfa-slab-one-400.xJbzqDcr.woff2` (portada) y `libre-franklin-variable.CoHnivVc.woff2` (layout); lint y `t54-` 4/4. Implementer detenido. Se integra al terminar la suite de T53.

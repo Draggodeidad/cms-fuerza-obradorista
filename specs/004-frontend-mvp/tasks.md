@@ -64,8 +64,8 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T50 | `fix`: pruebas intermitentes de arrastre (T23) y de detalle de la biblioteca (T24) | T23, T24, T42 | `W/e2e/t23-editor.e2e.ts`, `W/e2e/t24-media.e2e.ts` | VB | hecha | `feat/004-t50-album-drag-test` | f004-t50-impl |
 | T51 | `fix`: resolución de rutas en el servidor para que el JS público no crezca con cada ruta (CA-49) | T01, T33 | `W/vite.config.ts` | CA-49, VB | hecha | `feat/004-t51-server-routing` | `f004-t51-impl` (Codex) |
 | T52 | `fix`: el verificador de presupuesto no exime `preload-helper` por nombre (CA-49) | T02, T33 | `scripts/frontend/bundle-budget.mjs` | CA-49 | hecha | `feat/004-t52-budget-preload-helper` | coordinador (S) |
-| T53 | `fix`: `cross-spawn` vulnerable vía ESLint (`pnpm audit --prod`) | T01, T37 | `pnpm-workspace.yaml`, `pnpm-lock.yaml` | CA-53 | integrando | `feat/004-t53-cross-spawn` | coordinador (S) |
-| T54 | `fix`: 500 intermitente por `state_read_outside_render` en el layout raíz | T01, T29 | `W/src/routes/+layout.svelte`, `W/src/routes/(public)/+page.svelte` | CA-51, CA-54 | en-revision | `feat/004-t54-root-layout-state` | coordinador (S) |
+| T53 | `fix`: `cross-spawn` vulnerable vía ESLint (`pnpm audit --prod`) | T01, T37 | `pnpm-workspace.yaml`, `pnpm-lock.yaml` | CA-53 | hecha | `feat/004-t53-cross-spawn` | coordinador (S) |
+| T54 | `fix`: 500 intermitente por `state_read_outside_render` en el layout raíz | T01, T29 | `W/src/routes/+layout.svelte`, `W/src/routes/(public)/+page.svelte` | CA-51, CA-54 | integrando | `feat/004-t54-root-layout-state` | coordinador (S) |
 
 ---
 
