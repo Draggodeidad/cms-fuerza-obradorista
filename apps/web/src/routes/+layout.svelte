@@ -6,7 +6,7 @@
 <svelte:head>
   <link
     rel="preload"
-    href={/* Un import ?url provocó TypeError en SSR de dev tras el error simulado de T29 bajo concurrencia. En build ambos producen la misma URL con hash. */ Object.values(
+    href={/* El TypeError de SSR en dev se debió a la ausencia de $app/tsconfig antes de svelte-kit sync (T60); no al import ?url. */ Object.values(
       import.meta.glob<string>(
         '/src/lib/assets/fonts/libre-franklin-variable.woff2',
         { eager: true, query: '?url', import: 'default' },

@@ -980,13 +980,6 @@ for (const [path, name, inFilters, mobileOnly] of [
         mobileOnly && !isMobile,
         'Este selector solo se presenta en móvil.',
       );
-      test.fixme(
-        mode === 'axe' &&
-          ((path === '/admin/notas' && name === 'Categoría' && isMobile) ||
-            (path === '/admin/bitacora' &&
-              (name === 'Acción' || (name === 'Usuario' && isMobile)))),
-        'T59-D1: viewport desplazable sin acceso de teclado según axe',
-      );
       const context = await newContext({
         storageState: 'e2e/.auth/admin.json',
         reducedMotion: 'reduce',

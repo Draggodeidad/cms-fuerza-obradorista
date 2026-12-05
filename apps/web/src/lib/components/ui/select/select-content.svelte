@@ -38,12 +38,19 @@
     {...restProps}
   >
     <SelectScrollUpButton />
-    <SelectPrimitive.Viewport
-      class={cn(
-        'h-(--bits-select-anchor-height) w-full min-w-(--bits-select-anchor-width) scroll-my-1',
-      )}
-    >
-      {@render children?.()}
+    <SelectPrimitive.Viewport>
+      {#snippet child({ props })}
+        <div
+          {...props}
+          role="group"
+          tabindex={0}
+          class={cn(
+            'h-(--bits-select-anchor-height) w-full min-w-(--bits-select-anchor-width) scroll-my-1',
+          )}
+        >
+          {@render children?.()}
+        </div>
+      {/snippet}
     </SelectPrimitive.Viewport>
     <SelectScrollDownButton />
   </SelectPrimitive.Content>

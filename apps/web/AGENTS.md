@@ -81,7 +81,7 @@ Si una pieza se usa en ambas superficies, va en `components/ui` o en `lib/`. Un 
 - **Rendimiento (móvil, 4G):** LCP < 2.5 s, CLS < 0.1, INP < 200 ms, Lighthouse ≥ 90 en las cuatro categorías.
 - Imagen del hero con `fetchpriority="high"`; el resto con `loading="lazy"`. Siempre `width` y `height`, y `srcset` con la miniatura (400w) y la completa (1920w).
 - `{@html}` **solo** para `content_html`, `about_content_html` y `privacy_content_html`, que llegan saneados del servidor. Nunca para otro dato.
-- Los embeds son siempre **fachada de "clic para cargar"** (PROYECTO.md §5.4). No se carga nada de terceros antes del clic.
+- Los embeds son siempre **fachada de "clic para cargar"** (PROYECTO.md §5.4). La miniatura de YouTube se carga desde `i.ytimg.com` antes del clic como excepción S-44; el reproductor se carga solo después del clic.
 - Cada página define título, descripción, canonical y Open Graph. Las notas, además, JSON-LD `NewsArticle`.
 
 **Panel**
