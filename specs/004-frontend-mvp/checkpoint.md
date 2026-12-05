@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 01:30 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 01:34 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T62 (`f004-t62-impl`, Codex)
+- Despachos abiertos: ninguno. Validación integrada final (2.º intento) en curso.
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** verificar e integrar T62; repetir la validación integrada final; si está en verde: T59, T61 y T62 → `hecha`, push de la rama y PR a `main` (pedido por el usuario).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 01:34 CST — T62 verificada e integrada; validación final, 2.º intento
+- `8b7f86b`: el `<img>` del nodo de imagen nace `hidden` y solo se muestra en `show` cuando tiene `src`/`alt`/dimensiones. `t62-editor-image.e2e.ts` retiene la respuesta del medio (`page.route` con promesa) y pasa axe durante la carga; **falla antes del cambio** (`image-alt`) y pasa después. `t62- t12-editor t11-` 47 pasaron + 1 omitida; lint y typecheck 0 advertencias. Tarea S: verificada por el coordinador leyendo el diff. Integrada (cherry-pick de `8b7f86b`, `e3651d2`).
 
 ### 2026-12-05 01:30 CST — Validación final: 1 fallo real (T62); PR en espera
 - El usuario pidió abrir el PR si la feature está completa. Validación integrada final: lint, **typecheck 0 advertencias**, `pnpm test` (134/56/1198 + 1/79), `check.sh`, presupuesto (álbum 58 610 B, nota 1683 B), `pnpm audit` rc=0, `check-cold-start.mjs T62` 1/1 (8 rutas 200), E2E **1066 pasaron, 21 omitidas, 1 fallo** (14,9 min): `t12-editor.e2e.ts:176` (`chromium-mobile`), axe `image-alt` sobre `<img>` vacío del nodo de imagen del editor. T59-D1 ya no aparece (T61 lo corrige).

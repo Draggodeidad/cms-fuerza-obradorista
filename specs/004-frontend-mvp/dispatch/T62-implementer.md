@@ -2,7 +2,7 @@
 
 - Feature: 004-frontend-mvp · ID: T62 · Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`, `apps/web/AGENTS.md`
-- Commit base: `BASE` · Rama: `feat/004-t62-editor-image-alt`
+- Commit base: `ed81783` · Rama: `feat/004-t62-editor-image-alt`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T62`
 - Alcance de edición: el de la tarjeta. Nada más.
 - **Cuota semanal escasa:** tarea S; sin suite completa; salidas filtradas; sin avisos intermedios. No leas `DESIGN.md` ni skills de diseño.

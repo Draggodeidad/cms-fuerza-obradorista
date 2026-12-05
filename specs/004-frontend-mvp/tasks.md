@@ -73,7 +73,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T59 | Cobertura completa de CA-44 (axe en todos los diálogos) y CA-46 (movimiento reducido durante las transiciones) | T37 | `W/e2e/t59-*.e2e.ts`, `docs/frontend/evidencia.md` (filas CA-44/CA-46 y límites) | CA-44, CA-46 | en-revision | `feat/004-t59-a11y-coverage` | coordinador (integrada; se cierra con T61) |
 | T60 | `fix`: 500 intermitente al arrancar en frío el servidor de desarrollo bajo concurrencia (`+layout.svelte`, `/dev/ui`) | T54 | `W/vite.config.ts` (solo `server.warmup`/`optimizeDeps`), `W/src/routes/+layout.svelte`, `W/playwright.config.ts` (solo `webServer`), `scripts/frontend/dev.sh` | CA-54 | hecha | `feat/004-t60-dev-cold-start` | — |
 | T61 | `fix`: `scrollable-region-focusable` en la lista desplegable de `Select` (T59-D1, CA-44) | T59 | `W/src/lib/components/ui/select/**`, `W/e2e/t59-dialogs.e2e.ts` (solo los `fixme` de T59-D1), `docs/frontend/evidencia.md`, `apps/web/AGENTS.md` (una frase), `W/src/routes/+layout.svelte` (solo el comentario) | CA-44 | en-revision | `feat/004-t61-select-scroll-a11y` | coordinador (integrada; validación final en curso) |
-| T62 | `fix`: el editor inserta la imagen sin `src` ni `alt` mientras carga el medio (axe `image-alt`, CA-44) | T11, T12 | `W/src/lib/components/admin/editor/node-views.ts` | CA-44 | en-curso | `feat/004-t62-editor-image-alt` | `f004-t62-impl` (Codex) |
+| T62 | `fix`: el editor inserta la imagen sin `src` ni `alt` mientras carga el medio (axe `image-alt`, CA-44) | T11, T12 | `W/src/lib/components/admin/editor/node-views.ts` | CA-44 | en-revision | `feat/004-t62-editor-image-alt` | coordinador (integrada; validación final en curso) |
 
 ---
 
