@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:48 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:49 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno (suite integrada de T60 en curso)
+- Despachos abiertos: revisión profunda de la feature (`f004-feature-rev`, Codex, `004-FREV3` @ `e805f58`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** cerrar T60 con su suite; integrar T59 con su suite; T61 (T59-D1, más el límite de muestreo en `evidencia.md` y el comentario de `+layout.svelte`); revisión profunda de la feature con Codex; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:49 CST — Revisión profunda de la feature con Codex
+- Encargo `dispatch/FEATURE-reviewer-2.md` (mismo contenido que el de Antigravity, que no se entregó, con prioridad en seguridad y coherencia por la cuota semanal). Worktree `004-FREV3` en `e805f58` (incluye T56, T57, T58 y T60; fuera: T59, ya revisada, y T61).
 
 ### 2026-12-05 00:48 CST — Revisión de T59 verificada: aceptada
 - `checkpoints/T59-review.md`: veredicto «cambios». Verificación del coordinador:
