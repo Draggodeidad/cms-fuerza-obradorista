@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:43 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:45 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T60 ronda 3 (`f004-t60-impl`), T59 reviewer (`f004-t59-rev`)
+- Despachos abiertos: T59 reviewer (`f004-t59-rev`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** cerrar T56 con su suite; verificar e integrar T59 y T60; `fix` de T59-D1; revisión profunda de la feature con Codex (la de Antigravity no llegó a entregarse); validación integrada final. Cuidar la cuota semanal (23 %).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:45 CST — T60 ronda 3 verificada e integrada
+- `65a75c1`: `scripts/frontend/dev.sh` ejecuta `svelte-kit sync` antes de Vite; se retira `tsconfig: false` (`vite.config.ts` vuelve a ser idéntico a la base). El verificador borra `.vite` y `node_modules/$app` en cada intento. **Base reproducida de forma determinista:** sin `$app` y sin la corrección, 1.er intento con cinco 500 y las firmas de escaneo, `[TSCONFIG_ERROR]` y recarga SSR. Después: 3/3; puerto ajeno rechazado; `t54- t05- t09-` 62 pasaron; lint y typecheck (0 advertencias). Verificado por el coordinador leyendo el diff y el checkpoint; los hallazgos B1/B2 de la revisión quedan resueltos en `51d7c42`.
+- Integrada: cherry-pick de `98d1d2b`, `51d7c42`, `6798a1a`, `65a75c1`, `f253214`. Suite en curso.
+- Pendiente menor (sugerencia): el comentario de `+layout.svelte` (precarga con `import.meta.glob`, T54) atribuye el `TypeError` al import `?url`; la causa real es la descrita en T60.
 
 ### 2026-12-05 00:43 CST — T59 entregada; reviewer; T61 abierta (T59-D1)
 - T59 `8c93402`…`c9c480f`: `t59-dialogs.e2e.ts` (1731 líneas, 33 pruebas × 2 anchos): inventario de superficies, axe en reposo y registrador de movimiento por `requestAnimationFrame` sobre `getAnimations()` con **control positivo** (`transform` inyectado) y aserción con movimiento reducido (solo `opacity`, ≤ 120 ms). Barrido: 214 pasaron, 12 omitidas (4 `fixme` de T59-D1, 8 solo móvil), 0 fallos; lint y typecheck. `confirm` nativo y listas de `<select>` nativos fuera del alcance de axe (límite declarado). Comprobado por el coordinador: sin `waitForTimeout`, `.first()` ni `.nth()`.
