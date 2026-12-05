@@ -2,7 +2,7 @@
 
 - Feature: 004-frontend-mvp · ID: T61 · Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`, `apps/web/AGENTS.md`
-- Commit base: `BASE` · Rama: `feat/004-t61-select-scroll-a11y`
+- Commit base: `1aac658` · Rama: `feat/004-t61-select-scroll-a11y`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T61`
 - Documentos: tarjeta (abajo), `specs/004-frontend-mvp/checkpoints/T59.md` (T59-D1 y su comando de reproducción), `checkpoints/T59-review.md`, `checkpoints/FEATURE-review-2.md`, `checkpoints/T60.md` (causa del `TypeError`).
 - Alcance de edición: el de la tarjeta. Nada más.
