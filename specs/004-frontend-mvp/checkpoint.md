@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 19:16 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 19:17 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`), T54 (`f004-t54-impl`, `004-T54`, base `e226944`)
+- Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T37 y T53; integrar T53 con su suite; despachar T54; reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 19:17 CST — T54 verificada (S)
+- `9e89d3f`: comentario junto a cada `import.meta.glob` (motivo y equivalencia en build). Implementer: en `.svelte-kit/output/server/entries/pages/` las precargas apuntan a `alfa-slab-one-400.xJbzqDcr.woff2` (portada) y `libre-franklin-variable.CoHnivVc.woff2` (layout); lint y `t54-` 4/4. Implementer detenido. Se integra al terminar la suite de T53.
 
 ### 2026-12-04 19:16 CST — T54 entregada; se pide documentar la solución
 - `020103a`: la precarga de Alfa Slab One pasa al `<svelte:head>` de la portada; el layout raíz ya no importa `page`. `t54-preload.e2e.ts` (1 precarga en `/`, 0 en `/notas`). Implementer: `t54- t29- t06- t02-` 38 pasaron y 2 omitidas; build, lint, typecheck y presupuesto (S-01/S-02 0 B) correctos.
