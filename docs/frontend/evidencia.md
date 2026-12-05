@@ -45,7 +45,7 @@ Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita p
 | CA | Comando | Resultado | Hora |
 |---|---|---|---|
 | 43 | `scripts/frontend/check-tokens.sh` | Aprobado | 18:00 |
-| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts t37-dialogs.e2e.ts --workers=1` | Rutas y cuatro diálogos aprobados por separado; accesos repetidos con viewport móvil corregido; faltan diálogos | 17:58 |
+| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts t37-dialogs.e2e.ts --workers=1` | Rutas y varios diálogos aprobados; contraste intermitente D3, caso móvil marcado fixme; cobertura completa aún no acreditada | 17:58 |
 | 45 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-keyboard.e2e.ts --workers=1` | Pruebas parciales aprobadas | 17:55 |
 | 46 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-motion.e2e.ts --workers=1` | Visor y diálogo aprobados; barrido parcial | 17:58 |
 | 47 | `scripts/frontend/lighthouse.sh T37 / /notas /notas/actividad-demo-1-actualizada /galeria /galeria/album-demo-1 /aviso-de-privacidad` | Aprobado; categorías ≥92 | 18:05 |
@@ -54,8 +54,8 @@ Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita p
 | 50 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-seo.e2e.ts --workers=1` | 12 aprobadas; presencia y URL de metadatos | 17:52 |
 | 51 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-http.e2e.ts --workers=1` | Estados y navegación sin JS aprobados; viewport móvil corregido y aprobado | 17:55 |
 | 52 | `pnpm test` (incluye `pnpm test:deploy`) | Aprobado | 18:21 |
-| 53 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts --workers=1` | 42 aprobadas con espera de datos; diálogos pendientes | 18:19 |
-| 54 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e critical/ --workers=1` | 8 aprobadas; edición verificada después. Viewport móvil de red corregido, pendiente de repetición | 17:50 |
+| 53 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts --workers=3`; `pnpm audit --prod --audit-level high` | CSP: rutas aprobadas; auditoría de dependencias falló; pendiente de T53 según coordinador | 18:19 |
+| 54 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e critical/ --workers=1` | 8 aprobadas; edición verificada después. viewport móvil de red corregido y aprobado en la ejecución de 64 pruebas | 17:50 |
 | 55 | `node scripts/frontend/check-guide.mjs` | 11 secciones y 8 imágenes válidas; revisión del coordinador pendiente | 18:00 |
-| 56 | Revisión de `checkpoints/T37.md` | Skills registradas; auditoría y crítica pendientes | — |
+| 56 | Revisión de `checkpoints/T37.md` | Skills registradas; auditoría conjunta y límites en evidencia T37 | — |
 | 57 | `scripts/frontend/screenshots.sh T37 --check` | 52 capturas verificadas e inspeccionadas | 18:16 |

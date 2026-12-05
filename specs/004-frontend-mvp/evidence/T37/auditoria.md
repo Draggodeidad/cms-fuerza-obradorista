@@ -8,7 +8,7 @@ Revisión conjunta de 52 capturas a 375 y 1280 px, código y resultados Playwrig
 
 | Dimensión | Puntuación provisional / 4 | Evidencia y límite |
 |---|---:|---|
-| Accesibilidad | 3 | Axe pasó en rutas y diálogos comprobados; foco y Escape pasaron en los recorridos probados. Faltan diálogos y flujos. |
+| Accesibilidad | 3 | Axe pasó en rutas y múltiples diálogos; D3 es un contraste intermitente de 4.46:1 en «Insertar publicación» móvil. Faltan diálogos y flujos. |
 | Rendimiento | 3 | Las seis medianas Lighthouse pasan; el álbum está cerca del límite LCP. No se midió hardware físico. |
 | Tema y tokens | 4 | `check-tokens.sh` pasó. Modo oscuro se excluye por la decisión del proyecto. |
 | Responsive | 3 | Se inspeccionaron capturas en dos anchos; faltan otros tamaños y gestos en dispositivos físicos. |
@@ -33,7 +33,7 @@ El sitio público tiene una identidad editorial reconocible; el panel conserva u
 | Ayuda y documentación | 3 | Existe guía validada estructuralmente; revisión humana de contenido pendiente. |
 | **Total provisional** | **30/40** | No extrapolar a estados no comprobados. |
 
-La mayor carga visual observada está en listados largos y el editor de un álbum con muchas fotos; la paginación, los rótulos y el paso a tarjetas ayudan, pero no se ha realizado prueba con participantes ni dispositivo físico. La propuesta P1 del checkpoint compara las dos acciones primarias de la pantalla 500 con la jerarquía de la 404. No se hicieron cambios de UI.
+La mayor carga visual observada está en listados largos y el editor de un álbum con muchas fotos; la paginación, los rótulos y el paso a tarjetas ayudan, pero no se ha realizado prueba con participantes ni dispositivo físico. D3 requiere resolver el contraste intermitente del diálogo móvil antes de acreditar CA-44. La propuesta P1 del checkpoint compara las dos acciones primarias de la pantalla 500 con la jerarquía de la 404. No se hicieron cambios de UI.
 
 ## Taste y Emil
 
