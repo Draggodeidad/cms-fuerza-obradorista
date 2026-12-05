@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 19:19 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 19:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** terminar la suite con T54 (`suite-t54.log`); con el informe de T37, abrir `fix` para el 500 del gate bajo carga; reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 19:27 CST — T54 hecha; el 500 del gate aparece en 3 de 5 suites
+- `suite-t54.log` (HEAD `6f921b0`): lint, typecheck, `pnpm test`, `check.sh`, presupuesto correctos; E2E **653 pasaron, 1 fallo**: el mismo `t05-shell` «gate de editor-temporal» (móvil). T54 → `hecha` (defecto previo, ajeno a T54).
+- Frecuencia en suites completas `--workers=3`: t51 ✘, t31 ✓, t21 ✓, t53 ✘, t54 ✘. Aislado siempre pasa. El log de la suite no incluye la salida del servidor (`webServer` de Playwright sin `stdout`), así que la traza del 500 no está disponible: la corrección necesitará capturarla. Se espera el informe de T37 para abrir el `fix`.
 
 ### 2026-12-04 19:19 CST — T53 hecha; T54 integrada; el fallo intermitente del gate es un 500
 - `suite-t53.log` (HEAD `e226944`): lint, typecheck, `pnpm test`, `check.sh`, presupuesto correctos; E2E **649 pasaron, 1 fallo**: de nuevo `[chromium-mobile] t05-shell` «vista previa respeta gate de editor-temporal». Aislado `--repeat-each=4` → 8/8. T53 solo cambia `cross-spawn` (ESLint): no relacionado. T53 → `hecha`.
