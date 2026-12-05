@@ -134,3 +134,110 @@ test('diálogos de enlace y publicación del editor @axe @teclado', async ({
     await expect(dialog).toBeHidden();
   }
 });
+
+test('navegación y filtros móviles @axe @teclado', async ({
+  newContext,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Las hojas se muestran en la disposición móvil.');
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    viewport: { width: 375, height: 812 },
+  });
+  const page = await context.newPage();
+  await page.goto('/admin');
+  const menu = page.getByRole('button', { name: 'Abrir menú' });
+  await expect(menu).toBeVisible({ timeout: 30_000 });
+  await menu.click();
+  const navigation = page.getByRole('dialog');
+  await expect(navigation).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(navigation).toBeHidden();
+  await expect(menu).toBeFocused();
+  for (const path of [
+    '/admin/notas',
+    '/admin/galeria',
+    '/admin/usuarios',
+    '/admin/bitacora',
+  ]) {
+    await page.goto(path);
+    const trigger = page
+      .getByRole('main')
+      .getByRole('button', { name: /Filtros/ });
+    await expect(trigger).toBeVisible({ timeout: 30_000 });
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: 'Filtros', exact: true });
+    await expect(dialog).toBeVisible();
+    await expectNoAxeViolations(page);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test('edición de metadatos desde selector de portada @axe @teclado', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const page = await context.newPage();
+  await page.goto('/admin/notas/nueva');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Nueva nota' })).toBeVisible({
+    timeout: 30_000,
+  });
+  if (isMobile)
+    await main.getByRole('button', { name: 'Detalles', exact: true }).click();
+  const panel = isMobile ? page.getByRole('dialog') : main.locator('aside');
+  await panel.getByRole('button', { name: 'Elegir portada' }).click();
+  const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
+  const search = picker.getByLabel('Buscar imágenes');
+  await search.fill('demo-foto-01.png');
+  const edit = picker.getByRole('button', {
+    name: /Editar texto alternativo y crédito.*demo-foto-01\.png/,
+  });
+  await expect(edit).toBeVisible({ timeout: 30_000 });
+  await edit.click();
+  const dialog = page.getByRole('dialog', {
+    name: 'Editar texto alternativo y crédito',
+  });
+  await expect(dialog).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('confirmación de salida de datos del sitio @axe @teclado', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const page = await context.newPage();
+  await page.goto('/admin/sitio');
+  const main = page.getByRole('main');
+  const name = main.getByLabel('Nombre del sitio');
+  await expect(name).toBeVisible({ timeout: 30_000 });
+  await name.fill('Cambio temporal T37');
+  if (isMobile) await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await page
+    .getByRole('navigation', { name: 'Navegación del panel' })
+    .getByRole('link', { name: 'Inicio', exact: true })
+    .click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByText('¿Salir sin guardar?')).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(name).toHaveValue('Cambio temporal T37');
+});
