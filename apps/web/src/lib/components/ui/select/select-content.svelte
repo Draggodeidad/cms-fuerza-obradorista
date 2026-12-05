@@ -40,6 +40,8 @@
     <SelectScrollUpButton />
     <SelectPrimitive.Viewport>
       {#snippet child({ props })}
+        <!-- T59-D1: la región desplazable debe ser enfocable por teclado. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <div
           {...props}
           role="group"
