@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 01:34 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 01:35 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** verificar e integrar T62; repetir la validación integrada final; si está en verde: T59, T61 y T62 → `hecha`, push de la rama y PR a `main` (pedido por el usuario).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 01:35 CST — Corrección de integración de T62
+- El primer cherry-pick de T62 no se aplicó (el encargo estaba en el índice) y el commit `c0cde6c` se registró sin el código; la suite lanzada así se detuvo antes de terminar. Rehecho: `3c2dc5a` (código) y `37e263c` (checkpoint), comprobado en disco (`t62-editor-image.e2e.ts` existe y `node-views.ts` inicia `hidden`). Validación final relanzada sobre este HEAD.
 
 ### 2026-12-05 01:34 CST — T62 verificada e integrada; validación final, 2.º intento
 - `8b7f86b`: el `<img>` del nodo de imagen nace `hidden` y solo se muestra en `show` cuando tiene `src`/`alt`/dimensiones. `t62-editor-image.e2e.ts` retiene la respuesta del medio (`page.route` con promesa) y pasa axe durante la carga; **falla antes del cambio** (`image-alt`) y pasa después. `t62- t12-editor t11-` 47 pasaron + 1 omitida; lint y typecheck 0 advertencias. Tarea S: verificada por el coordinador leyendo el diff. Integrada (cherry-pick de `8b7f86b`, `e3651d2`).
