@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:42 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:43 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T59 (`f004-t59-impl`, sesión `01a244d0-08e8-7a92-b0aa-ec9a76945e5b`), T60 ronda 3 (`f004-t60-impl`, sesión `01a244e7-a138-7ce1-9a49-fc4013e75c79`)
+- Despachos abiertos: T60 ronda 3 (`f004-t60-impl`), T59 reviewer (`f004-t59-rev`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** cerrar T56 con su suite; verificar e integrar T59 y T60; `fix` de T59-D1; revisión profunda de la feature con Codex (la de Antigravity no llegó a entregarse); validación integrada final. Cuidar la cuota semanal (23 %).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:43 CST — T59 entregada; reviewer; T61 abierta (T59-D1)
+- T59 `8c93402`…`c9c480f`: `t59-dialogs.e2e.ts` (1731 líneas, 33 pruebas × 2 anchos): inventario de superficies, axe en reposo y registrador de movimiento por `requestAnimationFrame` sobre `getAnimations()` con **control positivo** (`transform` inyectado) y aserción con movimiento reducido (solo `opacity`, ≤ 120 ms). Barrido: 214 pasaron, 12 omitidas (4 `fixme` de T59-D1, 8 solo móvil), 0 fallos; lint y typecheck. `confirm` nativo y listas de `<select>` nativos fuera del alcance de axe (límite declarado). Comprobado por el coordinador: sin `waitForTimeout`, `.first()` ni `.nth()`.
+- **T59-D1** (defecto de la app, CA-44): `scrollable-region-focusable` en `[data-select-viewport]` al abrir `Select` con lista desplazable (bitácora en 375 y 1280, categoría de notas en 375). → **T61** (`fix` S, `ui/select/**`), tras integrar T59.
+- T59 es M: reviewer Codex acotado (`dispatch/T59-reviewer.md`), con mutación sobre `app.css` para probar el registrador.
 
 ### 2026-12-05 00:42 CST — T56 hecha
 - Suite integrada con T56: lint, typecheck, `pnpm test`, `check.sh`, presupuesto y E2E `--workers=3` **849 pasaron, 13 omitidas** (antes 17: los 4 casos D5/D6 ya corren y pasan), 0 fallos (8,6 min). CA-45 acreditado. T56 → `hecha`.
