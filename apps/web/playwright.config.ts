@@ -31,13 +31,17 @@ const preview =
   );
 if (preview) process.env.FO_PREVIEW = '1';
 const port = (preview ? 5400 : 5200) + Number(task.slice(1));
+const serverCommand = preview
+  ? `./scripts/preview.sh ${task}`
+  : `../../scripts/frontend/dev.sh ${task}`;
+const serverLog = process.env.FO_E2E_SERVER_LOG
+  ? ' > "$FO_E2E_SERVER_LOG" 2>&1'
+  : '';
 export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/global-setup.ts',
   webServer: {
-    command: preview
-      ? `./scripts/preview.sh ${task}`
-      : `../../scripts/frontend/dev.sh ${task} > /tmp/fo-t55-playwright-server.log 2>&1`,
+    command: serverCommand + serverLog,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: !preview,
     timeout: 60_000,
