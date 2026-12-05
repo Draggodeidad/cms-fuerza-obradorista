@@ -36,7 +36,7 @@
     }
     busy = false;
   }
-  let widget: Turnstile;
+  let widget = $state<Turnstile>(undefined!);
   let currentError = $derived(attempted && !current ? t.empty : '');
   let nextError = $derived(
     attempted && !next
