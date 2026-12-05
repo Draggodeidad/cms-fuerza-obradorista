@@ -6,7 +6,7 @@
 <svelte:head>
   <link
     rel="preload"
-    href={Object.values(
+    href={/* Un import ?url provocó TypeError en SSR de dev tras el error simulado de T29 bajo concurrencia. En build ambos producen la misma URL con hash. */ Object.values(
       import.meta.glob<string>(
         '/src/lib/assets/fonts/libre-franklin-variable.woff2',
         { eager: true, query: '?url', import: 'default' },
