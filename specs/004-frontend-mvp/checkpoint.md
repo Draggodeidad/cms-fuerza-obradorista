@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:20 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:26 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T59 (`f004-t59-impl`, Codex), T60 (`f004-t60-agy`, Antigravity)
+- Despachos abiertos: T59 (`f004-t59-impl`, Codex), T60 reviewer (`f004-t60-rev`, Codex), revisión profunda de la feature (`f004-feature-agy`, Antigravity, `004-FREV2` @ `47e05e3`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** cerrar T57 con su suite; integrar T58 y luego T56, cada una con su suite; supervisar T59; revisión completa de la feature sobre el HEAD final; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:26 CST — T60 entregada; reviewer de T60; revisión profunda de la feature con Antigravity
+- T60 `98d1d2b` (Antigravity): **causa confirmada con traza**. Rolldown 1.3.4 (Vite 8.4.0) no resuelve `$app/tsconfig` al escanear dependencias (`[TSCONFIG_ERROR]`) y omite el pre-empaquetado; el entorno SSR optimiza bajo demanda en las primeras peticiones, recarga el grafo («optimized dependencies changed. reloading») y deja `ssr_context` nulo en renders concurrentes → `TypeError` en `+layout.svelte:12` → 500. Corrección: `optimizeDeps.rolldownOptions.tsconfig = false` (cliente y SSR). `scripts/frontend/check-cold-start.mjs` (borra `.vite`, arranca, ráfaga de 8 rutas). Antes: 5 de 7 rutas en 500; después: 5/5 arranques en frío, `t54- t05- t09-` 62 pasaron, lint, typecheck y `check.sh` correctos. Es la causa real del D1 que T54 solo había sorteado.
+- T60 es M: reviewer Codex `f004-t60-rev` (`dispatch/T60-reviewer.md`): reproducir antes/después, efecto de `tsconfig: false` en el build de producción y robustez del script.
+- Revisión profunda de la feature a Antigravity (`dispatch/FEATURE-agy-reviewer.md`), worktree `004-FREV2` en `47e05e3`: exige listar lo examinado en cada punto.
 
 ### 2026-12-05 00:20 CST — T57 hecha; T58 integrada
 - Suite integrada con T57: lint, **typecheck 0 errores y 0 advertencias**, `pnpm test` (134/56/1198 + 1/79), `check.sh`, presupuesto y E2E `--workers=3` **839 pasaron, 17 omitidas**, 0 fallos (8,5 min). T57 → `hecha`.
