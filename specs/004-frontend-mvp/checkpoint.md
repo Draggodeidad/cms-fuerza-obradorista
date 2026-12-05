@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 23:47 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 23:59 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 segunda revisión (`f004-t37-agy`, Antigravity, `004-T37` @ `2b5f81b`)
+- Despachos abiertos: ninguno (suite integrada de T37 en curso, local)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar `handoff/agy-T37.md`; integrar T37 y correr la suite; T56 a Antigravity; validación integrada final.
+- **Siguiente acción:** si la suite pasa, T37 → `hecha` y T56 a Antigravity (`dispatch/T56-agy-implementer.md`); después validación integrada final de la feature.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:59 CST — T37 hecha
+- Suite integrada con T37: lint, typecheck, `pnpm test` (shared 134, db 56, server 1198 + 1 omitida, web 79), `check.sh`, presupuesto, **`pnpm audit --prod --audit-level high` rc=0** (CA-53 confirmado tras T53) y E2E `--workers=3` **839 pasaron, 17 omitidas** (D5/D6 `fixme` y omisiones condicionales por proyecto), 0 fallos, 6,9 min. T37 → `hecha`.
+
+### 2026-12-04 23:50 CST — Segunda revisión de T37: aprobado; T37 integrada
+- `handoff/agy-T37.md` (Antigravity): **aprobado**. Ronda 4 resuelve los hallazgos 1–3 de la primera revisión. Mutaciones reproducidas y restauradas (`git diff --exit-code` rc=0): `headline` del JSON-LD en `seo/metadata.ts:64` → `t37-seo` falla; sin `aria-label` en `lightbox.svelte:111` → `t37-keyboard` falla; `href` de red en `footer.svelte:32` → `critical/social` falla. Base: `t37-seo t37-inp t37-keyboard critical/` 46 pasaron. Sin esperas fijas ni localizadores por orden; datos con `randomUUID` y limpieza en `finally`. Sugerencia: constantes de la semilla en 3 pruebas (aceptada como límite).
+- Verificado por el coordinador: árbol del worktree limpio salvo los dos archivos sin seguimiento esperados.
+- Integrada: 10 commits (`c88e8f4`…`2b5f81b` → … `c58a0c9`), sin conflictos; 69 archivos, todos en `apps/web/e2e/`, `docs/frontend/` y `specs/004-frontend-mvp/{evidence,checkpoints}/`. Suite integrada en curso (incluye `pnpm audit --prod --audit-level high` para CA-53).
 
 ### 2026-12-04 23:47 CST — Antigravity como worker; segunda revisión de T37
 - El usuario aprobó el reparto con Antigravity (`agy`) en modo `auto`. Registrado en `docs/sdd-workflow.md` (§1, §5) y `MEMORY.md`.
