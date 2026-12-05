@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 19:09 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 19:16 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** supervisar T37 y T53; integrar T53 con su suite; despachar T54; reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 19:16 CST — T54 entregada; se pide documentar la solución
+- `020103a`: la precarga de Alfa Slab One pasa al `<svelte:head>` de la portada; el layout raíz ya no importa `page`. `t54-preload.e2e.ts` (1 precarga en `/`, 0 en `/notas`). Implementer: `t54- t29- t06- t02-` 38 pasaron y 2 omitidas; build, lint, typecheck y presupuesto (S-01/S-02 0 B) correctos.
+- Cambió además los `import … ?url` de las fuentes por `import.meta.glob` porque con `?url` vio un `TypeError` en el SSR de `dev` bajo concurrencia tras el error simulado de T29. Solución empírica aceptada; se pide un comentario junto a cada `glob` y comprobar que en el build la precarga apunta al `.woff2` con hash.
 
 ### 2026-12-04 19:09 CST — T54 despachada
 - Worktree `004-T54` en `e226944` (incluye T53), limpio. T54 → `en-curso`.
