@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:45 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:48 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T59 reviewer (`f004-t59-rev`)
+- Despachos abiertos: ninguno (suite integrada de T60 en curso)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** cerrar T56 con su suite; verificar e integrar T59 y T60; `fix` de T59-D1; revisión profunda de la feature con Codex (la de Antigravity no llegó a entregarse); validación integrada final. Cuidar la cuota semanal (23 %).
+- **Siguiente acción:** cerrar T60 con su suite; integrar T59 con su suite; T61 (T59-D1, más el límite de muestreo en `evidencia.md` y el comentario de `+layout.svelte`); revisión profunda de la feature con Codex; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:48 CST — Revisión de T59 verificada: aceptada
+- `checkpoints/T59-review.md`: veredicto «cambios». Verificación del coordinador:
+  1. «Reposo de axe no garantizado» (`t59-dialogs.e2e.ts:151`): **refutado**. `axeAtRest` llama a `expectNoAxeViolations` (`e2e/fixtures/axe.ts`), que espera `animation.finished` de todas las animaciones finitas de `document.getAnimations()` (incluye `CSSTransition`) antes de `AxeBuilder`.
+  2. Muestreo por fotograma (sugerencia): **límite aceptado**; una animación ≤ 120 ms abarca ~7 cuadros y el control positivo valida la captura. Se documentará en `evidencia.md` (con T61).
+- La mutación del reviewer (escala en `motion-pop` y en la transición reducida global de `app.css`, restaurada) hizo fallar 98 pruebas con `transitionProperty: scale`: el registrador funciona. Inventario sin superficies omitidas; único `fixme` = T59-D1. T59 aceptada; se integra tras la suite de T60.
 
 ### 2026-12-05 00:45 CST — T60 ronda 3 verificada e integrada
 - `65a75c1`: `scripts/frontend/dev.sh` ejecuta `svelte-kit sync` antes de Vite; se retira `tsconfig: false` (`vite.config.ts` vuelve a ser idéntico a la base). El verificador borra `.vite` y `node_modules/$app` en cada intento. **Base reproducida de forma determinista:** sin `$app` y sin la corrección, 1.er intento con cinco 500 y las firmas de escaneo, `[TSCONFIG_ERROR]` y recarga SSR. Después: 3/3; puerto ajeno rechazado; `t54- t05- t09-` 62 pasaron; lint y typecheck (0 advertencias). Verificado por el coordinador leyendo el diff y el checkpoint; los hallazgos B1/B2 de la revisión quedan resueltos en `51d7c42`.
