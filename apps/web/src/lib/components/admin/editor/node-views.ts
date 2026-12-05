@@ -61,6 +61,7 @@ export function imageView(
     dom.className = 'editor-image';
     const message = document.createElement('p');
     const picture = document.createElement('img');
+    picture.hidden = true;
     const caption = document.createElement('textarea');
     caption.value = String(node.attrs.caption ?? '');
     caption.maxLength = MAX_CAPTION_LENGTH;
@@ -107,7 +108,7 @@ export function imageView(
     const id = String(node.attrs.mediaId);
     const show = (item: MediaResult) => {
       message.textContent = '';
-      picture.hidden = typeof item === 'string';
+      picture.hidden = true;
       editButton.remove();
       retryButton.remove();
       if (typeof item === 'string') {
@@ -128,6 +129,7 @@ export function imageView(
       picture.alt = item.altText;
       picture.width = item.width;
       picture.height = item.height;
+      picture.hidden = false;
       if (!item.altText.trim()) {
         message.textContent = t.altMissing;
         editButton.onclick = () => edit(item);
