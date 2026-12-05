@@ -70,6 +70,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T56 | `fix`: el foco vuelve a `body` al cerrar «Tu sesión expiró» y «Hay cambios más recientes» (CA-45) | T09, T20, T37 | `W/src/lib/components/admin/dialogs/session-expired-dialog.svelte`, `…/conflict-dialog.svelte`, `W/e2e/t37-dialogs.e2e.ts` (solo quitar `fixme` de D5/D6) | CA-45 | en-curso | `feat/004-t56-dialog-focus` | `f004-t56-agy` (Antigravity) |
 | T57 | `fix`: `widget` de Turnstile no reactivo en `password-form.svelte` (única advertencia de `svelte-check`) | T16 | `W/src/lib/components/admin/password-form/**` | CA-51 | en-curso | `feat/004-t57-password-widget` | `f004-t57-impl` (Codex) |
 | T58 | `fix`: el uploader descarta `x-request-id` en errores 5xx por foto (propuesta de T23) | T10, T23 | `W/src/lib/components/admin/media/uploader.svelte` y su prueba | CA-23 | lista | `feat/004-t58-upload-request-id` | |
+| T59 | Cobertura completa de CA-44 (axe en todos los diálogos) y CA-46 (movimiento reducido durante las transiciones) | T37 | `W/e2e/t59-*.e2e.ts`, `docs/frontend/evidencia.md` (filas CA-44/CA-46 y límites) | CA-44, CA-46 | en-curso | `feat/004-t59-a11y-coverage` | `f004-t59-impl` (Codex) |
 
 ---
 
@@ -921,6 +922,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** el uploader construye el `ApiFailure` de un 5xx con `requestId` leído de `x-request-id`; el texto visible usa el formato de error genérico existente (`@fo/shared/ui-text`).
 - **Skills:** no aplica.
 - **Verificación:** prueba con un 5xx simulado con `x-request-id`; `t10-`, `t23-` en verde; `pnpm lint && pnpm typecheck`.
+
+### T59 — Cobertura completa de CA-44 y CA-46
+- **Objetivo:** acreditar CA-44 y CA-46 sin «con límites»: axe en **todos** los diálogos, hojas y popovers del sitio y del panel, y con `prefers-reduced-motion: reduce`, ninguna transformación y solo fundidos ≤ 120 ms **durante** cada transición, no solo en reposo.
+- **Origen:** revisión completa de la feature (`checkpoints/FEATURE-review.md`, bloqueante 2, 2026-12-05): T37 cubrió una muestra (tabla de límites de `checkpoints/T37.md` y `evidencia.md`).
+- **Rama:** `feat/004-t59-a11y-coverage` · **Tamaño:** M · **Puerto:** 5259
+- **Depende de:** T37
+- **Criterios:** CA-44, CA-46
+- **Alcance:** `apps/web/e2e/t59-*.e2e.ts` (nuevos; no se tocan las pruebas de T37 ni `t37-dialogs.e2e.ts`, que edita T56), `docs/frontend/evidencia.md` (solo las filas CA-44/CA-46 y la sección de límites), `specs/004-frontend-mvp/checkpoints/T59.md`. Defectos de la app → «Defectos para el coordinador»; no se corrige código de la app.
+- **Entregable:** (1) inventario generado desde el código (`rg` de `Dialog.Root`, `AlertDialog.Root`, `Sheet`, `Popover`, menús) → tabla en el checkpoint: componente → ruta → cómo se abre → prueba que lo cubre; (2) una prueba por entrada que abre el diálogo y pasa axe (WCAG 2.2 A/AA) cuando las animaciones terminaron, en 375 y 1280; (3) con movimiento reducido, captura `document.getAnimations()` **justo al abrir y al cerrar** cada diálogo y cada transición de página, y comprueba que sus keyframes solo animan `opacity` y que `duration` ≤ 120 ms (y que las transiciones CSS en curso cumplen lo mismo); (4) evidencia actualizada.
+- **Skills:** no aplica.
+- **Verificación:** `FO_TASK=T59 pnpm --filter @fo/web test:e2e t59- --workers=3` en verde (o con defectos reportados y casos en `fixme` con referencia); `pnpm lint && pnpm typecheck`.
 
 ## Trazabilidad
 

@@ -1,16 +1,22 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:04 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:06 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T56 (`f004-t56-agy`, Antigravity), T57 (`f004-t57-impl`, Codex), revisión completa de la feature (`f004-feature-rev`, Codex, `004-FREV`)
+- Despachos abiertos: T56 (`f004-t56-agy`, Antigravity), T57 (`f004-t57-impl`, Codex), T59 (`f004-t59-impl`, Codex)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T56, T57 y la revisión de la feature; al liberar un Codex, T58; integrar en serie; validación integrada final.
+- **Siguiente acción:** supervisar T56, T57 y T59; T58 en el siguiente hueco de Codex; integrar en serie; revisión completa de la feature sobre el HEAD final (más profunda que la primera); validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:06 CST — Revisión completa de la feature: cambios; T59 abierta
+- `checkpoints/FEATURE-review.md` (Codex, 00:04–00:05): veredicto **cambios**. Verificación del coordinador:
+  1. CA-45 sin acreditar (D5/D6 en `fixme`): **válido**, ya cubierto por T56 en curso.
+  2. CA-44 y CA-46 con cobertura parcial: **válido**. `spec.md` exige axe en todas las pantallas y sus diálogos y «sin transformaciones, solo fundidos ≤ 120 ms»; `evidencia.md` y la tabla de límites de T37 declaran una muestra y comprobación en reposo. → **T59** (M): inventario de diálogos desde el código, axe en cada uno y medición de `getAnimations()` durante las transiciones con movimiento reducido.
+- La revisión fue **superficial** en seguridad transversal y coherencia entre tareas («sin conclusión», «no es exhaustiva»): se repetirá una revisión completa sobre el HEAD final, con más profundidad. Worktree `004-FREV` eliminado; reviewer detenido.
 
 ### 2026-12-05 00:04 CST — Trabajo en paralelo (petición del usuario)
 - El usuario pidió aprovechar la cuota de Codex (5 h 67 %, semanal 64 %) con tareas en paralelo. Con T56 en Antigravity, se abren: **T57** (`fix` S: advertencia `non_reactive_update` de `password-form.svelte:39`, la única de `svelte-check`), **T58** (`fix` S: `x-request-id` en errores 5xx por foto del uploader, propuesta de T23; espera a que se libere un Codex) y una **revisión completa de la feature** (Codex, solo lectura, en un worktree separado en el HEAD integrado): seguridad transversal, constitución, coherencia entre tareas y trazabilidad de CA-01…CA-57.

@@ -2,7 +2,7 @@
 
 - Feature: 004-frontend-mvp · Rol: reviewer (ningún otro agente ha revisado la feature como conjunto)
 - Instrucciones del rol: `.agents/skills/sdd/references/reviewer.md`, `AGENTS.md`, `apps/web/AGENTS.md`
-- Worktree (cwd, HEAD separado, solo lectura): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-FREV` · HEAD `HEADREV`
+- Worktree (cwd, HEAD separado, solo lectura): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-FREV` · HEAD `c8da6eb`
 - Diff a revisar: `git diff main...HEAD` (todas las tareas T01…T56 integradas, salvo T56–T58 en curso)
 - Documentos: `docs/constitution.md`, `specs/004-frontend-mvp/{spec,plan,tasks}.md`, `docs/adr/` (0018 en adelante y 0036–0038), `docs/frontend/evidencia.md`.
 - Alcance de edición: **solo** `specs/004-frontend-mvp/checkpoints/FEATURE-review.md` (heredoc entre comillas). Sin commits. Puerto `FO_TASK=T59` si necesitas el servidor.

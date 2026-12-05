@@ -2,7 +2,7 @@
 
 - Feature: 004-frontend-mvp · ID: T57 · Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE` · Rama: `feat/004-t57-password-widget`
+- Commit base: `c8da6eb` · Rama: `feat/004-t57-password-widget`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T57`
 - Alcance de edición: el de la tarjeta. Nada más.
 - **Ritmo de cuota:** tarea S; sin suite completa; salidas filtradas; sin avisos intermedios. No leas `DESIGN.md` ni skills de diseño.
