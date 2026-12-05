@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:52 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:55 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** cerrar T60 con su suite; integrar T59 con su suite; T61 (T59-D1, más el límite de muestreo en `evidencia.md` y el comentario de `+layout.svelte`); revisión profunda de la feature con Codex; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:55 CST — T60 hecha; T59 integrada
+- Suite integrada con T60: lint, typecheck, `pnpm test`, `check.sh`, presupuesto y E2E `--workers=3` **849 pasaron, 13 omitidas**, 0 fallos (7,5 min). T60 → `hecha`.
+- T59 integrada (cherry-pick de `8c93402`…`c9c480f`). Suite en curso.
 
 ### 2026-12-05 00:52 CST — Revisión profunda de la feature: aprobado con límites
 - `checkpoints/FEATURE-review-2.md`: **aprobado con límites**, sin bloqueantes. (A) Ningún `load` público devuelve correos, roles, borradores ni IDs de usuario; los datos no públicos (usuario de la sesión, borrador por API administrativa) solo llegan a la vista previa autenticada. (B) `/dev/ui` (`dev/ui/+page.ts:4`, `import.meta.env.DEV`) y `t06-*` (`error(404)` incondicional en producción) no son accesibles en el build.
