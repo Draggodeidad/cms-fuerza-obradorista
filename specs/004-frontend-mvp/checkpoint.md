@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 19:40 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 23:29 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno. **Codex en pausa por límite de uso** (cuenta actual: 5 h al 0 %, se reinicia 2026-12-05 00:05; semanal 23 %). T37 en `004-T37` @ `c0a8aa9` + cambios sin commit, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79` (encargo `T37-implementer-ronda3.md`); T55 en `004-T55` @ `5659d49` + cambios sin commit, sesión `01a243d4-863f-7610-a903-6cc4c29436eb` (encargo `T55-implementer.md`)
+- Despachos abiertos: T37 ronda 3 (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`), T55 (`f004-t55-impl`, sesión `01a243d4-863f-7610-a903-6cc4c29436eb`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** tras las 00:05 del 2026-12-05 (o con otra cuenta, confirmando cuota): retomar T37 y T55 por ID con sus encargos vigentes; integrar T55 con su suite; reviewer de T37; validación integrada final.
+- **Siguiente acción:** supervisar T37 y T55; integrar T55 con su suite (debe desaparecer el fallo del gate); reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:29 CST — Tercera cuenta de Codex; T37 y T55 retomadas
+- El usuario cambió de cuenta: 5 h al 100 % (renueva 2026-12-05 04:28), semanal 69 %. T37 y T55 retomadas por ID con sus encargos vigentes (`T37-implementer-ronda3.md`, `T55-implementer.md`), con aviso de reanudación.
 
 ### 2026-12-04 19:40 CST — Pausa: la segunda cuenta de Codex llegó a su límite
 - `f004-t37-impl` y `f004-t55-impl` mostraron «You've hit your usage limit… try again at Dec 5th, 2026 12:05 AM» (pie de Codex: 5 h al 0 %, semanal 23 %). Terminales cerradas.
