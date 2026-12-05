@@ -154,3 +154,7 @@ admin recién sembrado: no imprime ni conserva el secreto TOTP ni los códigos d
 respaldo generados. Para repetir sobre una cuenta con 2FA ya configurado,
 proporciona `SMOKE_TOTP_SECRET` y la contraseña actual en `ADMIN_PASSWORD`, o usa
 otro clon desechable con un admin nuevo. Detén Vite con **Ctrl+C** al terminar.
+
+## Frontend
+
+La aplicación está en `apps/web`. Ejecuta `pnpm install --frozen-lockfile` y `pnpm dev` para desarrollo. `pnpm --filter @fo/web check` comprueba Svelte y tipos; `pnpm --filter @fo/web test` ejecuta las pruebas de componentes. `pnpm frontend:tokens` revisa los valores visuales frente al sistema de diseño. Las fuentes locales se regeneran con `node scripts/frontend/subset-fonts.mjs`.

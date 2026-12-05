@@ -113,3 +113,64 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 
 ## 2026-11-29 23:27 CST (America/Mexico_City) — Inventario de pantallas al repo
 - Petición explícita del usuario: «súbelo al repo, reformatéalo y únelo a main». `docs/frontend/inventario-pantallas.md` (actualizado al commit de API `03e75c8`) se formatea con Prettier y llega a `main` por un PR desde la rama `docs/frontend-inventario`, con merge commit. El PR lleva también el registro de cierre de la feature 003 (`0d0100e`).
+
+## 2026-11-30 00:15 CST (America/Mexico_City) — Feature 004: frontend del MVP (planeación)
+- El frontend es la feature **004** (el encargo decía 002; decisión del usuario: 004, porque 002 y 003 existen). Rama `feat/004-frontend-mvp` desde `main` (`f8b2bf7`). Planeación sin push; ejecución con `specs/004-frontend-mvp/prompt-maestro.md`.
+- Decisiones del usuario: carril api con **TA1** `listCategories()`; la destacada se quita de las recientes en el frontend; `robots.txt` abre solo a `facebookexternalhit`, `Facebot`, `Twitterbot` y `WhatsApp` (sin `/admin` ni `/api`) y `noindex` no cambia; `og:image` es la portada completa (sin recorte).
+- Reglas: dependencias solo en T01 o en un `fix` serial; puertos dev 5200+NN y preview 5400+NN; evidencia JPEG en `specs/004-frontend-mvp/evidence/TNN/`; panel con `ssr = false` y público con `csr = false` por defecto (CPU, ADR-0034).
+- `apps/web/AGENTS.md` no se carga solo en Codex (el cwd es la raíz): los encargos ordenan leerlo. Las skills se leen por ruta absoluta (`docs/frontend/skills.md`).
+- Lighthouse omite solo `is-crawlable` mientras haya `noindex`. `scripts/sdd/*` sirven para la 004 sin cambios.
+
+## 2026-11-30 22:15 CST (America/Mexico_City) — Lectura de la cuota de Codex
+- Lectura en vivo, sin gastar ni abrir la interfaz: enviar `initialize`, `initialized` y `account/rateLimits/read` (JSON-RPC, una línea cada uno) a `codex app-server` por stdin. La de `~/.codex/sessions` puede estar atrasada.
+- No abrir Codex sin encargo para luego mandarle `/status`: puede arrancar con el diálogo de actualización y el `Enter` de `hc send` lo acepta. Los lanzamientos con encargo no mostraron ese diálogo.
+
+## 2026-11-30 23:46 CST (America/Mexico_City) — Enviar texto a un Codex vivo
+- Antes de cada `hc send` a Codex: leer la cuota y `hc read <t> --lines 15`. Con poca cuota (o al arrancar sin encargo) Codex puede tener abierto un diálogo (cambio de modelo, actualización) y el `Enter` de `hc send` lo acepta; `hc get` lo muestra como `idle`. Si la respuesta trae `started: false`, no reenviar: leer la pantalla.
+- Con menos de 15 % de las 5 h, los cambios no se piden a la sesión viva: se deja el encargo por escrito y se lanza un Codex nuevo tras el restablecimiento.
+- Los encargos largos a una sesión retomada se parten en bloques con commit y con «avisa solo al final»: T04 paró dos veces sin bloqueo real.
+
+## 2026-12-01 12:15 CST (America/Mexico_City) — Feature 004: cuota y CSP
+- `account/rateLimits/read` también trae `accountId`: compararlo con la lectura anterior. El 2026-12-01 el usuario cambió la cuenta de Codex a media sesión y los porcentajes no eran comparables. El umbral del 15 % se aplica a las 5 h y a la semanal; trabajar por debajo lo decide el usuario, caso por caso.
+- CSP del panel (ADR-0036): Zod va con `jitless` en el navegador y no se usa el PIN de Bits UI, que inyecta `<style>` (T15 y T17 usan `ui/input`). Los E2E con `--grep` necesitan `FO_TASK=TNN`; para el build, `FO_PREVIEW=1 --project=preview`.
+- Un desborde horizontal en móvil hace que el bloqueo de scroll de Bits UI recoloque la página al abrir una capa y saque el menú de la pantalla: ante un fallo así, medir antes `documentElement.scrollWidth`.
+
+## 2026-12-02 05:52 CST (America/Mexico_City) — Frontend 004: E2E en la raíz y ritmo de Codex
+- Con un patrón (`t13-`), `playwright.config.ts` deduce `FO_TASK` y arranca la raíz en otro puerto. El `.dev.vars` de la raíz confía en el 5200, así que `global-setup` recibe 403 (origen). En la raíz, las corridas filtradas llevan `FO_TASK=T00`.
+- Seis procesos Codex a la vez gastaron el 38 % de la ventana de 5 h en ~15 minutos. Tope práctico: 3 procesos en total (implementers más revisores).
+- Los E2E esperan `{ timeout: 30_000 }` tras cada navegación: en la raíz, la primera compilación de Vite tarda 3–6 s y con carga alta más.
+
+## 2026-12-02 11:36 CST (America/Mexico_City) — Frontend 004: carga, límite de sesión y encargos
+- Con procesos Codex activos (carga media de 30 o más), la suite E2E de la raíz con 12 workers da fallos de primera navegación por el tiempo de 5 s. Se valida con `FO_TASK=T00 pnpm --filter @fo/web test:e2e --workers=4`, y los fallos se repiten aislados antes de culpar a la tarea.
+- El `fetch` del servidor de SvelteKit no reenvía `cf-connecting-ip`. Sin IP, Better Auth usa un cubo compartido (100 cada 10 s) para todas las lecturas de sesión del SSR. T39 lo resuelve con `handleFetch` en `hooks.server.ts`. Una ruta nueva que llame a `/api/` desde el servidor debe pasar por ese `fetch`.
+- Antes de pedir algo en un encargo, contrastarlo con CA, ficha del inventario y `docs/api`. T08 se bloqueó por un «orden en la URL» que no existía en la API, y T07 por una fachada clara que contradecía `DESIGN.md`.
+- Un worker puede cortar su turno sin causa y avisar «interrumpido» (T11). Antes de retomar, revisar la sesión en `~/.codex/sessions`; si no hubo mensaje externo, basta con `hc send` para que continúe.
+
+## 2026-12-02 15:53 CST (America/Mexico_City) — Frontend 004: `/dev/ui` compartido y cuota
+- Todas las demos viven en la misma página `/dev/ui`, que carga las secciones `t*.svelte` por glob. Un E2E con localizador a nivel `page` (`page.getByRole('option', …)`) pasa en la rama y falla al integrar otra tarea con un control homónimo: T08 chocó con el `<select>` «Estado» de T14. Los encargos piden acotar cada localizador a la sección `#tNN` o al diálogo o listbox abierto, sin `.first()`.
+- Con 3 procesos Codex, la ventana de 5 h pasó de 0 % a 100 % en ~32 min (unos 3 % por minuto). Conviene empezar cada ventana por el camino crítico y por los cierres pequeños (arreglos, rondas de cambios) antes que por tareas L.
+- Los cambios pequeños tras una segunda revisión (pocas líneas, verificados por el coordinador con diff y pruebas) se integran sin tercera revisión completa; queda anotado en el checkpoint.
+
+## 2026-12-04 12:20 CST (America/Mexico_City) — Frontend 004: reanudación y encargos preparados
+- Herdr pasó a `hc` 0.1.23; `run --bg --outlive-parent --name --cwd` y `send --if` siguen igual (`dispatch.sh` sin cambios). Codex muestra el aviso de actualización 0.169 → 0.174 al arrancar con encargo, sin bloquear.
+- Los encargos de T30–T35 se redactaron el 2026-12-03 13:01, antes de decisiones posteriores: al despacharlos, contrastarlos con los componentes compartidos actuales. T31 se bloqueó por `article-view` (categoría sin enlace, portada sin `responsive-image`) y T33 por un «slug viejo → 301» que los álbumes no tienen (CA-51 aclarado: el 301 es solo de notas).
+
+## 2026-12-04 12:54 CST (America/Mexico_City) — Frontend 004: ritmo de cuota (petición del usuario)
+- El usuario pidió «optimiza el ritmo para no gastar tan rápido la cuota» y cambió la cuenta de Codex a `ea0fefbd…`. Con 3 procesos, una ventana de 5 h duró ~30 min.
+- Reglas desde ahora: **máximo 2 procesos Codex** (implementers más reviewers). Los workers **no** corren la suite E2E completa: corren sus pruebas de tarea y las globales baratas (`check`, lint, typecheck, `check.sh`, presupuesto si aplica); la suite completa la corre solo el coordinador al integrar. Salidas largas siempre filtradas (`| tail -n 40` o `grep -E 'passed|failed|✘'`).
+- Arreglos S (`fix`, rondas de cambios pequeñas) los verifica el coordinador sin reviewer, como ya se hacía. Reviewer solo para tareas M o L, y con pruebas acotadas a la tarea.
+- Lighthouse solo en las rutas que lo exigen (CA-47: `/` y `/notas/[slug]`); no en el resto.
+- El modelo de Codex no se cambia sin decisión del usuario (el diálogo ofrece `gpt-6-luna`).
+
+## 2026-12-04 13:55 — Páginas públicas sin hidratación (ADR-0037)
+- Hidratar una página pública completa con SvelteKit cuesta ~60 KB gzip y ~1 s de LCP simulado (Lighthouse móvil). Si una página pública solo necesita interacciones puntuales, va con `csr = false` y un módulo de mejora propio compilado por Vite (`$lib/enhance/**`), cargado con `<script type="module" src>` del mismo origen. Precedente: S-03 (T31).
+- El LCP observado en local es engañoso (194 ms en S-03); el criterio es el simulado de `lighthouse.sh`.
+
+## 2026-12-04 17:37 — Pánico de Codex al despachar (exit 101)
+- Codex cae al arrancar con «index outside of buffer» (ratatui) cuando `dispatch.sh` coloca el panel (`herdr-app do terminal.keep`) mientras Codex dibuja a más ancho. Si se repite: relanzar con la misma tarea de `dispatch.sh` vía `hc run` y colocar el panel ~12 s después. Corregir `dispatch.sh` queda pendiente (requiere decisión del usuario sobre las herramientas SDD).
+
+## 2026-12-04 23:47 CST (America/Mexico_City) — Antigravity como tercer worker
+- Petición del usuario: sumar Antigravity (`agy`) a los workers para abrir más terminales. Modo de permisos: **`auto`** (decisión del usuario). Lanzamiento y reglas en `docs/sdd-workflow.md` §1 y §5.
+- Reparto acordado: `agy` para tareas de UI o con mucho contexto y para la segunda revisión de entregas de Codex; Codex sigue con su tope de 2 procesos por cuota. Nunca dos agentes en la misma tarea.
+- El handoff de `agy` va en `specs/NNN-slug/handoff/agy-ID.md` (archivos cambiados, comandos y resultados, dudas abiertas). La integración no cambia: `cherry-pick` en serie sobre la rama de la feature.
+

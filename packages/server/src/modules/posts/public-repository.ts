@@ -1,5 +1,5 @@
 import { category, post, postSlugRedirect } from '@fo/db';
-import { and, count, desc, eq, ne, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ne, type SQL } from 'drizzle-orm';
 import type { Deps } from '../../env';
 
 const summaryColumns = {
@@ -14,6 +14,13 @@ const summaryColumns = {
   publishedAt: post.publishedAt,
   updatedAt: post.updatedAt,
 };
+
+export function listCategories(deps: Deps) {
+  return deps.db
+    .select({ slug: category.slug, name: category.name })
+    .from(category)
+    .orderBy(asc(category.sortOrder), asc(category.id));
+}
 
 export function listPublishedPosts(
   deps: Deps,

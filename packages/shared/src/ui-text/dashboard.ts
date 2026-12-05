@@ -1,0 +1,18 @@
+export const dashboardText = {
+  title: 'Inicio',
+  newPost: 'Nueva nota',
+  newAlbum: 'Nuevo álbum',
+  creatingAlbum: 'Creando álbum…',
+  albumError: 'No se pudo crear el álbum. Inténtalo de nuevo.',
+  recent: 'Notas recientes',
+  drafts: 'Borradores pendientes',
+  viewAll: 'Ver todas',
+  recentEmpty: 'Aún no hay notas. Crea la primera.',
+  draftEmpty: 'No tienes borradores pendientes.',
+  emptyTitle: 'Sin notas',
+  draftEmptyTitle: 'Sin borradores',
+  untitled: 'Sin título',
+  loadingRecent: 'Cargando notas recientes',
+  loadingDrafts: 'Cargando borradores',
+  requestId: 'Identificador de solicitud:',
+} as const;

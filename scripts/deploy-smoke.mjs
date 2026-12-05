@@ -38,32 +38,32 @@ function requireCheck(condition) {
   if (!condition) throw new Error('response');
 }
 
-function blocksAllRobots(body) {
-  const groups = [];
-  let group;
-  for (const line of body.split(/\r?\n/)) {
-    const directive = /^\s*([\w-]+)\s*:\s*(.*?)\s*$/.exec(line.split('#')[0]);
-    if (!directive) continue;
-    const [, name, value] = directive;
-    if (name.toLowerCase() === 'user-agent') {
-      if (!group || group.rules.length) {
-        group = { agents: [], rules: [] };
-        groups.push(group);
-      }
-      group.agents.push(value);
-    } else if (group) {
-      group.rules.push([name.toLowerCase(), value]);
-    }
-  }
+function matchesRobotsPolicy(body) {
+  const lines = body
+    .split(/\r?\n/)
+    .map((line) => line.split('#')[0].trim())
+    .filter(Boolean);
+  const expected = [
+    ...['facebookexternalhit', 'Facebot', 'Twitterbot', 'WhatsApp'].flatMap(
+      (agent) => [
+        `user-agent:${agent.toLowerCase()}`,
+        'disallow:/admin',
+        'disallow:/api',
+      ],
+    ),
+    'user-agent:*',
+    'disallow:/',
+  ];
+  const actual = lines.map((line) => {
+    const match = /^([\w-]+)\s*:\s*(.*?)\s*$/.exec(line);
+    if (!match) return '';
+    const name = match[1].toLowerCase();
+    const value = name === 'user-agent' ? match[2].toLowerCase() : match[2];
+    return `${name}:${value}`;
+  });
   return (
-    groups.some((item) => item.agents.includes('*')) &&
-    groups.every(
-      (item) =>
-        item.rules.some(
-          ([name, value]) => name === 'disallow' && value === '/',
-        ) &&
-        !item.rules.some(([name, value]) => name === 'allow' && value !== ''),
-    )
+    actual.length === expected.length &&
+    actual.every((line, index) => line === expected[index])
   );
 }
 
@@ -110,7 +110,7 @@ async function check(origin, method, path) {
       );
     } else {
       requireCheck(
-        type?.toLowerCase() === 'text/plain' && blocksAllRobots(body),
+        type?.toLowerCase() === 'text/plain' && matchesRobotsPolicy(body),
       );
     }
   }

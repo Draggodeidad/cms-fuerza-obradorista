@@ -32,6 +32,7 @@ export const publicCategorySchema = z.strictObject({
   slug: z.string(),
   name: z.string(),
 });
+export type PublicCategory = z.infer<typeof publicCategorySchema>;
 export const publicPostSummarySchema = z.strictObject({
   slug: z.string(),
   title: z.string(),

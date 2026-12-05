@@ -428,7 +428,7 @@ Base: `/api`. Todo es JSON, salvo la subida de imágenes, que usa `multipart/for
 | `GET · POST · PATCH · DELETE /api/admin/social-links[/:id]` | admin | CRUD de redes. |
 | `PUT /api/admin/social-links/order` | admin | Reordenar. |
 | `GET · PUT /api/admin/settings` | admin | Datos del sitio. |
-| `GET · POST · PATCH · DELETE /api/admin/categories[/:id]` | admin | Categorías. |
+| `GET /api/admin/categories` (editor+) · `PATCH /api/admin/categories/:id` | admin | Categorías fijas (D-A9): listar y renombrar. |
 | `GET /api/admin/audit-log` | admin | Bitácora paginada con filtros. |
 | `GET /media/:key` | público | Sirve la imagen desde R2 con `Cache-Control: public, max-age=31536000, immutable`. |
 

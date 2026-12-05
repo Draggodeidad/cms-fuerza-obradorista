@@ -1,0 +1,59 @@
+<script lang="ts">
+  import { Select as SelectPrimitive } from 'bits-ui';
+  import { cn, type WithoutChild } from '$lib/utils.js';
+  import type { WithoutChildrenOrChild } from '$lib/utils.js';
+  import SelectPortal from './select-portal.svelte';
+  import SelectScrollDownButton from './select-scroll-down-button.svelte';
+  import SelectScrollUpButton from './select-scroll-up-button.svelte';
+  import type { ComponentProps } from 'svelte';
+
+  let {
+    ref = $bindable(null),
+    class: className,
+    sideOffset = 4,
+    align = 'start',
+    collisionPadding = 16,
+    portalProps,
+    children,
+    preventScroll = true,
+    ...restProps
+  }: WithoutChild<SelectPrimitive.ContentProps> & {
+    portalProps?: WithoutChildrenOrChild<ComponentProps<typeof SelectPortal>>;
+  } = $props();
+</script>
+
+<SelectPortal {...portalProps}>
+  <SelectPrimitive.Content
+    bind:ref
+    {sideOffset}
+    {align}
+    {collisionPadding}
+    {preventScroll}
+    data-slot="select-content"
+    class={cn(
+      'motion-pop',
+      'bg-popover text-popover-foreground select-content rounded-md shadow-float ring-1 ring-rule relative z-50 max-h-(--bits-select-content-available-height) origin-(--bits-select-content-transform-origin) overflow-x-hidden overflow-y-auto',
+      className,
+    )}
+    {...restProps}
+  >
+    <SelectScrollUpButton />
+    <SelectPrimitive.Viewport>
+      {#snippet child({ props })}
+        <!-- T59-D1: la región desplazable debe ser enfocable por teclado. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div
+          {...props}
+          role="group"
+          tabindex={0}
+          class={cn(
+            'h-(--bits-select-anchor-height) w-full min-w-(--bits-select-anchor-width) scroll-my-1',
+          )}
+        >
+          {@render children?.()}
+        </div>
+      {/snippet}
+    </SelectPrimitive.Viewport>
+    <SelectScrollDownButton />
+  </SelectPrimitive.Content>
+</SelectPortal>

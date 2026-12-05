@@ -66,7 +66,7 @@ async function fixture(t, mutate = () => {}) {
         [
           JSON.stringify({ status: 'ok', canary }),
           `<!doctype html><html><body>${canary}</body></html>`,
-          `User-agent: *\nDisallow: /\n# ${canary}\n`,
+          `${repositoryRobots}# ${canary}\n`,
           JSON.stringify({
             code: 'MISSING_RESPONSE',
             message: 'Missing CAPTCHA response',
@@ -140,39 +140,32 @@ for (const status of [400, 429]) {
   });
 }
 
-// This is the robots.txt introduced by T02; keep the fixture independent of
-// the separate T02 worktree until the coordinator integrates both changes.
-const repositoryRobots = 'User-agent: *\nDisallow: /\n';
+const repositoryRobots =
+  ['facebookexternalhit', 'Facebot', 'Twitterbot', 'WhatsApp']
+    .map((agent) => `User-agent: ${agent}\nDisallow: /admin\nDisallow: /api\n`)
+    .join('\n') + '\nUser-agent: *\nDisallow: /\n';
 
 for (const [name, body, accepted] of [
+  ['policy', repositoryRobots, true],
   [
-    'specific Allow',
+    'unlisted bot',
     `${repositoryRobots}User-agent: Googlebot\nAllow: /\n`,
     false,
   ],
+  ['admin open', repositoryRobots.replace('Disallow: /admin\n', ''), false],
+  ['api open', repositoryRobots.replace('Disallow: /api\n', ''), false],
+  ['wildcard allowed', `${repositoryRobots}Allow: /\n`, false],
+  ['path case changed', repositoryRobots.replace('/admin', '/Admin'), false],
   [
-    'specific empty Disallow',
-    `${repositoryRobots}User-agent: Googlebot\nDisallow:\n`,
+    'rules reordered',
+    repositoryRobots.replace(
+      'Disallow: /admin\nDisallow: /api',
+      'Disallow: /api\nDisallow: /admin',
+    ),
     false,
-  ],
-  [
-    'several agents in a closed group',
-    'Sitemap: https://example.test/sitemap.xml\nUser-agent: *\nUser-agent: Googlebot\nDisallow: /\n',
-    true,
-  ],
-  ['repository robots policy', repositoryRobots, true],
-  [
-    'specific group without wildcard',
-    'User-agent: Googlebot\nDisallow: /\n',
-    false,
-  ],
-  [
-    'closed specific group',
-    `${repositoryRobots}User-agent: Googlebot\nDisallow: /\n`,
-    true,
   ],
 ]) {
-  test(`CA-6 R1: robots ${name}`, async (t) => {
+  test(`CA-25: robots ${name}`, async (t) => {
     const { url, requests } = await fixture(t, (response, index) => {
       if (index === 2) response.body = body;
     });

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "libre franklin fallback",
+        "createdAt": "2026-11-30T18:07:06.372Z",
+        "reason": "T01: respaldo métrico documentado en app.css y requerido por el encargo."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "zilla slab fallback",
+        "createdAt": "2026-11-30T18:07:06.387Z",
+        "reason": "T01: respaldo métrico documentado en app.css y requerido por el encargo."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "alfa slab fallback",
+        "createdAt": "2026-11-30T18:07:06.400Z",
+        "reason": "T01: respaldo métrico documentado en app.css y requerido por el encargo."
+      }
+    ]
+  }
+}

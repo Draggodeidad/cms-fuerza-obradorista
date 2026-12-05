@@ -5,3 +5,4 @@ build/
 dist/
 pnpm-lock.yaml
 apps/web/src/worker-configuration.d.ts
+apps/web/AGENTS.md
