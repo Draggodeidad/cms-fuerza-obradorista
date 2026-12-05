@@ -72,7 +72,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T58 | `fix`: el uploader descarta `x-request-id` en errores 5xx por foto (propuesta de T23) | T10, T23 | `W/src/lib/components/admin/media/uploader.svelte` y su prueba | CA-23 | hecha | `feat/004-t58-upload-request-id` | — |
 | T59 | Cobertura completa de CA-44 (axe en todos los diálogos) y CA-46 (movimiento reducido durante las transiciones) | T37 | `W/e2e/t59-*.e2e.ts`, `docs/frontend/evidencia.md` (filas CA-44/CA-46 y límites) | CA-44, CA-46 | en-revision | `feat/004-t59-a11y-coverage` | coordinador (aceptada; se integra tras T60) |
 | T60 | `fix`: 500 intermitente al arrancar en frío el servidor de desarrollo bajo concurrencia (`+layout.svelte`, `/dev/ui`) | T54 | `W/vite.config.ts` (solo `server.warmup`/`optimizeDeps`), `W/src/routes/+layout.svelte`, `W/playwright.config.ts` (solo `webServer`), `scripts/frontend/dev.sh` | CA-54 | en-revision | `feat/004-t60-dev-cold-start` | coordinador (integrada; suite en curso) |
-| T61 | `fix`: `scrollable-region-focusable` en la lista desplegable de `Select` (T59-D1, CA-44) | T59 | `W/src/lib/components/ui/select/**`, `W/e2e/t59-dialogs.e2e.ts` (solo quitar los `fixme` de T59-D1) | CA-44 | pendiente | `feat/004-t61-select-scroll-a11y` | |
+| T61 | `fix`: `scrollable-region-focusable` en la lista desplegable de `Select` (T59-D1, CA-44) | T59 | `W/src/lib/components/ui/select/**`, `W/e2e/t59-dialogs.e2e.ts` (solo los `fixme` de T59-D1), `docs/frontend/evidencia.md`, `apps/web/AGENTS.md` (una frase), `W/src/routes/+layout.svelte` (solo el comentario) | CA-44 | pendiente | `feat/004-t61-select-scroll-a11y` | |
 
 ---
 
@@ -946,6 +946,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** reproducción con traza del servidor (arranque en frío y ráfaga concurrente de rutas públicas, del panel y `/dev/ui`, con `FO_E2E_SERVER_LOG`), causa confirmada y corrección en su origen. No vale reintentar en las pruebas ni subir tiempos de espera. Si la causa es un error de Vite o del adaptador fuera del alcance, documentarla con la versión y una reproducción mínima y proponer la mitigación.
 - **Skills:** no aplica.
 - **Verificación:** la reproducción falla antes y pasa después (al menos 5 arranques en frío); `t54-`, `t05-`, `t09-` en verde; `pnpm lint && pnpm typecheck`.
+
+### T61 — `fix` serial: región desplazable de `Select` accesible por teclado (T59-D1) y cierre de evidencia
+- **Objetivo:** que axe no informe `scrollable-region-focusable` al abrir un `Select` con lista desplazable, sin empeorar la navegación por teclado de las opciones, y dejar la evidencia de CA-44/45/46 coherente con lo integrado.
+- **Origen:** T59-D1 (2026-12-05): `[data-select-viewport]` sin foco ni contenido enfocable en bitácora (Acción en 375 y 1280, Usuario en 375) y categoría de notas (375). Sugerencias de las revisiones `T59-review.md` y `FEATURE-review-2.md`.
+- **Rama:** `feat/004-t61-select-scroll-a11y` · **Tamaño:** S · **Puerto:** 5261
+- **Depende de:** T59
+- **Criterios:** CA-44
+- **Alcance:** `apps/web/src/lib/components/ui/select/**`; `apps/web/e2e/t59-dialogs.e2e.ts` (solo retirar los `fixme` de T59-D1); `docs/frontend/evidencia.md` (filas CA-44/45/46 y «Límites conocidos»); `apps/web/AGENTS.md` (la frase «No se carga nada de terceros antes del clic»: añadir la excepción S-44 de la miniatura); `apps/web/src/routes/+layout.svelte` (solo el comentario de la precarga); `specs/004-frontend-mvp/checkpoints/T61.md`.
+- **Entregable:** (1) corrección en `ui/select` (p. ej. hacer enfocable el viewport desplazable solo cuando desborda, o el patrón que recomiende bits-ui), comprobando que Flechas, Inicio/Fin, Escape y la selección siguen funcionando y que el foco no queda atrapado; (2) `fixme` de T59-D1 retirados; (3) `evidencia.md`: D5/D6 resueltos por T56 (ya no están en `fixme`), CA-45 acreditado, CA-44/46 según T59 y T61, y el límite de muestreo por fotograma de T59 (animaciones más cortas que un cuadro); (4) `AGENTS.md` alineado con S-44; (5) comentario de `+layout.svelte` corregido: la causa del `TypeError` fue la falta de `$app/tsconfig` antes de `svelte-kit sync` (T60), no el import `?url`.
+- **Skills:** no aplica.
+- **Verificación:** `FO_TASK=T61 pnpm --filter @fo/web test:e2e t59- t37-keyboard t20- --workers=3` en verde sin `fixme` de T59-D1 (y `--repeat-each=3` de los casos de selector); `pnpm lint && pnpm typecheck`.
 
 ## Trazabilidad
 
