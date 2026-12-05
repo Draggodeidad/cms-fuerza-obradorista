@@ -19,6 +19,7 @@ const valid =
   /^T\d{2}$/.test(task) && Number.isInteger(attempts) && attempts >= 1;
 const port = valid ? 5200 + Number(task.slice(1)) : 0;
 const viteCache = path.join(root, 'apps/web/node_modules/.vite');
+const generatedApp = path.join(root, 'apps/web/node_modules/$app');
 const routes = [
   '/',
   '/notas',
@@ -112,6 +113,7 @@ async function run() {
     if (!(await portIsFree()))
       throw new Error(`El puerto ${port} ya está ocupado`);
     fs.rmSync(viteCache, { recursive: true, force: true });
+    fs.rmSync(generatedApp, { recursive: true, force: true });
     const logFile =
       process.env.FO_E2E_SERVER_LOG ||
       path.join(os.tmpdir(), `fo-cold-start-${task}-${process.pid}-${i}.log`);
