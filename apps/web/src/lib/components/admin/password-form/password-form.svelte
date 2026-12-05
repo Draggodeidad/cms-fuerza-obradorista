@@ -36,7 +36,7 @@
     }
     busy = false;
   }
-  let widget = $state<Turnstile>(undefined!);
+  let widget = $state<Turnstile>();
   let currentError = $derived(attempted && !current ? t.empty : '');
   let nextError = $derived(
     attempted && !next
@@ -87,7 +87,7 @@
         fetchOptions: { ...options, headers: { 'x-captcha-response': token } },
       }),
     );
-    widget.reset();
+    widget?.reset();
     if (result.ok) {
       changed = true;
       await retrySession();
