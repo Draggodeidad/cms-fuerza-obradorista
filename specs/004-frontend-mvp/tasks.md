@@ -48,7 +48,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T34 | S-06 Aviso de privacidad | T06, T07, T29 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | hecha | `feat/004-t34-privacy` | coordinador (S) |
 | T35 | S-09, S-10 y S-11: sitemap, robots y RSS | T06 | `R/(feeds)/**`, `W/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs` … | CA-24, CA-25, CA-26, CA-52 | hecha | `feat/004-t35-feeds` | `f004-t35-impl` (Codex) |
 | T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | hecha | `feat/004-t36-admin-guide` | coordinador (cambios) |
-| T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | en-curso | `feat/004-t37-hardening` | `f004-t37-impl` (Codex) |
+| T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | bloqueada (cuota) | `feat/004-t37-hardening` | `f004-t37-impl` (Codex) |
 | T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | hecha | `feat/004-t38-web-lint` | f004-t38-impl |
 | T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | hecha | `feat/004-t39-client-ip` |  |
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
@@ -64,6 +64,8 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T50 | `fix`: pruebas intermitentes de arrastre (T23) y de detalle de la biblioteca (T24) | T23, T24, T42 | `W/e2e/t23-editor.e2e.ts`, `W/e2e/t24-media.e2e.ts` | VB | hecha | `feat/004-t50-album-drag-test` | f004-t50-impl |
 | T51 | `fix`: resolución de rutas en el servidor para que el JS público no crezca con cada ruta (CA-49) | T01, T33 | `W/vite.config.ts` | CA-49, VB | hecha | `feat/004-t51-server-routing` | `f004-t51-impl` (Codex) |
 | T52 | `fix`: el verificador de presupuesto no exime `preload-helper` por nombre (CA-49) | T02, T33 | `scripts/frontend/bundle-budget.mjs` | CA-49 | hecha | `feat/004-t52-budget-preload-helper` | coordinador (S) |
+| T53 | `fix`: `cross-spawn` vulnerable vía ESLint (`pnpm audit --prod`) | T01, T37 | `pnpm-workspace.yaml`, `pnpm-lock.yaml` | CA-53 | lista | `feat/004-t53-cross-spawn` | |
+| T54 | `fix`: 500 intermitente por `state_read_outside_render` en el layout raíz | T01, T29 | `W/src/routes/+layout.svelte`, `W/src/routes/(public)/+page.svelte` | CA-51, CA-54 | lista | `feat/004-t54-root-layout-state` | |
 
 ---
 
@@ -849,6 +851,28 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** el chunk sin mapa se acepta solo si es el `rolldown-runtime` fijado o un `preload-helper` cuyo contenido coincide con un hash fijado (o se inspecciona); cualquier otro chunk sin mapa falla cerrado.
 - **Skills:** no aplica.
 - **Verificación:** `node scripts/frontend/bundle-budget.mjs` en verde; comprobación temporal (restaurada) de que un `preload-helper` con contenido distinto hace fallar el verificador; `pnpm lint`.
+
+### T53 — `fix` serial: `cross-spawn` vulnerable vía ESLint
+- **Objetivo:** que `pnpm audit --prod --audit-level high` quede limpio.
+- **Origen:** defecto D2 de T37 (2026-12-04): `cross-spawn@7.0.6` (1 crítica y 2 altas, GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f; afectan a Windows) llega por `eslint` desde `packages/config` (`dependencies`). Versiones corregidas: ≥ 7.1.1.
+- **Rama:** `feat/004-t53-cross-spawn` · **Tamaño:** S · **Puerto:** 5253
+- **Depende de:** T01, T37
+- **Criterios:** CA-53
+- **Alcance:** `pnpm-workspace.yaml` (solo `overrides`), `pnpm-lock.yaml`, `specs/004-frontend-mvp/checkpoints/T53.md`.
+- **Entregable:** override con versión exacta `cross-spawn: 7.1.2` (las demás versiones del monorepo están fijadas), lockfile regenerado sin otros cambios de versiones.
+- **Skills:** no aplica.
+- **Verificación:** `pnpm install` y luego `pnpm install --frozen-lockfile`; `pnpm audit --prod --audit-level high` rc=0; `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; diff del lockfile acotado a `cross-spawn`.
+
+### T54 — `fix` serial: `state_read_outside_render` en el layout raíz
+- **Objetivo:** que `/` no responda 500 en el primer arranque de `dev`.
+- **Origen:** defecto D1 de T37 (2026-12-04) y registro previo: `apps/web/src/routes/+layout.svelte` lee `page.url` dentro de `<svelte:head>` para precargar la fuente de titulares solo en `/`; en arranque en frío de `dev` lanza `state_read_outside_render` (500). Producción no lo reprodujo.
+- **Rama:** `feat/004-t54-root-layout-state` · **Tamaño:** S · **Puerto:** 5254
+- **Depende de:** T01, T29
+- **Criterios:** CA-51, CA-54
+- **Alcance:** `apps/web/src/routes/+layout.svelte`, `apps/web/src/routes/(public)/+page.svelte` (solo `<svelte:head>`), `apps/web/e2e/t54-*.e2e.ts`, `specs/004-frontend-mvp/checkpoints/T54.md`.
+- **Entregable:** la precarga de `alfa-slab-one-400.woff2` pasa al `<svelte:head>` de la portada; el layout raíz deja de importar `page` de `$app/state`. Mismo HTML en `/` (un solo `preload` de esa fuente) y en el resto (ninguno).
+- **Skills:** no aplica.
+- **Verificación:** E2E `t54-` (HTML de `/` con la precarga una vez; `/notas` sin ella); `t29-`, `t06-`, `t02-` en verde; presupuesto (S-01 y S-02 siguen en 0 B); `pnpm build && pnpm lint && pnpm typecheck`.
 
 ## Trazabilidad
 

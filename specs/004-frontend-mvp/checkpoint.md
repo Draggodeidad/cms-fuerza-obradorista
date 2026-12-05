@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 17:47 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 18:27 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 (`f004-t37-impl`, `004-T37`, base `d2029ae`)
+- Despachos abiertos: ninguno. **Codex en pausa por límite de uso** (se reinicia 22:16). T37 en `004-T37` @ `b3d2e9e` + cambios sin commit, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar T52 (S) e integrarla; supervisar T37 (L, por bloques con commit); con sus defectos, abrir `fix` en la zona dueña; reviewer de T37; validación integrada final de la feature.
+- **Siguiente acción:** tras las 22:16 (confirmar cuota): retomar T37 con `dispatch/T37-implementer-reanudar.md` (resume `01a24370-713d-7ed3-8df1-a1f70a2eec79`) y despachar T53 o T54 (máx. 2 procesos); integrar T53/T54 con su suite; reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 18:27 CST — T37 cortada por el límite de uso; defectos convertidos en T53 y T54
+- `f004-t37-impl` mostró «You've hit your usage limit… try again at 10:16 PM». Terminal cerrada. Avance (commits `c88e8f4`, `0686e81`, `91881c6`, `b3d2e9e`): bloque 1 (críticos), 3 (52 capturas de 26 vistas), 4 (Lighthouse de 6 rutas, presupuesto, tokens, guía, audit) y 5 (clon limpio: instalación 9 s, migración y semilla 31 s, build 9 s, suite **734 pasaron, 12 omitidas**) cerrados; bloque 2 a medias; 6 y 7 pendientes. Sin commit: `t37-dialogs.e2e.ts` y checkpoint.
+- Lighthouse (todas ≥ 90; LCP): `/` 1690, `/notas` 1730, `/notas/<slug>` 1828 (buenas prácticas 92), `/galeria` 1707, **`/galeria/<slug>` 2436** (rendimiento 98; margen 64 ms), `/aviso-de-privacidad` 903; CLS 0.
+- Defectos verificados por el coordinador:
+  - **D2** reproducido: `pnpm audit --prod --audit-level high` → 1 crítica, 2 altas en `cross-spawn@7.0.6` (vía `eslint` de `packages/config`, `dependencies`); corregido en ≥ 7.1.1 → **T53** (`fix` serial, override exacto `7.1.2`; dependencias solo en `fix` serial según `MEMORY.md`).
+  - **D1** (500 por `state_read_outside_render` en `+layout.svelte:10`, arranque en frío de `dev`): coincide con el registro previo → **T54** (mover la precarga de la fuente de titulares a la portada; el layout deja de leer `page`).
+  - **P1** (botones del error 500 con igual jerarquía): propuesta de gusto; se decide tras la auditoría conjunta.
+- Encargos listos: `T37-implementer-reanudar.md`, `T53-implementer.md`, `T54-implementer.md` (`BASE` al crear worktrees). T37 → `bloqueada (cuota)`; T53 y T54 → `lista`.
 
 ### 2026-12-04 17:47 CST — T52 hecha
 - `7260716`: `preload-helper` sin mapa se acepta solo con nombre **y** SHA-256 fijado (`e2faa62a…`), como `rolldown-runtime`; aparece en `galeria/[slug]`. Implementer: mutación temporal de un byte → rc=1, restaurado con `git diff --exit-code`; lint y `check.sh` correctos.
