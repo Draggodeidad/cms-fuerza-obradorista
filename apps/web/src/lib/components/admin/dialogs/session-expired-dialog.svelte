@@ -2,8 +2,8 @@
   /** Al recibir session-expired con cambios, abrir con userId, resourceKey y solo
    * campos de contenido elegidos uno a uno; nunca pasar el formulario entero ni datos sensibles.
    * Tras iniciar sesión con la misma cuenta, el formulario puede reintentar el guardado. */
-  import { tick } from 'svelte';
   import { dialogsText as t } from '@fo/shared/ui-text/dialogs';
+  import { createFocusReturn } from './focus-return';
   import { resolve } from '$app/paths';
   import { readSession } from '$lib/session/read-session';
   import { saveDraft, type DraftContent } from '$lib/drafts';
@@ -52,66 +52,11 @@
     }
   }
   let dialogEl = $state<HTMLElement | null>(null);
-  let lastFocused: HTMLElement | null = null;
-  let trigger: HTMLElement | null = null;
-  function isTrackable(el: unknown): el is HTMLElement {
-    return (
-      el instanceof HTMLElement &&
-      el !== document.body &&
-      el !== document.documentElement &&
-      el.isConnected
-    );
-  }
-  function isFocusable(el: HTMLElement): boolean {
-    if (!el.isConnected) return false;
-    if ('disabled' in el && Boolean((el as HTMLButtonElement).disabled)) {
-      return false;
-    }
-    return !el.closest('[inert], :disabled');
-  }
-  function focusFallback() {
-    const main = document.querySelector('main');
-    if (
-      main instanceof HTMLElement &&
-      (main.hasAttribute('tabindex') || main.tabIndex >= 0)
-    ) {
-      main.focus();
-    }
-  }
-  $effect(() => {
-    const onFocusIn = (event: FocusEvent) => {
-      if (open) return;
-      const target = event.target;
-      if (isTrackable(target) && !dialogEl?.contains(target)) {
-        lastFocused = target;
-      }
-    };
-    document.addEventListener('focusin', onFocusIn, true);
-    return () => document.removeEventListener('focusin', onFocusIn, true);
-  });
-  function rememberFocus() {
-    const active = document.activeElement;
-    if (isTrackable(active) && !dialogEl?.contains(active)) {
-      trigger = active;
-    } else if (lastFocused?.isConnected) {
-      trigger = lastFocused;
-    } else {
-      trigger = null;
-    }
-  }
-  function restoreFocus(event: Event) {
-    const target = trigger;
-    if (!target) return;
-    event.preventDefault();
-    if (isFocusable(target)) {
-      target.focus();
-      return;
-    }
-    void tick().then(() => {
-      if (isFocusable(target)) target.focus();
-      else focusFallback();
-    });
-  }
+  const { trackFocus, rememberFocus, restoreFocus } = createFocusReturn(
+    () => open,
+    () => dialogEl,
+  );
+  $effect(trackFocus);
 </script>
 
 <svelte:window onfocus={checkSession} />
