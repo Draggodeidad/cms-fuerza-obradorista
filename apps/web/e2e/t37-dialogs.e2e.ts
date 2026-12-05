@@ -378,10 +378,6 @@ for (const focusCase of ['none', 'conflict', 'expired'] as const) {
     newContext,
     isMobile,
   }) => {
-    test.fixme(
-      focusCase !== 'none',
-      'D5/D6: los diálogos de sesión expirada y conflicto no devuelven foco al guardar',
-    );
     const context = await newContext({
       storageState: 'e2e/.auth/editor.json',
       viewport: isMobile
