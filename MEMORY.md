@@ -169,3 +169,8 @@ Decisiones de producto y arquitectura: `PROYECTO.md` §17 y `docs/adr/`.
 ## 2026-12-04 17:37 — Pánico de Codex al despachar (exit 101)
 - Codex cae al arrancar con «index outside of buffer» (ratatui) cuando `dispatch.sh` coloca el panel (`herdr-app do terminal.keep`) mientras Codex dibuja a más ancho. Si se repite: relanzar con la misma tarea de `dispatch.sh` vía `hc run` y colocar el panel ~12 s después. Corregir `dispatch.sh` queda pendiente (requiere decisión del usuario sobre las herramientas SDD).
 
+## 2026-12-04 23:47 CST (America/Mexico_City) — Antigravity como tercer worker
+- Petición del usuario: sumar Antigravity (`agy`) a los workers para abrir más terminales. Modo de permisos: **`auto`** (decisión del usuario). Lanzamiento y reglas en `docs/sdd-workflow.md` §1 y §5.
+- Reparto acordado: `agy` para tareas de UI o con mucho contexto y para la segunda revisión de entregas de Codex; Codex sigue con su tope de 2 procesos por cuota. Nunca dos agentes en la misma tarea.
+- El handoff de `agy` va en `specs/NNN-slug/handoff/agy-ID.md` (archivos cambiados, comandos y resultados, dudas abiertas). La integración no cambia: `cherry-pick` en serie sobre la rama de la feature.
+

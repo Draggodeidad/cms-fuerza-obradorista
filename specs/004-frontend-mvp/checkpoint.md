@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 23:46 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 23:47 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno (suite integrada de T55 en curso, local)
+- Despachos abiertos: T37 segunda revisión (`f004-t37-agy`, Antigravity, `004-T37` @ `2b5f81b`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** cerrar T55 con la suite; integrar T37 (`2b5f81b`) y correr la suite; T56 (reparto con Antigravity pendiente del OK del usuario); validación integrada final.
+- **Siguiente acción:** verificar `handoff/agy-T37.md`; integrar T37 y correr la suite; T56 a Antigravity; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:47 CST — Antigravity como worker; segunda revisión de T37
+- El usuario aprobó el reparto con Antigravity (`agy`) en modo `auto`. Registrado en `docs/sdd-workflow.md` (§1, §5) y `MEMORY.md`.
+- Despacho: `f004-t37-agy`, encargo `dispatch/T37-agy-reviewer.md` (ronda 4 contra la primera revisión, 3 mutaciones restauradas, fragilidad y honestidad de `evidencia.md`). Handoff esperado: `handoff/agy-T37.md`. Worktree verificado: `feat/004-t37-hardening` @ `2b5f81b`, solo `T37-review.md` sin seguimiento.
 
 ### 2026-12-04 23:46 CST — T55 hecha
 - Suite integrada en la raíz con T55: lint, typecheck, `pnpm test` (shared 134, db 56, server 1198 + 1 omitida, web 79), `check.sh`, presupuesto (nota 1683 B, álbum 58 610 B) y E2E `--workers=3` **656 pasaron, 0 fallos** (5,6 min), todos rc=0. Log del servidor (`FO_E2E_SERVER_LOG`, scratchpad): 0 respuestas 429 y ningún «No se pudo leer la sesión». El gate de `editor-temporal`, que fallaba en 3 de 5 suites, pasa.

@@ -17,6 +17,7 @@ Fechas operativas: **America/Mexico_City** (`scripts/sdd/now.sh`).
 | **Planner** | Codex en Herdr | Escribe `plan.md` a partir de `spec.md` y del código. Propone el desglose de tareas dentro de `plan.md`. | Tocar `tasks.md`, código o commits. |
 | **Implementer** | Codex en Herdr, en su worktree | Implementa **una** tarea dentro de su alcance, con pruebas y commits locales. | Salir del alcance, tocar `tasks.md`, push. |
 | **Reviewer** | Un Codex **distinto** del implementer | Revisa el diff de la tarea contra spec, plan y constitución. Escribe hallazgos. | Editar código, commits. |
+| **Antigravity (`agy`)** | Antigravity CLI en Herdr | Implementer de tareas con mucho contexto o de UI, y segunda revisión de entregas de Codex (con un modelo distinto). Al terminar escribe `specs/NNN-slug/handoff/agy-ID.md`. | Lo mismo que el rol que asuma; nunca comparte tarea con otro agente. |
 
 Instrucciones de cada rol de Codex: `.agents/skills/sdd/references/<rol>.md`.
 
@@ -129,6 +130,8 @@ Reglas:
 - Lanzador: `scripts/sdd/dispatch.sh` (envuelve `hc run` + pane + etiquetas). `herdr-app do terminal.keep` falla si se llama justo después de `hc run` (la ventana aún no ve la terminal): el script reintenta.
 - Un Codex worker que termina su turno queda vivo en `idle`/`done`; reutilízalo con `hc send` para cambios, o `hc kill` + `hc rm` al aceptar.
 - Limpieza al aceptar el trabajo: `hc kill N; hc rm N`. Solo terminales que lanzaste.
+
+**Antigravity:** `hc run --bg --outlive-parent --json --name fNNN-ID-agy --cwd DIR agy --mode auto -i "<encargo>"` (modo `auto` decidido por el usuario el 2026-12-04; `-i` deja la sesión interactiva para poder seguir con `hc send`). Mismas reglas que Codex: encargo en el `run`, `idle`/`done` no es evidencia (confirma que exista `handoff/agy-ID.md`), ante un timeout lee el panel con `hc read N --lines 150` antes de reenviar nada.
 
 Nombres de terminal: `fNNN-ID-rol` en minúsculas (p. ej. `f001-t01-impl`, `f001-t01-rev`, `f001-plan`).
 
