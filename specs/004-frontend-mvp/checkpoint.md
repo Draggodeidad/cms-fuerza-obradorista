@@ -15,6 +15,7 @@
 ### 2026-12-04 19:40 CST — Pausa: la segunda cuenta de Codex llegó a su límite
 - `f004-t37-impl` y `f004-t55-impl` mostraron «You've hit your usage limit… try again at Dec 5th, 2026 12:05 AM» (pie de Codex: 5 h al 0 %, semanal 23 %). Terminales cerradas.
 - T37: `c0a8aa9` + sin commit `t37-dialogs.e2e.ts`, checkpoint y `t37-reduced-routes.e2e.ts` (nuevo). T55: `5659d49` + sin commit `playwright.config.ts`, `read-session.ts`, `read-session.test.ts`, `t55-session.e2e.ts`, checkpoint. Sesiones registradas arriba para `codex resume`.
+- **Hallazgo de T55 (19:34):** `t55-` reproduce **HTTP 429** en una ráfaga de 150 lecturas de `get-session` con una sola IP: se confirma la hipótesis del limitador de Better Auth. Falta compararlo con la suite completa y corregir.
 
 ### 2026-12-04 19:31 CST — Bloqueo de T37 resuelto; T55 abierta para el 500 del gate
 - T37 (`9861f06`…`c0a8aa9`): bloques 6 (auditoría conjunta, P1) y 7 (`evidencia.md`) cerrados; bloque 2 parcial. Bloqueó por **D3** (contraste 4,46:1 en el diálogo de insertar publicación, móvil, 1/5) y **D4** (3,06:1 en «Tu sesión expiró», móvil, 2/15), con `test.fixme`. No reprodujo el fallo del gate (10/10 con 3 workers).
