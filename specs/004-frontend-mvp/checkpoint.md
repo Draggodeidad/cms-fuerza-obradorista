@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 19:05 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 19:09 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`), T53 (`f004-t53-impl`, `004-T53`, base `3309d4b`)
+- Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T37 y T53; integrar T53 con su suite; despachar T54; reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 19:09 CST — T53 verificada (S) e integrada
+- `a7a1386`: override `cross-spawn: 7.1.2` en `pnpm-workspace.yaml`; diff de `pnpm-lock.yaml` limitado a `cross-spawn` (7.0.6 → 7.1.2). Coordinador: `pnpm audit --prod --audit-level high` rc=0 (queda 1 aviso bajo, fuera del umbral).
+- Integrada `3309d4b..feat/004-t53-cross-spawn` hasta `1e27d85`; worktree retirado; `pnpm install --frozen-lockfile` en la raíz. T53 → `integrando`; suite completa en segundo plano (cambia dependencias).
 
 ### 2026-12-04 19:05 CST — Usuario cambió de cuenta de Codex; T37 retomada y T53 despachada
 - Cuenta nueva: 5 h al 100 % (renueva 2026-12-05 00:04), semanal 38 %. Fin de la pausa.
