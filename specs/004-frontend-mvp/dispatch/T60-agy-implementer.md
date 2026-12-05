@@ -2,7 +2,7 @@
 
 - Feature: 004-frontend-mvp · Spec: `specs/004-frontend-mvp/spec.md` (CA-54) · Tarea: **T60**
 - Rol: implementer · Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`, `AGENTS.md`, `apps/web/AGENTS.md` (léelos primero)
-- Commit base: `BASE` · Rama: `feat/004-t60-dev-cold-start`
+- Commit base: `e3f1a97` · Rama: `feat/004-t60-dev-cold-start`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T60` · Puerto: `FO_TASK=T60`
 - Contexto: `specs/004-frontend-mvp/checkpoints/T54.md` (D1 y el cambio a `import.meta.glob`), `checkpoints/T37.md` (D1), `checkpoints/T56.md` y `checkpoints/T58.md` en sus worktrees si existen (los avisos), `scripts/frontend/dev.sh`, `apps/web/playwright.config.ts` (`FO_E2E_SERVER_LOG` captura la salida del servidor).
 

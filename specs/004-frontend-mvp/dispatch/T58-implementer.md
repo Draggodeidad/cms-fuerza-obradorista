@@ -2,7 +2,7 @@
 
 - Feature: 004-frontend-mvp · ID: T58 · Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`, `apps/web/AGENTS.md`
-- Commit base: `BASE` · Rama: `feat/004-t58-upload-request-id`
+- Commit base: `6a6c097` · Rama: `feat/004-t58-upload-request-id`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T58`
 - Documentos: tarjeta (abajo), `apps/web/src/lib/api-client/index.ts` (cómo construye `{ kind: 'unexpected', requestId }`), `specs/004-frontend-mvp/checkpoints/T23.md` (líneas 100–125, origen), `spec.md` CA-23.
 - Alcance de edición: el de la tarjeta. Nada más.
