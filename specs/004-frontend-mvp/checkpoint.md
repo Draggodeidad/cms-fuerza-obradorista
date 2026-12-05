@@ -1,16 +1,19 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:55 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:56 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno (suite integrada de T60 en curso)
+- Despachos abiertos: T61 (`f004-t61-impl`, Codex); suite integrada de T59 en curso
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** cerrar T60 con su suite; integrar T59 con su suite; T61 (T59-D1, más el límite de muestreo en `evidencia.md` y el comentario de `+layout.svelte`); revisión profunda de la feature con Codex; validación integrada final.
+- **Siguiente acción:** cerrar T59 con su suite; verificar e integrar T61; validación integrada final de la feature.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:56 CST — T61 despachada
+- Worktree `004-T61` sobre el HEAD con T59 integrada (su suite sigue en curso; si fallara, se ajusta antes de integrar T61). Encargo `dispatch/T61-implementer.md`.
 
 ### 2026-12-05 00:55 CST — T60 hecha; T59 integrada
 - Suite integrada con T60: lint, typecheck, `pnpm test`, `check.sh`, presupuesto y E2E `--workers=3` **849 pasaron, 13 omitidas**, 0 fallos (7,5 min). T60 → `hecha`.
