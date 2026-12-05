@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 23:29 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 23:32 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,11 @@
 - **Siguiente acción:** supervisar T37 y T55; integrar T55 con su suite (debe desaparecer el fallo del gate); reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:32 CST — T55: corrección aceptada; captura del servidor opcional
+- `0eba4e6`: `customRules['/get-session'] = false` en `better-auth.ts` (lectura sin credenciales; `/sign-in/*` y `/two-factor/*` conservan 5 intentos; resto de reglas por defecto); `readSession` incluye el código HTTP en su error; prueba del servidor (110 lecturas desde una IP → 200) y `t55-session.e2e.ts` (150 lecturas concurrentes con IP propia `198.18.55.55`, para no agotar el cupo de la suite). Server `auth` 267, lint, typecheck y `check.sh` correctos.
+- Su suite completa **antes** de corregir: 652 pasaron, 4 fallos (las 2 de T55 con 429, más t12 y t15, probablemente por la ráfaga agotando el cupo de 127.0.0.1); los gates de T05 pasaron. Después: filtrada 91 pasaron; `t05` «editor 375» (axe, «navegación destruyó el contexto») falló en conjunto y pasa aislada → lo juzga el coordinador con la suite integrada. Motivo de su «bloqueo».
+- Pedido: la captura del servidor en `playwright.config.ts` fija a `/tmp/fo-t55-playwright-server.log` pasa a opcional con `FO_E2E_SERVER_LOG`. Al integrar se registrará la exención en una ADR.
 
 ### 2026-12-04 23:29 CST — Tercera cuenta de Codex; T37 y T55 retomadas
 - El usuario cambió de cuenta: 5 h al 100 % (renueva 2026-12-05 04:28), semanal 69 %. T37 y T55 retomadas por ID con sus encargos vigentes (`T37-implementer-ronda3.md`, `T55-implementer.md`), con aviso de reanudación.
