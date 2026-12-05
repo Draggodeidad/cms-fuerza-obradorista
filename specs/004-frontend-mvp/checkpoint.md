@@ -1,16 +1,23 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:06 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:09 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T56 (`f004-t56-agy`, Antigravity), T57 (`f004-t57-impl`, Codex), T59 (`f004-t59-impl`, Codex)
+- Despachos abiertos: T56 (`f004-t56-agy`, Antigravity), T59 (`f004-t59-impl`, Codex), T58 (`f004-t58-impl`, Codex)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T56, T57 y T59; T58 en el siguiente hueco de Codex; integrar en serie; revisión completa de la feature sobre el HEAD final (más profunda que la primera); validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:09 CST — T57 integrada; T58 despachada
+- T57 `a47ccec`: `let widget = $state<Turnstile>()` y `widget?.reset()`. Tarea S: verificada por el coordinador sin reviewer. Integrada: `24d2471`, `0cef5df`, `57de89b`. Suite integrada en curso.
+- T58 despachada a Codex en el hueco liberado, worktree `004-T58` en el HEAD integrado.
+
+### 2026-12-05 00:07 CST — T57 entregada; ajuste pedido
+- `084bf35`: `let widget = $state<Turnstile>(undefined!)`; typecheck 0 advertencias, lint, `t16- t05-` 50 pasaron. Pedido: la forma idiomática (`$state<Turnstile>()` y `widget?.reset()`) en lugar de la aserción `undefined!`.
 
 ### 2026-12-05 00:06 CST — Revisión completa de la feature: cambios; T59 abierta
 - `checkpoints/FEATURE-review.md` (Codex, 00:04–00:05): veredicto **cambios**. Verificación del coordinador:

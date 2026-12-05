@@ -2,7 +2,7 @@
 
 - Feature: 004-frontend-mvp · ID: T59 · Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`, `apps/web/AGENTS.md`
-- Commit base: `BASE` · Rama: `feat/004-t59-a11y-coverage`
+- Commit base: `9c20a10` · Rama: `feat/004-t59-a11y-coverage`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T59`
 - Documentos: tarjeta (abajo), `spec.md` (CA-44, CA-46), `checkpoints/T37.md` (tabla de límites), `checkpoints/FEATURE-review.md`, ayudas existentes en `apps/web/e2e/` (axe, espera de animaciones, fixtures de sesión y datos de T37: reutilízalas, no las dupliques).
 - Alcance de edición: el de la tarjeta. Nada más.
