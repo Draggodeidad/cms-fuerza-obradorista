@@ -67,7 +67,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T53 | `fix`: `cross-spawn` vulnerable vía ESLint (`pnpm audit --prod`) | T01, T37 | `pnpm-workspace.yaml`, `pnpm-lock.yaml` | CA-53 | hecha | `feat/004-t53-cross-spawn` | coordinador (S) |
 | T54 | `fix`: 500 intermitente por `state_read_outside_render` en el layout raíz | T01, T29 | `W/src/routes/+layout.svelte`, `W/src/routes/(public)/+page.svelte` | CA-51, CA-54 | hecha | `feat/004-t54-root-layout-state` | coordinador (S) |
 | T55 | `fix`: el gate del panel responde 500 bajo carga (`readSession` ante una respuesta no OK de `get-session`) | T03, T05 | `W/src/lib/session/**`, `W/playwright.config.ts`, `packages/server/src/auth/better-auth.ts` … | CA-51, CA-54 | hecha | `feat/004-t55-session-under-load` | — |
-| T56 | `fix`: el foco vuelve a `body` al cerrar «Tu sesión expiró» y «Hay cambios más recientes» (CA-45) | T09, T20, T37 | `W/src/lib/components/admin/dialogs/session-expired-dialog.svelte`, `…/conflict-dialog.svelte`, `W/e2e/t37-dialogs.e2e.ts` (solo quitar `fixme` de D5/D6) | CA-45 | lista | `feat/004-t56-dialog-focus` | |
+| T56 | `fix`: el foco vuelve a `body` al cerrar «Tu sesión expiró» y «Hay cambios más recientes» (CA-45) | T09, T20, T37 | `W/src/lib/components/admin/dialogs/session-expired-dialog.svelte`, `…/conflict-dialog.svelte`, `W/e2e/t37-dialogs.e2e.ts` (solo quitar `fixme` de D5/D6) | CA-45 | en-curso | `feat/004-t56-dialog-focus` | `f004-t56-agy` (Antigravity) |
 
 ---
 

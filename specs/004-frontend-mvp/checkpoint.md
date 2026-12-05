@@ -5,12 +5,15 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno (suite integrada de T37 en curso, local)
+- Despachos abiertos: T56 (`f004-t56-agy`, Antigravity, `004-T56` @ `253aa83`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** si la suite pasa, T37 → `hecha` y T56 a Antigravity (`dispatch/T56-agy-implementer.md`); después validación integrada final de la feature.
+- **Siguiente acción:** verificar `handoff/agy-T56.md`; revisión de T56 por un Codex (S, pero de otro agente); integrar y validación integrada final de la feature.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:59 CST — T56 despachada a Antigravity
+- Worktree `004-T56` en `253aa83` (rama `feat/004-t56-dialog-focus`, limpio). Encargo `dispatch/T56-agy-implementer.md`: solo los dos diálogos, quitar los `fixme` de D5/D6, handoff `handoff/agy-T56.md`.
 
 ### 2026-12-04 23:59 CST — T37 hecha
 - Suite integrada con T37: lint, typecheck, `pnpm test` (shared 134, db 56, server 1198 + 1 omitida, web 79), `check.sh`, presupuesto, **`pnpm audit --prod --audit-level high` rc=0** (CA-53 confirmado tras T53) y E2E `--workers=3` **839 pasaron, 17 omitidas** (D5/D6 `fixme` y omisiones condicionales por proyecto), 0 fallos, 6,9 min. T37 → `hecha`.

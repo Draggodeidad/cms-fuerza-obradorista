@@ -2,7 +2,7 @@
 
 - Feature: 004-frontend-mvp · Spec: `specs/004-frontend-mvp/spec.md` (CA-45) · Tarea: **T56**
 - Rol: implementer · Instrucciones del rol: `.agents/skills/sdd/references/implementer.md` y `AGENTS.md`, `apps/web/AGENTS.md` (léelos primero)
-- Commit base: `BASE` · Rama: `feat/004-t56-dialog-focus`
+- Commit base: `253aa83` · Rama: `feat/004-t56-dialog-focus`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T56` · Puerto E2E: `FO_TASK=T56`
 - Contexto: defectos D5 y D6 en `specs/004-frontend-mvp/checkpoints/T37.md` (sección «Defectos para el coordinador»).
 
