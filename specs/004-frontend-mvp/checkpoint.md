@@ -1,16 +1,26 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:32 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:39 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T59 (`f004-t59-impl`, Codex), T60 ronda 2 (`f004-t60-impl`, Codex), revisión profunda de la feature (`f004-feature-agy`, Antigravity)
+- Despachos abiertos: revisión profunda de la feature (`f004-feature-agy`, Antigravity). **Codex en pausa** (5 h al 0 %, renueva 2026-12-05 04:29; semanal 53 %). T59: `004-T59` @ `76922b4` + cambios sin commit, sesión `01a244d0-08e8-7a92-b0aa-ec9a76945e5b`. T60: `004-T60` @ `6798a1a`, sesión `01a244e7-a138-7ce1-9a49-fc4013e75c79`, ronda 3 enviada pero no iniciada
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** cerrar T57 con su suite; integrar T58 y luego T56, cada una con su suite; supervisar T59; revisión completa de la feature sobre el HEAD final; validación integrada final.
+- **Siguiente acción:** cerrar T56 con su suite; al terminar la revisión de Antigravity, pasarle T60 ronda 3 (y T59 si Codex sigue sin cuota); tras las 04:29, Codex de nuevo; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:39 CST — Codex sin cuota de 5 h; T59 y T60 en pausa
+- `f004-t59-impl` mostró el aviso de límite («Approaching rate limits… Switch to gpt-6-luna?»); `account/rateLimits/read`: 5 h al 0 % (renueva 04:29), semanal 53 %. Terminales de T59 y T60 cerradas; sesiones arriba.
+- T59 casi terminada: `8c93402`, `e6f2a0e`, `76922b4` + sin commit (`t59-dialogs.e2e.ts`, `evidencia.md`, checkpoint). Último barrido `t59-` 214 pasaron, 12 omitidas (4 `fixme` y 8 solo móvil), 0 fallos; faltaba repetirlo tras un ajuste de limpieza y el typecheck final.
+- **Modelo:** la sesión de T60 ronda 2 aparece con **GPT-6-Luna** en el pie de Codex, aunque `~/.codex/config.toml` fija `gpt-6.1-terra`. No fue una decisión del coordinador (MEMORY: el modelo no cambia sin el usuario); se informa al usuario. El código de `51d7c42` se verificará igual.
+
+### 2026-12-05 00:38 CST — T60 ronda 2 «bloqueada»: causa real encontrada por el coordinador
+- `51d7c42`: verificador corregido (B1 puerto ocupado → falla con mensaje claro; B2 solo líneas de firma, `process.exitCode`, temporales borrados; SIGTERM → 143 con el puerto libre; firmas deterministas detectadas en prueba sintética). Pero la base de `vite.config.ts` pasó 2/2 sin firmas: no reproducible.
+- **Diagnóstico del coordinador:** `apps/web/tsconfig.json` hereda de `$app/tsconfig`, que `svelte-kit sync` genera en `apps/web/node_modules/$app/tsconfig.json` (`@sveltejs/kit/src/core/sync/write_tsconfig`). En un worktree recién creado (tras `pnpm install`, antes del primer `sync`) no existe → Rolldown `[TSCONFIG_ERROR]` → sin pre-empaquetado → recarga SSR → 500. Encaja con agy (worktree nuevo), T56 (primer intento) y T58 (typecheck, que sincroniza, en paralelo). La base «pasa» porque ya estaba sincronizada.
+- Ronda 3: el verificador borra también `node_modules/$app`; corrección en el origen con `svelte-kit sync` en `dev.sh` antes de Vite; quitar `tsconfig: false` si deja de hacer falta.
 
 ### 2026-12-05 00:32 CST — Revisión de T60: cambios; ronda 2 con Codex
 - `checkpoints/T60-review.md`: veredicto **cambios**. Verificación del coordinador:
