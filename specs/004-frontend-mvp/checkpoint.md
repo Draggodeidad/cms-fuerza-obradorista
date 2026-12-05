@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:49 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:52 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: revisión profunda de la feature (`f004-feature-rev`, Codex, `004-FREV3` @ `e805f58`)
+- Despachos abiertos: ninguno (suite integrada de T60 en curso)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** cerrar T60 con su suite; integrar T59 con su suite; T61 (T59-D1, más el límite de muestreo en `evidencia.md` y el comentario de `+layout.svelte`); revisión profunda de la feature con Codex; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:52 CST — Revisión profunda de la feature: aprobado con límites
+- `checkpoints/FEATURE-review-2.md`: **aprobado con límites**, sin bloqueantes. (A) Ningún `load` público devuelve correos, roles, borradores ni IDs de usuario; los datos no públicos (usuario de la sesión, borrador por API administrativa) solo llegan a la vista previa autenticada. (B) `/dev/ui` (`dev/ui/+page.ts:4`, `import.meta.env.DEV`) y `t06-*` (`error(404)` incondicional en producción) no son accesibles en el build.
+- Destino de las sugerencias: `evidencia.md:71` desactualizado (D5/D6) → con T61; frase de `apps/web/AGENTS.md` sobre terceros (excepción S-44) → con T61; proyección mínima de `settings` en `(public)/+layout.server.ts` → **aceptada como límite** (configuración pública; no expone datos privados; las páginas sin hidratación no la serializan), propuesta de mejora posterior.
+- Límites declarados por el reviewer: no inspeccionó todas las capturas ni cotejó cada prueba con su CA (cubierto por las revisiones de T37 y T59).
+
+### 2026-12-05 00:51 CST — Revisión profunda: entrega parcial «bloqueada»; cierre pedido
+- `FEATURE-review-2.md` (parcial): `{@html}` solo en `ContentBody`, con HTML generado en el servidor (`render.ts`, esquema cerrado y escape); el editor usa `DOMParser` solo para limpiar; CSP base y por superficie (`csp.ts`); guardas de panel presentes; build sin indicadores de secretos en `.svelte-kit/output/client` ni en la evidencia textual. Sugerencias: (1) `(public)/+layout.server.ts:13` serializa `settings` completo (configuración pública; proyectar campos mínimos); (2) `evidencia.md:71` sigue diciendo que D5/D6 están en `fixme` (desactualizado tras T56). Nota documental: `apps/web/AGENTS.md` dice que no se carga nada de terceros, pero la miniatura de YouTube antes del clic es la excepción S-44 de la spec.
+- Se pidió cerrar solo (A) proyección de datos de cada `load` público y de la vista previa y (B) si `/dev/ui` y `t06-*` llegan a producción, y dar veredicto con límites.
 
 ### 2026-12-05 00:49 CST — Revisión profunda de la feature con Codex
 - Encargo `dispatch/FEATURE-reviewer-2.md` (mismo contenido que el de Antigravity, que no se entregó, con prioridad en seguridad y coherencia por la cuota semanal). Worktree `004-FREV3` en `e805f58` (incluye T56, T57, T58 y T60; fuera: T59, ya revisada, y T61).
