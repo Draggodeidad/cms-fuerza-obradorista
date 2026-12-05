@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 01:52 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 01:53 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,9 @@
 - **Siguiente acción:** PR `feat/004-frontend-mvp` → `main` abierto a petición del usuario; la fusión la decide el usuario. Decisiones pendientes del usuario: P1, propuesta de `DESIGN.md` (hero), proyección de `settings`, ADR-0038 (supuesto) y la regla de Rate Limiting de Cloudflare en el despliegue.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 01:53 CST — PR abierto
+- A petición del usuario: `git push -u origin feat/004-frontend-mvp` y PR #9 (`feat/004-frontend-mvp` → `main`): https://github.com/Draggodeidad/cms-fuerza-obradorista/pull/9. La fusión la decide el usuario. Worktrees de T37–T62 eliminados (ramas conservadas).
 
 ### 2026-12-05 01:52 CST — Validación integrada final en verde; feature completa
 - Sobre `72cfd3d`: lint; typecheck **0 errores y 0 advertencias**; `pnpm test` (shared 134, db 56, server 1198 + 1 omitida, web 79); `check.sh`; presupuesto (álbum 58 610 B, nota 1683 B, resto 0 B); `pnpm audit --prod --audit-level high` rc=0; `check-cold-start.mjs T63` 1/1 (8 rutas 200); E2E `--workers=3` **1069 pasaron, 21 omitidas** (solo móvil o solo escritorio), **0 fallos** (15,0 min). Lighthouse vigente de T37 (sin cambios en páginas públicas desde entonces).
