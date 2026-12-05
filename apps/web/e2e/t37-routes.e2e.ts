@@ -24,6 +24,7 @@ const adminRoutes = [
   '/admin/bitacora',
   '/admin/cuenta',
   '/admin/ruta-inexistente-t37',
+  '/admin/error-prueba',
 ];
 for (const path of publicRoutes) {
   test(`pública ${path} @axe @csp`, async ({ page }) => {
@@ -48,6 +49,7 @@ for (const path of adminRoutes) {
     const response = await page.goto(path, { timeout: 30_000 });
     expectHeaders(response!.headers(), true);
     await expect(page.getByRole('main')).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState('networkidle');
     await expectNoAxeViolations(page);
     expect(violations).toEqual([]);
   });
@@ -56,12 +58,18 @@ for (const [path, state] of [
   ['/admin/login', undefined],
   ['/admin/cuenta/contrasena', 'e2e/.auth/editor-temporal.json'],
 ] as const) {
-  test(`acceso ${path} @axe @csp`, async ({ newContext }) => {
-    const context = await newContext(state ? { storageState: state } : {});
+  test(`acceso ${path} @axe @csp`, async ({ newContext, isMobile }) => {
+    const context = await newContext({
+      ...(state ? { storageState: state } : {}),
+      viewport: isMobile
+        ? { width: 375, height: 812 }
+        : { width: 1280, height: 800 },
+    });
     const page = await context.newPage();
     await mockTurnstile(page);
     const violations = await captureCspViolations(page);
-    await page.goto(path, { timeout: 30_000 });
+    const response = await page.goto(path, { timeout: 30_000 });
+    expectHeaders(response!.headers(), true);
     await expect(page.getByText('Verificación lista.')).toBeVisible({
       timeout: 30_000,
     });
@@ -99,8 +107,10 @@ test('rutas dinámicas del panel @axe @csp', async ({
       `/admin/notas/${postId}/vista-previa`,
       `/admin/galeria/${albumId}`,
     ]) {
-      await page.goto(path, { timeout: 30_000 });
+      const response = await page.goto(path, { timeout: 30_000 });
+      expectHeaders(response!.headers(), true);
       await expect(page.getByRole('main')).toBeVisible({ timeout: 30_000 });
+      await page.waitForLoadState('networkidle');
       await expectNoAxeViolations(page);
     }
     expect(violations).toEqual([]);
@@ -134,3 +144,12 @@ function expectHeaders(headers: Record<string, string>, panel: boolean): void {
   expect(headers['permissions-policy']).toContain('camera=()');
   if (panel) expect(headers['cache-control']).toContain('no-store');
 }
+
+test('error público real simulado @axe @csp', async ({ page }) => {
+  const violations = await captureCspViolations(page);
+  const response = await page.goto('/?__t29_error');
+  expect(response?.status()).toBe(500);
+  expectHeaders(response!.headers(), false);
+  await expectNoAxeViolations(page);
+  expect(violations).toEqual([]);
+});

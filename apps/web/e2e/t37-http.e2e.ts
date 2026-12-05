@@ -30,8 +30,16 @@ test('estados HTTP públicos @estado-http', async ({ request }) => {
     expect((await request.get(path)).status()).toBe(404);
 });
 
-test('lectura y navegación de nota sin JavaScript', async ({ newContext }) => {
-  const context = await newContext({ javaScriptEnabled: false });
+test('lectura y navegación de nota sin JavaScript', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({
+    javaScriptEnabled: false,
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
   const page = await context.newPage();
   const response = await page.goto('/notas/actividad-demo-1-actualizada');
   expect(response?.status()).toBe(200);

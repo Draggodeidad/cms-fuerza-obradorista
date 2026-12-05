@@ -10,6 +10,7 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: album
 // screenshot: privacidad
 // screenshot: publico-404
+// screenshot: publico-error
 // screenshot: login
 // screenshot: contrasena
 // screenshot: panel
@@ -22,10 +23,12 @@ import { captureShot } from '../fixtures/shots';
 // screenshot: panel-medios
 // screenshot: panel-redes
 // screenshot: panel-sitio
+// screenshot: panel-categorias
 // screenshot: panel-usuarios
 // screenshot: panel-bitacora
 // screenshot: panel-cuenta
 // screenshot: panel-404
+// screenshot: panel-error
 const screens = [
   ['inicio', '/', 'public'],
   ['notas', '/notas', 'public'],
@@ -34,6 +37,7 @@ const screens = [
   ['album', '/galeria/album-demo-1', 'public'],
   ['privacidad', '/aviso-de-privacidad', 'public'],
   ['publico-404', '/ruta-inexistente-t37', 'public'],
+  ['publico-error', '/?__t29_error', 'public'],
   ['login', '/admin/login', 'login'],
   ['contrasena', '/admin/cuenta/contrasena', 'temporal'],
   ['panel', '/admin', 'admin'],
@@ -46,10 +50,12 @@ const screens = [
   ['panel-medios', '/admin/medios', 'admin'],
   ['panel-redes', '/admin/redes', 'admin'],
   ['panel-sitio', '/admin/sitio', 'admin'],
+  ['panel-categorias', '/admin/sitio', 'admin'],
   ['panel-usuarios', '/admin/usuarios', 'admin'],
   ['panel-bitacora', '/admin/bitacora', 'admin'],
   ['panel-cuenta', '/admin/cuenta', 'admin'],
   ['panel-404', '/admin/ruta-inexistente-t37', 'admin'],
+  ['panel-error', '/admin/error-prueba', 'admin'],
 ] as const;
 for (const width of [375, 1280] as const)
   for (const [name, path, role] of screens) {
@@ -95,6 +101,25 @@ for (const width of [375, 1280] as const)
       if (role === 'login' || role === 'temporal')
         await page.getByText('Verificación lista.').waitFor();
       else if (role === 'admin') await page.waitForLoadState('networkidle');
+      if (name === 'panel-categorias') {
+        if (width === 375) {
+          await page
+            .getByRole('main')
+            .getByRole('combobox', { name: 'Sección' })
+            .click();
+          await page.getByRole('option', { name: 'Categorías' }).click();
+        } else
+          await page
+            .getByRole('main')
+            .getByRole('tab', { name: 'Categorías' })
+            .click();
+        await expect(
+          page.getByRole('region', { name: 'Categorías' }),
+        ).toBeVisible();
+        await expect(page.getByText('Cargando categorías…')).toBeHidden({
+          timeout: 30_000,
+        });
+      }
       await captureShot(page, 'T37', name, width);
       if (name === 'panel-album') {
         const destination = fileURLToPath(

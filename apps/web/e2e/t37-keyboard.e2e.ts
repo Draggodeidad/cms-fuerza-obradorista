@@ -30,8 +30,14 @@ test('salto, foco visible y visor con Escape @teclado @axe', async ({
 
 test('crear álbum abre y cierra el diálogo con teclado @teclado @axe', async ({
   newContext,
+  isMobile,
 }) => {
-  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
   const page = await context.newPage();
   await page.goto('/admin/galeria');
   const trigger = page.getByRole('button', { name: 'Nuevo álbum' });

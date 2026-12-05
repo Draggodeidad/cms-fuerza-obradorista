@@ -2,9 +2,15 @@ import { test, expect } from '../fixtures/test';
 
 test('una red editada en el panel aparece en el pie @critico', async ({
   newContext,
+  isMobile,
 }) => {
   test.setTimeout(90_000);
-  const context = await newContext({ storageState: 'e2e/.auth/admin.json' });
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
   const page = await context.newPage();
   const label = `T37 ${crypto.randomUUID()}`;
   const url = `https://example.test/${crypto.randomUUID()}`;
