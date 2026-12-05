@@ -55,3 +55,47 @@ test('lectura y navegación de nota sin JavaScript', async ({
   await link.click();
   await expect(page).toHaveURL(/\/notas\?categoria=/);
 });
+
+test('navegación pública esencial sin JavaScript', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({
+    javaScriptEnabled: false,
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const page = await context.newPage();
+  for (const path of [
+    '/',
+    '/notas',
+    '/notas/actividad-demo-1-actualizada',
+    '/galeria',
+    '/aviso-de-privacidad',
+  ]) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('main')).toBeVisible();
+    if (isMobile)
+      await page.getByRole('button', { name: 'Menú', exact: true }).click();
+    await expect(
+      page
+        .getByRole('link', { name: 'Notas', exact: true })
+        .filter({ visible: true }),
+    ).toBeVisible();
+    if (isMobile) await page.keyboard.press('Escape');
+  }
+  await page.goto('/notas');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Encuentro vecinal en Mérida 1' })
+    .click();
+  await expect(page).toHaveURL(/\/notas\/actividad-demo-1-actualizada$/);
+  await page.goto('/galeria');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /Encuentro en Mérida 1/ })
+    .click();
+  await expect(page).toHaveURL(/\/galeria\/album-demo-1$/);
+});

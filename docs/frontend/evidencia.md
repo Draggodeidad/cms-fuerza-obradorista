@@ -45,14 +45,14 @@ Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita p
 | CA | Comando | Resultado | Hora |
 |---|---|---|---|
 | 43 | `scripts/frontend/check-tokens.sh` | Aprobado | 18:00 |
-| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts t37-dialogs.e2e.ts --workers=1` | Rutas y varios diálogos aprobados; contraste intermitente D3, caso móvil marcado fixme; cobertura completa aún no acreditada | 17:58 |
-| 45 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-keyboard.e2e.ts --workers=1` | Pruebas parciales aprobadas | 17:55 |
+| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts t37-dialogs.e2e.ts --workers=1` | 31 aprobadas en barrido de diálogos, 3 omitidas (hoja móvil en escritorio y D3/D4 en móvil); cobertura completa aún no acreditada | 19:21 |
+| 45 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-keyboard.e2e.ts --workers=1` | Salto al contenido, diálogos, login, edición de red y publicación de nota y álbum con teclado aprobados; otros flujos no son exhaustivos | 19:28 |
 | 46 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-motion.e2e.ts --workers=1` | Visor y diálogo aprobados; barrido parcial | 17:58 |
 | 47 | `scripts/frontend/lighthouse.sh T37 / /notas /notas/actividad-demo-1-actualizada /galeria /galeria/album-demo-1 /aviso-de-privacidad` | Aprobado; categorías ≥92 | 18:05 |
-| 48 | Lighthouse anterior; `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-inp.e2e.ts --workers=1` | LCP máximo 2436 ms, CLS 0; interacciones aprobadas | 18:05 |
+| 48 | Lighthouse anterior; `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-inp.e2e.ts --workers=1` | LCP máximo 2436 ms, CLS 0; interacciones aprobadas; Event Timing omite duraciones inferiores a 16 ms | 18:05 |
 | 49 | `node scripts/frontend/bundle-budget.mjs` | Aprobado; nota 1683 B gzip y álbum 58720 B gzip | 18:00 |
 | 50 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-seo.e2e.ts --workers=1` | 12 aprobadas; presencia y URL de metadatos | 17:52 |
-| 51 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-http.e2e.ts --workers=1` | Estados y navegación sin JS aprobados; viewport móvil corregido y aprobado | 17:55 |
+| 51 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-http.e2e.ts --workers=1` | Estados y navegación pública esencial sin JS aprobados en ambos tamaños | 19:23 |
 | 52 | `pnpm test` (incluye `pnpm test:deploy`) | Aprobado | 18:21 |
 | 53 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts --workers=3`; `pnpm audit --prod --audit-level high` | CSP: rutas aprobadas; auditoría de dependencias falló; pendiente de T53 según coordinador | 18:19 |
 | 54 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e critical/ --workers=1` | 8 aprobadas; edición verificada después. viewport móvil de red corregido y aprobado en la ejecución de 64 pruebas | 17:50 |
