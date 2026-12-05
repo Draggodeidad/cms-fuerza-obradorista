@@ -8,12 +8,12 @@ Revisión conjunta de 52 capturas a 375 y 1280 px, código y resultados Playwrig
 
 | Dimensión | Puntuación provisional / 4 | Evidencia y límite |
 |---|---:|---|
-| Accesibilidad | 2 | Axe pasó en rutas y múltiples diálogos; D3 y D4 son contrastes intermitentes de 4.46:1 y 3.06:1 en diálogos móviles. D3 impide acreditar WCAG AA; no se probaron exhaustivamente todos los flujos. |
+| Accesibilidad | 2 | Axe pasó en rutas y múltiples diálogos; D3 y D4 no se reproducen en reposo tras esperar el fin de la entrada (10 repeticiones cada uno); D5 y D6 afectan el retorno del foco en sesión expirada y conflicto. No se probaron exhaustivamente todos los flujos. |
 | Rendimiento | 3 | Las seis medianas Lighthouse pasan; el álbum está cerca del límite LCP. No se midió hardware físico. |
 | Tema y tokens | 4 | `check-tokens.sh` pasó. Modo oscuro se excluye por la decisión del proyecto. |
 | Responsive | 3 | Se inspeccionaron capturas en dos anchos; faltan otros tamaños y gestos en dispositivos físicos. |
 | Integridad | 3 | Dos superficies coherentes con el sistema editorial y de operación. `impeccable detect --json apps/web/src/routes apps/web/src/lib/components` devolvió `[]`; un detector de URL se ejecutó en cuatro vistas móviles, con los resultados descritos abajo. |
-| **Total provisional** | **15/20** | Bueno dentro de los límites indicados; D3 requiere corrección. |
+| **Total provisional** | **15/20** | Bueno dentro de los límites indicados; D5 y D6 requieren corrección. |
 
 ## Impeccable: crítica conjunta
 
@@ -33,7 +33,7 @@ La evaluación A se realizó antes del detector de código; ambas pasadas compar
 | Ayuda y documentación | 3 | Existe guía validada estructuralmente; revisión humana de contenido pendiente. |
 | **Total provisional** | **30/40** | No extrapolar a estados no comprobados. |
 
-La mayor carga visual observada está en listados largos y el editor de un álbum con muchas fotos; la paginación, los rótulos y el paso a tarjetas ayudan, pero no se ha realizado prueba con participantes ni dispositivo físico. D3 y D4 requieren resolver el contraste intermitente de los diálogos móviles antes de acreditar CA-44. La propuesta P1 del checkpoint compara las dos acciones primarias de la pantalla 500 con la jerarquía de la 404. No se hicieron cambios de UI.
+La mayor carga visual observada está en listados largos y el editor de un álbum con muchas fotos; la paginación, los rótulos y el paso a tarjetas ayudan, pero no se ha realizado prueba con participantes ni dispositivo físico. D3 y D4 correspondían a mediciones durante la entrada y no se reprodujeron en reposo. D5 y D6 afectan el retorno de foco tras cerrar sesión expirada y conflicto. La propuesta P1 del checkpoint compara las dos acciones primarias de la pantalla 500 con la jerarquía de la 404. No se hicieron cambios de UI.
 
 ## Taste y Emil
 
@@ -41,12 +41,13 @@ Taste: se examinaron bordes, ritmo, sistema, copia y cabeceras; se descartan ani
 
 ## Hallazgos y prioridades
 
-- **P1 · D3 · accesibilidad:** contraste intermitente en la descripción de «Insertar publicación» en móvil (4.46:1; WCAG 1.4.3). La prueba permanece como `fixme` hasta que la zona dueña lo resuelva y se repita bajo carga.
-- **P1 · D4 · accesibilidad:** contraste intermitente en la descripción de «Tu sesión expiró» móvil (3.06:1; WCAG 1.4.3), reproducido 2/15.
+- **P1 · D5 · accesibilidad:** al cerrar sesión expirada con Escape, el foco cae en `body` en vez de volver a Guardar; reproducido en ambos tamaños. La aserción está aislada como `fixme`.
+- **P1 · D6 · accesibilidad:** al cerrar el diálogo de conflicto con Escape, Guardar no recupera el foco; reproducido en ambos tamaños. La aserción está aislada como `fixme`.
+- **D3/D4 descartados en reposo:** los contrastes medidos durante el fundido no reaparecieron en 10 repeticiones por caso tras esperar el reposo; se retiraron sus `fixme`.
 - **P2 · D1 · integridad:** una portada falló al arrancar el servidor de desarrollo; se asignó a T54. No se reprodujo en preview de producción.
 - **P3 · propuesta P1 · jerarquía:** en el 500 público las dos acciones tienen el mismo peso; se propone distinguir «Reintentar» de «Ir al inicio» si el coordinador lo acepta.
 - **Dependencias · D2:** auditoría de producción falla por `cross-spawn`; T53 es dueña del arreglo.
 
-**Alcance de evidencia:** 52 capturas y pruebas Chromium de 375 y 1280; no se dispone de mediciones en hardware real, verificación del detector visual ni validación de todos los estados y acciones por teclado. Se recomienda corregir D3 y repetir el barrido; completar el inventario de diálogos y rutas de interacción por teclado antes de declarar CA-44–46 acreditados. El detector de código no reportó hallazgos. El detector por URL a 375×812 examinó `/`, nota, álbum y login: cuatro avisos `cream-palette` se descartan porque `paper` es un token deliberado de `DESIGN.md`; un aviso de una palabra aislada («Mérida.») corresponde al texto de demostración de la nota y no prueba un defecto general. No se aplicaron cambios. La superposición interactiva no se inyectó porque el host CUA no estaba disponible; se utilizó el detector de URL como comprobación adicional, no como sustituto de todo el barrido del panel.
+**Alcance de evidencia:** 52 capturas y pruebas Chromium de 375 y 1280; no se dispone de mediciones en hardware real, verificación del detector visual ni validación de todos los estados y acciones por teclado. CA-44 y CA-46 se acreditan con los límites documentados. Se recomienda corregir D5/D6 y repetir los casos de foco antes de acreditar CA-45 plenamente. El detector de código no reportó hallazgos. El detector por URL a 375×812 examinó `/`, nota, álbum y login: cuatro avisos `cream-palette` se descartan porque `paper` es un token deliberado de `DESIGN.md`; un aviso de una palabra aislada («Mérida.») corresponde al texto de demostración de la nota y no prueba un defecto general. No se aplicaron cambios. La superposición interactiva no se inyectó porque el host CUA no estaba disponible; se utilizó el detector de URL como comprobación adicional, no como sustituto de todo el barrido del panel.
 
 Questions skipped: encargo no interactivo.

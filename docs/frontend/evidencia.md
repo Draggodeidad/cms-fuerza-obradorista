@@ -45,9 +45,9 @@ Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita p
 | CA | Comando | Resultado | Hora |
 |---|---|---|---|
 | 43 | `scripts/frontend/check-tokens.sh` | Aprobado | 18:00 |
-| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts t37-dialogs.e2e.ts --workers=1` | 31 aprobadas en barrido de diálogos, 3 omitidas (hoja móvil en escritorio y D3/D4 en móvil); cobertura completa aún no acreditada | 19:21 |
-| 45 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-keyboard.e2e.ts --workers=1` | Salto al contenido, diálogos, login, edición de red y publicación de nota y álbum con teclado aprobados; otros flujos no son exhaustivos | 19:28 |
-| 46 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-motion.e2e.ts --workers=1` | Visor y diálogo aprobados; barrido parcial | 17:58 |
+| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts t37-dialogs.e2e.ts --workers=1` | Acreditado con límites: axe en rutas y diálogos ensayados; D3/D4 no reaparecen en reposo (10/10 por caso). Diálogos restantes en checkpoint | 19:36 |
+| 45 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-keyboard.e2e.ts --workers=1` | Flujos críticos aprobados; D5/D6: Escape en sesión expirada y conflicto no devuelve foco al control. Otros flujos no son exhaustivos | 23:32 |
+| 46 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-reduced-routes.e2e.ts --workers=3` y casos adicionales | Acreditado con límites: 46 + 2 pruebas de reposo tras carga y primeros diálogos; no se cubre cada transición | 23:30 |
 | 47 | `scripts/frontend/lighthouse.sh T37 / /notas /notas/actividad-demo-1-actualizada /galeria /galeria/album-demo-1 /aviso-de-privacidad` | Aprobado; categorías ≥92 | 18:05 |
 | 48 | Lighthouse anterior; `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-inp.e2e.ts --workers=1` | LCP máximo 2436 ms, CLS 0; interacciones aprobadas; Event Timing omite duraciones inferiores a 16 ms | 18:05 |
 | 49 | `node scripts/frontend/bundle-budget.mjs` | Aprobado; nota 1683 B gzip y álbum 58720 B gzip | 18:00 |
@@ -59,3 +59,7 @@ Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita p
 | 55 | `node scripts/frontend/check-guide.mjs` | 11 secciones y 8 imágenes válidas; revisión del coordinador pendiente | 18:00 |
 | 56 | Revisión de `checkpoints/T37.md` | Skills registradas; auditoría conjunta y límites en evidencia T37 | — |
 | 57 | `scripts/frontend/screenshots.sh T37 --check` | 52 capturas verificadas e inspeccionadas | 18:16 |
+
+## Límites conocidos
+
+El inventario detallado de pantallas, diálogos, acciones y estados no cubiertos está en [checkpoint T37](../../specs/004-frontend-mvp/checkpoints/T37.md). Las mediciones usan Chromium automatizado a 375 y 1280; no incluyen hardware físico ni otros navegadores. El detalle de imagen abierto directamente por URL no tiene disparador al cual devolver el foco. Los diálogos alternativos y todos los estados de transición no se han recorrido exhaustivamente. El host de navegador CUA no permitió la superposición interactiva de Impeccable; se usaron capturas y detector de URL. D5 y D6 impiden acreditar el retorno de foco de sesión expirada y conflicto; sus pruebas están aisladas como `fixme`.

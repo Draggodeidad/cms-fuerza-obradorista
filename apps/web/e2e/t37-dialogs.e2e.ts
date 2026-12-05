@@ -1,5 +1,33 @@
+import type { Locator } from '@playwright/test';
 import { test, expect } from './fixtures/test';
 import { expectNoAxeViolations } from './fixtures/axe';
+
+async function waitForDialogRest(dialog: Locator): Promise<void> {
+  await expect(dialog).toBeVisible();
+  await expect
+    .poll(() =>
+      dialog.evaluate((element) => element.hasAttribute('data-starting-style')),
+    )
+    .toBe(false);
+  await dialog.evaluate(async (element) => {
+    const overlay = document.querySelector('[data-slot="dialog-overlay"]');
+    const animations = [
+      ...element.getAnimations({ subtree: true }),
+      ...(overlay?.getAnimations({ subtree: true }) ?? []),
+    ];
+    await Promise.all(
+      animations
+        .filter(
+          (animation) => animation.effect?.getTiming().iterations !== Infinity,
+        )
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
+  await expect(dialog).toHaveCSS('opacity', '1');
+}
 
 for (const [path, button, title] of [
   ['/admin/galeria', 'Nuevo álbum', 'Nuevo álbum'],
@@ -55,12 +83,14 @@ test('selector de portada y confirmación de sesiones @axe @teclado', async ({
   if (isMobile)
     await main.getByRole('button', { name: 'Detalles', exact: true }).click();
   const panel = isMobile ? page.getByRole('dialog') : main.locator('aside');
-  await panel.getByRole('button', { name: 'Elegir portada' }).click();
+  const choose = panel.getByRole('button', { name: 'Elegir portada' });
+  await choose.click();
   const picker = page.getByRole('dialog', { name: 'Elegir imágenes' });
   await expect(picker).toBeVisible();
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(picker).toBeHidden();
+  await expect(choose).toBeFocused();
   if (isMobile) await page.keyboard.press('Escape');
   await page.goto('/admin/cuenta');
   const trigger = page.getByRole('button', {
@@ -112,10 +142,6 @@ for (const [buttonName, dialogName] of [
     newContext,
     isMobile,
   }) => {
-    test.fixme(
-      isMobile && dialogName === 'Insertar publicación',
-      'D3: contraste intermitente en descripción del diálogo móvil',
-    );
     const context = await newContext({
       storageState: 'e2e/.auth/admin.json',
       viewport: isMobile
@@ -130,12 +156,16 @@ for (const [buttonName, dialogName] of [
     await content.focus();
     const trigger = main.getByRole('button', { name: buttonName, exact: true });
     await trigger.scrollIntoViewIfNeeded();
-    await trigger.click();
+    await trigger.focus();
+    await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: dialogName });
     await expect(dialog).toBeVisible();
+    await waitForDialogRest(dialog);
     await expectNoAxeViolations(page);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+    if (isMobile) await expect(content).toBeFocused();
+    else await expect(trigger).toBeFocused();
   });
 }
 
@@ -215,6 +245,7 @@ test('edición de metadatos desde selector de portada @axe @teclado', async ({
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  await expect(edit).toBeFocused();
 });
 
 test('confirmación de salida de datos del sitio @axe @teclado', async ({
@@ -234,15 +265,20 @@ test('confirmación de salida de datos del sitio @axe @teclado', async ({
   await expect(name).toBeVisible({ timeout: 30_000 });
   await name.fill('Cambio temporal T37');
   if (isMobile) await page.getByRole('button', { name: 'Abrir menú' }).click();
-  await page
+  const leaveTrigger = page
     .getByRole('navigation', { name: 'Navegación del panel' })
-    .getByRole('link', { name: 'Inicio', exact: true })
-    .click();
+    .getByRole('link', { name: 'Inicio', exact: true });
+  await leaveTrigger.click();
   const dialog = page.getByRole('alertdialog');
   await expect(dialog.getByText('¿Salir sin guardar?')).toBeVisible();
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  if (isMobile)
+    await expect(
+      page.getByRole('button', { name: 'Abrir menú' }),
+    ).toBeFocused();
+  else await expect(leaveTrigger).toBeFocused();
   await expect(name).toHaveValue('Cambio temporal T37');
 });
 
@@ -292,6 +328,7 @@ test('detalle de bitácora y edición y eliminación de red @axe @teclado', asyn
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(audit).toBeHidden();
+  await expect(row.getByRole('button', { name: 'Ver detalle' })).toBeFocused();
   const label = `T37 ${crypto.randomUUID()}`;
   const created = await context.request.post('/api/admin/social-links', {
     data: {
@@ -325,6 +362,9 @@ test('detalle de bitácora y edición y eliminación de red @axe @teclado', asyn
       await expectNoAxeViolations(page);
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
+      await expect(
+        socialRow.getByRole('button', { name: `Acciones de ${label}` }),
+      ).toBeFocused();
     }
   } finally {
     expect(
@@ -333,80 +373,92 @@ test('detalle de bitácora y edición y eliminación de red @axe @teclado', asyn
   }
 });
 
-test('conflicto y sesión expirada conservan el texto @axe @teclado', async ({
-  newContext,
-  isMobile,
-}) => {
-  const context = await newContext({
-    storageState: 'e2e/.auth/editor.json',
-    viewport: isMobile
-      ? { width: 375, height: 812 }
-      : { width: 1280, height: 800 },
-  });
-  const admin = await newContext({ storageState: 'e2e/.auth/admin.json' });
-  const created = await context.request.post('/api/admin/posts', {
-    data: { title: `T37 conflicto ${crypto.randomUUID()}` },
-  });
-  expect(created.status()).toBe(201);
-  const { id } = (await created.json()) as { id: string };
-  try {
-    const page = await context.newPage();
-    await page.goto(`/admin/notas/${id}`);
-    const main = page.getByRole('main');
-    const excerpt = main.getByLabel('Resumen', { exact: true });
-    await expect(excerpt).toBeVisible({ timeout: 30_000 });
-    await page.route(`**/api/admin/posts/${id}`, (route) =>
-      route.request().method() === 'PATCH'
-        ? route.fulfill({
-            status: 409,
-            json: {
-              error: {
-                code: 'EDIT_CONFLICT',
-                message: 'Otra persona modificó este contenido.',
-              },
-            },
-          })
-        : route.continue(),
+for (const focusCase of ['none', 'conflict', 'expired'] as const) {
+  test(`conflicto y sesión expirada ${focusCase === 'none' ? 'conservan el texto' : `retorno de foco ${focusCase}`} @axe @teclado`, async ({
+    newContext,
+    isMobile,
+  }) => {
+    test.fixme(
+      focusCase !== 'none',
+      'D5/D6: los diálogos de sesión expirada y conflicto no devuelven foco al guardar',
     );
-    await excerpt.fill('Trabajo conservado');
-    await main
-      .getByRole('button', { name: 'Guardar', exact: true })
-      .filter({ visible: true })
-      .click();
-    const conflict = page.getByRole('dialog', {
-      name: 'Hay cambios más recientes',
+    const context = await newContext({
+      storageState: 'e2e/.auth/editor.json',
+      viewport: isMobile
+        ? { width: 375, height: 812 }
+        : { width: 1280, height: 800 },
     });
-    await expect(conflict).toBeVisible({ timeout: 30_000 });
-    await expectNoAxeViolations(page);
-    await page.keyboard.press('Escape');
-    await expect(conflict).toBeHidden();
-    await expect(excerpt).toHaveValue('Trabajo conservado');
-    test.fixme(isMobile, 'D4: contraste intermitente en sesión expirada móvil');
-    await page.unroute(`**/api/admin/posts/${id}`);
-    await page.route(`**/api/admin/posts/${id}`, (route) =>
-      route.request().method() === 'PATCH'
-        ? route.fulfill({
-            status: 401,
-            json: {
-              error: { code: 'UNAUTHENTICATED', message: 'Sesión expirada' },
-            },
-          })
-        : route.continue(),
-    );
-    await main
-      .getByRole('button', { name: 'Guardar', exact: true })
-      .filter({ visible: true })
-      .click();
-    const expired = page.getByRole('dialog', { name: 'Tu sesión expiró' });
-    await expect(expired).toBeVisible({ timeout: 30_000 });
-    await expectNoAxeViolations(page);
-    await expect(excerpt).toHaveValue('Trabajo conservado');
-  } finally {
-    expect(
-      (await admin.request.delete(`/api/admin/posts/${id}`)).status(),
-    ).toBe(204);
-  }
-});
+    const admin = await newContext({ storageState: 'e2e/.auth/admin.json' });
+    const created = await context.request.post('/api/admin/posts', {
+      data: { title: `T37 conflicto ${crypto.randomUUID()}` },
+    });
+    expect(created.status()).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    try {
+      const page = await context.newPage();
+      await page.goto(`/admin/notas/${id}`);
+      const main = page.getByRole('main');
+      const excerpt = main.getByLabel('Resumen', { exact: true });
+      await expect(excerpt).toBeVisible({ timeout: 30_000 });
+      await page.route(`**/api/admin/posts/${id}`, (route) =>
+        route.request().method() === 'PATCH'
+          ? route.fulfill({
+              status: 409,
+              json: {
+                error: {
+                  code: 'EDIT_CONFLICT',
+                  message: 'Otra persona modificó este contenido.',
+                },
+              },
+            })
+          : route.continue(),
+      );
+      await excerpt.fill('Trabajo conservado');
+      const saveConflict = main
+        .getByRole('button', { name: 'Guardar', exact: true })
+        .filter({ visible: true });
+      await saveConflict.focus();
+      await page.keyboard.press('Enter');
+      const conflict = page.getByRole('dialog', {
+        name: 'Hay cambios más recientes',
+      });
+      await expect(conflict).toBeVisible({ timeout: 30_000 });
+      await expectNoAxeViolations(page);
+      await page.keyboard.press('Escape');
+      await expect(conflict).toBeHidden();
+      if (focusCase === 'conflict') await expect(saveConflict).toBeFocused();
+      await expect(excerpt).toHaveValue('Trabajo conservado');
+      await page.unroute(`**/api/admin/posts/${id}`);
+      await page.route(`**/api/admin/posts/${id}`, (route) =>
+        route.request().method() === 'PATCH'
+          ? route.fulfill({
+              status: 401,
+              json: {
+                error: { code: 'UNAUTHENTICATED', message: 'Sesión expirada' },
+              },
+            })
+          : route.continue(),
+      );
+      const saveAgain = main
+        .getByRole('button', { name: 'Guardar', exact: true })
+        .filter({ visible: true });
+      await saveAgain.focus();
+      await page.keyboard.press('Enter');
+      const expired = page.getByRole('dialog', { name: 'Tu sesión expiró' });
+      await expect(expired).toBeVisible({ timeout: 30_000 });
+      await waitForDialogRest(expired);
+      await expectNoAxeViolations(page);
+      await page.keyboard.press('Escape');
+      await expect(expired).toBeHidden();
+      if (focusCase === 'expired') await expect(saveAgain).toBeFocused();
+      await expect(excerpt).toHaveValue('Trabajo conservado');
+    } finally {
+      expect(
+        (await admin.request.delete(`/api/admin/posts/${id}`)).status(),
+      ).toBe(204);
+    }
+  });
+}
 
 test('confirmaciones de nota y álbum @axe @teclado', async ({
   newContext,
@@ -449,6 +501,7 @@ test('confirmaciones de nota y álbum @axe @teclado', async ({
         await expectNoAxeViolations(page);
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
+        await expect(button).toBeFocused();
       }
     }
   } finally {
@@ -547,6 +600,7 @@ test('acciones de usuario @axe @teclado', async ({ newContext, isMobile }) => {
     await expectNoAxeViolations(page);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+    await expect(row.getByRole('button', { name: /acciones/i })).toBeFocused();
   }
   user.banned = true;
   await page.reload();
@@ -558,6 +612,7 @@ test('acciones de usuario @axe @teclado', async ({ newContext, isMobile }) => {
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(unlock).toBeHidden();
+  await expect(row.getByRole('button', { name: /acciones/i })).toBeFocused();
 });
 
 test('vista previa de nota con cambios y retiro de foto @axe @teclado', async ({
@@ -606,10 +661,10 @@ test('vista previa de nota con cambios y retiro de foto @axe @teclado', async ({
     const excerpt = main.getByLabel('Resumen', { exact: true });
     await expect(excerpt).toBeVisible({ timeout: 30_000 });
     await excerpt.fill('Cambio local T37');
-    await main
+    const previewTrigger = main
       .getByRole('link', { name: 'Vista previa', exact: true })
-      .filter({ visible: true })
-      .click();
+      .filter({ visible: true });
+    await previewTrigger.click();
     const preview = page.getByRole('alertdialog');
     await expect(
       preview.getByText('Guardar antes de la vista previa'),
@@ -617,6 +672,7 @@ test('vista previa de nota con cambios y retiro de foto @axe @teclado', async ({
     await expectNoAxeViolations(page);
     await page.keyboard.press('Escape');
     await expect(preview).toBeHidden();
+    await expect(previewTrigger).toBeFocused();
     await page.goto(`/admin/galeria/${albumId}`);
     const photo = main.locator(`[data-item-id="${item!.id}"]`);
     const remove = photo.getByRole('button', { name: 'Quitar del álbum' });
