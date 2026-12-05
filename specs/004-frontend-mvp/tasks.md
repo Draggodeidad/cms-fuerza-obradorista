@@ -68,6 +68,8 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T54 | `fix`: 500 intermitente por `state_read_outside_render` en el layout raíz | T01, T29 | `W/src/routes/+layout.svelte`, `W/src/routes/(public)/+page.svelte` | CA-51, CA-54 | hecha | `feat/004-t54-root-layout-state` | coordinador (S) |
 | T55 | `fix`: el gate del panel responde 500 bajo carga (`readSession` ante una respuesta no OK de `get-session`) | T03, T05 | `W/src/lib/session/**`, `W/playwright.config.ts`, `packages/server/src/auth/better-auth.ts` … | CA-51, CA-54 | hecha | `feat/004-t55-session-under-load` | — |
 | T56 | `fix`: el foco vuelve a `body` al cerrar «Tu sesión expiró» y «Hay cambios más recientes» (CA-45) | T09, T20, T37 | `W/src/lib/components/admin/dialogs/session-expired-dialog.svelte`, `…/conflict-dialog.svelte`, `W/e2e/t37-dialogs.e2e.ts` (solo quitar `fixme` de D5/D6) | CA-45 | en-curso | `feat/004-t56-dialog-focus` | `f004-t56-agy` (Antigravity) |
+| T57 | `fix`: `widget` de Turnstile no reactivo en `password-form.svelte` (única advertencia de `svelte-check`) | T16 | `W/src/lib/components/admin/password-form/**` | CA-51 | en-curso | `feat/004-t57-password-widget` | `f004-t57-impl` (Codex) |
+| T58 | `fix`: el uploader descarta `x-request-id` en errores 5xx por foto (propuesta de T23) | T10, T23 | `W/src/lib/components/admin/media/uploader.svelte` y su prueba | CA-23 | lista | `feat/004-t58-upload-request-id` | |
 
 ---
 
@@ -897,6 +899,28 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** corrección dentro de los dos diálogos, sin tocar a cada llamador (p. ej. recordar el último elemento que perdió el foco antes de abrirse si `activeElement` es `body`, y devolverlo si sigue en el documento y vuelve a estar habilitado; si no, un destino razonable documentado). Sin cambios visuales.
 - **Skills:** no aplica.
 - **Verificación:** los casos D5/D6 de `t37-dialogs` sin `fixme` en verde en escritorio y móvil; `t09-`, `t20-`, `t23-`, `t49-` en verde; `pnpm lint && pnpm typecheck`.
+
+### T57 — `fix` serial: `widget` de Turnstile no reactivo en el formulario de contraseña
+- **Objetivo:** eliminar la advertencia `non_reactive_update` de `svelte-check` (`password-form.svelte:39`: `let widget: Turnstile;` con `bind:this`, leído en `widget.reset()`) sin cambiar el comportamiento.
+- **Origen:** única advertencia de `pnpm typecheck` desde T16; todas las suites la arrastran.
+- **Rama:** `feat/004-t57-password-widget` · **Tamaño:** S · **Puerto:** 5257
+- **Depende de:** T16
+- **Criterios:** CA-51
+- **Alcance:** `apps/web/src/lib/components/admin/password-form/**`, `specs/004-frontend-mvp/checkpoints/T57.md`.
+- **Entregable:** `svelte-check` con 0 advertencias; Turnstile se reinicia tras un error igual que antes.
+- **Skills:** no aplica.
+- **Verificación:** `pnpm typecheck` sin advertencias; `FO_TASK=T57 pnpm --filter @fo/web test:e2e t16- t05- --workers=3`; `pnpm lint`.
+
+### T58 — `fix` serial: `x-request-id` en errores por foto del uploader
+- **Objetivo:** que un error 5xx al subir una foto muestre el ID de petición, como `api-client` (`kind: 'unexpected'`, `requestId`), en vez de descartarlo.
+- **Origen:** T23 (2026-12-03): `uploader.svelte` solo copia `x-retry-after` de la respuesta XHR y `onfailure` entrega `ApiFailure` sin ID; propuesta aplazada «al cierre».
+- **Rama:** `feat/004-t58-upload-request-id` · **Tamaño:** S · **Puerto:** 5258
+- **Depende de:** T10, T23
+- **Criterios:** CA-23
+- **Alcance:** `apps/web/src/lib/components/admin/media/uploader.svelte`, su prueba unitaria o `apps/web/e2e/t58-*.e2e.ts`, `specs/004-frontend-mvp/checkpoints/T58.md`. Los consumidores (`medios`, `galeria/[id]`) no se tocan: si no muestran el ID ya presente en `ApiFailure`, bloqueo.
+- **Entregable:** el uploader construye el `ApiFailure` de un 5xx con `requestId` leído de `x-request-id`; el texto visible usa el formato de error genérico existente (`@fo/shared/ui-text`).
+- **Skills:** no aplica.
+- **Verificación:** prueba con un 5xx simulado con `x-request-id`; `t10-`, `t23-` en verde; `pnpm lint && pnpm typecheck`.
 
 ## Trazabilidad
 

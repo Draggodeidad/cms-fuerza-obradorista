@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 23:59 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:04 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T56 (`f004-t56-agy`, Antigravity, `004-T56` @ `253aa83`)
+- Despachos abiertos: T56 (`f004-t56-agy`, Antigravity), T57 (`f004-t57-impl`, Codex), revisión completa de la feature (`f004-feature-rev`, Codex, `004-FREV`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** verificar `handoff/agy-T56.md`; revisión de T56 por un Codex (S, pero de otro agente); integrar y validación integrada final de la feature.
+- **Siguiente acción:** supervisar T56, T57 y la revisión de la feature; al liberar un Codex, T58; integrar en serie; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:04 CST — Trabajo en paralelo (petición del usuario)
+- El usuario pidió aprovechar la cuota de Codex (5 h 67 %, semanal 64 %) con tareas en paralelo. Con T56 en Antigravity, se abren: **T57** (`fix` S: advertencia `non_reactive_update` de `password-form.svelte:39`, la única de `svelte-check`), **T58** (`fix` S: `x-request-id` en errores 5xx por foto del uploader, propuesta de T23; espera a que se libere un Codex) y una **revisión completa de la feature** (Codex, solo lectura, en un worktree separado en el HEAD integrado): seguridad transversal, constitución, coherencia entre tareas y trazabilidad de CA-01…CA-57.
+- Sin archivos en común: T56 (diálogos), T57 (`password-form/**`), T58 (`media/uploader.svelte`), revisión (solo su checkpoint).
 
 ### 2026-12-04 23:59 CST — T56 despachada a Antigravity
 - Worktree `004-T56` en `253aa83` (rama `feat/004-t56-dialog-focus`, limpio). Encargo `dispatch/T56-agy-implementer.md`: solo los dos diálogos, quitar los `fixme` de D5/D6, handoff `handoff/agy-T56.md`.
