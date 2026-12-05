@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 23:34 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 23:37 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 ronda 3 (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`), T55 reviewer (`f004-t55-rev`, `004-T55` @ `4d97393`)
+- Despachos abiertos: T55 reviewer (`f004-t55-rev`), T37 reviewer (`f004-t37-rev`, `004-T37` @ `dc3f4e7`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T37 y T55; integrar T55 con su suite (debe desaparecer el fallo del gate); reviewer de T37; validación integrada final.
+- **Siguiente acción:** verificar las revisiones de T55 y T37; integrar T55 (con ADR-0038) y T37 con su suite; despachar T56 (D5/D6) cuando haya hueco; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:37 CST — T37 entregada; D5/D6 → T56; reviewer de T37
+- T37 `dc3f4e7`: D3/D4 descartados en reposo (esperando animaciones antes de axe); movimiento reducido en todas las rutas; Escape/foco en los diálogos barridos; tabla de límites explícita en el checkpoint y `evidencia.md`. Nuevos **D5** (Escape en «Tu sesión expiró» deja el foco en `body`) y **D6** (igual en «Hay cambios más recientes»), reproducidos en escritorio y móvil; casos con `test.fixme`.
+- Diagnóstico del coordinador: `post-editor.svelte` deshabilita Guardar durante el guardado (`disabled={busy || !valid}`), el foco cae a `body` y `rememberFocus` lo guarda al abrir el diálogo. → **T56** (`fix` S) en los dos diálogos compartidos, sin tocar llamadores; quita los `fixme` de D5/D6.
+- T37 es L: reviewer `f004-t37-rev` con `dispatch/T37-reviewer.md` (aserciones que fallan de verdad, limpieza, axe tras animaciones, `evidencia.md` honesta). Implementer detenido. ADR-0038 redactada (sin commit) para integrar con T55.
 
 ### 2026-12-04 23:34 CST — T55 lista para revisión
 - `f0adfa0`: captura del servidor opcional con `FO_E2E_SERVER_LOG` (sin la variable, comando idéntico al anterior); implementer: `t55-` con y sin variable (ruta con espacios) 2/2; lint y typecheck correctos. Implementer detenido.

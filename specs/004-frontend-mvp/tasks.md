@@ -48,7 +48,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T34 | S-06 Aviso de privacidad | T06, T07, T29 | `R/(public)/aviso-de-privacidad/**`, `UT/public-privacy.ts` | CA-21, CA-50 | hecha | `feat/004-t34-privacy` | coordinador (S) |
 | T35 | S-09, S-10 y S-11: sitemap, robots y RSS | T06 | `R/(feeds)/**`, `W/static/robots.txt`, `scripts/deploy-smoke.mjs`, `scripts/deploy-smoke.test.mjs` … | CA-24, CA-25, CA-26, CA-52 | hecha | `feat/004-t35-feeds` | `f004-t35-impl` (Codex) |
 | T36 | Guía del panel | T15–T28 | `docs/guia-del-panel.md`, `docs/guia-del-panel/**`, `scripts/frontend/check-guide.mjs` | CA-55 | hecha | `feat/004-t36-admin-guide` | coordinador (cambios) |
-| T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | en-curso | `feat/004-t37-hardening` | `f004-t37-impl` (Codex) |
+| T37 | Endurecimiento del frontend | T01–T36, TA1 | `W/e2e/critical/**`, `W/e2e/t37-*`, `W/e2e/shots/t37.shots.ts`, `docs/frontend/evidencia.md` … | CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-56, CA-57 | en-revision | `feat/004-t37-hardening` | `f004-t37-rev` (Codex) |
 | T38 | `fix`: `@fo/web lint` respeta el `.prettierignore` de la raíz | T01 | `apps/web/package.json` (solo el script `lint`) | VB | hecha | `feat/004-t38-web-lint` | f004-t38-impl |
 | T39 | `fix`: el `fetch` del servidor reenvía la IP del cliente a la API | T03 | `W/src/hooks.server.ts` (solo `handleFetch`), `scripts/dev-headers.test.mjs` o `W/src/hooks.server.test.ts` | VB | hecha | `feat/004-t39-client-ip` |  |
 | T40 | `fix`: prueba de alineación de tarjetas de T06 estable en `chromium-mobile` | T06 | `W/e2e/t06-public.e2e.ts`, `L/components/public/cards/**` (solo si el defecto es de la UI) | VB | hecha | `feat/004-t40-cards-test` |  |
@@ -67,6 +67,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T53 | `fix`: `cross-spawn` vulnerable vía ESLint (`pnpm audit --prod`) | T01, T37 | `pnpm-workspace.yaml`, `pnpm-lock.yaml` | CA-53 | hecha | `feat/004-t53-cross-spawn` | coordinador (S) |
 | T54 | `fix`: 500 intermitente por `state_read_outside_render` en el layout raíz | T01, T29 | `W/src/routes/+layout.svelte`, `W/src/routes/(public)/+page.svelte` | CA-51, CA-54 | hecha | `feat/004-t54-root-layout-state` | coordinador (S) |
 | T55 | `fix`: el gate del panel responde 500 bajo carga (`readSession` ante una respuesta no OK de `get-session`) | T03, T05 | `W/src/lib/session/**`, `W/playwright.config.ts`, `packages/server/src/auth/better-auth.ts` … | CA-51, CA-54 | en-revision | `feat/004-t55-session-under-load` | `f004-t55-rev` (Codex) |
+| T56 | `fix`: el foco vuelve a `body` al cerrar «Tu sesión expiró» y «Hay cambios más recientes» (CA-45) | T09, T20, T37 | `W/src/lib/components/admin/dialogs/session-expired-dialog.svelte`, `…/conflict-dialog.svelte`, `W/e2e/t37-dialogs.e2e.ts` (solo quitar `fixme` de D5/D6) | CA-45 | lista | `feat/004-t56-dialog-focus` | |
 
 ---
 
@@ -885,6 +886,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** causa confirmada con la traza o el código de estado real; corrección en la causa (no reintentos ciegos ni ampliar tiempos de espera); `readSession` informa el código de estado en su error.
 - **Skills:** no aplica.
 - **Verificación:** reproducción antes y ausencia después (p. ej. ráfaga concurrente de `get-session` con la misma IP, o la suite completa con la salida del servidor capturada); `t03-`, `t05-`, `t15-`, `t16-` en verde; pruebas del servidor de `auth`.
+
+### T56 — `fix` serial: retorno de foco en los diálogos de sesión y conflicto (CA-45)
+- **Objetivo:** que al cerrar «Tu sesión expiró» o «Hay cambios más recientes» (Escape o botón) el foco vuelva al control que inició la acción.
+- **Origen:** defectos D5 y D6 de T37 (2026-12-04), reproducidos en escritorio y móvil. Diagnóstico del coordinador: el botón Guardar del editor se deshabilita durante el guardado (`disabled={busy || !valid}` en `post-editor.svelte`), el navegador mueve el foco a `body` y `rememberFocus` (al abrirse el diálogo) guarda `body`. Afecta a todos los que abren esos diálogos (editor de notas, editor de álbum, sitio, biblioteca, selector de medios, transiciones editoriales).
+- **Rama:** `feat/004-t56-dialog-focus` · **Tamaño:** S · **Puerto:** 5256
+- **Depende de:** T09, T20, T37
+- **Criterios:** CA-45
+- **Alcance:** `apps/web/src/lib/components/admin/dialogs/session-expired-dialog.svelte`, `apps/web/src/lib/components/admin/dialogs/conflict-dialog.svelte`, `apps/web/e2e/t37-dialogs.e2e.ts` (solo quitar los `test.fixme` de D5/D6), `apps/web/e2e/t56-*.e2e.ts`, `specs/004-frontend-mvp/checkpoints/T56.md`.
+- **Entregable:** corrección dentro de los dos diálogos, sin tocar a cada llamador (p. ej. recordar el último elemento que perdió el foco antes de abrirse si `activeElement` es `body`, y devolverlo si sigue en el documento y vuelve a estar habilitado; si no, un destino razonable documentado). Sin cambios visuales.
+- **Skills:** no aplica.
+- **Verificación:** los casos D5/D6 de `t37-dialogs` sin `fixme` en verde en escritorio y móvil; `t09-`, `t20-`, `t23-`, `t49-` en verde; `pnpm lint && pnpm typecheck`.
 
 ## Trazabilidad
 
