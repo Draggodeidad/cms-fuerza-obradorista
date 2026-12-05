@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:39 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:41 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: revisión profunda de la feature (`f004-feature-agy`, Antigravity). **Codex en pausa** (5 h al 0 %, renueva 2026-12-05 04:29; semanal 53 %). T59: `004-T59` @ `76922b4` + cambios sin commit, sesión `01a244d0-08e8-7a92-b0aa-ec9a76945e5b`. T60: `004-T60` @ `6798a1a`, sesión `01a244e7-a138-7ce1-9a49-fc4013e75c79`, ronda 3 enviada pero no iniciada
+- Despachos abiertos: T59 (`f004-t59-impl`, sesión `01a244d0-08e8-7a92-b0aa-ec9a76945e5b`), T60 ronda 3 (`f004-t60-impl`, sesión `01a244e7-a138-7ce1-9a49-fc4013e75c79`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** cerrar T56 con su suite; al terminar la revisión de Antigravity, pasarle T60 ronda 3 (y T59 si Codex sigue sin cuota); tras las 04:29, Codex de nuevo; validación integrada final.
+- **Siguiente acción:** cerrar T56 con su suite; verificar e integrar T59 y T60; `fix` de T59-D1; revisión profunda de la feature con Codex (la de Antigravity no llegó a entregarse); validación integrada final. Cuidar la cuota semanal (23 %).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:41 CST — Antigravity sin cuota; Codex con otra cuenta
+- Antigravity: «Individual quota reached… Resets in 167h» (cuota Starter semanal). La revisión profunda de la feature **no llegó a entregarse** (sin `handoff/agy-FEATURE.md`); terminal cerrada y worktree `004-FREV2` eliminado. Se repetirá con Codex.
+- El usuario cambió de cuenta de Codex: 5 h al 100 % (renueva 05:41), **semanal al 23 %** (renueva 2026-12-10): ritmo ahorrativo.
+- T59 y T60 (ronda 3) retomadas por ID con `-m gpt-6.1-terra`, el modelo de `~/.codex/config.toml`, para deshacer el cambio a GPT-6-Luna que apareció en la sesión de T60 sin decisión del usuario.
 
 ### 2026-12-05 00:39 CST — Codex sin cuota de 5 h; T59 y T60 en pausa
 - `f004-t59-impl` mostró el aviso de límite («Approaching rate limits… Switch to gpt-6-luna?»); `account/rateLimits/read`: 5 h al 0 % (renueva 04:29), semanal 53 %. Terminales de T59 y T60 cerradas; sesiones arriba.
