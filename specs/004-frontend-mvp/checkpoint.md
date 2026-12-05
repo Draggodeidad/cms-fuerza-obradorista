@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 18:27 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 19:05 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: ninguno. **Codex en pausa por límite de uso** (se reinicia 22:16). T37 en `004-T37` @ `b3d2e9e` + cambios sin commit, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`
+- Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`), T53 (`f004-t53-impl`, `004-T53`, base `3309d4b`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** tras las 22:16 (confirmar cuota): retomar T37 con `dispatch/T37-implementer-reanudar.md` (resume `01a24370-713d-7ed3-8df1-a1f70a2eec79`) y despachar T53 o T54 (máx. 2 procesos); integrar T53/T54 con su suite; reviewer de T37; validación integrada final.
+- **Siguiente acción:** supervisar T37 y T53; integrar T53 con su suite; despachar T54; reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 19:05 CST — Usuario cambió de cuenta de Codex; T37 retomada y T53 despachada
+- Cuenta nueva: 5 h al 100 % (renueva 2026-12-05 00:04), semanal 38 %. Fin de la pausa.
+- T37: `004-T37` en `b3d2e9e` con `t37-dialogs.e2e.ts` y checkpoint sin commit; retomada por ID con `dispatch/T37-implementer-reanudar.md`.
+- T53: worktree `004-T53` en `3309d4b`, limpio. T37 y T53 → `en-curso` (archivos disjuntos).
 
 ### 2026-12-04 18:27 CST — T37 cortada por el límite de uso; defectos convertidos en T53 y T54
 - `f004-t37-impl` mostró «You've hit your usage limit… try again at 10:16 PM». Terminal cerrada. Avance (commits `c88e8f4`, `0686e81`, `91881c6`, `b3d2e9e`): bloque 1 (críticos), 3 (52 capturas de 26 vistas), 4 (Lighthouse de 6 rutas, presupuesto, tokens, guía, audit) y 5 (clon limpio: instalación 9 s, migración y semilla 31 s, build 9 s, suite **734 pasaron, 12 omitidas**) cerrados; bloque 2 a medias; 6 y 7 pendientes. Sin commit: `t37-dialogs.e2e.ts` y checkpoint.

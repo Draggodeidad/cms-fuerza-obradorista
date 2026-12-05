@@ -4,7 +4,7 @@
 - ID: T53
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `3309d4b`
 - Rama: `feat/004-t53-cross-spawn`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T53`
 - Documentos (solo lectura): tarjeta (abajo), `spec.md` (criterios citados), `MEMORY.md`, `specs/004-frontend-mvp/checkpoints/T37.md` (sección de defectos).
