@@ -1,16 +1,24 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:31 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:32 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T59 (`f004-t59-impl`, Codex), T60 reviewer (`f004-t60-rev`, Codex), revisión profunda de la feature (`f004-feature-agy`, Antigravity, `004-FREV2` @ `47e05e3`)
+- Despachos abiertos: T59 (`f004-t59-impl`, Codex), T60 ronda 2 (`f004-t60-impl`, Codex), revisión profunda de la feature (`f004-feature-agy`, Antigravity)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** cerrar T57 con su suite; integrar T58 y luego T56, cada una con su suite; supervisar T59; revisión completa de la feature sobre el HEAD final; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:32 CST — Revisión de T60: cambios; ronda 2 con Codex
+- `checkpoints/T60-review.md`: veredicto **cambios**. Verificación del coordinador:
+  - B1 (puerto ocupado → falso positivo): **válido**, reproducido por el reviewer (servidor ajeno en 5299 → «correcto», exit 0) y visible en el código (`waitPort` acepta cualquier proceso).
+  - B2 (imprime el log completo y `process.exit(1)` salta el `finally`): **válido** por lectura del código.
+  - Sugerencia (señales SIGINT/SIGTERM): se incluye.
+  - El reviewer no reprodujo el 500 en la base (2/2): es una carrera. La parte determinista es `[TSCONFIG_ERROR]` y «optimized dependencies changed. reloading» en el log → el script debe fallar también por esas firmas, así el antes y el después son verificables. Build y presupuesto idénticos en base y HEAD; `tsconfig: false` solo afecta al escaneo y pre-empaquetado de Vite (no a `build`).
+- Antigravity está ocupado: ronda 2 a un Codex nuevo en `004-T60` (`dispatch/T60-implementer-cambios.md`). Reviewer detenido.
 
 ### 2026-12-05 00:31 CST — T58 hecha; T56 integrada
 - Suite integrada con T58: lint, typecheck, `pnpm test`, `check.sh`, presupuesto y E2E `--workers=3` **841 pasaron, 17 omitidas**, 0 fallos (8,2 min). T58 → `hecha`.
