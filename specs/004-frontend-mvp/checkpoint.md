@@ -5,12 +5,15 @@
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`)
+- Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`), T54 (`f004-t54-impl`, `004-T54`, base `e226944`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T37 y T53; integrar T53 con su suite; despachar T54; reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 19:09 CST — T54 despachada
+- Worktree `004-T54` en `e226944` (incluye T53), limpio. T54 → `en-curso`.
 
 ### 2026-12-04 19:09 CST — T53 verificada (S) e integrada
 - `a7a1386`: override `cross-spawn: 7.1.2` en `pnpm-workspace.yaml`; diff de `pnpm-lock.yaml` limitado a `cross-spawn` (7.0.6 → 7.1.2). Coordinador: `pnpm audit --prod --audit-level high` rc=0 (queda 1 aviso bajo, fuera del umbral).

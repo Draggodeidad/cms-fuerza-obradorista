@@ -4,7 +4,7 @@
 - ID: T54
 - Rol: implementer
 - Instrucciones del rol: `.agents/skills/sdd/references/implementer.md`
-- Commit base: `BASE`
+- Commit base: `e226944`
 - Rama: `feat/004-t54-root-layout-state`
 - Worktree (cwd): `/home/dragodeidad/Documents/fuerza-obradorista.worktrees/004-T54`
 - Documentos (solo lectura): tarjeta (abajo), `spec.md` (criterios citados), `MEMORY.md`, `specs/004-frontend-mvp/checkpoints/T37.md` (sección de defectos).
