@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:56 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 01:10 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,14 @@
 - **Siguiente acción:** cerrar T59 con su suite; verificar e integrar T61; validación integrada final de la feature.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 01:10 CST — Suite con T59: 1 fallo = T59-D1 en escritorio
+- Suite integrada con T59: lint, typecheck, `pnpm test`, `check.sh`, presupuesto en verde; E2E **1062 pasaron, 25 omitidas, 1 fallo** (12,4 min): `t59-dialogs.e2e.ts:975` «selector Usuario en /admin/bitacora @axe» (`chromium-desktop`). `error-context.md`: `scrollable-region-focusable`, es decir **T59-D1**, intermitente en escritorio, donde el `fixme` solo cubría móvil. No es una regresión de T59: es el defecto que corrige T61.
+- Decisión: T59 no se marca `hecha` sola; T59 y T61 se cierran con una suite conjunta tras integrar T61.
+
+### 2026-12-05 01:09 CST — T61 entregada; ajuste por advertencia
+- `81f5304`: `select-content.svelte` hace enfocable el viewport desplazable (`child` snippet, `role="group"`, `tabindex={0}`; `role="presentation"` daba `aria-required-children`); `fixme` de T59-D1 retirados; `evidencia.md`, `AGENTS.md` (excepción S-44) y comentario de `+layout.svelte` (causa T60) actualizados. Worker: `t59- t37-keyboard t20-` 272 pasaron + 8 omitidas; selectores ×3 174 pasaron; teclado manual (Flechas, Inicio/Fin, selección, Escape, Tab) correcto.
+- **Regresión detectada por el coordinador:** `svelte-check` vuelve a 1 advertencia (`a11y_no_noninteractive_tabindex`, `select-content.svelte:43`), que T57 había eliminado. Falso positivo justificado (axe exige región desplazable enfocable): se pide `<!-- svelte-ignore -->` con justificación y 0 advertencias.
 
 ### 2026-12-05 00:56 CST — T61 despachada
 - Worktree `004-T61` sobre el HEAD con T59 integrada (su suite sigue en curso; si fallara, se ajusta antes de integrar T61). Encargo `dispatch/T61-implementer.md`.
