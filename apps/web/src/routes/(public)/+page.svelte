@@ -16,6 +16,21 @@
   );
 </script>
 
+<svelte:head>
+  <link
+    rel="preload"
+    href={Object.values(
+      import.meta.glob<string>(
+        '/src/lib/assets/fonts/alfa-slab-one-400.woff2',
+        { eager: true, query: '?url', import: 'default' },
+      ),
+    )[0]}
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
+</svelte:head>
+
 <main id="contenido">
   <section
     aria-labelledby="hero-title"
