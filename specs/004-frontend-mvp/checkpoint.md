@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 23:32 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 23:34 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 ronda 3 (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`), T55 (`f004-t55-impl`, sesión `01a243d4-863f-7610-a903-6cc4c29436eb`)
+- Despachos abiertos: T37 ronda 3 (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`), T55 reviewer (`f004-t55-rev`, `004-T55` @ `4d97393`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
 - **Siguiente acción:** supervisar T37 y T55; integrar T55 con su suite (debe desaparecer el fallo del gate); reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:34 CST — T55 lista para revisión
+- `f0adfa0`: captura del servidor opcional con `FO_E2E_SERVER_LOG` (sin la variable, comando idéntico al anterior); implementer: `t55-` con y sin variable (ruta con espacios) 2/2; lint y typecheck correctos. Implementer detenido.
+- T55 es M y cambia política de seguridad: reviewer `f004-t55-rev` con `dispatch/T55-reviewer.md` (alcance exacto de la exención, abuso de `get-session`, otras rutas de `/api/auth/*` en cada navegación). T55 → `en-revision`.
 
 ### 2026-12-04 23:32 CST — T55: corrección aceptada; captura del servidor opcional
 - `0eba4e6`: `customRules['/get-session'] = false` en `better-auth.ts` (lectura sin credenciales; `/sign-in/*` y `/two-factor/*` conservan 5 intentos; resto de reglas por defecto); `readSession` incluye el código HTTP en su error; prueba del servidor (110 lecturas desde una IP → 200) y `t55-session.e2e.ts` (150 lecturas concurrentes con IP propia `198.18.55.55`, para no agotar el cupo de la suite). Server `auth` 267, lint, typecheck y `check.sh` correctos.
