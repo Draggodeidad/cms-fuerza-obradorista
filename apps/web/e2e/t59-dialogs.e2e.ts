@@ -1447,3 +1447,287 @@ for (const kind of ['usuarios', 'bitacora'] as const) {
     await expectMotion(page);
   });
 }
+
+for (const kind of ['album', 'sitio', 'media'] as const) {
+  for (const [status, code, title] of [
+    [409, 'EDIT_CONFLICT', 'Hay cambios más recientes'],
+    [401, 'UNAUTHENTICATED', 'Tu sesión expiró'],
+  ] as const) {
+    test(`${title} en ${kind} @axe @movimiento`, async ({
+      newContext,
+      isMobile,
+    }) => {
+      test.setTimeout(90_000);
+      const context = await newContext({
+        storageState: 'e2e/.auth/admin.json',
+        reducedMotion: 'reduce',
+        viewport: isMobile
+          ? { width: 375, height: 812 }
+          : { width: 1280, height: 800 },
+      });
+      let albumId = '';
+      try {
+        const page = await context.newPage();
+        let resource: string;
+        let method: string;
+        if (kind === 'album') {
+          const created = await context.request.post('/api/admin/albums', {
+            data: { title: `T59 ${crypto.randomUUID()}` },
+          });
+          expect(created.status()).toBe(201);
+          albumId = ((await created.json()) as { id: string }).id;
+          resource = `/api/admin/albums/${albumId}`;
+          method = 'PATCH';
+          await page.goto(`/admin/galeria/${albumId}`);
+          const main = page.getByRole('main');
+          await expect(
+            main.getByRole('heading', { name: 'Editar álbum' }),
+          ).toBeVisible({ timeout: 30_000 });
+          if (isMobile)
+            await main.getByText('Datos del álbum', { exact: true }).click();
+          await main
+            .getByLabel('Título', { exact: true })
+            .fill(`Cambio T59 ${crypto.randomUUID()}`);
+        } else if (kind === 'sitio') {
+          resource = '/api/admin/settings';
+          method = 'PUT';
+          await page.goto('/admin/sitio');
+          const name = page.getByRole('main').getByLabel('Nombre del sitio');
+          await expect(name).toBeVisible({ timeout: 30_000 });
+          await name.fill('Cambio temporal T59');
+        } else {
+          const response = await context.request.get(
+            '/api/admin/media?page=1&pageSize=20&q=demo-foto-01.png',
+          );
+          const data = (await response.json()) as {
+            items: { id: string; originalName: string }[];
+          };
+          const item = data.items.find(
+            (entry) => entry.originalName === 'demo-foto-01.png',
+          );
+          expect(item).toBeDefined();
+          resource = `/api/admin/media/${item!.id}`;
+          method = 'PATCH';
+          await page.goto(`/admin/medios?media=${item!.id}`);
+          const detail = page.getByRole('dialog', {
+            name: 'Detalle de imagen',
+          });
+          const edit = detail.getByRole('button', {
+            name: 'Editar datos',
+            exact: true,
+          });
+          await expect(edit).toBeVisible({ timeout: 30_000 });
+          await edit.click();
+          const form = page.getByRole('dialog', {
+            name: 'Editar texto alternativo y crédito',
+          });
+          await form
+            .getByLabel('Texto alternativo')
+            .fill('Cambio temporal T59');
+        }
+        await page.route(`**${resource}`, (route) =>
+          route.request().method() === method
+            ? route.fulfill({
+                status,
+                json: { error: { code, message: 'Prueba T59' } },
+              })
+            : route.continue(),
+        );
+        const trigger =
+          kind === 'media'
+            ? page
+                .getByRole('dialog', {
+                  name: 'Editar texto alternativo y crédito',
+                })
+                .getByRole('button', { name: 'Guardar', exact: true })
+            : page
+                .getByRole('main')
+                .getByRole('button', {
+                  name: kind === 'sitio' ? 'Guardar cambios' : 'Guardar',
+                  exact: true,
+                })
+                .filter({ visible: true });
+        await expect(trigger).toBeVisible();
+        await startMotion(page);
+        await trigger.click();
+        const dialog = page.getByRole('dialog', { name: title });
+        await expect(dialog).toBeVisible({ timeout: 30_000 });
+        await axeAtRest(page);
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        await expectMotion(page);
+      } finally {
+        if (albumId)
+          expect(
+            (
+              await context.request.delete(`/api/admin/albums/${albumId}`, {
+                data: {},
+              })
+            ).status(),
+          ).toBe(204);
+      }
+    });
+  }
+}
+
+test('sesión expirada en selector de medios @axe @movimiento', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    reducedMotion: 'reduce',
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const page = await context.newPage();
+  await page.goto('/admin/notas/nueva');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Nueva nota' })).toBeVisible({
+    timeout: 30_000,
+  });
+  if (isMobile)
+    await main.getByRole('button', { name: 'Detalles', exact: true }).click();
+  const panel = isMobile
+    ? page.getByRole('dialog', { name: 'Detalles' })
+    : main.locator('aside');
+  await page.route('**/api/admin/media?**', (route) =>
+    route.fulfill({
+      status: 401,
+      json: { error: { code: 'UNAUTHENTICATED', message: 'Prueba T59' } },
+    }),
+  );
+  await startMotion(page);
+  await panel.getByRole('button', { name: 'Elegir portada' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Tu sesión expiró' });
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
+  await axeAtRest(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expectMotion(page);
+});
+
+for (const kind of ['post', 'album'] as const) {
+  test(`conflicto editorial de ${kind} @axe @movimiento`, async ({
+    newContext,
+    isMobile,
+  }) => {
+    const context = await newContext({
+      storageState: 'e2e/.auth/admin.json',
+      reducedMotion: 'reduce',
+      viewport: isMobile
+        ? { width: 375, height: 812 }
+        : { width: 1280, height: 800 },
+    });
+    const endpoint = kind === 'post' ? '/api/admin/posts' : '/api/admin/albums';
+    const created = await context.request.post(endpoint, {
+      data: { title: `T59 ${crypto.randomUUID()}` },
+    });
+    expect(created.status()).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    try {
+      const page = await context.newPage();
+      await page.goto(
+        `${kind === 'post' ? '/admin/notas' : '/admin/galeria'}/${id}`,
+      );
+      const main = page.getByRole('main');
+      if (kind === 'post')
+        await expect(main.getByLabel('Título', { exact: true })).toBeVisible({
+          timeout: 30_000,
+        });
+      else
+        await expect(
+          main.getByRole('heading', { name: 'Editar álbum' }),
+        ).toBeVisible({ timeout: 30_000 });
+      if (kind === 'post' && isMobile)
+        await main
+          .getByRole('button', { name: 'Detalles', exact: true })
+          .click();
+      const panel =
+        kind === 'post'
+          ? isMobile
+            ? page.getByRole('dialog', { name: 'Detalles' })
+            : main.locator('aside')
+          : main;
+      await page.route(`**${endpoint}/${id}/publish`, (route) =>
+        route.fulfill({
+          status: 409,
+          json: { error: { code: 'EDIT_CONFLICT', message: 'Prueba T59' } },
+        }),
+      );
+      await startMotion(page);
+      await panel
+        .getByRole('button', { name: 'Publicar', exact: true })
+        .click();
+      const dialog = page.getByRole('dialog', {
+        name: 'Hay cambios más recientes',
+      });
+      await expect(dialog).toBeVisible({ timeout: 30_000 });
+      await axeAtRest(page);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expectMotion(page);
+    } finally {
+      expect(
+        (
+          await context.request.delete(
+            `${endpoint}/${id}`,
+            kind === 'album' ? { data: {} } : undefined,
+          )
+        ).status(),
+      ).toBe(204);
+    }
+  });
+}
+
+test('confirmación nativa al salir del álbum @movimiento', async ({
+  newContext,
+  isMobile,
+}) => {
+  const context = await newContext({
+    storageState: 'e2e/.auth/admin.json',
+    reducedMotion: 'reduce',
+    viewport: isMobile
+      ? { width: 375, height: 812 }
+      : { width: 1280, height: 800 },
+  });
+  const created = await context.request.post('/api/admin/albums', {
+    data: { title: `T59 ${crypto.randomUUID()}` },
+  });
+  expect(created.status()).toBe(201);
+  const { id } = (await created.json()) as { id: string };
+  try {
+    const page = await context.newPage();
+    await page.goto(`/admin/galeria/${id}`);
+    const main = page.getByRole('main');
+    await expect(
+      main.getByRole('heading', { name: 'Editar álbum' }),
+    ).toBeVisible({ timeout: 30_000 });
+    if (isMobile)
+      await main.getByText('Datos del álbum', { exact: true }).click();
+    await main
+      .getByLabel('Título', { exact: true })
+      .fill(`Cambio ${crypto.randomUUID()}`);
+    if (isMobile)
+      await page.getByRole('button', { name: 'Abrir menú' }).click();
+    const trigger = page
+      .getByRole('navigation', { name: 'Navegación del panel' })
+      .getByRole('link', { name: 'Inicio', exact: true });
+    await startMotion(page);
+    const pending = page.waitForEvent('dialog');
+    const click = trigger.click();
+    const dialog = await pending;
+    expect(dialog.type()).toBe('confirm');
+    await dialog.dismiss();
+    await click;
+    await expect(page).toHaveURL(new RegExp(`/admin/galeria/${id}$`));
+    await expectMotion(page);
+  } finally {
+    expect(
+      (
+        await context.request.delete(`/api/admin/albums/${id}`, { data: {} })
+      ).status(),
+    ).toBe(204);
+  }
+});
