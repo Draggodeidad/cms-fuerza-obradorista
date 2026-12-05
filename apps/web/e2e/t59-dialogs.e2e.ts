@@ -1088,12 +1088,13 @@ test('carga de rutas dinámicas del panel @movimiento', async ({
   });
   expect(post.status()).toBe(201);
   const postId = ((await post.json()) as { id: string }).id;
-  const album = await context.request.post('/api/admin/albums', {
-    data: { title },
-  });
-  expect(album.status()).toBe(201);
-  const albumId = ((await album.json()) as { id: string }).id;
+  let albumId = '';
   try {
+    const album = await context.request.post('/api/admin/albums', {
+      data: { title },
+    });
+    expect(album.status()).toBe(201);
+    albumId = ((await album.json()) as { id: string }).id;
     const page = await context.newPage();
     await page.addInitScript(installMotion);
     await page.goto('/admin');
@@ -1109,16 +1110,13 @@ test('carga de rutas dinámicas del panel @movimiento', async ({
       await expectMotion(page);
     }
   } finally {
-    expect(
-      (await context.request.delete(`/api/admin/posts/${postId}`)).status(),
-    ).toBe(204);
-    expect(
-      (
-        await context.request.delete(`/api/admin/albums/${albumId}`, {
-          data: {},
-        })
-      ).status(),
-    ).toBe(204);
+    const results = await Promise.all([
+      context.request.delete(`/api/admin/posts/${postId}`),
+      ...(albumId
+        ? [context.request.delete(`/api/admin/albums/${albumId}`, { data: {} })]
+        : []),
+    ]);
+    for (const result of results) expect(result.status()).toBe(204);
   }
 });
 

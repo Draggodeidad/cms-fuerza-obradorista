@@ -45,11 +45,13 @@ Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita p
 | CA | Comando | Resultado | Hora |
 |---|---|---|---|
 | 43 | `scripts/frontend/check-tokens.sh` | correcto | 18:00 |
-| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts --workers=3` | 42 aprobadas; axe en rutas. Acreditado con límites | 18:19 |
+| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts --workers=3` | 42 aprobadas; axe en rutas | 18:19 |
 | 44 | `t37-dialogs.e2e.ts --project=chromium-mobile --grep Insertar publicación del editor\|conflicto y sesión expirada --repeat-each=10 --workers=3` | 20 aprobadas en reposo; D3/D4 no se reproducen. Diálogos restantes en checkpoint | 19:36 |
+| 44 | `FO_TASK=T59 pnpm --filter @fo/web test:e2e t59- --workers=3` | 214 aprobadas y 12 omitidas; 4 `fixme` por T59-D1 en selectores desplazables, 8 por superficies solo móviles. CA-44 pendiente de corregir D1 | 00:33 |
 | 45 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-keyboard.e2e.ts t37-http.e2e.ts --workers=3` | 30 aprobadas; flujos críticos, no exhaustivos | 19:28 |
 | 45 | `t37-dialogs.e2e.ts --grep conflicto y sesión expirada --workers=2` | 2 aprobadas, 4 omitidas por D5/D6 de retorno de foco | 23:35 |
-| 46 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-reduced-routes.e2e.ts --workers=3` | 46 aprobadas; acreditado con límites: reposo tras carga y primeros diálogos, sin cubrir cada transición | 19:37 |
+| 46 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-reduced-routes.e2e.ts --workers=3` | 46 aprobadas; reposo tras carga y primeros diálogos | 19:37 |
+| 46 | `FO_TASK=T59 pnpm --filter @fo/web test:e2e t59- --workers=3` | Apertura y cierre de superficies y navegación observados con `getAnimations()`, control positivo de transform 200 ms y verificación de opacity ≤120 ms; inventario en checkpoint T59 | 00:33 |
 | 47 | `scripts/frontend/lighthouse.sh T37 / /notas /notas/actividad-demo-1-actualizada /galeria /galeria/album-demo-1 /aviso-de-privacidad` | correcto: todas categorías ≥92 | 18:05 |
 | 48 | `scripts/frontend/lighthouse.sh T37 / /notas /notas/actividad-demo-1-actualizada /galeria /galeria/album-demo-1 /aviso-de-privacidad` | LCP ≤2436 ms y CLS 0 | 18:05 |
 | 48 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-inp t37-seo --workers=3` | 14 aprobadas: INP con interacción observada y SEO; Event Timing omite duraciones inferiores a 16 ms | 23:43 |
@@ -68,4 +70,4 @@ Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita p
 
 ## Límites conocidos
 
-El inventario detallado de pantallas, diálogos, acciones y estados no cubiertos está en [checkpoint T37](../../specs/004-frontend-mvp/checkpoints/T37.md). Las mediciones usan Chromium automatizado a 375 y 1280; no incluyen hardware físico ni otros navegadores. El detalle de imagen abierto directamente por URL no tiene disparador al cual devolver el foco. Los diálogos alternativos y todos los estados de transición no se han recorrido exhaustivamente. El host de navegador CUA no permitió la superposición interactiva de Impeccable; se usaron capturas y detector de URL. D5 y D6 impiden acreditar el retorno de foco de sesión expirada y conflicto; sus pruebas están aisladas como `fixme`.
+El inventario detallado de pantallas, diálogos, acciones y estados no cubiertos está en [checkpoint T37](../../specs/004-frontend-mvp/checkpoints/T37.md). Las mediciones usan Chromium automatizado a 375 y 1280; no incluyen hardware físico ni otros navegadores. El detalle de imagen abierto directamente por URL no tiene disparador al cual devolver el foco. T59 amplía el inventario y el barrido de diálogos, menús, selectores y transiciones: [checkpoint T59](../../specs/004-frontend-mvp/checkpoints/T59.md). Cuatro aserciones axe están en `fixme` por T59-D1: el área desplazable de ciertos selectores carece de acceso de teclado según axe; CA-44 queda pendiente de corrección. El cuadro de confirmación y las listas de selección nativas pertenecen al navegador y axe no puede inspeccionar su contenido; se comprueban el control HTML y la apertura y descarte del cuadro nativo. El host de navegador CUA no permitió la superposición interactiva de Impeccable; se usaron capturas y detector de URL. D5 y D6 impiden acreditar el retorno de foco de sesión expirada y conflicto; sus pruebas están aisladas como `fixme`.
