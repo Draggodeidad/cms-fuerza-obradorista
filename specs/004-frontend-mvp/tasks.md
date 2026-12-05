@@ -66,6 +66,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T52 | `fix`: el verificador de presupuesto no exime `preload-helper` por nombre (CA-49) | T02, T33 | `scripts/frontend/bundle-budget.mjs` | CA-49 | hecha | `feat/004-t52-budget-preload-helper` | coordinador (S) |
 | T53 | `fix`: `cross-spawn` vulnerable vía ESLint (`pnpm audit --prod`) | T01, T37 | `pnpm-workspace.yaml`, `pnpm-lock.yaml` | CA-53 | hecha | `feat/004-t53-cross-spawn` | coordinador (S) |
 | T54 | `fix`: 500 intermitente por `state_read_outside_render` en el layout raíz | T01, T29 | `W/src/routes/+layout.svelte`, `W/src/routes/(public)/+page.svelte` | CA-51, CA-54 | hecha | `feat/004-t54-root-layout-state` | coordinador (S) |
+| T55 | `fix`: el gate del panel responde 500 bajo carga (`readSession` ante una respuesta no OK de `get-session`) | T03, T05 | `W/src/lib/session/**`, `W/playwright.config.ts`, `packages/server/src/auth/better-auth.ts` … | CA-51, CA-54 | en-curso | `feat/004-t55-session-under-load` | `f004-t55-impl` (Codex) |
 
 ---
 
@@ -873,6 +874,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** la precarga de `alfa-slab-one-400.woff2` pasa al `<svelte:head>` de la portada; el layout raíz deja de importar `page` de `$app/state`. Mismo HTML en `/` (un solo `preload` de esa fuente) y en el resto (ninguno).
 - **Skills:** no aplica.
 - **Verificación:** E2E `t54-` (HTML de `/` con la precarga una vez; `/notas` sin ella); `t29-`, `t06-`, `t02-` en verde; presupuesto (S-01 y S-02 siguen en 0 B); `pnpm build && pnpm lint && pnpm typecheck`.
+
+### T55 — `fix` serial: el gate del panel responde 500 bajo carga
+- **Objetivo:** que la cadena del gate (`admin/(session)/+layout.server.ts` → `readSession`) no termine en 500 cuando el servidor está cargado.
+- **Origen:** 2026-12-04: `t05-shell` «vista previa respeta gate de editor-temporal» (`chromium-mobile`) falla en 3 de 5 suites completas (`--workers=3`) y pasa siempre aislada; el `error-context` muestra la página de error del panel («Ocurrió un error»). `readSession` lanza ante cualquier respuesta no OK de `/api/auth/get-session`. Hipótesis del coordinador, sin confirmar: el limitador de Better Auth (`rateLimit` con `storage: 'database'`, regla por defecto para todas las rutas, incluida `get-session`) devuelve 429 o falla por contención de escritura en D1. T37 no lo reprodujo con 10 repeticiones.
+- **Rama:** `feat/004-t55-session-under-load` · **Tamaño:** M · **Puerto:** 5255
+- **Depende de:** T03, T05
+- **Criterios:** CA-51, CA-54
+- **Alcance:** `apps/web/src/lib/session/**` (y su prueba), `apps/web/playwright.config.ts` (solo para capturar la salida del servidor en un archivo), `packages/server/src/auth/better-auth.ts` (solo `rateLimit`) y su prueba, `apps/web/e2e/t55-*.e2e.ts`, `specs/004-frontend-mvp/checkpoints/T55.md`.
+- **Entregable:** causa confirmada con la traza o el código de estado real; corrección en la causa (no reintentos ciegos ni ampliar tiempos de espera); `readSession` informa el código de estado en su error.
+- **Skills:** no aplica.
+- **Verificación:** reproducción antes y ausencia después (p. ej. ráfaga concurrente de `get-session` con la misma IP, o la suite completa con la salida del servidor capturada); `t03-`, `t05-`, `t15-`, `t16-` en verde; pruebas del servidor de `auth`.
 
 ## Trazabilidad
 

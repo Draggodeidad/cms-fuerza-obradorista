@@ -1,16 +1,21 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 19:27 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 19:31 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 reanudada (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`)
+- Despachos abiertos: T37 ronda 3 (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`, HEAD `c0a8aa9`), T55 (`f004-t55-impl`, `004-T55`, base `5659d49`)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** terminar la suite con T54 (`suite-t54.log`); con el informe de T37, abrir `fix` para el 500 del gate bajo carga; reviewer de T37; validación integrada final.
+- **Siguiente acción:** supervisar T37 (ronda 3) y T55; integrar T55 con su suite (debe desaparecer el fallo del gate); reviewer de T37; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 19:31 CST — Bloqueo de T37 resuelto; T55 abierta para el 500 del gate
+- T37 (`9861f06`…`c0a8aa9`): bloques 6 (auditoría conjunta, P1) y 7 (`evidencia.md`) cerrados; bloque 2 parcial. Bloqueó por **D3** (contraste 4,46:1 en el diálogo de insertar publicación, móvil, 1/5) y **D4** (3,06:1 en «Tu sesión expiró», móvil, 2/15), con `test.fixme`. No reprodujo el fallo del gate (10/10 con 3 workers).
+- **Decisión del coordinador:** D3/D4 son medidas a mitad del fundido de `motion-pop` (`Dialog.Content`, opacidad animada; colores intermedios y fallos esporádicos), no defectos de la app: T37 corrige sus pruebas (esperar a que terminen las animaciones antes de axe), quita los `fixme` y repite en móvil ×10; si falla en reposo, se reabre. Cobertura restante acotada: tabla explícita de lo no cubierto, movimiento reducido en todas las rutas y Escape/foco en los diálogos ya barridos; el resto como límite en `evidencia.md`. Overlay de Impeccable sin navegador: límite aceptado. Encargo `dispatch/T37-implementer-ronda3.md`.
+- **Diagnóstico del coordinador del 500 del gate:** `admin/(session)/+layout.server.ts` → `readSession` lanza ante cualquier respuesta no OK de `/api/auth/get-session`; Better Auth tiene `rateLimit` con `storage: 'database'` y la regla por defecto aplica a todas las rutas → hipótesis: 429 o contención de D1 bajo la carga de la suite (una sola IP). **T55** (`fix` M) nueva: medir primero (código de estado y salida del servidor), corregir en el origen sin relajar los límites de inicio de sesión ni 2FA. Worktree `004-T55` en `5659d49`.
 
 ### 2026-12-04 19:27 CST — T54 hecha; el 500 del gate aparece en 3 de 5 suites
 - `suite-t54.log` (HEAD `6f921b0`): lint, typecheck, `pnpm test`, `check.sh`, presupuesto correctos; E2E **653 pasaron, 1 fallo**: el mismo `t05-shell` «gate de editor-temporal» (móvil). T54 → `hecha` (defecto previo, ajeno a T54).
