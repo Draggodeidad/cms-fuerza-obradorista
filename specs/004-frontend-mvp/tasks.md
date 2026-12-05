@@ -73,6 +73,7 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T59 | Cobertura completa de CA-44 (axe en todos los diálogos) y CA-46 (movimiento reducido durante las transiciones) | T37 | `W/e2e/t59-*.e2e.ts`, `docs/frontend/evidencia.md` (filas CA-44/CA-46 y límites) | CA-44, CA-46 | en-revision | `feat/004-t59-a11y-coverage` | coordinador (integrada; se cierra con T61) |
 | T60 | `fix`: 500 intermitente al arrancar en frío el servidor de desarrollo bajo concurrencia (`+layout.svelte`, `/dev/ui`) | T54 | `W/vite.config.ts` (solo `server.warmup`/`optimizeDeps`), `W/src/routes/+layout.svelte`, `W/playwright.config.ts` (solo `webServer`), `scripts/frontend/dev.sh` | CA-54 | hecha | `feat/004-t60-dev-cold-start` | — |
 | T61 | `fix`: `scrollable-region-focusable` en la lista desplegable de `Select` (T59-D1, CA-44) | T59 | `W/src/lib/components/ui/select/**`, `W/e2e/t59-dialogs.e2e.ts` (solo los `fixme` de T59-D1), `docs/frontend/evidencia.md`, `apps/web/AGENTS.md` (una frase), `W/src/routes/+layout.svelte` (solo el comentario) | CA-44 | en-revision | `feat/004-t61-select-scroll-a11y` | coordinador (integrada; validación final en curso) |
+| T62 | `fix`: el editor inserta la imagen sin `src` ni `alt` mientras carga el medio (axe `image-alt`, CA-44) | T11, T12 | `W/src/lib/components/admin/editor/node-views.ts` | CA-44 | en-curso | `feat/004-t62-editor-image-alt` | `f004-t62-impl` (Codex) |
 
 ---
 
@@ -957,6 +958,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** (1) corrección en `ui/select` (p. ej. hacer enfocable el viewport desplazable solo cuando desborda, o el patrón que recomiende bits-ui), comprobando que Flechas, Inicio/Fin, Escape y la selección siguen funcionando y que el foco no queda atrapado; (2) `fixme` de T59-D1 retirados; (3) `evidencia.md`: D5/D6 resueltos por T56 (ya no están en `fixme`), CA-45 acreditado, CA-44/46 según T59 y T61, y el límite de muestreo por fotograma de T59 (animaciones más cortas que un cuadro); (4) `AGENTS.md` alineado con S-44; (5) comentario de `+layout.svelte` corregido: la causa del `TypeError` fue la falta de `$app/tsconfig` antes de `svelte-kit sync` (T60), no el import `?url`.
 - **Skills:** no aplica.
 - **Verificación:** `FO_TASK=T61 pnpm --filter @fo/web test:e2e t59- t37-keyboard t20- --workers=3` en verde sin `fixme` de T59-D1 (y `--repeat-each=3` de los casos de selector); `pnpm lint && pnpm typecheck`.
+
+### T62 — `fix` serial: imagen del editor sin `alt` mientras carga
+- **Objetivo:** que el nodo de imagen del editor no muestre en el DOM un `<img>` sin `src` ni `alt` mientras se carga el medio.
+- **Origen:** validación integrada final (2026-12-05): `t12-editor.e2e.ts:176` «fachadas completas y vista de prueba pasan axe» (`chromium-mobile`) falló con `image-alt` (crítico) en `#t12-content-image-… > img`, `html: "<img>"`. Aislada pasa 20/20: aparece cuando la API tarda. Causa (coordinador): `node-views.ts` añade `picture` al DOM antes de `load(id).then(show)`; `src`, `alt` y `hidden` solo se asignan en `show`.
+- **Rama:** `feat/004-t62-editor-image-alt` · **Tamaño:** S · **Puerto:** 5262
+- **Depende de:** T11, T12
+- **Criterios:** CA-44
+- **Alcance:** `apps/web/src/lib/components/admin/editor/node-views.ts`, una prueba en `apps/web/e2e/t62-*.e2e.ts` (o unitaria junto a `node-views.ts`), `specs/004-frontend-mvp/checkpoints/T62.md`.
+- **Entregable:** el `<img>` empieza oculto (y sin exponerse a tecnologías de apoyo) hasta que `show` recibe el medio; durante la carga se muestra el estado de carga existente si lo hay. Prueba que retrase la respuesta del medio (`page.route` con demora) y pase axe durante la carga.
+- **Skills:** no aplica.
+- **Verificación:** la prueba nueva falla antes del cambio y pasa después; `t12-editor`, `t11-` en verde; `pnpm lint && pnpm typecheck` (0 advertencias).
 
 ## Trazabilidad
 
