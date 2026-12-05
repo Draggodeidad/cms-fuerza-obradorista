@@ -1,16 +1,25 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-04 23:40 CST (America/Mexico_City)
+- Actualizado: 2026-12-04 23:46 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T37 ronda 4 (`f004-t37-impl`, sesión `01a24370-713d-7ed3-8df1-a1f70a2eec79`, HEAD `dc3f4e7`)
+- Despachos abiertos: ninguno (suite integrada de T55 en curso, local)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** cerrar T55 si la suite integrada pasa (log del servidor en el scratchpad); verificar la revisión de T37 e integrarla; despachar T56; validación integrada final.
+- **Siguiente acción:** cerrar T55 con la suite; integrar T37 (`2b5f81b`) y correr la suite; T56 (reparto con Antigravity pendiente del OK del usuario); validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-04 23:46 CST — T55 hecha
+- Suite integrada en la raíz con T55: lint, typecheck, `pnpm test` (shared 134, db 56, server 1198 + 1 omitida, web 79), `check.sh`, presupuesto (nota 1683 B, álbum 58 610 B) y E2E `--workers=3` **656 pasaron, 0 fallos** (5,6 min), todos rc=0. Log del servidor (`FO_E2E_SERVER_LOG`, scratchpad): 0 respuestas 429 y ningún «No se pudo leer la sesión». El gate de `editor-temporal`, que fallaba en 3 de 5 suites, pasa.
+- ADR-0038 (supuesto) y `checkpoints/T55-review.md` incorporados. T55 → `hecha`.
+
+### 2026-12-04 23:45 CST — T37 ronda 4 verificada
+- `2b5f81b` (solo `t37-inp`, `t37-seo`, `evidencia.md`, checkpoint). Hallazgo 1: `performance.interactionCount` debe crecer tras la acción (falla si Chromium no lo expone) y la espera fija pasó a `expect.poll`. Hallazgo 2: por ruta compara `<title>`/`og:title` con H1, `description` = `og:description`, `twitter:card` válido, canónica = `og:url`, `og:image` absoluta con 200 y JSON-LD con `@type` esperado (`PoliticalParty`, `CollectionPage`, `NewsArticle` con `headline`/`description`/`image`, `ImageGallery`, `WebPage`) y `url` canónica. Hallazgo 3: filas de `evidencia.md` separadas por ejecución con las horas del checkpoint; CA-56 con hora. Worker: `t37-inp t37-seo` 14 pasaron (23:43); sin defectos nuevos.
+- Verificado por el coordinador leyendo el diff; los tres hallazgos quedan resueltos. Se integra tras cerrar T55 (serie). Implementer detenido.
+- El usuario pidió sumar Antigravity (`agy`) como worker; propuesta de reparto enviada, a la espera de su OK y del modo de permisos.
 
 ### 2026-12-04 23:40 CST — Revisión de T37: cambios; ronda 4
 - Reviewer (`checkpoints/T37-review.md`): veredicto **cambios**. Verificados por el coordinador en el código:
