@@ -31,6 +31,16 @@ function devNoindex(): Plugin {
 
 export default defineConfig({
   resolve: { alias: { $lib: new URL('./src/lib', import.meta.url).pathname } },
+  // CA-54: Rolldown no resuelve "$app/tsconfig" al escanear dependencias en frío;
+  // sin tsconfig: false omite el pre-bundling y recarga SSR bajo concurrencia.
+  optimizeDeps: {
+    rolldownOptions: { tsconfig: false },
+  },
+  ssr: {
+    optimizeDeps: {
+      rolldownOptions: { tsconfig: false },
+    },
+  },
   plugins: [
     devNoindex(),
     tailwindcss(),
