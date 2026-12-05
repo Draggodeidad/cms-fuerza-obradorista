@@ -1,27 +1,37 @@
 import { test, expect } from './fixtures/test';
 
-for (const path of [
-  '/',
-  '/notas',
-  '/notas/actividad-demo-1-actualizada',
-  '/galeria',
-  '/galeria/album-demo-1',
-  '/aviso-de-privacidad',
-]) {
-  test(`metadatos de ${path} @seo`, async ({ page }) => {
-    const response = await page.goto(path, { timeout: 30_000 });
+const routes = [
+  { path: '/', type: 'PoliticalParty', title: 'Fuerza Obradorista' },
+  { path: '/notas', type: 'CollectionPage' },
+  { path: '/notas/actividad-demo-1-actualizada', type: 'NewsArticle' },
+  { path: '/galeria', type: 'CollectionPage' },
+  { path: '/galeria/album-demo-1', type: 'ImageGallery' },
+  { path: '/aviso-de-privacidad', type: 'WebPage' },
+] as const;
+
+for (const route of routes) {
+  test(`metadatos de ${route.path} @seo`, async ({ page, request }) => {
+    const response = await page.goto(route.path, { timeout: 30_000 });
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle(/\S/);
-    for (const selector of [
-      'meta[name="description"]',
-      'meta[property="og:title"]',
-      'meta[property="og:description"]',
-      'meta[property="og:url"]',
-      'meta[name="twitter:card"]',
-    ]) {
-      await expect(page.locator(selector)).toHaveAttribute('content', /\S/);
-    }
-    const canonical = new URL(path, page.url()).href;
+    const heading = (await page.locator('h1').innerText()).trim();
+    const title = 'title' in route ? route.title : heading;
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      'content',
+      title,
+    );
+    const description = await page
+      .locator('meta[name="description"]')
+      .getAttribute('content');
+    expect(description?.trim()).toBeTruthy();
+    await expect(
+      page.locator('meta[property="og:description"]'),
+    ).toHaveAttribute('content', description!);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      'content',
+      /^(summary|summary_large_image)$/,
+    );
+    const canonical = new URL(route.path, page.url()).href;
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       canonical,
@@ -30,10 +40,39 @@ for (const path of [
       'content',
       canonical,
     );
-    const data = await page
+    const imageMeta = page.locator('meta[property="og:image"]');
+    const image = (await imageMeta.count())
+      ? await imageMeta.getAttribute('content')
+      : null;
+    if (await imageMeta.count()) {
+      expect(image).toBeTruthy();
+      if (!image) throw new Error('og:image vacío');
+      expect(new URL(image).protocol).toMatch(/^https?:$/);
+      expect((await request.get(image)).status()).toBe(200);
+    }
+    const scripts = await page
       .locator('script[type="application/ld+json"]')
       .allTextContents();
-    expect(data.length).toBeGreaterThan(0);
-    for (const item of data) expect(JSON.parse(item)).toBeTruthy();
+    const values = scripts.map(
+      (item) => JSON.parse(item) as Record<string, unknown>,
+    );
+    const data = values.find((item) => item['@type'] === route.type);
+    expect(data).toBeDefined();
+    expect(data?.url).toBe(canonical);
+    if (route.type === 'NewsArticle') {
+      expect(heading).toBe('Encuentro vecinal en Mérida 1');
+      expect(data?.headline).toBe(heading);
+      expect(data?.description).toBe(description);
+      expect(data?.image).toBe(image);
+      expect(image).toBeTruthy();
+    } else if (route.type !== 'PoliticalParty') {
+      expect(data?.name).toBe(heading);
+      expect(data?.description).toBe(description);
+      if (route.type === 'ImageGallery' && image)
+        expect(data?.image).toBe(image);
+    } else {
+      expect(data?.name).toBe(title);
+      expect(Array.isArray(data?.sameAs)).toBe(true);
+    }
   });
 }

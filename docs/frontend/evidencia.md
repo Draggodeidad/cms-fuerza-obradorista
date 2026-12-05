@@ -40,25 +40,31 @@ Las capturas T37 se llaman por pantalla y ancho (`inicio-375.jpg`, `inicio-1280.
 
 ## Criterios transversales
 
-Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita por sí sola el criterio completo.
+Las horas son CST (America/Mexico_City). Una comprobación parcial no acredita por sí sola el criterio completo. La ejecución de audit de T53 procede de su checkpoint, integrado en la raíz; las demás constan en el checkpoint T37.
 
 | CA | Comando | Resultado | Hora |
 |---|---|---|---|
-| 43 | `scripts/frontend/check-tokens.sh` | Aprobado | 18:00 |
-| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts t37-dialogs.e2e.ts --workers=1` | Acreditado con límites: axe en rutas y diálogos ensayados; D3/D4 no reaparecen en reposo (10/10 por caso). Diálogos restantes en checkpoint | 19:36 |
-| 45 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-keyboard.e2e.ts --workers=1` | Flujos críticos aprobados; D5/D6: Escape en sesión expirada y conflicto no devuelve foco al control. Otros flujos no son exhaustivos | 23:32 |
-| 46 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-reduced-routes.e2e.ts --workers=3` y casos adicionales | Acreditado con límites: 46 + 2 pruebas de reposo tras carga y primeros diálogos; no se cubre cada transición | 23:30 |
-| 47 | `scripts/frontend/lighthouse.sh T37 / /notas /notas/actividad-demo-1-actualizada /galeria /galeria/album-demo-1 /aviso-de-privacidad` | Aprobado; categorías ≥92 | 18:05 |
-| 48 | Lighthouse anterior; `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-inp.e2e.ts --workers=1` | LCP máximo 2436 ms, CLS 0; interacciones aprobadas; Event Timing omite duraciones inferiores a 16 ms | 18:05 |
-| 49 | `node scripts/frontend/bundle-budget.mjs` | Aprobado; nota 1683 B gzip y álbum 58720 B gzip | 18:00 |
-| 50 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-seo.e2e.ts --workers=1` | 12 aprobadas; presencia y URL de metadatos | 17:52 |
-| 51 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-http.e2e.ts --workers=1` | Estados y navegación pública esencial sin JS aprobados en ambos tamaños | 19:23 |
-| 52 | `pnpm test` (incluye `pnpm test:deploy`) | Aprobado | 18:21 |
-| 53 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts --workers=3`; `pnpm audit --prod --audit-level high` | CSP: rutas aprobadas; auditoría de dependencias falló; pendiente de T53 según coordinador | 18:19 |
-| 54 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e critical/ --workers=1` | 8 aprobadas; edición verificada después. viewport móvil de red corregido y aprobado en la ejecución de 64 pruebas | 17:50 |
-| 55 | `node scripts/frontend/check-guide.mjs` | 11 secciones y 8 imágenes válidas; revisión del coordinador pendiente | 18:00 |
-| 56 | Revisión de `checkpoints/T37.md` | Skills registradas; auditoría conjunta y límites en evidencia T37 | — |
-| 57 | `scripts/frontend/screenshots.sh T37 --check` | 52 capturas verificadas e inspeccionadas | 18:16 |
+| 43 | `scripts/frontend/check-tokens.sh` | correcto | 18:00 |
+| 44 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts --workers=3` | 42 aprobadas; axe en rutas. Acreditado con límites | 18:19 |
+| 44 | `t37-dialogs.e2e.ts --project=chromium-mobile --grep Insertar publicación del editor\|conflicto y sesión expirada --repeat-each=10 --workers=3` | 20 aprobadas en reposo; D3/D4 no se reproducen. Diálogos restantes en checkpoint | 19:36 |
+| 45 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-keyboard.e2e.ts t37-http.e2e.ts --workers=3` | 30 aprobadas; flujos críticos, no exhaustivos | 19:28 |
+| 45 | `t37-dialogs.e2e.ts --grep conflicto y sesión expirada --workers=2` | 2 aprobadas, 4 omitidas por D5/D6 de retorno de foco | 23:35 |
+| 46 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-reduced-routes.e2e.ts --workers=3` | 46 aprobadas; acreditado con límites: reposo tras carga y primeros diálogos, sin cubrir cada transición | 19:37 |
+| 47 | `scripts/frontend/lighthouse.sh T37 / /notas /notas/actividad-demo-1-actualizada /galeria /galeria/album-demo-1 /aviso-de-privacidad` | correcto: todas categorías ≥92 | 18:05 |
+| 48 | `scripts/frontend/lighthouse.sh T37 / /notas /notas/actividad-demo-1-actualizada /galeria /galeria/album-demo-1 /aviso-de-privacidad` | LCP ≤2436 ms y CLS 0 | 18:05 |
+| 48 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-inp t37-seo --workers=3` | 14 aprobadas: INP con interacción observada y SEO; Event Timing omite duraciones inferiores a 16 ms | 23:43 |
+| 49 | `node scripts/frontend/bundle-budget.mjs` | correcto: nota 1683 B gzip, álbum 58720 B gzip | 18:00 |
+| 50 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-inp t37-seo --workers=3` | 14 aprobadas: valores SEO, JSON-LD e imágenes donde existen | 23:43 |
+| 51 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-http.e2e.ts --workers=1` | 4 aprobadas antes de agregar 500 | 17:53 |
+| 51 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-http.e2e.ts --grep navegación pública esencial --workers=2` | 2 aprobadas; primer intento móvil falló por no abrir el menú, corregido | 19:23 |
+| 52 | `pnpm test` | correcto (121 s), incluye `pnpm test:deploy` | 18:21 |
+| 53 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e t37-routes.e2e.ts --workers=3` | 42 aprobadas tras espera de datos; CSP comprobada | 18:19 |
+| 53 | `pnpm audit --prod --audit-level high` | Aprobado en T53 (rc=0); corregido en T53, se confirma en la validación integrada. En la rama T37 la ejecución anterior falló | 19:06 |
+| 54 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e critical/ --workers=1` | 8 aprobadas | 17:49 |
+| 54 | `FO_TASK=T37 pnpm --filter @fo/web test:e2e critical/social.e2e.ts --workers=1` | 2 aprobadas tras agregar edición | 17:50 |
+| 55 | `node scripts/frontend/check-guide.mjs` | correcta: 11 secciones, 8 imágenes | 18:00 |
+| 56 | `impeccable detect --json --viewport 375x812` en inicio, nota, álbum y login | 4 avisos de paleta descartados por token `paper`; un aviso tipográfico en datos de demostración. Auditoría conjunta y límites en checkpoint | 19:17 |
+| 57 | `scripts/frontend/screenshots.sh T37 --check` | 52 capturas verificadas tras regeneración | 18:16 |
 
 ## Límites conocidos
 

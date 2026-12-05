@@ -2,7 +2,15 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/test';
 
 async function measure(page: Page, action: () => Promise<void>): Promise<void> {
-  await page.evaluate(() => {
+  const initialCount = await page.evaluate(() => {
+    if (
+      !('interactionCount' in performance) ||
+      typeof performance.interactionCount !== 'number'
+    )
+      throw new Error('Chromium no expone performance.interactionCount');
+    if (!PerformanceObserver.supportedEntryTypes.includes('event'))
+      throw new Error('Chromium no expone Event Timing');
+    const initialCount = performance.interactionCount;
     const entries: PerformanceEventTiming[] = [];
     const observer = new PerformanceObserver((list) =>
       entries.push(...(list.getEntries() as PerformanceEventTiming[])),
@@ -13,9 +21,18 @@ async function measure(page: Page, action: () => Promise<void>): Promise<void> {
       durationThreshold: 16,
     } as PerformanceObserverInit);
     Object.assign(window, { t37Entries: entries, t37Observer: observer });
+    return initialCount;
   });
   await action();
-  await page.waitForTimeout(300);
+  await expect
+    .poll(() => page.evaluate(() => performance.interactionCount))
+    .toBeGreaterThan(initialCount);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
   const durations = await page.evaluate(() => {
     const state = window as unknown as {
       t37Entries: PerformanceEventTiming[];
@@ -26,11 +43,6 @@ async function measure(page: Page, action: () => Promise<void>): Promise<void> {
       .filter((entry) => entry.interactionId > 0)
       .map((entry) => entry.duration);
   });
-  expect(
-    await page.evaluate(() =>
-      PerformanceObserver.supportedEntryTypes.includes('event'),
-    ),
-  ).toBe(true);
   // La API omite eventos por debajo de su umbral de 16 ms.
   expect(durations.every((value) => value < 200)).toBe(true);
 }
