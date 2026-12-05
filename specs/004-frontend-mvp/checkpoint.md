@@ -1,16 +1,20 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 01:10 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 01:11 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T61 (`f004-t61-impl`, Codex); suite integrada de T59 en curso
+- Despachos abiertos: ninguno. Validación integrada final en curso (local).
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** cerrar T59 con su suite; verificar e integrar T61; validación integrada final de la feature.
+- **Siguiente acción:** con la validación final en verde, T59 y T61 → `hecha`, limpieza de worktrees y cierre de la feature (informe al usuario; el paso a `main` lo decide el usuario).
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 01:11 CST — T61 verificada e integrada; validación integrada final
+- `dbafb5e`: `<!-- svelte-ignore a11y_no_noninteractive_tabindex -->` con la justificación (T59-D1: región desplazable enfocable) sobre el `div` del viewport. Tarea S: verificada por el coordinador leyendo el diff. Integrada: cherry-pick de `81f5304`, `8e78917`, `dbafb5e`.
+- Validación integrada final (cierra T59 y T61): lint, typecheck (debe dar 0 advertencias), `pnpm test`, `check.sh`, presupuesto, `pnpm audit --prod --audit-level high`, `check-cold-start.mjs` (1 intento, puerto de T62) y E2E completa `--workers=3`. Lighthouse no se repite: desde T37 no cambió nada que afecte a las páginas públicas (solo el comentario de `+layout.svelte`).
 
 ### 2026-12-05 01:10 CST — Suite con T59: 1 fallo = T59-D1 en escritorio
 - Suite integrada con T59: lint, typecheck, `pnpm test`, `check.sh`, presupuesto en verde; E2E **1062 pasaron, 25 omitidas, 1 fallo** (12,4 min): `t59-dialogs.e2e.ts:975` «selector Usuario en /admin/bitacora @axe» (`chromium-desktop`). `error-context.md`: `scrollable-region-focusable`, es decir **T59-D1**, intermitente en escritorio, donde el `fixme` solo cubría móvil. No es una regresión de T59: es el defecto que corrige T61.
