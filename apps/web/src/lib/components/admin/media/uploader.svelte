@@ -11,6 +11,8 @@
   import { hc } from 'hono/client';
   import type { AppType } from '@fo/server';
   import { uploadText as t } from '@fo/shared/ui-text/upload';
+  import { errorsText } from '@fo/shared/ui-text/errors';
+  import { shellText } from '@fo/shared/ui-text/shell';
   import type { MediaItem } from '@fo/shared/dto';
   import { compressImage, type CompressedImage } from './compress';
 
@@ -147,6 +149,8 @@
     if (error.kind === 'network') return t.network;
     if (error.kind === 'session-expired') return t.session;
     if (error.kind === 'rate-limited') return t.limited;
+    if (error.kind === 'unexpected')
+      return `${errorsText.unexpected}${error.requestId ? ` (${shellText.requestId}: ${error.requestId})` : ''}`;
     return t.unexpected;
   }
   function upload(entry: Entry, data: CompressedImage, generation: number) {
@@ -216,7 +220,13 @@
         const headers = new Headers();
         const retry = xhr.getResponseHeader('x-retry-after');
         if (retry) headers.set('x-retry-after', retry);
-        const failure = mapFailure(xhr.status, headers, body).error;
+        const requestId = xhr.getResponseHeader('x-request-id');
+        if (requestId) headers.set('x-request-id', requestId);
+        const failure = mapFailure(
+          xhr.status,
+          headers,
+          xhr.status >= 500 ? undefined : body,
+        ).error;
         entry.error = message(failure);
         try {
           onfailure?.(entry.file.name, failure);
