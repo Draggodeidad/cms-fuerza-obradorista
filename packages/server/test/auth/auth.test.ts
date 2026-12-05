@@ -175,6 +175,18 @@ describe('auth CA-6 and CA-7', () => {
     ).toBe(200);
   }, 30_000);
 
+  it('does not rate limit session reads from one IP', async () => {
+    const actor = await asEditor();
+    actor.ip = '192.0.2.23';
+    for (let i = 0; i < 110; i++) {
+      const response = await actor.request('/api/auth/get-session');
+      expect(response.status).toBe(200);
+      expect(
+        ((await response.json()) as { user: { id: string } }).user.id,
+      ).toBe(actor.user!.id);
+    }
+  }, 30_000);
+
   it('rate limits two-factor endpoints as well', async () => {
     const anon = asAnon();
     anon.ip = '192.0.2.22';

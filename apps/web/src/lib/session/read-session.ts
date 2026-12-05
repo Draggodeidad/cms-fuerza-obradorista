@@ -16,7 +16,8 @@ const sessionSchema = z
 
 export async function readSession(fetcher: typeof fetch) {
   const response = await fetcher('/api/auth/get-session');
-  if (!response.ok) throw new Error('No se pudo leer la sesión');
+  if (!response.ok)
+    throw new Error(`No se pudo leer la sesión: HTTP ${response.status}`);
   const parsed = sessionSchema.parse(await response.json());
   const raw = parsed?.user;
   return raw

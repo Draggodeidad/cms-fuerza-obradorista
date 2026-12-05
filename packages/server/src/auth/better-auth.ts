@@ -110,6 +110,8 @@ export function createAuth(deps: Deps) {
       enabled: true,
       storage: 'database',
       customRules: {
+        // Session reads do not verify credentials; keep login and 2FA limits.
+        '/get-session': false,
         '/sign-in/*': {
           window: LOGIN_RATE_LIMIT_WINDOW_SECONDS,
           max: LOGIN_RATE_LIMIT_ATTEMPTS,

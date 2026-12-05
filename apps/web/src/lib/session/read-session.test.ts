@@ -21,6 +21,6 @@ describe('readSession', () => {
   it('does not treat a server failure as an anonymous session', async () => {
     await expect(
       readSession(async () => new Response('', { status: 500 })),
-    ).rejects.toThrow();
+    ).rejects.toThrow('HTTP 500');
   });
 });

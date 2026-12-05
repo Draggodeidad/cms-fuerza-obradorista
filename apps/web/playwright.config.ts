@@ -37,7 +37,7 @@ export default defineConfig({
   webServer: {
     command: preview
       ? `./scripts/preview.sh ${task}`
-      : `../../scripts/frontend/dev.sh ${task}`,
+      : `../../scripts/frontend/dev.sh ${task} > /tmp/fo-t55-playwright-server.log 2>&1`,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: !preview,
     timeout: 60_000,
