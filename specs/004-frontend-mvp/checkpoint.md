@@ -1,16 +1,35 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:09 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:16 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
-- Despachos abiertos: T56 (`f004-t56-agy`, Antigravity), T59 (`f004-t59-impl`, Codex), T58 (`f004-t58-impl`, Codex)
+- Despachos abiertos: T59 (`f004-t59-impl`, Codex), T60 (`f004-t60-agy`, Antigravity)
 - Codex: plus, cuenta `ea0fefbd…` (cambio del usuario): 5 h 0 % (se restablece 17:53), semanal 47 % usado (se restablece 2026-12-10 02:09). Tope: 2 procesos.
 - Bloqueo: ninguno
-- **Siguiente acción:** supervisar T56, T57 y T59; T58 en el siguiente hueco de Codex; integrar en serie; revisión completa de la feature sobre el HEAD final (más profunda que la primera); validación integrada final.
+- **Siguiente acción:** cerrar T57 con su suite; integrar T58 y luego T56, cada una con su suite; supervisar T59; revisión completa de la feature sobre el HEAD final; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:16 CST — T60 abierta y despachada a Antigravity
+- Dos avisos independientes (T56, T58) de fallos al cargar `/dev/ui` en arranque en frío o bajo concurrencia, más el antecedente de T54 (el import `?url` de la fuente fallaba en SSR de dev bajo concurrencia; se sorteó con `import.meta.glob`). Es la misma familia: la mitigación de T54 no eliminó la causa. **T60** (`fix` M): reproducir con traza del servidor y corregir en el origen; sin reintentos ni tiempos de espera.
+
+### 2026-12-05 00:15 CST — T56 ajustada y verificada
+- `e4f1e50`: lógica de retorno de foco extraída a `dialogs/focus-return.ts` (`createFocusReturn(getOpen, getDialogEl)` → `trackFocus`, `rememberFocus`, `restoreFocus`), usada por los dos diálogos; −143/+110 líneas. agy: `t37-dialogs t56-` 41 + 1 omitida, D5/D6 ×5 20/20, lint y typecheck. Tarea S: verificada por el coordinador leyendo el diff (sin reviewer; la revisión completa de la feature la incluirá). Antigravity detenido.
+
+### 2026-12-05 00:15 CST — T58 entregada y verificada
+- `133229c`: el uploader copia `x-request-id` de la respuesta XHR y reutiliza `mapFailure` de `api-client` (sin cuerpo en 5xx, para no filtrar detalles); el mensaje es el genérico de `errorsText.unexpected` con `shellText.requestId`. `t58-upload-request-id.e2e.ts` (5xx simulado: ID visible, «detalle interno» oculto). Worker: `t58-` 2/2, `t10-` 28, `t23-` verde, lint y typecheck 0 advertencias. Tarea S: verificada por el coordinador leyendo el diff. Se integra tras la suite de T57.
+- **Segundo aviso** de un fallo al cargar `/dev/ui` bajo concurrencia (T58: durante lint/typecheck simultáneos; T56: 500 en arranque en frío). Si aparece en una suite integrada, se abre un `fix`.
+
+### 2026-12-05 00:10 CST — T56 entregada (Antigravity); ajuste por duplicación
+- `9ce0229`: causa confirmada (Guardar se deshabilita con `busy`, el foco cae a `body` antes de abrir el diálogo). Seguimiento de `focusin` en captura mientras el diálogo está cerrado, respaldo en `rememberFocus` y restauración con `tick()` si el disparador está deshabilitado; `fixme` de D5/D6 retirados; `t56-dialog-focus.e2e.ts`. Verificado: `t37-dialogs` 37 + 1 omitida, D5/D6 ×5 en ambos tamaños 20/20, `t09- t20- t23- t49- t56-` 95 + 1 omitida, lint, typecheck, `check.sh`.
+- Pedido: la lógica (≈58 líneas) está duplicada en ambos diálogos → extraer a `dialogs/focus-return.svelte.ts` sin cambiar el comportamiento.
+- Anotado: agy vio un 500 en el arranque en frío de `/dev/ui` (atribuido a `+layout.svelte:12`, la precarga de T54) en un primer intento; no se repitió. Se vigila en las suites integradas.
+
+### 2026-12-05 00:10 CST — T59 se declaró bloqueada sin bloqueo real
+- Checkpoint T59: inventario inicial (14 superficies), `t59-dialogs.e2e.ts` sin commit con 4 diálogos (8 pasaron); «bloqueo» = cobertura incompleta y captura de movimiento sin validar. No es un bloqueo: es trabajo de la tarea.
+- Respuesta: commit de lo hecho y continuar; método de CA-46 con registrador por `requestAnimationFrame` sobre `document.getAnimations()` (keyframes y duración, `transitionProperty`), **control positivo** obligatorio (animación `transform` inyectada que debe capturarse) y aserción con movimiento reducido: solo `opacity`, ≤ 120 ms, al abrir y al cerrar. Pruebas agrupadas por tabla de casos y reutilizando las ayudas de T37.
 
 ### 2026-12-05 00:09 CST — T57 integrada; T58 despachada
 - T57 `a47ccec`: `let widget = $state<Turnstile>()` y `widget?.reset()`. Tarea S: verificada por el coordinador sin reviewer. Integrada: `24d2471`, `0cef5df`, `57de89b`. Suite integrada en curso.

@@ -67,10 +67,11 @@ Abreviaturas: `W` = `apps/web` · `R` = `apps/web/src/routes` · `L` = `apps/web
 | T53 | `fix`: `cross-spawn` vulnerable vía ESLint (`pnpm audit --prod`) | T01, T37 | `pnpm-workspace.yaml`, `pnpm-lock.yaml` | CA-53 | hecha | `feat/004-t53-cross-spawn` | coordinador (S) |
 | T54 | `fix`: 500 intermitente por `state_read_outside_render` en el layout raíz | T01, T29 | `W/src/routes/+layout.svelte`, `W/src/routes/(public)/+page.svelte` | CA-51, CA-54 | hecha | `feat/004-t54-root-layout-state` | coordinador (S) |
 | T55 | `fix`: el gate del panel responde 500 bajo carga (`readSession` ante una respuesta no OK de `get-session`) | T03, T05 | `W/src/lib/session/**`, `W/playwright.config.ts`, `packages/server/src/auth/better-auth.ts` … | CA-51, CA-54 | hecha | `feat/004-t55-session-under-load` | — |
-| T56 | `fix`: el foco vuelve a `body` al cerrar «Tu sesión expiró» y «Hay cambios más recientes» (CA-45) | T09, T20, T37 | `W/src/lib/components/admin/dialogs/session-expired-dialog.svelte`, `…/conflict-dialog.svelte`, `W/e2e/t37-dialogs.e2e.ts` (solo quitar `fixme` de D5/D6) | CA-45 | en-curso | `feat/004-t56-dialog-focus` | `f004-t56-agy` (Antigravity) |
+| T56 | `fix`: el foco vuelve a `body` al cerrar «Tu sesión expiró» y «Hay cambios más recientes» (CA-45) | T09, T20, T37 | `W/src/lib/components/admin/dialogs/session-expired-dialog.svelte`, `…/conflict-dialog.svelte`, `W/e2e/t37-dialogs.e2e.ts` (solo quitar `fixme` de D5/D6) | CA-45 | en-revision | `feat/004-t56-dialog-focus` | coordinador |
 | T57 | `fix`: `widget` de Turnstile no reactivo en `password-form.svelte` (única advertencia de `svelte-check`) | T16 | `W/src/lib/components/admin/password-form/**` | CA-51 | en-curso | `feat/004-t57-password-widget` | coordinador (integrada; suite en curso) |
-| T58 | `fix`: el uploader descarta `x-request-id` en errores 5xx por foto (propuesta de T23) | T10, T23 | `W/src/lib/components/admin/media/uploader.svelte` y su prueba | CA-23 | en-curso | `feat/004-t58-upload-request-id` | `f004-t58-impl` (Codex) |
+| T58 | `fix`: el uploader descarta `x-request-id` en errores 5xx por foto (propuesta de T23) | T10, T23 | `W/src/lib/components/admin/media/uploader.svelte` y su prueba | CA-23 | en-revision | `feat/004-t58-upload-request-id` | coordinador |
 | T59 | Cobertura completa de CA-44 (axe en todos los diálogos) y CA-46 (movimiento reducido durante las transiciones) | T37 | `W/e2e/t59-*.e2e.ts`, `docs/frontend/evidencia.md` (filas CA-44/CA-46 y límites) | CA-44, CA-46 | en-curso | `feat/004-t59-a11y-coverage` | `f004-t59-impl` (Codex) |
+| T60 | `fix`: 500 intermitente al arrancar en frío el servidor de desarrollo bajo concurrencia (`+layout.svelte`, `/dev/ui`) | T54 | `W/vite.config.ts` (solo `server.warmup`/`optimizeDeps`), `W/src/routes/+layout.svelte`, `W/playwright.config.ts` (solo `webServer`), `scripts/frontend/dev.sh` | CA-54 | en-curso | `feat/004-t60-dev-cold-start` | `f004-t60-agy` (Antigravity) |
 
 ---
 
@@ -933,6 +934,17 @@ Cada encargo copia el alcance y los criterios de su tarjeta. Reglas comunes a to
 - **Entregable:** (1) inventario generado desde el código (`rg` de `Dialog.Root`, `AlertDialog.Root`, `Sheet`, `Popover`, menús) → tabla en el checkpoint: componente → ruta → cómo se abre → prueba que lo cubre; (2) una prueba por entrada que abre el diálogo y pasa axe (WCAG 2.2 A/AA) cuando las animaciones terminaron, en 375 y 1280; (3) con movimiento reducido, captura `document.getAnimations()` **justo al abrir y al cerrar** cada diálogo y cada transición de página, y comprueba que sus keyframes solo animan `opacity` y que `duration` ≤ 120 ms (y que las transiciones CSS en curso cumplen lo mismo); (4) evidencia actualizada.
 - **Skills:** no aplica.
 - **Verificación:** `FO_TASK=T59 pnpm --filter @fo/web test:e2e t59- --workers=3` en verde (o con defectos reportados y casos en `fixme` con referencia); `pnpm lint && pnpm typecheck`.
+
+### T60 — `fix` serial: 500 intermitente al arrancar en frío el servidor de desarrollo
+- **Objetivo:** que la primera carga de cualquier ruta tras arrancar `dev.sh` no responda 500 aunque lleguen varias peticiones a la vez, para que las pruebas E2E no fallen de forma intermitente.
+- **Origen:** D1 de T37 (`state_read_outside_render`, corregido en T54) dejó un segundo síntoma: T54 cambió la precarga de fuentes a `import.meta.glob` porque «un import `?url` provocó TypeError en SSR de dev tras el error simulado de T29 bajo concurrencia». El 2026-12-05 T56 vio un 500 en el arranque en frío de `/dev/ui` (atribuido a `+layout.svelte:12`) y T58 un fallo al cargar `/dev/ui` con lint y typecheck en paralelo; ambos pasaron al repetir. Las suites integradas siguen en verde.
+- **Rama:** `feat/004-t60-dev-cold-start` · **Tamaño:** M · **Puerto:** 5260
+- **Depende de:** T54
+- **Criterios:** CA-54
+- **Alcance:** `apps/web/vite.config.ts` (solo `server.warmup` u `optimizeDeps`), `apps/web/src/routes/+layout.svelte`, `apps/web/playwright.config.ts` (solo `webServer`), `scripts/frontend/dev.sh`, `apps/web/e2e/t60-*.e2e.ts` o un script en `scripts/frontend/`, `specs/004-frontend-mvp/checkpoints/T60.md`, `specs/004-frontend-mvp/handoff/agy-T60.md`.
+- **Entregable:** reproducción con traza del servidor (arranque en frío y ráfaga concurrente de rutas públicas, del panel y `/dev/ui`, con `FO_E2E_SERVER_LOG`), causa confirmada y corrección en su origen. No vale reintentar en las pruebas ni subir tiempos de espera. Si la causa es un error de Vite o del adaptador fuera del alcance, documentarla con la versión y una reproducción mínima y proponer la mitigación.
+- **Skills:** no aplica.
+- **Verificación:** la reproducción falla antes y pasa después (al menos 5 arranques en frío); `t54-`, `t05-`, `t09-` en verde; `pnpm lint && pnpm typecheck`.
 
 ## Trazabilidad
 
