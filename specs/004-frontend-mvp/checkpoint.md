@@ -1,7 +1,7 @@
 # 004 — Checkpoint del coordinador
 
 ## Estado actual
-- Actualizado: 2026-12-05 00:16 CST (America/Mexico_City)
+- Actualizado: 2026-12-05 00:20 CST (America/Mexico_City)
 - Fase: implementación
 - Rama de integración: `feat/004-frontend-mvp` · Commit base de la feature: `7738f43`
 - Coordinador: terminal `t6g` · Concord `FO-004-frontend-mvp-COORD-5` (`claude-code:3ffa748c`)
@@ -11,6 +11,10 @@
 - **Siguiente acción:** cerrar T57 con su suite; integrar T58 y luego T56, cada una con su suite; supervisar T59; revisión completa de la feature sobre el HEAD final; validación integrada final.
 
 ## Registro (más reciente arriba)
+
+### 2026-12-05 00:20 CST — T57 hecha; T58 integrada
+- Suite integrada con T57: lint, **typecheck 0 errores y 0 advertencias**, `pnpm test` (134/56/1198 + 1/79), `check.sh`, presupuesto y E2E `--workers=3` **839 pasaron, 17 omitidas**, 0 fallos (8,5 min). T57 → `hecha`.
+- T58 integrada (cherry-pick de `133229c`, `c470044`). Suite en curso.
 
 ### 2026-12-05 00:16 CST — T60 abierta y despachada a Antigravity
 - Dos avisos independientes (T56, T58) de fallos al cargar `/dev/ui` en arranque en frío o bajo concurrencia, más el antecedente de T54 (el import `?url` de la fuente fallaba en SSR de dev bajo concurrencia; se sorteó con `import.meta.glob`). Es la misma familia: la mitigación de T54 no eliminó la causa. **T60** (`fix` M): reproducir con traza del servidor y corregir en el origen; sin reintentos ni tiempos de espera.
